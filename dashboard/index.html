@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>Ingobility · Wie gut fährt der Bus in der Region Ingolstadt?</title>
-<meta name="description" content="Datenanalyse des ÖPNV-Angebots im Verkehrsverbund Großraum Ingolstadt: offene Fahrplandaten (DELFI-GTFS), Zensus 2022 und die Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung."/>
+<title>Ingobility · Wie gut fährt der Bus rund um Ingolstadt?</title>
+<meta name="description" content="Kommt man rund um Ingolstadt ohne Auto zurecht? Ein Datenprojekt von Velat Isik mit offenen Fahrplandaten, dem Zensus 2022 und den bayerischen Grenzwerten für den Nahverkehr."/>
 <meta name="author" content="Velat Isik"/>
-<meta property="og:title" content="Ingobility · Wie gut fährt der Bus in der Region Ingolstadt?"/>
-<meta property="og:description" content="86,6 % der Einwohner haben eine ausreichend bediente Haltestelle in Gehweite – sonntags bricht das Angebot im Umland ein. Eine Analyse mit offenen Daten."/>
+<meta property="og:title" content="Ingobility · Wie gut fährt der Bus rund um Ingolstadt?"/>
+<meta property="og:description" content="Ich habe 71 Millionen Fahrplaneinträge durchsucht. Werktags kommt man rund um Ingolstadt meist gut weg, sonntags auf dem Land eher nicht."/>
 <meta property="og:type" content="website"/>
 <meta property="og:image" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/og.png"/>
 <meta property="og:url" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/"/>
@@ -46,7 +46,7 @@
 
   /* hero */
   header.hero{padding:56px 0 28px;border-bottom:1px solid var(--rule)}
-  .kicker{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  .kicker{font:italic 400 17px/1.2 var(--serif);color:var(--muted);margin:0 0 10px}
   h1{font:700 clamp(34px,5vw,54px)/1.08 var(--serif);margin:0 0 12px;letter-spacing:-.4px}
   .sub{font:400 clamp(19px,2.3vw,24px)/1.35 var(--serif);color:var(--ink2);margin:0 0 18px}
   .lead{font-size:17.5px;color:var(--ink2);margin:0 0 28px}
@@ -69,7 +69,7 @@
   /* story */
   .finding{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px;padding:30px 0;border-top:1px solid var(--rule)}
   .finding:first-of-type{border-top:0}
-  .finding .num{font:700 13px var(--sans);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+  .finding .num{font:italic 400 17px var(--serif);color:var(--accent)}
   .finding p{color:var(--ink2);margin:8px 0 12px}
   .caveat{background:var(--soft);border-left:3px solid var(--none);padding:10px 14px;font-size:14px;color:var(--ink2);border-radius:0 6px 6px 0}
   .caveat b{color:var(--ink)}
@@ -92,7 +92,7 @@
   .mapbox{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
   #map{height:620px}
   .layers{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.96);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:5;min-width:230px}
-  .layers strong{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .layers strong{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
   .layers label{display:flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer}
   .legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.95);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:12.5px;z-index:5}
   .legend div{display:flex;align-items:center;gap:6px}
@@ -134,6 +134,7 @@
   .step b{display:block;font-size:14.5px}.step span{font-size:13px;color:var(--muted)}
   .tools{display:flex;flex-wrap:wrap;gap:8px}
   .tools span{font:600 12.5px var(--sans);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:4px 9px}
+  .love{font:italic 400 19px/1.5 var(--serif);color:var(--ink);border-left:3px solid var(--so);padding:4px 0 4px 14px;margin-top:18px}
   .srclist li{margin-bottom:6px;color:var(--ink2);font-size:14px}
   footer{padding:30px 0 50px;color:var(--muted);font-size:13px}
   footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
@@ -178,7 +179,7 @@
   </div>
 </nav>
 
-<div id="state" class="state" data-i18n="loading">Lade Daten …</div>
+<div id="state" class="state" data-i18n="loading">Daten werden geladen …</div>
 <main id="app" style="display:none">
 <header class="hero" id="top">
   <div class="wrap">
@@ -329,6 +330,7 @@
       <span>Shapely · pyproj</span><span>Zensus 2022</span><span>Plotly</span><span>pytest</span><span>GitHub Actions</span>
     </div>
     <p class="prose" style="margin-top:22px" id="aRepo"></p>
+    <p class="prose love" id="aLove"></p>
   </div>
 </section>
 </main>
@@ -345,140 +347,142 @@
 "use strict";
 const REPO='https://github.com/vxx2207/ingolstadt-mobility-intelligence';
 const I18N={
-de:{locale:'de-DE',skip:'Zum Inhalt',loading:'Lade Daten …',
- simBanner:'SIMULIERT · Diese Ansicht wurde aus dem synthetischen Demo-Fahrplan erzeugt und beschreibt nicht den VGI.',
- navFindings:'Erkenntnisse',navExplorer:'Explorer',navQuality:'Datenqualität',navMethod:'Methodik',navAbout:'Über',
- heroKicker:'ÖPNV-Analyse · Region Ingolstadt',heroSub:'Wie gut fährt der Bus in der Region Ingolstadt?',
- heroLead:(k,m)=>`Eine Datenanalyse für das Gebiet des Verkehrsverbunds Großraum Ingolstadt (VGI): ${fmt(k.n_halts)} Haltestellen, ${k.n_lines_werktag} Linien und ${fmt(k.einwohner_zensus||0)} Einwohner – gemessen an den Grenzwerten der bayerischen Leitlinie zur Nahverkehrsplanung.`,
- tile1:'der Einwohner haben eine ausreichend bediente Haltestelle in Gehweite',tile1s:(n)=>`${fmt(n)} Menschen haben keine (Radien wie Nahverkehrsplan 2017)`,
- tile2:'beträgt das Sonntagsangebot im Umland, gemessen am Werktag',tile2s:'in Ingolstadt: ',
- tile3:'Buslinien-Richtungen in Ingolstadt fahren im 15-Minuten-Takt',tile3s:(n,m)=>`${n} von ${m} mit höchstens 30 Minuten`,
- chipPlan:'Fahrplan = Planwert',chipMess:'Einwohner = Messwert',chipDays:'Stichtage',chipFeed:'Feed-Export',
- findingsTitle:'Vier Erkenntnisse',findingsIntro:'Was die Daten über das Busangebot zeigen, jeweils mit dem wichtigsten Vorbehalt. Zahlen sind Planwerte aus dem Soll-Fahrplan, keine Fahrgastzählungen.',
- f1num:'Erkenntnis 1',f1title:'Am Wochenende bricht das Angebot im Umland ein',
- f1text:(r)=>`Werktags ist das Umland nicht durchweg schwach. Am Sonntag aber bleiben im Landkreis Neuburg-Schrobenhausen nur ${r.nd} % des Werktagsangebots übrig, und ${r.ndNo} % der werktags bedienten Haltestellen haben gar keine Abfahrt. In Ingolstadt sind es ${r.in} %.`,
- f1cav:'<b>Vorbehalt:</b> Rufbusse und VGI-Flexi stehen nur teilweise im Feed; das echte Sonntagsangebot kann höher sein. Der Stichtag ist ein Schultag – das Werktagsangebot im Umland enthält viel Schülerverkehr.',
- f1cap:'Abfahrten je 1.000 Einwohner an den drei Stichtagen. Einwohner: Bayerisches Landesamt für Statistik, 31.12.2025.',
- f2num:'Erkenntnis 2',f2title:'Wo fehlt der Bus?',
- f2text:(b)=>`${fmt(b.ohne)} Menschen wohnen nicht in Gehweite einer ausreichend bedienten Haltestelle. ${b.g80} von ${b.g} Gemeinden verfehlen die 80-%-Erschließung der Leitlinie – alle in den Landkreisen Neuburg-Schrobenhausen und Pfaffenhofen.`,
- f2cav:'<b>Vorbehalt:</b> Zensus 2022, Luftlinie statt Fußweg. Mit den mildesten Radien der Leitlinie sind es deutlich weniger. Haltestellen jenseits der VGI-Grenze zählen nicht mit.',
- f2cap:'Jeder Punkt eine bewohnte 100-m-Zelle ohne ausreichend bediente Haltestelle in Gehweite (Zensus 2022, Radien wie Nahverkehrsplan 2017).',
- f3num:'Erkenntnis 3',f3title:'In Ingolstadt fahren nur drei Linien im 15-Minuten-Takt',
- f3text:(t)=>`${t.n15} von ${t.n} Buslinien-Richtungen erreichen einen 15-Minuten-Takt (Linien 10, 11 und 70). ${t.n30} fahren im 30-Minuten-Takt oder dichter. Der Nahverkehrsplan 2017 nannte noch fünf Linien im 15-Minuten-Takt.`,
- f3cav:'<b>Vorbehalt:</b> Takt gemessen an einer Referenzhaltestelle je Richtung; auf gemeinsamen Abschnitten mehrerer Linien fährt es dichter.',
- f3cap:'Median der Abstände zwischen 6 und 21 Uhr am Normalwerktag; je Linie die schwächere Richtung. Linien: 15 und 40 Minuten (Grenzwerte der Leitlinie).',
- f4num:'Erkenntnis 4',f4title:'Die Datenlage bestimmt das Ergebnis mit',
- f4text:(f)=>`Ab dem 13.12.2026 fehlen im DELFI-Export ganze Lieferanten: An Werktagen sind ${f.after} statt ${f.before} Linien aktiv. Ein Januar-Stichtag hätte eine Versorgungslücke gezeigt, die in Wahrheit eine Datenlücke ist. Die Stichtage liegen deshalb im vollständigen Zeitraum.`,
- f4cav:'<b>Vorbehalt:</b> Stichprobe gegen die VGI-Linienfahrpläne: Wochenenden exakt gleich, werktags 1 bis 11 Abfahrten Abweichung (Details unter Datenqualität).',
- f4cap:'Fahrten und aktive Linien je Werktag im DELFI-Export; rote Linie = gewählter Normalwerktag.',
- exTitle:'Explorer',exIntro:'Wählen Sie Tag, Gebiet oder Linie. Karte, Steckbrief und Tabellen reagieren gemeinsam; Ebenen lassen sich wie bei einer Kartenapp ein- und ausschalten. Ein Klick auf eine Haltestelle oder Gemeinde öffnet deren Steckbrief.',
- ctlDay:'Tag',ctlKreis:'Kreis',ctlGemeinde:'Gemeinde',ctlLinie:'Linie',ctlKlasse:'Einstufung (Werktag)',reset:'Zurücksetzen',share:'Ansicht teilen',copied:'Link kopiert',
+de:{locale:'de-DE',skip:'Zum Inhalt',loading:'Daten werden geladen. Der Bus kommt gleich …',
+ simBanner:'SIMULIERT: Diese Ansicht stammt aus dem erfundenen Demo-Fahrplan und sagt nichts über den VGI.',
+ navFindings:'Ergebnisse',navExplorer:'Selbst ausprobieren',navQuality:'Kann man dem trauen?',navMethod:'Methodik',navAbout:'Über mich & das Projekt',
+ heroKicker:'Ein Datenprojekt von Velat Isik',heroSub:'Wie gut fährt der Bus rund um Ingolstadt?',
+ heroLead:(k,m)=>`Ich wollte wissen, ob man in der Region Ingolstadt ohne Auto auskommt. Also habe ich 71 Millionen Fahrplaneinträge durchsucht, statt einfach an der Haltestelle zu warten: ${fmt(k.n_halts)} Haltestellen, ${k.n_lines_werktag} Linien, ${fmt(k.einwohner_zensus||0)} Menschen. Kurze Antwort: werktags meistens ja. Sonntags auf dem Land lieber das Fahrrad aufpumpen.`,
+ tile1:'der Menschen haben eine gut bediente Haltestelle in Gehweite',tile1s:(n)=>`${fmt(n)} haben Pech (Radien wie im Nahverkehrsplan 2017)`,
+ tile2:'vom Werktagsangebot bleiben sonntags im Umland übrig',tile2s:'in Ingolstadt immerhin ',
+ tile3:'Buslinien-Richtungen in Ingolstadt schaffen den 15-Minuten-Takt',tile3s:(n,m)=>`${n} von ${m} kommen wenigstens alle 30 Minuten`,
+ chipPlan:'Fahrplan = Soll, nicht Ist',chipMess:'Einwohner = gezählt',chipDays:'Stichtage',chipFeed:'Datenstand',
+ findingsTitle:'Was ich herausgefunden habe',findingsIntro:'Vier Dinge sind mir in den Daten aufgefallen. Zu jedem gibt es einen Haken, den ich nicht verschweigen will. Und eins vorweg: Alle Fahrplanzahlen sind Soll-Werte. Ob der Bus wirklich kam, steht in keinem Datensatz.',
+ f1num:'Erstens',f1title:'Am Wochenende macht der Bus auf dem Land Pause',
+ f1text:(r)=>`Werktags schlägt sich das Umland gar nicht schlecht. Am Sonntag bleiben im Landkreis Neuburg-Schrobenhausen aber nur ${r.nd} % des Angebots übrig, und an ${r.ndNo} % der Haltestellen fährt überhaupt nichts. In Ingolstadt sind es ${r.in} %. Wer dort sonntags ohne Auto los will, braucht Geduld oder ein Fahrrad.`,
+ f1cav:'<b>Der Haken:</b> Rufbusse und VGI-Flexi stehen nur teilweise im Datensatz, sonntags fährt also vielleicht etwas mehr. Und mein Werktag ist ein Schultag, ein guter Teil des Angebots im Umland ist Schulbus.',
+ f1cap:'Abfahrten je 1.000 Einwohner an den drei Stichtagen. Einwohner: Bayerisches Landesamt für Statistik, Stand Ende 2025.',
+ f2num:'Zweitens',f2title:'Hier fehlt der Bus',
+ f2text:(b)=>`${fmt(b.ohne)} Menschen wohnen nicht in Gehweite einer Haltestelle, an der regelmäßig etwas fährt. ${b.g80} von ${b.g} Gemeinden verfehlen die 80-Prozent-Marke der bayerischen Leitlinie, und zwar alle in den Landkreisen Neuburg-Schrobenhausen und Pfaffenhofen.`,
+ f2cav:'<b>Der Haken:</b> Gemessen ist Luftlinie, nicht der echte Fußweg, und die Einwohner stammen aus dem Zensus 2022. Mit den großzügigsten Radien der Leitlinie wären es deutlich weniger. Haltestellen hinter der VGI-Grenze zählen nicht mit.',
+ f2cap:'Jeder orange Punkt ist ein bewohntes 100-Meter-Quadrat ohne gut bediente Haltestelle in der Nähe (Zensus 2022).',
+ f3num:'Drittens',f3title:'Alle 15 Minuten? Das schaffen in Ingolstadt genau drei Linien',
+ f3text:(t)=>`Die 10, die 11 und die 70, also ${t.n15} von ${t.n} Linienrichtungen. ${t.n30} kommen immerhin alle 30 Minuten. Im Nahverkehrsplan von 2017 waren es noch fünf Linien im 15-Minuten-Takt.`,
+ f3cav:'<b>Der Haken:</b> Ich messe den Takt an einer Haltestelle pro Richtung. Wo mehrere Linien denselben Weg fahren, kommt der nächste Bus öfter, als das Diagramm vermuten lässt.',
+ f3cap:'Typischer Abstand zwischen zwei Bussen (Median, 6 bis 21 Uhr, Werktag). Pro Linie die langsamere Richtung. Gepunktet: 15 und 40 Minuten, die Grenzwerte der Leitlinie.',
+ f4num:'Viertens',f4title:'Fast hätten mich die Daten reingelegt',
+ f4text:(f)=>`Ab dem 13. Dezember fehlen im deutschlandweiten Fahrplan-Export plötzlich ganze Busunternehmen: An Werktagen sind nur noch ${f.after} statt ${f.before} Linien unterwegs. Mit einem Stichtag im Januar hätte ich eine Versorgungslücke „entdeckt“, die in Wahrheit eine Datenlücke ist. Deshalb rechne ich nur mit Tagen, an denen der Datensatz vollständig ist.`,
+ f4cav:'<b>Gegenprobe:</b> Ich habe einige Linien mit den PDF-Fahrplänen des VGI verglichen. Am Wochenende stimmt alles exakt, werktags weicht es um 1 bis 11 Abfahrten ab. Mehr dazu unten.',
+ f4cap:'Aktive Linien und Fahrten je Werktag im Datensatz. Rote Linie: mein Stichtag. Schattiert: der Zeitraum mit Lücken.',
+ exTitle:'Selbst ausprobieren',exIntro:'Hier kannst du selbst stöbern: Tag wählen, Gemeinde suchen, Kartenebenen an- und ausknipsen. Ein Klick auf eine Haltestelle oder Gemeinde zeigt, was dort los ist. Kleiner Tipp: Stell mal auf Sonntag.',
+ ctlDay:'Tag',ctlKreis:'Kreis',ctlGemeinde:'Gemeinde',ctlLinie:'Linie',ctlKlasse:'Einstufung (Werktag)',reset:'Alles zurück',share:'Link zu dieser Ansicht',copied:'Link kopiert!',
  werktag:'Werktag',samstag:'Samstag',sonntag:'Sonntag',all:'alle',
- layers:'Ebenen',lyHalts:'Haltestellen',lyRail:'Bahnhalte hervorheben',lyCells:'Einwohner ohne ausreichende Haltestelle',lyGem:'Gemeinden (Anteil versorgt)',lyOsm:'Straßenkarte (OpenStreetMap)',
- k_erfuellt:'erfüllt Grenzwert',k_unter_grenzwert:'unter Grenzwert',k_nur_bedarf:'nur Bedarfsverkehr',k_keine_abfahrt:'keine Abfahrt',
- legDay:(d)=>`Abfahrten am ${d}`,legNone:'keine Abfahrt',legCells:'Einwohner ohne ausreichende Haltestelle',
+ layers:'Kartenebenen',lyHalts:'Haltestellen',lyRail:'Bahnhöfe hervorheben',lyCells:'Wo der Bus fehlt',lyGem:'Gemeinden (Anteil gut versorgt)',lyOsm:'Straßenkarte',
+ k_erfuellt:'gut bedient',k_unter_grenzwert:'unter Grenzwert',k_nur_bedarf:'nur Rufbus',k_keine_abfahrt:'hier fährt nichts',
+ legDay:(d)=>`Abfahrten am ${d}`,legNone:'hier fährt nichts',legCells:'Menschen ohne gut bediente Haltestelle',
  tabLines:'Linien',tabGem:'Gemeinden',tabHalts:'Haltestellen',
  thLine:'Linie',thDir:'Richtung',thRef:'gemessen an',thKreis:'Kreis',thTrips:'Fahrten',thTakt:'Takt (min)',thGap:'größte Lücke',thFirst:'erste',thLast:'letzte',
- thGem:'Gemeinde',thEw:'Einwohner',thErsch:'erschlossen',thAusr:'ausreichend',thOhne:'ohne',thHalts:'Haltestellen',thDep:'Abfahrten',thPer1000:'je 1.000 EW',
+ thGem:'Gemeinde',thEw:'Einwohner',thErsch:'Haltestelle in Gehweite',thAusr:'gut bedient',thOhne:'ohne',thHalts:'Haltestellen',thDep:'Abfahrten',thPer1000:'je 1.000 EW',
  thHalt:'Haltestelle',thIv:'Kursintervall',thKlasse:'Einstufung',thRoutes:'Linien',
- einzel:'Einzelfahrten',profileExample:'Beispiel (meistbefahrene Linie):',profileHint:'Linie in der Tabelle anklicken oder oben auswählen, um das Tagesprofil zu sehen.',
- profileCap:(l,d)=>`Abfahrten je Stunde an der Referenzhaltestelle, Linie ${l}, ${d}. Stunden nach Mitternacht zählen zum Betriebstag.`,
- dl:'Daten herunterladen (CSV):',
- pSelTitle:'Auswahl',pArea:'Gebiet',pRegion:'VGI-Gebiet',pHalts:'Haltestellen',pDeps:(d)=>`Abfahrten ${d}`,pUnder:'unter Grenzwert',pNoSun:'ohne Sonntag',
- pEw:'Einwohner (Zensus 2022)',pAusr:'ausreichend versorgt',pErsch:'erschlossen (irgendeine Haltestelle)',pOhne:'ohne ausreichende Haltestelle',
- pKreisCmp:(v)=>`Kreisdurchschnitt: ${v} %`,pWeak:'Schwächste Haltestellen (Werktag)',pClickHint:'Tipp: Gemeinde oder Haltestelle auf der Karte anklicken.',
- pHaltTitle:'Haltestelle',pIv:'Kursintervall 6–21 Uhr',pLines:'Linien',p80:'unter 80 % erschlossen',
- dqTitle:'Datenqualität',dqIntro:'Wie belastbar die Zahlen sind und woher sie kommen. Kritischer Umgang mit Daten ist Teil des Ergebnisses.',
- dqAbgleich:'Stichprobe gegen veröffentlichte VGI-Fahrpläne',dqAbgleichIntro:'Abfahrten an einer Haltestelle laut VGI-Linienfahrplan (PDF) und laut DELFI-Feed an den Stichtagen.',
- thStop:'Haltestelle',thDay:'Tag',thPdf:'VGI-PDF',thDelfi:'DELFI',thEval:'Bewertung',
+ einzel:'nur Einzelfahrten',profileExample:'Zum Beispiel die fleißigste Linie:',profileHint:'Klick in der Tabelle auf eine Linie, dann siehst du ihren Tag.',
+ profileCap:(l,d)=>`Abfahrten pro Stunde, Linie ${l}, ${d}. Was nach Mitternacht fährt, zählt noch zum Vortag.`,
+ dl:'Rohdaten zum Weiterrechnen (CSV):',
+ pSelTitle:'Auswahl',pArea:'Gebiet',pRegion:'Ganzes VGI-Gebiet',pHalts:'Haltestellen',pDeps:(d)=>`Abfahrten ${d}`,pUnder:'unter Grenzwert',pNoSun:'sonntags nichts',
+ pEw:'Einwohner (Zensus 2022)',pAusr:'gut bedient',pErsch:'irgendeine Haltestelle in Gehweite',pOhne:'ohne gut bediente Haltestelle',
+ pKreisCmp:(v)=>`Kreis im Schnitt: ${v} %`,pWeak:'Hier fährt am wenigsten (Werktag)',pClickHint:'Tipp: Klick auf der Karte auf eine Gemeinde oder Haltestelle.',
+ pHaltTitle:'Haltestelle',pIv:'Kursintervall 6–21 Uhr',pLines:'Linien',p80:'unter 80 %',
+ dqTitle:'Kann man den Zahlen trauen?',dqIntro:'Ehrliche Antwort: ziemlich, mit Einschränkungen. Hier steht, was ich geprüft habe und wo die Grenzen liegen.',
+ dqAbgleich:'Stichprobe: Datensatz gegen echte VGI-Fahrpläne',dqAbgleichIntro:'Abfahrten an einer Haltestelle laut PDF-Fahrplan des VGI und laut Datensatz, nachgezählt.',
+ thStop:'Haltestelle',thDay:'Tag',thPdf:'VGI-PDF',thDelfi:'Datensatz',thEval:'Ergebnis',
  dqSources:'Quellen und Lizenzen',
- mTitle:'Methodik',mIntro:'Die wichtigsten Definitionen. Jeder Grenzwert stammt aus einer zitierten Quelle; wo eine Setzung nötig war, steht sie hier.',
- aTitle:'Über das Projekt',
- aGoal:'Ingobility ist ein Portfolio-Projekt zur Frage, wie gut der öffentliche Nahverkehr in der Region Ingolstadt die Menschen erreicht. Es verbindet offene Fahrplandaten, den Zensus 2022 und die bayerische Leitlinie zur Nahverkehrsplanung zu nachvollziehbaren Kennzahlen – mit Tests, Quellenangaben und offen benannten Grenzen.',
- aTools:'Werkzeuge',createdBy:'Erstellt von Velat Isik',
- privacy:'Keine Cookies, keine Tracker. Die Straßenkarte lädt Kacheln von OpenStreetMap; sie lässt sich in den Kartenebenen abschalten.',
- stand:(d)=>`Datenstand: Fahrplan-Export 05.12.2026, erzeugt ${d}`,
- steps:[['Zuschneiden','DELFI-GTFS (71 Mio. Haltereignisse) auf das VGI-Gebiet'],['Bereinigen','Kalender, Zeiten > 24 Uhr, Richtungen, Fernverkehr'],['Stichtage','vollständige Feed-Tage, häufigster Fahrplan'],['Bewerten','Takt, Kursintervall, Leitlinien-Grenzwerte'],['Verknüpfen','Zensus-Gitter: Einwohner in Gehweite']],
- aRepo:`Code, Tests und alle Quellen: <a href="${REPO}">GitHub-Repository</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">Bericht</a> · <a href="${REPO}/blob/main/docs/quellen.md">Quellenliste</a> · <a href="${REPO}/blob/main/docs/limitations.md">Grenzen</a>`,
- mLinks:`Ergänzend zeigt <a href="methodik.html">ein Prognosemodell für Verkehrszählungen</a> Machine-Learning-Methodik (Kreuzvalidierung, Baselines) – auf <b>simulierten</b> Daten, da Ingolstadt keine offenen Zählschleifendaten veröffentlicht.`,
+ mTitle:'Wie ich gerechnet habe',mIntro:'Für alle, die es genau wissen wollen. Jeder Grenzwert hat eine Quelle. Wo ich selbst etwas festlegen musste, steht es hier.',
+ aTitle:'Über mich & das Projekt',
+ aGoal:'Ingobility ist mein Portfolio-Projekt als Data Analyst. Statt zum hundertsten Mal die Titanic-Passagiere auszuwerten, geht es hier um eine echte Frage aus der Region: Kommt man rund um Ingolstadt ohne Auto zurecht? Dafür habe ich offene Fahrplandaten, den Zensus 2022 und die bayerische Leitlinie zur Nahverkehrsplanung zusammengebracht, mit Tests, Quellen und ehrlich benannten Grenzen.',
+ aLove:`Für dieses Projekt sind viele Freitag- und Samstagabende draufgegangen. Lass gern etwas Liebe da: Ein <a href="${REPO}">★ auf GitHub</a> freut mich.`,
+ aTools:'Werkzeugkasten',createdBy:'Gebaut von Velat Isik',
+ privacy:'Keine Cookies, keine Tracker. Nur die Straßenkarte lädt Kacheln von OpenStreetMap, und die kannst du in den Kartenebenen ausschalten.',
+ stand:(d)=>`Fahrplan-Export vom 05.12.2026, berechnet am ${d}`,
+ steps:[['Zuschneiden','71 Millionen Haltereignisse aus ganz Deutschland auf die Region eingedampft'],['Aufräumen','Busse nach Mitternacht, doppelte Steige und ICEs, die hier nichts zu suchen haben'],['Stichtage','nur Tage, an denen der Datensatz vollständig ist'],['Bewerten','Takt gegen die Grenzwerte der Leitlinie von 1998'],['Verknüpfen','Zensus-Gitter: Wer wohnt wie weit vom nächsten Bus?']],
+ aRepo:`Code, Tests und alle Quellen: <a href="${REPO}">GitHub</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">ausführlicher Bericht</a> · <a href="${REPO}/blob/main/docs/quellen.md">Quellenliste</a> · <a href="${REPO}/blob/main/docs/limitations.md">Grenzen</a>`,
+ mLinks:`Und für Machine-Learning-Fans: <a href="methodik.html">ein Prognosemodell für Verkehrszählungen</a> mit Kreuzvalidierung und Baselines. Allerdings auf <b>simulierten</b> Daten, weil Ingolstadt seine Zählschleifen nicht offenlegt.`,
 },
-en:{locale:'en-GB',skip:'Skip to content',loading:'Loading data …',
- simBanner:'SIMULATED · This view was built from the synthetic demo timetable and does not describe the VGI.',
- navFindings:'Findings',navExplorer:'Explorer',navQuality:'Data quality',navMethod:'Method',navAbout:'About',
- heroKicker:'Public transport analysis · Ingolstadt region',heroSub:'How well does the bus serve the Ingolstadt region?',
- heroLead:(k,m)=>`A data analysis for the area of the Ingolstadt transport association (VGI): ${fmt(k.n_halts)} stops, ${k.n_lines_werktag} lines and ${fmt(k.einwohner_zensus||0)} residents – measured against the thresholds of the Bavarian public transport planning guideline.`,
- tile1:'of residents have an adequately served stop within walking distance',tile1s:(n)=>`${fmt(n)} people do not (radii as in the 2017 local transport plan)`,
- tile2:'is the Sunday service in the surrounding districts, relative to a weekday',tile2s:'in Ingolstadt: ',
- tile3:'bus line directions in Ingolstadt run every 15 minutes',tile3s:(n,m)=>`${n} of ${m} at least every 30 minutes`,
- chipPlan:'Timetable = planned value',chipMess:'Residents = measured value',chipDays:'Reference days',chipFeed:'Feed export',
- findingsTitle:'Four findings',findingsIntro:'What the data show about bus service, each with its main caveat. Figures are planned values from the scheduled timetable, not passenger counts.',
- f1num:'Finding 1',f1title:'At weekends, service in the surrounding districts collapses',
- f1text:(r)=>`On weekdays the districts are not uniformly weak. On Sunday, however, Neuburg-Schrobenhausen keeps only ${r.nd} % of its weekday service, and ${r.ndNo} % of stops served on weekdays have no departure at all. In Ingolstadt the share is ${r.in} %.`,
- f1cav:'<b>Caveat:</b> on-demand buses (VGI-Flexi) are only partly in the feed; actual Sunday service may be higher. The weekday reference is a school day, so weekday service includes school transport.',
- f1cap:'Departures per 1,000 residents on the three reference days. Residents: Bavarian State Office for Statistics, 31 Dec 2025.',
- f2num:'Finding 2',f2title:'Where is the bus missing?',
- f2text:(b)=>`${fmt(b.ohne)} people do not live within walking distance of an adequately served stop. ${b.g80} of ${b.g} municipalities miss the guideline's 80 % coverage rule – all in the districts of Neuburg-Schrobenhausen and Pfaffenhofen.`,
- f2cav:'<b>Caveat:</b> census 2022, straight-line distance instead of walking routes. With the guideline\'s most lenient radii the number is much lower. Stops beyond the VGI border are not counted.',
- f2cap:'Each dot is a populated 100 m cell without an adequately served stop within walking distance (census 2022, radii as in the 2017 plan).',
- f3num:'Finding 3',f3title:'In Ingolstadt only three lines run every 15 minutes',
- f3text:(t)=>`${t.n15} of ${t.n} bus line directions reach a 15-minute headway (lines 10, 11 and 70). ${t.n30} run every 30 minutes or better. The 2017 local transport plan still listed five lines at 15 minutes.`,
- f3cav:'<b>Caveat:</b> headway measured at one reference stop per direction; where several lines share a corridor, service is denser.',
- f3cap:'Median gap between departures from 6 am to 9 pm on the reference weekday; per line the weaker direction. Lines: 15 and 40 minutes (guideline thresholds).',
- f4num:'Finding 4',f4title:'Data availability shapes the result',
- f4text:(f)=>`From 13 Dec 2026, entire suppliers are missing from the DELFI export: ${f.after} instead of ${f.before} lines run on weekdays. A January reference day would have shown a service gap that is really a data gap. The reference days therefore lie in the complete period.`,
- f4cav:'<b>Caveat:</b> spot check against published VGI timetables: weekends match exactly, weekdays differ by 1 to 11 departures (see Data quality).',
- f4cap:'Trips and active lines per weekday in the DELFI export; red line = chosen reference weekday.',
- exTitle:'Explorer',exIntro:'Choose a day, area or line. Map, profile and tables update together; layers can be switched on and off like in a map app. Click a stop or municipality to open its profile.',
- ctlDay:'Day',ctlKreis:'District',ctlGemeinde:'Municipality',ctlLinie:'Line',ctlKlasse:'Rating (weekday)',reset:'Reset',share:'Share view',copied:'Link copied',
+en:{locale:'en-GB',skip:'Skip to content',loading:'Loading data. The bus is on its way …',
+ simBanner:'SIMULATED: this view comes from the made-up demo timetable and says nothing about the VGI.',
+ navFindings:'Results',navExplorer:'Try it yourself',navQuality:'Can you trust it?',navMethod:'Method',navAbout:'About me & the project',
+ heroKicker:'A data project by Velat Isik',heroSub:'How well does the bus serve the Ingolstadt region?',
+ heroLead:(k,m)=>`I wanted to know whether you can get around the Ingolstadt region without a car. So instead of just waiting at the bus stop, I went through 71 million timetable entries: ${fmt(k.n_halts)} stops, ${k.n_lines_werktag} lines, ${fmt(k.einwohner_zensus||0)} people. Short answer: on weekdays, mostly yes. On Sundays in the countryside, better pump up your bike tyres.`,
+ tile1:'of people have a well-served stop within walking distance',tile1s:(n)=>`${fmt(n)} are out of luck (radii from the 2017 transport plan)`,
+ tile2:'of weekday service is left on Sundays outside the city',tile2s:'in Ingolstadt at least ',
+ tile3:'bus line directions in Ingolstadt manage a bus every 15 minutes',tile3s:(n,m)=>`${n} of ${m} at least every 30 minutes`,
+ chipPlan:'Timetable = planned, not actual',chipMess:'Residents = counted',chipDays:'Reference days',chipFeed:'Data as of',
+ findingsTitle:'What I found',findingsIntro:'Four things stood out in the data. Each comes with a catch I don\'t want to hide. And one thing up front: all timetable figures are planned values. Whether the bus actually showed up is in no dataset.',
+ f1num:'First',f1title:'At weekends, the rural bus takes a break',
+ f1text:(r)=>`On weekdays the surrounding districts hold up surprisingly well. On Sunday, though, Neuburg-Schrobenhausen keeps only ${r.nd} % of its service, and at ${r.ndNo} % of stops nothing runs at all. In Ingolstadt it's ${r.in} %. Going anywhere there on a Sunday without a car takes patience or a bike.`,
+ f1cav:'<b>The catch:</b> on-demand buses (VGI-Flexi) are only partly in the data, so Sundays may be a bit better. And my weekday is a school day, so a good share of rural weekday service is school buses.',
+ f1cap:'Departures per 1,000 residents on the three reference days. Residents: Bavarian State Office for Statistics, end of 2025.',
+ f2num:'Second',f2title:'Where the bus is missing',
+ f2text:(b)=>`${fmt(b.ohne)} people don't live within walking distance of a stop with regular service. ${b.g80} of ${b.g} municipalities miss the Bavarian guideline's 80 % mark, all of them in the districts of Neuburg-Schrobenhausen and Pfaffenhofen.`,
+ f2cav:'<b>The catch:</b> distances are straight lines, not real walking routes, and residents come from the 2022 census. With the guideline\'s most generous radii the number would be much lower. Stops beyond the VGI border don\'t count.',
+ f2cap:'Each orange dot is a populated 100 m square without a well-served stop nearby (census 2022).',
+ f3num:'Third',f3title:'Every 15 minutes? Exactly three lines in Ingolstadt manage that',
+ f3text:(t)=>`Lines 10, 11 and 70, so ${t.n15} of ${t.n} line directions. ${t.n30} at least come every 30 minutes. The 2017 transport plan still listed five lines at 15 minutes.`,
+ f3cav:'<b>The catch:</b> I measure headways at one stop per direction. Where several lines share a route, the next bus comes more often than the chart suggests.',
+ f3cap:'Typical gap between two buses (median, 6 am to 9 pm, weekday). Per line the slower direction. Dotted: 15 and 40 minutes, the guideline thresholds.',
+ f4num:'Fourth',f4title:'The data almost fooled me',
+ f4text:(f)=>`From 13 December, entire bus companies suddenly vanish from the nationwide timetable export: on weekdays only ${f.after} instead of ${f.before} lines run. With a January reference day I would have "discovered" a service gap that is really a data gap. So I only use days on which the dataset is complete.`,
+ f4cav:'<b>Cross-check:</b> I compared a few lines with the VGI\'s PDF timetables. Weekends match exactly, weekdays differ by 1 to 11 departures. More below.',
+ f4cap:'Active lines and trips per weekday in the dataset. Red line: my reference day. Shaded: the period with gaps.',
+ exTitle:'Try it yourself',exIntro:'Have a look around: pick a day, find a municipality, switch map layers on and off. Click a stop or municipality to see what\'s going on there. Little tip: try Sunday.',
+ ctlDay:'Day',ctlKreis:'District',ctlGemeinde:'Municipality',ctlLinie:'Line',ctlKlasse:'Rating (weekday)',reset:'Reset all',share:'Link to this view',copied:'Link copied!',
  werktag:'Weekday',samstag:'Saturday',sonntag:'Sunday',all:'all',
- layers:'Layers',lyHalts:'Stops',lyRail:'Highlight rail stations',lyCells:'Residents without adequate stop',lyGem:'Municipalities (share served)',lyOsm:'Street map (OpenStreetMap)',
- k_erfuellt:'meets threshold',k_unter_grenzwert:'below threshold',k_nur_bedarf:'on-demand only',k_keine_abfahrt:'no departure',
- legDay:(d)=>`Departures on ${d}`,legNone:'no departure',legCells:'Residents without adequate stop',
+ layers:'Map layers',lyHalts:'Stops',lyRail:'Highlight stations',lyCells:'Where the bus is missing',lyGem:'Municipalities (share well served)',lyOsm:'Street map',
+ k_erfuellt:'well served',k_unter_grenzwert:'below threshold',k_nur_bedarf:'on-demand only',k_keine_abfahrt:'nothing runs here',
+ legDay:(d)=>`Departures on ${d}`,legNone:'nothing runs here',legCells:'People without a well-served stop',
  tabLines:'Lines',tabGem:'Municipalities',tabHalts:'Stops',
  thLine:'Line',thDir:'Direction',thRef:'measured at',thKreis:'District',thTrips:'Trips',thTakt:'Headway (min)',thGap:'largest gap',thFirst:'first',thLast:'last',
- thGem:'Municipality',thEw:'Residents',thErsch:'covered',thAusr:'adequate',thOhne:'without',thHalts:'Stops',thDep:'Departures',thPer1000:'per 1,000 res.',
+ thGem:'Municipality',thEw:'Residents',thErsch:'stop within reach',thAusr:'well served',thOhne:'without',thHalts:'Stops',thDep:'Departures',thPer1000:'per 1,000 res.',
  thHalt:'Stop',thIv:'Interval',thKlasse:'Rating',thRoutes:'Lines',
- einzel:'single trips',profileExample:'Example (busiest line):',profileHint:'Click a line in the table or pick one above to see its daily profile.',
- profileCap:(l,d)=>`Departures per hour at the reference stop, line ${l}, ${d}. Hours after midnight belong to the service day.`,
- dl:'Download data (CSV):',
- pSelTitle:'Selection',pArea:'Area',pRegion:'VGI area',pHalts:'Stops',pDeps:(d)=>`Departures ${d}`,pUnder:'below threshold',pNoSun:'no Sunday service',
- pEw:'Residents (census 2022)',pAusr:'adequately served',pErsch:'covered (any stop)',pOhne:'without adequate stop',
- pKreisCmp:(v)=>`District average: ${v} %`,pWeak:'Weakest stops (weekday)',pClickHint:'Tip: click a municipality or stop on the map.',
- pHaltTitle:'Stop',pIv:'Interval 6 am–9 pm',pLines:'Lines',p80:'below 80 % covered',
- dqTitle:'Data quality',dqIntro:'How reliable the figures are and where they come from. Treating data critically is part of the result.',
- dqAbgleich:'Spot check against published VGI timetables',dqAbgleichIntro:'Departures at one stop according to the VGI line timetable (PDF) and the DELFI feed on the reference days.',
- thStop:'Stop',thDay:'Day',thPdf:'VGI PDF',thDelfi:'DELFI',thEval:'Assessment',
+ einzel:'single trips only',profileExample:'For example the busiest line:',profileHint:'Click a line in the table to see its day.',
+ profileCap:(l,d)=>`Departures per hour, line ${l}, ${d}. Anything after midnight still counts towards the previous day.`,
+ dl:'Raw data to play with (CSV):',
+ pSelTitle:'Selection',pArea:'Area',pRegion:'Whole VGI area',pHalts:'Stops',pDeps:(d)=>`Departures ${d}`,pUnder:'below threshold',pNoSun:'nothing on Sundays',
+ pEw:'Residents (census 2022)',pAusr:'well served',pErsch:'any stop within reach',pOhne:'without a well-served stop',
+ pKreisCmp:(v)=>`District average: ${v} %`,pWeak:'Quietest stops (weekday)',pClickHint:'Tip: click a municipality or stop on the map.',
+ pHaltTitle:'Stop',pIv:'Interval 6 am–9 pm',pLines:'Lines',p80:'below 80 %',
+ dqTitle:'Can you trust these numbers?',dqIntro:'Honest answer: largely, with limits. Here is what I checked and where the limits are.',
+ dqAbgleich:'Spot check: dataset vs. real VGI timetables',dqAbgleichIntro:'Departures at one stop according to the VGI PDF timetable and according to the dataset, counted by hand.',
+ thStop:'Stop',thDay:'Day',thPdf:'VGI PDF',thDelfi:'Dataset',thEval:'Result',
  dqSources:'Sources and licences',
- mTitle:'Method',mIntro:'The key definitions. Every threshold comes from a cited source; where a choice had to be made, it is stated here.',
- aTitle:'About this project',
- aGoal:'Ingobility is a portfolio project on how well public transport reaches people in the Ingolstadt region. It combines open timetable data, the 2022 census and the Bavarian planning guideline into traceable indicators – with tests, sources and openly stated limitations.',
- aTools:'Tools',createdBy:'Created by Velat Isik',
- privacy:'No cookies, no trackers. The street map loads tiles from OpenStreetMap; it can be switched off in the map layers.',
- stand:(d)=>`Data: timetable export 5 Dec 2026, generated ${d}`,
- steps:[['Cut','DELFI GTFS (71 m stop events) to the VGI area'],['Clean','calendar, times past midnight, directions, long-distance'],['Reference days','complete feed days, dominant timetable'],['Assess','headway, interval, guideline thresholds'],['Link','census grid: residents within walking distance']],
- aRepo:`Code, tests and all sources: <a href="${REPO}">GitHub repository</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">Report (German)</a> · <a href="${REPO}/blob/main/docs/quellen.md">Sources</a> · <a href="${REPO}/blob/main/docs/limitations.md">Limitations</a>`,
- mLinks:`In addition, <a href="methodik.html">a forecasting model for traffic counts</a> demonstrates machine-learning method (cross-validation, baselines) – on <b>simulated</b> data, because Ingolstadt publishes no open loop-detector counts.`,
+ mTitle:'How I calculated',mIntro:'For everyone who wants the details. Every threshold has a source. Where I had to make a call myself, it says so here.',
+ aTitle:'About me & the project',
+ aGoal:'Ingobility is my portfolio project as a data analyst. Instead of analysing the Titanic passengers for the hundredth time, it tackles a real question from the region: can you get around Ingolstadt without a car? I brought together open timetable data, the 2022 census and the Bavarian public transport planning guideline, with tests, sources and honestly stated limits.',
+ aLove:`A lot of Friday and Saturday nights went into this project. Feel free to leave some love: a <a href="${REPO}">★ on GitHub</a> makes my day.`,
+ aTools:'Toolbox',createdBy:'Built by Velat Isik',
+ privacy:'No cookies, no trackers. Only the street map loads tiles from OpenStreetMap, and you can switch it off in the map layers.',
+ stand:(d)=>`Timetable export of 5 Dec 2026, calculated on ${d}`,
+ steps:[['Cut','71 million stop events from all of Germany boiled down to the region'],['Clean up','buses after midnight, duplicate platforms and ICEs that have no business here'],['Reference days','only days on which the dataset is complete'],['Assess','headways against the 1998 guideline thresholds'],['Link','census grid: who lives how far from the next bus?']],
+ aRepo:`Code, tests and all sources: <a href="${REPO}">GitHub</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">full report (German)</a> · <a href="${REPO}/blob/main/docs/quellen.md">sources</a> · <a href="${REPO}/blob/main/docs/limitations.md">limitations</a>`,
+ mLinks:`And for machine-learning fans: <a href="methodik.html">a forecasting model for traffic counts</a> with cross-validation and baselines. On <b>simulated</b> data, though, because Ingolstadt doesn't publish its loop-detector counts.`,
 }};
 const METHOD={
-de:[['Stichtage','Normalwerktag (Di–Do), Samstag, Sonntag. Nur Tage, an denen der Feed mindestens 95 % der aktiven Linien enthält; darin der häufigste Fahrplan. Feiertage werden berechnet.'],
-    ['Takt','Median der Abstände zwischen aufeinanderfolgenden Abfahrten einer Linie in einer Richtung, an ihrer meistbedienten Haltestelle, 6–21 Uhr. Erst ab 6 Abfahrten, sonst „Einzelfahrten“.'],
-    ['Einstufung einer Haltestelle','Mildester anwendbarer Grenzwert der Leitlinie (1998, Anhang C, Tab. 3): Stadt Kursintervall höchstens 40 min; Umland mindestens 3 Fahrtenpaare je Werktag.'],
-    ['Kursintervall','15 Stunden geteilt durch die regulären Abfahrten 6–21 Uhr je bediente Richtung (höchstens 2).'],
-    ['Gehweite','Luftlinie wie im Nahverkehrsplan Ingolstadt 2017: Bus 300 m (Stadt) / 500 m (Umland), Bahn 600 / 800 m. Untergrenze mit den mildesten Leitlinien-Radien.'],
-    ['Abgrenzung','Fernverkehr (ICE, Nightjet, Fernbus) ausgeschlossen; Rufbusse getrennt gezählt; Haltestellen über die DHID dem Kreis zugeordnet.']],
-en:[['Reference days','Normal weekday (Tue–Thu), Saturday, Sunday. Only days on which the feed contains at least 95 % of active lines; within those, the dominant timetable. Holidays are computed.'],
-    ['Headway','Median gap between consecutive departures of a line in one direction at its most-served stop, 6 am–9 pm. Only from 6 departures, otherwise “single trips”.'],
-    ['Stop rating','Most lenient applicable threshold of the guideline (1998, annex C, table 3): city interval at most 40 min; elsewhere at least 3 trip pairs per weekday.'],
-    ['Interval','15 hours divided by regular departures 6 am–9 pm per served direction (at most 2).'],
-    ['Walking distance','Straight line as in the 2017 Ingolstadt plan: bus 300 m (city) / 500 m (elsewhere), rail 600 / 800 m. Lower bound with the guideline\'s most lenient radii.'],
-    ['Scope','Long-distance (ICE, Nightjet, coach) excluded; on-demand buses counted separately; stops assigned to districts via their DHID.']]};
+de:[['Stichtage','Ein normaler Dienstag bis Donnerstag, ein Samstag, ein Sonntag. Nur Tage, an denen der Datensatz mindestens 95 % der aktiven Linien enthält, und davon der häufigste Fahrplan. Feiertage rechnet der Code selbst aus.'],
+    ['Takt','Der typische Abstand (Median) zwischen zwei Abfahrten einer Linie in einer Richtung, an ihrer meistbedienten Haltestelle, von 6 bis 21 Uhr. Erst ab 6 Abfahrten, vier Schulbusse am Morgen sind kein Takt.'],
+    ['Einstufung einer Haltestelle','Ich nehme den mildesten Grenzwert der Leitlinie von 1998, der für die Haltestelle gelten kann: in der Stadt höchstens 40 Minuten Abstand, im Umland mindestens 3 Fahrtenpaare pro Werktag.'],
+    ['Kursintervall','15 Stunden geteilt durch die Abfahrten zwischen 6 und 21 Uhr, pro bediente Richtung (höchstens zwei).'],
+    ['Gehweite','Luftlinie wie im Nahverkehrsplan Ingolstadt 2017: Bus 300 m in der Stadt, 500 m im Umland, Bahn 600 bzw. 800 m. Zum Vergleich rechne ich auch mit den großzügigsten Radien der Leitlinie.'],
+    ['Was nicht zählt','ICE, Nightjet und Fernbus sind kein Nahverkehr. Rufbusse zähle ich getrennt. Den Kreis einer Haltestelle verrät ihre bundesweite Haltestellen-ID.']],
+en:[['Reference days','A normal Tuesday to Thursday, a Saturday, a Sunday. Only days on which the dataset contains at least 95 % of active lines, and of those the most common timetable. The code works out public holidays itself.'],
+    ['Headway','The typical gap (median) between two departures of a line in one direction, at its busiest stop, 6 am to 9 pm. Only from 6 departures: four school buses in the morning are not a timetable.'],
+    ['Stop rating','I use the most lenient threshold of the 1998 guideline that could apply: in the city at most 40 minutes between buses, elsewhere at least 3 round trips per weekday.'],
+    ['Interval','15 hours divided by departures between 6 am and 9 pm, per served direction (at most two).'],
+    ['Walking distance','Straight line as in the 2017 Ingolstadt transport plan: bus 300 m in the city, 500 m elsewhere, rail 600 / 800 m. For comparison I also use the guideline\'s most generous radii.'],
+    ['What doesn\'t count','ICE, Nightjet and long-distance coaches are not local transport. On-demand buses are counted separately. A stop\'s district is encoded in its national stop ID.']]};
 const DQ={
-de:[['Feed-Vollständigkeit','Ab 13.12.2026 fehlen mehrere Lieferanten (Lkr. Neuburg-Schrobenhausen: 0 Fahrten im Januar). Stichtage deshalb im vollständigen Zeitraum.'],
-    ['Plan- und Messwerte','Fahrplanzahlen sind Planwerte (Soll). Einwohner sind Messwerte (Zensus 2022, Landesamt 2025). Prognosen werden nur zitiert, nie gerechnet.'],
-    ['Geprüfte Fehlerquellen','Zeiten nach Mitternacht, Kalender-Ausnahmen, Schleifen über zwei Steige, doppelte Fahrten, Fernverkehr, Endhaltestellen: jeweils mit automatischem Test.']],
-en:[['Feed completeness','From 13 Dec 2026 several suppliers are missing (Neuburg-Schrobenhausen: 0 trips in January). Reference days therefore lie in the complete period.'],
-    ['Planned vs measured','Timetable figures are planned values. Residents are measured values (census 2022, state office 2025). Forecasts are only quoted, never computed.'],
-    ['Checked error sources','Times after midnight, calendar exceptions, loops through two platforms, duplicate trips, long-distance, terminal stops: each with an automated test.']]};
+de:[['Lücken im Datensatz','Ab 13.12.2026 fehlen mehrere Busunternehmen, im Landkreis Neuburg-Schrobenhausen gibt es im Januar sogar null Fahrten. Darum liegen meine Stichtage davor.'],
+    ['Soll, Ist und Prognose','Fahrplanzahlen sind Soll-Werte. Einwohner sind gezählt (Zensus 2022, Landesamt 2025). Prognosen zitiere ich nur, gerechnet wird keine.'],
+    ['Was ich getestet habe','Busse nach Mitternacht, Ausnahmen im Kalender, Schleifen über zwei Steige, doppelte Fahrten, Fernverkehr, Endhaltestellen. Für jeden Fall gibt es einen automatischen Test.']],
+en:[['Gaps in the dataset','From 13 Dec 2026 several bus companies are missing; Neuburg-Schrobenhausen even has zero trips in January. So my reference days lie before that.'],
+    ['Planned, actual, forecast','Timetable figures are planned values. Residents are counted (census 2022, state office 2025). Forecasts are only quoted, never computed.'],
+    ['What I tested','Buses after midnight, calendar exceptions, loops through two platforms, duplicate trips, long-distance trains, terminal stops. Each case has an automated test.']]};
 
 let LANG='de', D=null, GEO=null, lastHash='';
 const S={day:'werktag',kreis:'',gem:'',line:'',klasse:'',sel:null,layers:{halts:true,rail:true,cells:true,gem:false,osm:true},tab:'tLines',sort:{}};
@@ -780,6 +784,7 @@ function renderStatic(){
   g('mLinks').innerHTML=t('mLinks');
   g('steps').innerHTML=I18N[LANG].steps.map(([b,s])=>`<div class="step"><b>${b}</b><span>${s}</span></div>`).join('');
   g('aRepo').innerHTML=t('aRepo');
+  g('aLove').innerHTML=t('aLove');
   g('footStand').textContent=I18N[LANG].stand(dshort(D.meta.erzeugt));
   g('simbanner').style.display=D.meta.simuliert?'block':'none';
 }

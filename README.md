@@ -6,10 +6,12 @@
 
 [![Ingobility: Startseite mit den wichtigsten Kennzahlen](docs/img/ingobility_start.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
 
-Eine Datenanalyse des ÖPNV-Angebots im Gebiet des Verkehrsverbunds Großraum Ingolstadt (VGI):
-Stadt Ingolstadt und Landkreise Eichstätt, Neuburg-Schrobenhausen und Pfaffenhofen. Offene
-Fahrplandaten (DELFI-GTFS), der Zensus 2022 und die Grenzwerte der bayerischen Leitlinie zur
-Nahverkehrsplanung werden zu nachvollziehbaren Kennzahlen je Haltestelle, Linie und Gemeinde.
+Ich wollte wissen, ob man in der Region Ingolstadt ohne Auto auskommt. Also habe ich 71 Millionen
+Fahrplaneinträge durchsucht, statt einfach an der Haltestelle zu warten. Das Gebiet: Stadt
+Ingolstadt und die Landkreise Eichstätt, Neuburg-Schrobenhausen und Pfaffenhofen (Verkehrsverbund
+Großraum Ingolstadt, VGI). Die Zutaten: offene Fahrplandaten (DELFI-GTFS), der Zensus 2022 und die
+Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung. Kurze Antwort: werktags meistens ja,
+sonntags auf dem Land lieber das Fahrrad aufpumpen.
 
 ## Was dieses Projekt zeigt
 
@@ -78,4 +80,4 @@ veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 Konfiguration: [`docs/configuration.md`](docs/configuration.md). Änderungen gegenüber der
 Demo-Fassung: [`docs/aenderungen.md`](docs/aenderungen.md).
 
-Erstellt von Velat Isik. MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).
+Gebaut von Velat Isik, an vielen Freitag- und Samstagabenden. Wenn es dir gefällt, freue ich mich über einen ★. MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).
