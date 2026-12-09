@@ -28,6 +28,8 @@ ATTRIBUTION = [
     "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 "
     "(Stand 31.12.2025, Basis Zensus 2022)",
     "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+    "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, "
+    "dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
     "Kartenhintergrund: OpenStreetMap-Mitwirkende (ODbL)",
 ]
 
@@ -90,6 +92,27 @@ def build_payload(s: Settings) -> dict:
         "city_underserved_halts": int((city["klasse"] != "erfüllt").sum()),
         "city_halts": int(len(city)),
     }
+    bev = tq.get("bevoelkerung")
+    kreise = tq["kreise"]
+    gemeinden = []
+    if bev:
+        kpis.update({
+            "einwohner_zensus": bev["einwohner_zensus"],
+            "anteil_ausreichend_pct_nvp": bev["anteil_ausreichend_pct_nvp"],
+            "ohne_ausreichende_haltestelle_nvp": bev["ohne_ausreichende_haltestelle_nvp"],
+            "anteil_ausreichend_pct_mild": bev["anteil_ausreichend_pct_mild"],
+            "ohne_ausreichende_haltestelle_mild": bev["ohne_ausreichende_haltestelle_mild"],
+            "gemeinden": bev["gemeinden"],
+            "gemeinden_unter_80pct_erschlossen_nvp": bev["gemeinden_unter_80pct_erschlossen_nvp"],
+        })
+        by_kreis = {r["kreis"]: r for r in bev["kreise"]}
+        kreise = [{**k, **{f"bev_{c}": v for c, v in by_kreis.get(k["kreis"], {}).items()
+                          if c != "kreis"}} for k in kreise]
+        gpath = s.processed_dir / "transit_gemeinden.csv"
+        if gpath.exists():
+            g = pd.read_csv(gpath, dtype={"kreis": str, "ags": str})
+            g["kreis_name"] = g["kreis"].map(VGI_KREISE)
+            gemeinden = _records(g.sort_values("anteil_ausreichend_pct_nvp"))
     halts_out = halts[["halt_id", "halt_name", "lat", "lon", "kreis", "dep_werktag",
                        "dep_samstag", "dep_sonntag", "dep_bedarf_werktag", "routes_werktag",
                        "has_rail", "kursintervall_nvz_min", "klasse"]].copy()
@@ -112,7 +135,9 @@ def build_payload(s: Settings) -> dict:
             "quellen": ATTRIBUTION,
         },
         "kpis": kpis,
-        "kreise": tq["kreise"],
+        "kreise": kreise,
+        "einwohner": {k: v for k, v in (bev or {}).items() if k != "kreise"} or None,
+        "gemeinden": gemeinden,
         "linien": _records(lines),
         "haltestellen": _records(halts_out),
         "datenlage": _records(coverage),
@@ -149,6 +174,46 @@ def write_report(payload: dict, path: Path) -> None:
             out.append("| " + " | ".join(cells) + " |")
         return "\n".join(out)
 
+    bev, gem = payload.get("einwohner"), pd.DataFrame(payload.get("gemeinden") or [])
+    if bev:
+        bk = kreise.copy()
+        bev_section = f"""## Einwohner in Gehweite einer ausreichend bedienten Haltestelle
+
+Grundlage: {bev['quelle']}; Stichtag {bev['stichtag']} (**Messwert**). Jede bewohnte
+100-m-Zelle zählt mit ihrem Mittelpunkt. „Ausreichend bedient" = Haltestelle erfüllt den
+Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Luftlinie.
+
+| Radien | Stadt Bus / Bahn | Umland Bus / Bahn | Einwohner mit ausreichend bedienter Haltestelle | ohne |
+|---|---|---|---|---|
+| wie NVP Ingolstadt 2017 (Hauptmaß) | {bev['radien']['nvp']['stadt_bus']} / {bev['radien']['nvp']['stadt_bahn']} m | {bev['radien']['nvp']['umland_bus']} / {bev['radien']['nvp']['umland_bahn']} m | {de(bev['anteil_ausreichend_pct_nvp'], 1)} % | {de(bev['ohne_ausreichende_haltestelle_nvp'])} |
+| mildeste Leitlinien-Grenzwerte (Untergrenze) | {bev['radien']['mild']['stadt_bus']} / {bev['radien']['mild']['stadt_bahn']} m | {bev['radien']['mild']['umland_bus']} / {bev['radien']['mild']['umland_bahn']} m | {de(bev['anteil_ausreichend_pct_mild'], 1)} % | {de(bev['ohne_ausreichende_haltestelle_mild'])} |
+
+Quellen der Radien: {bev['radien_quelle']['nvp']}; {bev['radien_quelle']['mild']}.
+
+{tbl(bk, ["name", "bev_einwohner_zensus", "bev_anteil_erschlossen_pct_nvp", "bev_anteil_ausreichend_pct_nvp",
+          "bev_ohne_ausreichende_haltestelle_nvp", "bev_anteil_ausreichend_pct_mild"],
+     ["Gebiet", "Einwohner (Zensus 2022)", "erschlossen (NVP-Radien, %)", "ausreichend bedient (NVP-Radien, %)",
+      "ohne ausreichend bediente Haltestelle", "ausreichend bedient (milde Radien, %)"])}
+
+**Räumliche Erschließung je Gemeinde** (Leitlinie, Anhang C, Tab. 1: mindestens 80 % der
+Einwohner im Einzugsbereich): {bev['gemeinden_unter_80pct_erschlossen_nvp']} von {bev['gemeinden']}
+Gemeinden liegen mit den NVP-Radien darunter, {bev['gemeinden_unter_80pct_erschlossen_mild']} mit den
+mildesten Radien. Die 15 Gemeinden mit dem geringsten Anteil ausreichend bedienter Einwohner:
+
+{tbl(gem.head(15), ["gemeinde", "kreis_name", "einwohner_zensus", "anteil_erschlossen_pct_nvp",
+                     "anteil_ausreichend_pct_nvp", "anteil_ausreichend_pct_mild"],
+     ["Gemeinde", "Kreis", "Einwohner", "erschlossen (NVP, %)", "ausreichend (NVP, %)",
+      "ausreichend (mild, %)"])}
+
+Alle {bev['gemeinden']} Gemeinden: `dashboard/oepnv.json` (Schlüssel `gemeinden`).
+"""
+        bev_limit = ("Einwohner aus dem Zensus 2022 (15.05.2022), Fahrplan Dezember 2026: dreieinhalb "
+                     "Jahre Abstand. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV) zählen nicht "
+                     "mit, Randgemeinden können dadurch schlechter erscheinen. Luftlinie statt Fußweg.")
+    else:
+        bev_section = ""
+        bev_limit = ("Der Einwohnerbezug ist auf Kreisebene. Für Einwohner in Gehweite einer "
+                     "Haltestelle: `ingomob einwohner` mit dem Zensus-2022-Gitter ausführen.")
     fw = m.get("feed_gueltigkeit") or m.get("betriebszeitraum")
     gueltig = f"{fw[0]} bis {fw[1]}" if fw else "unbekannt (keine feed_info.txt)"
     kreise["anteil"] = kreise["anteil_halte_unter_grenzwert_pct"].map(lambda v: f"{de(v, 1)} %")
@@ -198,6 +263,7 @@ Erreichbarkeit.
      ["Linie", "Richtung", "gemessen an", "Fahrten", "Takt (Median, min)", "größte Lücke (min)",
       "erste", "letzte"])}
 
+{bev_section}
 ## Definition „unterversorgt"
 
 {m['methode']}
@@ -221,8 +287,7 @@ Schwellen und Quellen:
   Stichtage vor dem 12.12.2026.
 - Haltestellen sind nicht den Raumkategorien der Leitlinie (Kernbereich, Nutzungsdichte,
   verdichteter/ländlicher Raum) zugeordnet; verwendet wird jeweils der mildeste Grenzwert.
-- Der Einwohnerbezug ist auf Kreisebene. Wie viele Menschen im Einzugsbereich einer
-  ausreichend bedienten Haltestelle wohnen, ist ohne kleinräumige Einwohnerdaten nicht berechnet.
+- {bev_limit}
 - Rufbusse/Flexi-Verkehre sind nur teilweise im Feed und werden getrennt gezählt.
 
 Quellen: {"; ".join(m['quellen'])}. Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).

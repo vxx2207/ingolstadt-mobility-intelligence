@@ -70,6 +70,34 @@ Im Repo: `data/reference/einwohner_kreise.csv`.
 
 Die Tabellen C 4 und C 5 wurden zusätzlich als Bild gelesen, weil die Texterkennung des Scans fehlerhaft ist.
 
+### A4 Zensus 2022: Bevölkerungszahlen in Gitterzellen, mit Gemeindegrenzen
+
+| | |
+|---|---|
+| Titel | Ergebnisse des Zensus 2022, Tabelle „Bevölkerungszahlen in Gitterzellen“ (100 m, 1 km, 10 km); Shapefile „Verwaltungsgrenzen mit Stand 15. Mai 2022 (UTM32)“ (VG250) |
+| Herausgeber | Statistische Ämter des Bundes und der Länder (Destatis); Grenzen: VG250 des BKG, Stand 15.05.2022 |
+| Jahr | Version 2 vom 30.09.2024 (Datensatzbeschreibung, Impressum); Grenzen 2023 |
+| URL | <https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip> (18,5 MB); <https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip> (64,3 MB); Übersicht: <https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Zensus2022/_inhalt.html> |
+| Lizenz | Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0) laut Datensatzbeschreibung, Blatt „Erläuterungen“; Grenzen © BKG |
+| Art der Werte | **Messwert** (Zensus, Stichtag 15.05.2022). Zellen ohne Einwohner fehlen; „–“ = genau null oder aus Geheimhaltungsgründen auf null gesetzt |
+
+Verwendet: 22.649 bewohnte 100-m-Zellen in 68 Gemeinden des VGI-Gebiets, zusammen 493.986 Einwohner
+(Ingolstadt 136.447, Lkr. Eichstätt 133.160, Lkr. Neuburg-Schrobenhausen 96.826, Lkr. Pfaffenhofen
+127.553). Das sind 2,6 % weniger als die Fortschreibung zum 31.12.2025 (A2): drei Jahre Wachstum und
+Geheimhaltung im Gitter. Zuschnitt: `ingomob einwohner`.
+
+Aktuellere kleinräumige Daten gesucht, nicht gefunden: Das Statistikportal bietet „Georeferenzierte
+Bevölkerungszahlen“ nur zum 31.12.2021 und nur im 1-km-Gitter
+(<https://www.statistikportal.de/de/veroeffentlichungen/georeferenzierte-bevoelkerungszahlen>).
+Neuere Grenzen gäbe es beim BKG (VG250, Stand 01.01.2026, 70,6 MB); verwendet sind die zum
+Zensusstichtag passenden.
+
+Einzugsradien: Leitlinie Anhang C, Tabelle 1 (S. C2), als Bild gelesen: Grenzwert Bus/Bahn
+Oberzentrum Kernbereich 400/600, niedrige Nutzungsdichte 800/1.200; Unter-/Kleinzentrum zentraler
+Bereich 500/800; sonstige Räume ländlicher Raum 1.000/1.800 m; Richtwert Kernbereich Bus 300 m.
+Räumliche Erschließung: „Mindestens 80 % der Einwohner … sollen im Einzugsbereich von Haltestellen
+liegen“ (**Planwert**).
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“
@@ -202,5 +230,4 @@ Auswertung sind nicht angegeben.
 | Aktuelle Fahrgastzahlen VGI / Stadtbus (Linienverkehr) | nicht gefunden. Letzte Zählung in einer geöffneten Quelle: März 2014 (B2). Wikipedia nennt ca. 15,5 Mio. Fahrgäste mit widersprüchlichem Bezugsjahr (2018 bzw. 2019); als Sekundärquelle **nicht verwendet** |
 | Fahrgastdaten des Landesamts für Statistik auf Kreis- oder Verbundebene | nicht gefunden (die Personenverkehrsstatistik erscheint auf Landes-/Bundesebene) |
 | Offene Geodaten der Ingolstädter Stadtbezirke | nicht gefunden. Bezirksnamen stehen im NVP 2017 (B2, S. 113–114), Grenzen nur als Karte |
-| Zensus 2022, Bevölkerung im 100-m-Gitter (für Einwohner im Einzugsbereich) | gefunden (zensus2022.de, laut Seite ca. 105 MB). **Nicht heruntergeladen**, weil der Download noch freigegeben werden muss |
 | Anlage 2 zu V0628/24 (Folien) | heruntergeladen, nicht ausgewertet |

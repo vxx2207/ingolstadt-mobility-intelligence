@@ -31,8 +31,8 @@ mit mindestens 6 Abfahrten in diesem Zeitraum (sonst „Einzelfahrten", kein Tak
 |---|---|---|---|---|---|---|---|
 | Ingolstadt (kreisfreie Stadt) | 140.799 | 33.351 | 236,9 | 22.153 | 11.092 | 299 | 18,4 % |
 | Landkreis Pfaffenhofen a.d.Ilm | 131.079 | 13.742 | 104,8 | 3.642 | 2.397 | 414 | 20,3 % |
-| Landkreis Neuburg-Schrobenhausen | 99.429 | 13.662 | 137,4 | 4.121 | 444 | 412 | 18,4 % |
 | Landkreis Eichstätt | 135.982 | 11.340 | 83,4 | 3.299 | 1.827 | 493 | 19,7 % |
+| Landkreis Neuburg-Schrobenhausen | 99.429 | 13.662 | 137,4 | 4.121 | 444 | 412 | 18,4 % |
 
 Einwohner: Messwert (amtliche Fortschreibung). Abfahrten: Planwert. Eine Fahrt zählt an jeder
 Haltestelle, an der sie abfährt; Abfahrten je 1.000 Einwohner messen also Angebotsdichte, nicht
@@ -96,6 +96,51 @@ Erreichbarkeit.
 | X44 | Karlshuld | Langer Oberfeldweg | 8 | 90 | 184 | 08:27 | 20:27 |
 | X44 | Zuchering Karlskroner Str. | Langer Oberfeldweg | 7 | 114 | 192 | 06:58 | 18:58 |
 
+## Einwohner in Gehweite einer ausreichend bedienten Haltestelle
+
+Grundlage: Zensus 2022, Bevölkerungszahlen in 100-m-Gitterzellen (Statistische Ämter des Bundes und der Länder, dl-de/by-2-0); Gemeindegrenzen VG250 Stand 15.05.2022; Stichtag 2022-05-15 (**Messwert**). Jede bewohnte
+100-m-Zelle zählt mit ihrem Mittelpunkt. „Ausreichend bedient" = Haltestelle erfüllt den
+Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Luftlinie.
+
+| Radien | Stadt Bus / Bahn | Umland Bus / Bahn | Einwohner mit ausreichend bedienter Haltestelle | ohne |
+|---|---|---|---|---|
+| wie NVP Ingolstadt 2017 (Hauptmaß) | 300 / 600 m | 500 / 800 m | 86,6 % | 66.426 |
+| mildeste Leitlinien-Grenzwerte (Untergrenze) | 800 / 1200 m | 1000 / 1800 m | 95,5 % | 22.108 |
+
+Quellen der Radien: Nahverkehrsplan Ingolstadt 2017, Bericht S. 57 (Bus 300 m Stadt / 500 m Umland); Bahn: Leitlinie zur Nahverkehrsplanung in Bayern, Anhang C, Tab. 1, S. C2; Leitlinie zur Nahverkehrsplanung in Bayern, Anhang C, Tab. 1, S. C2: mildeste Grenzwerte.
+
+| Gebiet | Einwohner (Zensus 2022) | erschlossen (NVP-Radien, %) | ausreichend bedient (NVP-Radien, %) | ohne ausreichend bediente Haltestelle | ausreichend bedient (milde Radien, %) |
+|---|---|---|---|---|---|
+| Ingolstadt (kreisfreie Stadt) | 136.447 | 94,2 | 89 | 14.960 | 99,6 |
+| Landkreis Pfaffenhofen a.d.Ilm | 127.553 | 89,8 | 83,3 | 21.320 | 92,1 |
+| Landkreis Eichstätt | 133.160 | 93,8 | 89,6 | 13.882 | 96,9 |
+| Landkreis Neuburg-Schrobenhausen | 96.826 | 90 | 83,2 | 16.264 | 92,5 |
+
+**Räumliche Erschließung je Gemeinde** (Leitlinie, Anhang C, Tab. 1: mindestens 80 % der
+Einwohner im Einzugsbereich): 10 von 68
+Gemeinden liegen mit den NVP-Radien darunter, 2 mit den
+mildesten Radien. Die 15 Gemeinden mit dem geringsten Anteil ausreichend bedienter Einwohner:
+
+| Gemeinde | Kreis | Einwohner | erschlossen (NVP, %) | ausreichend (NVP, %) | ausreichend (mild, %) |
+|---|---|---|---|---|---|
+| Schweitenkirchen | Landkreis Pfaffenhofen a.d.Ilm | 5.489 | 76,7 | 20,2 | 22,1 |
+| Gachenbach | Landkreis Neuburg-Schrobenhausen | 2.589 | 73,1 | 49,3 | 59,8 |
+| Hohenwart | Landkreis Pfaffenhofen a.d.Ilm | 4.730 | 65,1 | 50,6 | 66,2 |
+| Rennertshofen | Landkreis Neuburg-Schrobenhausen | 4.793 | 97,7 | 58,5 | 67,4 |
+| Waidhofen | Landkreis Neuburg-Schrobenhausen | 2.282 | 58,8 | 58,8 | 72,9 |
+| Brunnen | Landkreis Neuburg-Schrobenhausen | 1.771 | 97,6 | 61,1 | 62,5 |
+| Ilmmünster | Landkreis Pfaffenhofen a.d.Ilm | 2.210 | 70,4 | 62,9 | 94,3 |
+| Burgheim | Landkreis Neuburg-Schrobenhausen | 4.545 | 76,8 | 64,4 | 97,4 |
+| Scheyern | Landkreis Pfaffenhofen a.d.Ilm | 4.675 | 74,8 | 65,8 | 90,1 |
+| Berg im Gau | Landkreis Neuburg-Schrobenhausen | 1.303 | 67,9 | 67,9 | 77,3 |
+| Beilngries | Landkreis Eichstätt | 9.901 | 92,2 | 70,6 | 88,4 |
+| Reichertshausen | Landkreis Pfaffenhofen a.d.Ilm | 5.095 | 84,4 | 74,9 | 89,7 |
+| Kinding | Landkreis Eichstätt | 2.561 | 95,4 | 75 | 78,6 |
+| Königsmoos | Landkreis Neuburg-Schrobenhausen | 4.735 | 81,2 | 75,4 | 95,1 |
+| Hettenshausen | Landkreis Pfaffenhofen a.d.Ilm | 2.171 | 75,6 | 75,6 | 80,9 |
+
+Alle 68 Gemeinden: `dashboard/oepnv.json` (Schlüssel `gemeinden`).
+
 ## Definition „unterversorgt"
 
 Takt = Median der Abstände zwischen aufeinanderfolgenden Abfahrten einer Linie in EINER Richtung an ihrer meistbedienten Haltestelle, 06-21 Uhr, am Normalwerktag-Stichtag. Haltestelle unterversorgt = verfehlt selbst den mildesten Grenzwert der Leitlinie zur Nahverkehrsplanung in Bayern (1998), der für sie gelten kann: Stadt Ingolstadt Kursintervall 06-21 Uhr über 40 min; Umland weniger als 3 Fahrtenpaare (6 Abfahrten) je Werktag. Fernverkehr (DB Fernverkehr, ÖBB, Fernbusse) ausgeschlossen; Bedarfsverkehr (Rufbus) separat.
@@ -121,8 +166,7 @@ Schwellen und Quellen:
   Stichtage vor dem 12.12.2026.
 - Haltestellen sind nicht den Raumkategorien der Leitlinie (Kernbereich, Nutzungsdichte,
   verdichteter/ländlicher Raum) zugeordnet; verwendet wird jeweils der mildeste Grenzwert.
-- Der Einwohnerbezug ist auf Kreisebene. Wie viele Menschen im Einzugsbereich einer
-  ausreichend bedienten Haltestelle wohnen, ist ohne kleinräumige Einwohnerdaten nicht berechnet.
+- Einwohner aus dem Zensus 2022 (15.05.2022), Fahrplan Dezember 2026: dreieinhalb Jahre Abstand. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV) zählen nicht mit, Randgemeinden können dadurch schlechter erscheinen. Luftlinie statt Fußweg.
 - Rufbusse/Flexi-Verkehre sind nur teilweise im Feed und werden getrennt gezählt.
 
-Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Kartenhintergrund: OpenStreetMap-Mitwirkende (ODbL). Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).
+Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG; Kartenhintergrund: OpenStreetMap-Mitwirkende (ODbL). Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).

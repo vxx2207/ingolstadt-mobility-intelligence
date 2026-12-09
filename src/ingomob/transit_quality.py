@@ -23,6 +23,7 @@ zone; a halt above it may still miss a stricter zone value.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -88,6 +89,60 @@ def _population() -> pd.DataFrame:
     return pd.DataFrame(columns=["kreis", "name", "einwohner", "stichtag", "quelle"])
 
 
+def population_block(s: Settings, halts: pd.DataFrame) -> tuple[dict | None, pd.DataFrame | None]:
+    """Residents with a (well) served halt in walking distance, if the census grid exists.
+
+    Needs ``ingomob einwohner`` to have cut the Zensus 2022 grid to the area
+    (default ``data/external/einwohner_gitter_vgi.csv``). Never applied to the
+    synthetic demo timetable: real residents next to invented stops mean nothing.
+    """
+    from .population import RADII, RADII_SOURCE, coverage, halts_to_utm, summarise
+    path = Path(os.environ.get("INGOMOB_POPULATION_GRID",
+                               s.data_dir / "external" / "einwohner_gitter_vgi.csv"))
+    if not path.exists():
+        log.info("no population grid at %s - population coverage skipped", path)
+        return None, None
+    cells = pd.read_csv(path, dtype={"kreis": str, "ags": str})
+    h = halts_to_utm(halts)
+    tables = {}
+    for key, radii in RADII.items():
+        cov = coverage(cells, h, radii)
+        tables[key] = {by: summarise(cov.assign(gesamt="VGI"), cols)
+                       for by, cols in (("kreis", ["kreis"]), ("gemeinde", ["kreis", "ags", "gemeinde"]),
+                                        ("gesamt", ["gesamt"]))}
+
+    def pick(level, key, cols):
+        return tables[key][level][cols].rename(columns={c: f"{c}_{key}" for c in cols
+                                                        if c not in ("kreis", "ags", "gemeinde", "gesamt")})
+
+    vals = ["anteil_erschlossen_pct", "anteil_ausreichend_pct", "ohne_ausreichende_haltestelle"]
+    gem = tables["nvp"]["gemeinde"][["kreis", "ags", "gemeinde", "einwohner_zensus"]] \
+        .merge(pick("gemeinde", "nvp", ["ags"] + vals), on="ags") \
+        .merge(pick("gemeinde", "mild", ["ags"] + vals), on="ags")
+    gem["erschliessung_80pct_nvp"] = gem["anteil_erschlossen_pct_nvp"] >= 80
+    kreis = tables["nvp"]["kreis"][["kreis", "einwohner_zensus"]] \
+        .merge(pick("kreis", "nvp", ["kreis"] + vals), on="kreis") \
+        .merge(pick("kreis", "mild", ["kreis"] + vals), on="kreis")
+    tot = {k: tables[k]["gesamt"].iloc[0] for k in RADII}
+    manifest_path = path.with_suffix(".json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    block = {
+        "quelle": ("Zensus 2022, Bevölkerungszahlen in 100-m-Gitterzellen (Statistische Ämter des "
+                   "Bundes und der Länder, dl-de/by-2-0); Gemeindegrenzen VG250 Stand 15.05.2022"),
+        "stichtag": manifest.get("stichtag", "2022-05-15"),
+        "wertart": "Messwert (Zensus; Zellen mit Geheimhaltung auf 0 gesetzt)",
+        "radien": RADII, "radien_quelle": RADII_SOURCE,
+        "einwohner_zensus": int(tot["nvp"]["einwohner_zensus"]),
+        **{f"{c}_{k}": (float(tot[k][c]) if "pct" in c else int(tot[k][c]))
+           for k in RADII for c in vals},
+        "gemeinden": int(len(gem)),
+        "gemeinden_unter_80pct_erschlossen_nvp": int((~gem["erschliessung_80pct_nvp"]).sum()),
+        "gemeinden_unter_80pct_erschlossen_mild": int((gem["anteil_erschlossen_pct_mild"] < 80).sum()),
+        "kreise": json.loads(kreis.to_json(orient="records", force_ascii=False)),
+    }
+    return block, gem
+
+
 def summarize(settings: Settings | None = None) -> dict:
     s = settings or load_settings()
     if not table_exists("mart_t_halt"):
@@ -119,6 +174,7 @@ def summarize(settings: Settings | None = None) -> dict:
 
     gtfs_dir = Path(build.get("gtfs_dir", s.gtfs_dir))
     simulated = s.source == "demo" and gtfs_dir.resolve() == s.gtfs_dir.resolve()
+    bev, gemeinden = (None, None) if simulated else population_block(s, halts)
     summary = {
         "simulated": bool(simulated),
         "data_basis": ("Synthetischer Demo-Fahrplan" if simulated else
@@ -143,6 +199,7 @@ def summarize(settings: Settings | None = None) -> dict:
         "city_line_directions": int(len(city_lines)),
         "min_dep_for_takt": MIN_DEP_FOR_TAKT,
         "kreise": json.loads(kreis.to_json(orient="records", force_ascii=False)),
+        "bevoelkerung": bev,
         "method_note": (
             "Takt = Median der Abstände zwischen aufeinanderfolgenden Abfahrten einer Linie "
             "in EINER Richtung an ihrer meistbedienten Haltestelle, 06-21 Uhr, am "
@@ -158,6 +215,10 @@ def summarize(settings: Settings | None = None) -> dict:
         json.dumps(summary, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     halts.to_csv(out_dir / "transit_halts.csv", index=False)
     wk.to_csv(out_dir / "transit_lines_werktag.csv", index=False)
+    if gemeinden is not None:
+        gemeinden.to_csv(out_dir / "transit_gemeinden.csv", index=False)
+    elif (out_dir / "transit_gemeinden.csv").exists():
+        (out_dir / "transit_gemeinden.csv").unlink()
     log.info("transit: %d halts, %d underserved, %d line-directions on the Werktag",
              summary["n_halts"], summary["n_underserved_halts"], len(regular))
     return summary

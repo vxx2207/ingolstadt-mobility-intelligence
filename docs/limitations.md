@@ -15,10 +15,11 @@ Vor jedem Zitat einer Zahl lesen.
    hohe/niedrige Nutzungsdichte, verdichteten und ländlichen Raum. Ohne diese Zuordnung gilt je
    Haltestelle der *mildeste* mögliche Grenzwert. „Unterversorgt“ ist damit eine Untergrenze: Mit den
    strengeren Werten (z. B. 15 min im Ingolstädter Kernbereich) wären es mehr Haltestellen.
-4. **Einwohnerbezug nur auf Kreisebene.** Abfahrten je 1.000 Einwohner messen Angebotsdichte, nicht
-   Erreichbarkeit. Wie viele Menschen im Einzugsbereich einer ausreichend bedienten Haltestelle
-   wohnen, ist nicht berechnet; dafür fehlen kleinräumige Einwohnerdaten (Zensus-Gitter) und
-   Gemeinde- bzw. Bezirksgrenzen.
+4. **Einwohner in Gehweite sind eine Näherung.** Einwohner stammen aus dem Zensus 2022
+   (15.05.2022), der Fahrplan aus Dezember 2026. Gemessen wird Luftlinie vom Zellmittelpunkt
+   (100 m) zur Haltestelle, nicht der Fußweg. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV im
+   Süden) zählen nicht mit; Randgemeinden wie Schweitenkirchen können dadurch schlechter erscheinen.
+   Ingolstädter Stadtbezirke sind nicht ausgewertet (keine offenen Bezirksgrenzen gefunden).
 5. **Kursintervall ist eine Näherung.** 15 Stunden geteilt durch die Abfahrten je bediente Richtung
    (höchstens 2). Unregelmäßige Fahrpläne erscheinen dichter, als sie sich anfühlen; deshalb steht die
    größte Lücke je Linie mit im Bericht.

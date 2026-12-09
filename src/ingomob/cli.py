@@ -64,6 +64,17 @@ def cmd_gtfs_extract(args):
     print(json.dumps(extract_region(Path(args.zip), out), indent=2, ensure_ascii=False))
 
 
+def cmd_einwohner(args):
+    """Cut the Zensus 2022 100 m grid to the VGI area (needs the two Destatis zips)."""
+    from pathlib import Path
+
+    from .population import prepare_grid
+    s = _settings()
+    out = Path(args.out) if args.out else s.data_dir / "external" / "einwohner_gitter_vgi.csv"
+    print(json.dumps(prepare_grid(Path(args.zensus), Path(args.grenzen), out), indent=2,
+                     ensure_ascii=False))
+
+
 def cmd_transit(args):
     """OePNV analysis from GTFS only - no traffic, weather or charging data needed."""
     from pathlib import Path
@@ -196,6 +207,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--zip", required=True, help="path to the DELFI GTFS zip")
     sp.add_argument("--out", help="output directory (default: data/external/gtfs_vgi)")
     sp.set_defaults(func=cmd_gtfs_extract)
+    sp = sub.add_parser("einwohner", help="cut the Zensus 2022 100 m grid to the VGI area")
+    sp.add_argument("--zensus", required=True, help="Zensus2022_Bevoelkerungszahl.zip (Destatis)")
+    sp.add_argument("--grenzen", required=True, help="Shapefile_Zensus2022.zip (Destatis, VG250)")
+    sp.add_argument("--out", help="output CSV (default: data/external/einwohner_gitter_vgi.csv)")
+    sp.set_defaults(func=cmd_einwohner)
     sp = sub.add_parser("serve", help="serve the dashboard over HTTP")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(func=cmd_serve)

@@ -16,6 +16,7 @@ Everything is environment-driven; nothing needs editing in code.
 | `INGOMOB_HTTP_RETRIES` | `3` | Retry attempts with exponential backoff |
 | `INGOMOB_GTFS_DIR` | `<data>/raw/gtfs` | GTFS directory for `ingomob transit` (or `--gtfs`) |
 | `INGOMOB_TRANSIT_REGION` | VGI-Kreise | Kreisschlüssel, comma-separated (`09161,09176,...`) or `all` |
+| `INGOMOB_POPULATION_GRID` | `<data>/external/einwohner_gitter_vgi.csv` | Census grid cut by `ingomob einwohner`; if missing, population coverage is skipped |
 
 ### Live-mode endpoint overrides
 | Variable | Default |

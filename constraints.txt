@@ -8,5 +8,9 @@ scikit-learn==1.7.2
 scipy==1.15.3
 pyarrow==25.0.0
 matplotlib==3.10.9
+# geo stack added Dec 2026, verified on Windows / Python 3.12
+shapely==2.2.0
+pyproj==3.8.0
+pyshp==3.1.14
 pytest==9.1.1
 ruff==0.16.0

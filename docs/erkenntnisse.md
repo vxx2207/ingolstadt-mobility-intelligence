@@ -19,8 +19,16 @@ Werktags ist das Umland nicht durchweg schwach (Neuburg-Schrobenhausen hat je Ei
 Abfahrten als Eichstätt). Der Unterschied zur Stadt liegt vor allem am Wochenende: Im Landkreis
 Neuburg-Schrobenhausen haben 384 von 412 werktags bedienten Haltestellen sonntags keine Abfahrt.
 
+Auch wer werktags in Gehweite einer Haltestelle wohnt, ist im Umland seltener gut bedient: Mit den
+Radien des NVP 2017 haben **83 %** der Einwohner in den Landkreisen Neuburg-Schrobenhausen und
+Pfaffenhofen eine ausreichend bediente Haltestelle in Gehweite, in Eichstätt 90 %, in Ingolstadt
+89 %. **10 von 68 Gemeinden** verfehlen die 80-%-Erschließung der Leitlinie, alle in
+Neuburg-Schrobenhausen (z. B. Waidhofen 59 %) und Pfaffenhofen (z. B. Hohenwart 65 %).
+
 **Grenzen:** Rufbusse und VGI-Flexi stehen nur teilweise im Feed; das tatsächliche
-Sonntagsangebot kann höher sein. Abfahrten je Einwohner zählen jede Fahrt an jeder Haltestelle,
+Sonntagsangebot kann höher sein. Einwohner sind vom Zensus 2022, Entfernungen Luftlinie;
+Haltestellen außerhalb des VGI-Gebiets zählen nicht mit, und mit den mildesten Radien der Leitlinie
+verfehlen nur 2 Gemeinden die 80 %. Abfahrten je Einwohner zählen jede Fahrt an jeder Haltestelle,
 also Angebotsdichte, nicht Erreichbarkeit. Das hohe Werktagsangebot im Umland enthält viel
 Schülerverkehr (Stichtag ist ein Schultag).
 
@@ -57,6 +65,5 @@ wurden in keiner geöffneten Quelle gefunden. Ob das Angebot zur Nachfrage passt
 
 ---
 
-**Was diese Auswertung nicht sagt:** wie pünktlich Busse fahren, wie voll sie sind und wie viele
-Menschen ohne gut bediente Haltestelle in Gehweite wohnen. Für Letzteres fehlen kleinräumige
-Einwohnerdaten (Zensus-Gitter), siehe [`docs/limitations.md`](limitations.md).
+**Was diese Auswertung nicht sagt:** wie pünktlich Busse fahren, wie voll sie sind und ob das
+Angebot zur Nachfrage passt. Grenzen im Detail: [`docs/limitations.md`](limitations.md).

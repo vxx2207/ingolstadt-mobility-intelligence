@@ -30,7 +30,7 @@
   .simbanner{display:none;margin-top:10px;padding:8px 12px;border-radius:8px;background:#7c2d12;
              color:#fff;font-size:13px}
   .wrap{padding:20px 24px 40px}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:18px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
   .kpi .v{font-size:26px;font-weight:700;letter-spacing:.2px}
   .kpi .l{color:var(--muted);font-size:12.5px;margin-top:2px}
@@ -84,6 +84,20 @@
     <div class="grid2">
       <div class="chart" id="c_kreis"></div>
       <div class="tbl"><table id="t_kreis"></table></div>
+    </div>
+  </div>
+
+  <div class="card" id="bevCard" style="display:none">
+    <h2>Einwohner in Gehweite einer ausreichend bedienten Haltestelle</h2>
+    <p class="sub" id="bevSub"></p>
+    <div class="grid2">
+      <div class="chart" id="c_bev"></div>
+      <div>
+        <div class="filters">
+          <label for="fGemKreis">Gemeinden in</label><select id="fGemKreis"></select>
+        </div>
+        <div class="tbl"><table id="t_gem"></table></div>
+      </div>
     </div>
   </div>
 
@@ -173,7 +187,10 @@ function renderKpis(){
     kpi(`${num(k.pct_underserved_halts,1)} %`,'Haltestellen unter Grenzwert',`${nf.format(k.n_underserved_halts)} Haltestellen, davon ${k.city_underserved_halts} in Ingolstadt`,'warn'),
     kpi(nf.format(k.n_halts_without_sunday_service),'ohne Sonntagsangebot','bedient werktags, sonntags keine Abfahrt','warn'),
     kpi(`${k.city_lines_meeting_15min} / ${k.city_line_directions}`,'Buslinien-Richtungen Ingolstadt im 15-min-Takt',`${k.city_lines_meeting_30min} mit höchstens 30 min`,'good'),
-  ].join('');
+  ].concat(k.einwohner_zensus?[
+    kpi(`${num(k.anteil_ausreichend_pct_nvp,1)} %`,'Einwohner mit ausreichend bedienter Haltestelle in Gehweite',
+        `${nf.format(k.ohne_ausreichende_haltestelle_nvp)} ohne (Radien wie NVP 2017); mildeste Radien: ${num(k.anteil_ausreichend_pct_mild,1)} %`,'warn')
+  ]:[]).join('');
 }
 function renderKreise(){
   const ks=[...D.kreise].sort((a,b)=>b.abfahrten_werktag_je_1000_ew-a.abfahrten_werktag_je_1000_ew);
@@ -192,6 +209,30 @@ function renderKreise(){
     ks.map(k=>[esc(k.name),nf.format(k.einwohner),nf.format(k.dep_werktag),num(k.abfahrten_werktag_je_1000_ew,1),
       nf.format(k.dep_sonntag),nf.format(k.n_halts_served_werktag),`${num(k.anteil_halte_unter_grenzwert_pct,1)} %`]),
     [1,2,3,4,5,6]);
+}
+function renderBev(){
+  const b=D.einwohner; if(!b) return;
+  g('bevCard').style.display='block';
+  g('bevSub').innerHTML=`Zensus 2022 (Stichtag ${d10(b.stichtag)}, Messwert), 100-m-Gitterzellen. „Ausreichend“ = Haltestelle erfüllt den
+    Leitlinien-Grenzwert; Luftlinie. Hauptmaß: Radien wie im NVP Ingolstadt 2017 (Stadt Bus ${b.radien.nvp.stadt_bus} m, Umland Bus ${b.radien.nvp.umland_bus} m,
+    Bahn ${b.radien.nvp.stadt_bahn}/${b.radien.nvp.umland_bahn} m). ${b.gemeinden_unter_80pct_erschlossen_nvp} von ${b.gemeinden} Gemeinden
+    verfehlen die 80-%-Erschließung der Leitlinie.`;
+  const SHORT={'09161':'Ingolstadt','09176':'Lkr. Eichstätt','09185':'Lkr. Neuburg-Schrob.','09186':'Lkr. Pfaffenhofen'};
+  const ks=D.kreise.filter(k=>k.bev_einwohner_zensus);
+  plot('c_bev',[
+    {type:'bar',name:'Radien wie NVP 2017',x:ks.map(k=>SHORT[k.kreis]),y:ks.map(k=>k.bev_anteil_ausreichend_pct_nvp),marker:{color:'#3b82f6'},
+     customdata:ks.map(k=>k.bev_ohne_ausreichende_haltestelle_nvp),hovertemplate:'%{x}<br>%{y:.1f} % · %{customdata:,} ohne<extra>NVP-Radien</extra>'},
+    {type:'bar',name:'mildeste Radien',x:ks.map(k=>SHORT[k.kreis]),y:ks.map(k=>k.bev_anteil_ausreichend_pct_mild),marker:{color:'#93c5fd'},
+     hovertemplate:'%{x}<br>%{y:.1f} %<extra>milde Radien</extra>'}],
+    {barmode:'group',yaxis:{...AXIS,title:'% der Einwohner',range:[0,100]},xaxis:{...AXIS},legend:{orientation:'h',y:1.1,x:0},margin:{l:56,r:16,t:30,b:40}});
+  renderGem();
+}
+function renderGem(){
+  const kr=g('fGemKreis').value;
+  const gs=(D.gemeinden||[]).filter(x=>!kr||x.kreis===kr);
+  table('t_gem',['Gemeinde','Einwohner','erschlossen','ausreichend','ohne'],
+    gs.map(x=>[esc(x.gemeinde)+(x.erschliessung_80pct_nvp?'':' <span class="pill p-bad">&lt; 80 %</span>'),nf.format(x.einwohner_zensus),
+      `${num(x.anteil_erschlossen_pct_nvp,1)} %`,`${num(x.anteil_ausreichend_pct_nvp,1)} %`,nf.format(x.ohne_ausreichende_haltestelle_nvp)]),[1,2,3,4]);
 }
 function renderMap(){
   const kr=g('fKreis').value, kl=g('fKlasse').value;
@@ -255,12 +296,15 @@ function renderMethod(){
       <li>Normalverkehrszeit: ${esc(s.nvz)}</li></ul>
   <p><b>Grenzen.</b> Soll-Fahrplan, keine Ist-Daten: Ausfälle, Verspätungen und Fahrgastzahlen sind nicht enthalten.
    Haltestellen sind nicht den Raumkategorien der Leitlinie zugeordnet, deshalb gilt jeweils der mildeste Grenzwert.
-   Einwohnerbezug nur auf Kreisebene. Der Feed ist ab 13.12.2026 lückenhaft (Grafik oben).</p>`;
+   ${D.einwohner?'Einwohner aus dem Zensus 2022 (15.05.2022), Luftlinie; Haltestellen außerhalb des VGI-Gebiets zählen nicht mit.':'Einwohnerbezug nur auf Kreisebene.'}
+   Der Feed ist ab 13.12.2026 lückenhaft (Grafik oben).</p>`;
 }
 function initFilters(){
   const opts=[['','alle']].concat(Object.entries(D.meta.gebiet));
   for(const id of ['fKreis','fLineKreis']) g(id).innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
   g('fKlasse').innerHTML=[['','alle']].concat(Object.keys(KLASSE).map(k=>[k,k])).map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+  g('fGemKreis').innerHTML=opts.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
+  g('fGemKreis').onchange=renderGem;
   g('fKreis').onchange=g('fKlasse').onchange=renderMap;
   g('fLineKreis').onchange=renderLines; g('fLine').oninput=renderLines;
 }
@@ -272,7 +316,7 @@ async function load(){
 }
 load().then(d=>{
   D=d; g('state').style.display='none'; g('app').style.display='block';
-  initFilters(); renderHeader(); renderKpis(); renderKreise(); renderMap(); renderTakt(); renderFeed(); renderLines(); renderMethod();
+  initFilters(); renderHeader(); renderKpis(); renderKreise(); renderBev(); renderMap(); renderTakt(); renderFeed(); renderLines(); renderMethod();
 }).catch(e=>{
   g('state').innerHTML='Die Daten konnten nicht geladen werden. Seite über einen Webserver öffnen '+
     '(<code>python -m ingomob.cli serve</code>), nicht direkt als Datei, und zuvor '+

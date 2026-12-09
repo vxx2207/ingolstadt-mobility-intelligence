@@ -10,7 +10,7 @@ Großraum Ingolstadt (VGI) zu und berechnet Takt, Abfahrten und Versorgungsklass
 | | |
 |---|---|
 | **Ergebnis** | [ÖPNV-Ansicht](dashboard/oepnv.html) · [Bericht](reports/oepnv_bericht.md) · [3 Erkenntnisse](docs/erkenntnisse.md) |
-| **Daten** | DELFI-GTFS (Export 05.12.2026, CC BY), Einwohner Bayerisches Landesamt für Statistik, Grenzwerte der Leitlinie zur Nahverkehrsplanung in Bayern. Alle Quellen mit Seitenangabe: [`docs/quellen.md`](docs/quellen.md) |
+| **Daten** | DELFI-GTFS (Export 05.12.2026, CC BY), Zensus 2022 (100-m-Gitter, dl-de/by-2-0), Einwohner Bayerisches Landesamt für Statistik, Grenzwerte der Leitlinie zur Nahverkehrsplanung in Bayern. Alle Quellen mit Seitenangabe: [`docs/quellen.md`](docs/quellen.md) |
 | **Art der Zahlen** | Planwerte (Soll-Fahrplan). Keine Fahrgastzahlen, keine Pünktlichkeit. |
 | **Prüfung** | Stichprobe gegen VGI-Linienfahrpläne: [`docs/abgleich_fahrplaene.md`](docs/abgleich_fahrplaene.md) |
 | **Grenzen** | [`docs/limitations.md`](docs/limitations.md) vor jedem Zitat lesen |
@@ -25,6 +25,8 @@ pip install -e . -c constraints.txt
 
 # DELFI-GTFS (Deutschland) von opendata-oepnv.de laden und nach data/external/ legen, dann:
 python -m ingomob.cli gtfs-extract --zip data/external/<datei>_gtfs.zip   # -> data/external/gtfs_vgi
+# optional, Einwohner in Gehweite: Zensus-2022-Gitter und Grenzen von Destatis nach data/external/
+python -m ingomob.cli einwohner --zensus <Zensus2022_Bevoelkerungszahl.zip> --grenzen <Shapefile_Zensus2022.zip>
 python -m ingomob.cli transit --gtfs data/external/gtfs_vgi               # Kennzahlen, Ansicht, Bericht
 python -m ingomob.cli serve                                               # http://localhost:8000/oepnv.html
 ```
@@ -44,9 +46,12 @@ abgeleitet; mit `--werktag/--samstag/--sonntag JJJJ-MM-TT` lassen sie sich setze
 4. **Takt:** je Linie *und* Richtung an der meistbedienten Haltestelle, 06–21 Uhr.
 5. **Unterversorgt:** Haltestelle verfehlt den mildesten anwendbaren Grenzwert der Leitlinie
    (Stadt: Kursintervall über 40 min; Umland: weniger als 3 Fahrtenpaare je Werktag).
+6. **Einwohner in Gehweite:** Zensus-2022-Gitter (100 m) gegen ausreichend bediente Haltestellen,
+   Radien wie im NVP 2017 (Stadt 300 m, Umland 500 m, Bahn 600/800 m) und als Untergrenze die
+   mildesten Leitlinien-Radien; je Kreis und Gemeinde, inklusive 80-%-Regel der Leitlinie.
 
 SQL: `sql/transit/`, Code: `src/ingomob/gtfs_region.py`, `transit_build.py`, `transit_quality.py`,
-`transit_export.py`, Tests: `tests/test_transit.py`.
+`transit_export.py`, `population.py`, Tests: `tests/test_transit.py`, `tests/test_population.py`.
 
 ## Simulation (getrennt und markiert)
 

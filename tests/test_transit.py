@@ -233,7 +233,8 @@ def test_html_reads_only_keys_the_export_writes():
     from ingomob.config import PROJECT_ROOT
     html = (PROJECT_ROOT / "dashboard" / "oepnv.html").read_text(encoding="utf-8")
     used = set(re.findall(r"D\.(\w+)", html))
-    assert used <= {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage"}, used
+    assert used <= {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage",
+                    "einwohner", "gemeinden"}, used
 
 
 def test_underserved_definition_follows_the_leitlinie():

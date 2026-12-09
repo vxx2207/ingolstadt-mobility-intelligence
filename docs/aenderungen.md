@@ -35,6 +35,9 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
 4. **`transit_export.py`:** `dashboard/oepnv.html` + `oepnv.json` und `reports/oepnv_bericht.md`.
    Ein Demo-Lauf schreibt nur `oepnv_simuliert.json`, nie die echte Datei.
 5. **`scripts/abgleich_fahrplan.py`:** Stichprobe gegen VGI-PDF-Fahrpläne.
+6. **`population.py` / `ingomob einwohner`:** schneidet das Zensus-2022-Gitter (100 m) auf das
+   VGI-Gebiet zu, ordnet jede Zelle über die Gemeindegrenzen zu und zählt, wie viele Einwohner
+   eine ausreichend bediente Haltestelle in Gehweite haben (KD-Baum, Luftlinie, Meter in UTM32).
 
 ## Entscheidungen, die man begründen können sollte
 
@@ -67,14 +70,18 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
   und ist deshalb noch nicht erfolgt.
 - *„Wie sicher sind die Zahlen?“* Wochenendzählungen stimmen in der Stichprobe exakt mit den
   VGI-PDFs überein, werktags weichen sie um 1 bis 11 Abfahrten ab (`docs/abgleich_fahrplaene.md`).
-- *„Was ist mit Gemeinden statt Kreisen?“* Machbar mit Gemeindegrenzen und dem Zensus-Gitter
-  (Einwohner je 100 m). Das ist der nächste Schritt, für den Downloads freigegeben werden müssen.
+- *„Wie viele Menschen sind unterversorgt?“* Mit den Radien des NVP 2017 haben 66.426 von 493.986
+  Einwohnern (Zensus 2022) keine ausreichend bediente Haltestelle in Gehweite, mit den mildesten
+  Leitlinien-Radien 22.108. Zwei Werte, weil die Radien eine Setzung sind; beide sind belegt.
+- *„Warum Zensus 2022 und keine neueren Zahlen?“* Es gibt nichts Feineres oder Neueres: Das
+  Statistikportal hat nur ein 1-km-Gitter zum 31.12.2021.
 - *„Was ist noch simuliert?“* Verkehrsprognose und Ladestandorte, weil die Stadt keine offenen
   Zählschleifendaten veröffentlicht. Beides ist auf jeder Seite als „SIMULIERT“ markiert.
 
 ## Was offen ist
 
-- Einwohner im Einzugsbereich gut bedienter Haltestellen (braucht Zensus-Gitter und Grenzen).
+- Ingolstädter Stadtbezirke (keine offenen Bezirksgrenzen gefunden).
+- Haltestellen jenseits der VGI-Grenze (MVV, VGN) für Randgemeinden mitzählen.
 - Zuordnung der Haltestellen zu Raumkategorien der Leitlinie (braucht die Gebietsfestlegung des
   Aufgabenträgers).
 - Gegenprobe mit dem VGI-eigenen GTFS-Feed.
