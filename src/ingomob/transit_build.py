@@ -119,12 +119,15 @@ def _regimes(values: list[int], tol: float) -> dict[int, int]:
 
 def pick_stichtage(counts: pd.DataFrame, overrides: dict[str, dt.date] | None = None,
                    window: tuple[dt.date, dt.date] | None = None,
-                   tol: float = 0.01) -> pd.DataFrame:
+                   tol: float = 0.01, coverage: float = 0.95) -> pd.DataFrame:
     """Choose one representative service day per day type from the feed.
 
     Rule: among the candidate dates of a day type (Werktag = Tue-Thu, public
-    holidays excluded, inside the feed validity window), group trip counts that
-    lie within ``tol`` (1 %) of each other - one timetable regime. Take the
+    holidays excluded, inside the feed validity window), keep only dates on
+    which the feed is complete: at least ``coverage`` (95 %) of the maximum
+    number of active lines for that day type. (DELFI Dec 2026: several suppliers
+    stop after 12.12., so later dates lack whole lines.) Then group trip counts
+    that lie within ``tol`` (1 %) of each other - one timetable regime. Take the
     regime with the most days (ties: the higher count, because school-day
     timetables carry extra trips), then its most frequent exact count and the
     earliest date with it. School holidays and the timetable change need no
@@ -133,6 +136,8 @@ def pick_stichtage(counts: pd.DataFrame, overrides: dict[str, dt.date] | None = 
     overrides = overrides or {}
     counts = counts.copy()
     counts["service_date"] = pd.to_datetime(counts["service_date"]).dt.date
+    if "n_routes" not in counts:
+        counts["n_routes"] = 1
     if window:
         counts = counts[(counts.service_date >= window[0]) & (counts.service_date <= window[1])]
     if counts.empty:
@@ -147,12 +152,16 @@ def pick_stichtage(counts: pd.DataFrame, overrides: dict[str, dt.date] | None = 
             hit = counts[counts.service_date == d]
             rows.append({"day_type": day_type, "service_date": d,
                          "n_trips": int(hit.n_trips.iloc[0]) if len(hit) else 0,
+                         "n_routes": int(hit.n_routes.iloc[0]) if len(hit) else 0,
                          "rule": "manuell gesetzt", "n_candidates": int(len(cand)),
                          "min_trips": None, "max_trips": None})
             continue
         if cand.empty:
             log.warning("no candidate service day for %s", day_type)
             continue
+        max_routes = int(cand.n_routes.max())
+        n_all = len(cand)
+        cand = cand[cand.n_routes >= coverage * max_routes]
         regimes = _regimes(cand.n_trips.tolist(), tol)
         cand = cand.assign(regime=cand.n_trips.map(regimes))
         size = cand.groupby("regime").agg(days=("n_trips", "size"), top=("n_trips", "max"))
@@ -163,7 +172,10 @@ def pick_stichtage(counts: pd.DataFrame, overrides: dict[str, dt.date] | None = 
         chosen = in_reg[in_reg.n_trips == best.n_trips].sort_values("service_date").iloc[0]
         rows.append({"day_type": day_type, "service_date": chosen.service_date,
                      "n_trips": int(chosen.n_trips),
-                     "rule": (f"häufigster Fahrplan: {len(in_reg)} von {len(cand)} Kandidatentagen "
+                     "n_routes": int(chosen.n_routes),
+                     "rule": (f"vollständige Tage (>= {coverage:.0%} von max. {max_routes} Linien): "
+                              f"{len(cand)} von {n_all}; "
+                              f"häufigster Fahrplan: {len(in_reg)} von {len(cand)} Tagen "
                               f"mit {int(in_reg.n_trips.min())}-{int(in_reg.n_trips.max())} Fahrten "
                               f"(±{tol:.0%}); darin häufigster Wert {int(best.n_trips)}, "
                               "frühestes Datum"),
@@ -194,7 +206,7 @@ def build_transit(settings: Settings | None = None, gtfs_dir: Path | None = None
         counts = load_gtfs(con, gtfs_dir, stop_areas if stop_areas.exists() else None)
         _set_region(con, region)
         run_script(con, (sql_dir / TRANSIT_SQL[0]).read_text(encoding="utf-8"), label=TRANSIT_SQL[0])
-        daily = con.execute("SELECT service_date, n_trips FROM t_daily_trip_counts").df()
+        daily = con.execute("SELECT service_date, n_trips, n_routes FROM t_daily_trip_counts").df()
         window = _feed_window(con)
         stichtage = pick_stichtage(daily, overrides, window)
         if stichtage.empty:
@@ -203,6 +215,7 @@ def build_transit(settings: Settings | None = None, gtfs_dir: Path | None = None
         con.execute("CREATE OR REPLACE TABLE t_stichtage AS SELECT day_type, "
                     "CAST(service_date AS DATE) AS service_date, n_trips, rule, n_candidates, "
                     "min_trips, max_trips FROM _st")
+        con.execute("CREATE OR REPLACE TABLE t_feed_coverage AS SELECT * FROM t_daily_trip_counts")
         con.unregister("_st")
         run_script(con, (sql_dir / TRANSIT_SQL[1]).read_text(encoding="utf-8"), label=TRANSIT_SQL[1])
         period = con.execute("SELECT MIN(service_date), MAX(service_date) FROM t_service_days").fetchone()

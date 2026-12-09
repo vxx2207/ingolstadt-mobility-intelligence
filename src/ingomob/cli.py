@@ -69,6 +69,7 @@ def cmd_transit(args):
     from pathlib import Path
 
     from .transit_build import build_transit
+    from .transit_export import export
     from .transit_quality import summarize
     s = _settings()
     overrides = {k: _date(getattr(args, k, None)) for k in ("werktag", "samstag", "sonntag")}
@@ -79,8 +80,11 @@ def cmd_transit(args):
     for st in info["stichtage"]:
         print(f"Stichtag {st['day_type']:8s} {str(st['service_date'])[:10]}  "
               f"({st['n_trips']} Fahrten; {st['rule']})")
-    print(f"{summ['n_halts']} Haltestellen, {summ['n_underserved_halts']} unter Schwelle, "
+    print(f"{summ['n_halts']} Haltestellen, {summ['n_underserved_halts']} unter Grenzwert, "
           f"{summ['n_lines_werktag']} Linien am Werktag")
+    out = export(s)
+    print(f"ÖPNV-Ansicht: {out['json']}  Bericht: {out['report']}"
+          + ("  (SIMULIERT)" if out["simulated"] else ""))
 
 
 def cmd_forecast(args):

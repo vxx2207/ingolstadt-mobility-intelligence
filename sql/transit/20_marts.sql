@@ -91,14 +91,17 @@ LEFT JOIN heads ON heads.route_id = a.route_id AND heads.direction_key = a.direc
 
 -- Service per halt and Stichtag. Bedarfsverkehr (on-demand, route_type 715)
 -- is counted separately: a timetable slot there is not a guaranteed departure.
--- Kursintervall NVZ = 15 h / (regular departures in NVZ / 2): both directions
--- share the departures, so an evenly served halt with 60 departures in 15 h
--- has a 30-minute interval per direction.
+-- Kursintervall NVZ = 15 h / (regular departures in NVZ / served directions),
+-- served directions = distinct direction keys at the halt, capped at 2. An
+-- evenly served through-halt with 60 departures in 15 h has a 30-minute
+-- interval per direction; a terminus with 30 departures (one direction) too.
 CREATE OR REPLACE TABLE mart_t_halt_day AS
 SELECT d.day_type, d.halt_id,
        COUNT(*) FILTER (WHERE NOT d.is_on_demand)                                    AS n_dep,
        COUNT(*) FILTER (WHERE NOT d.is_on_demand AND d.dep_sec >= 21600
                               AND d.dep_sec < 75600)                                   AS n_dep_nvz,
+       LEAST(2, COUNT(DISTINCT d.direction_key) FILTER (
+           WHERE NOT d.is_on_demand AND d.dep_sec >= 21600 AND d.dep_sec < 75600))   AS n_dir_nvz,
        COUNT(*) FILTER (WHERE d.is_on_demand)                                        AS n_dep_on_demand,
        COUNT(DISTINCT d.route_id) FILTER (WHERE NOT d.is_on_demand)                  AS n_routes,
        bool_or(d.is_rail)                                                            AS has_rail,
@@ -117,7 +120,7 @@ SELECT h.halt_id, h.halt_name, h.lat, h.lon, h.kreis, h.area,
        COALESCE(w.n_routes, 0)         AS routes_werktag,
        COALESCE(w.has_rail, FALSE)     AS has_rail,
        CASE WHEN COALESCE(w.n_dep_nvz, 0) > 0
-            THEN ROUND(1800.0 / w.n_dep_nvz, 1) END AS kursintervall_nvz_min,
+            THEN ROUND(900.0 * w.n_dir_nvz / w.n_dep_nvz, 1) END AS kursintervall_nvz_min,
        w.first_dep_sec AS first_dep_sec_werktag,
        w.last_dep_sec  AS last_dep_sec_werktag
 FROM t_region_halts h

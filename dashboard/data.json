@@ -1,10 +1,12 @@
 {
   "meta": {
     "city": "Ingolstadt",
-    "generated_at": "2026-07-27T01:52:14",
+    "generated_at": "2026-12-09T17:33:53",
     "source_mode": "demo",
     "source_label": "Demo (synthetic, seeded)",
     "source_detail": "Generated locally to the real Ingolstadt/VGI schemas. Figures are illustrative and must not be read as official statistics.",
+    "simulated": true,
+    "transit_view": "oepnv.html",
     "window": {
       "start": "2025-01-01",
       "end": "2025-06-29"
@@ -17,8 +19,6 @@
   },
   "kpis": {
     "n_detectors": 14,
-    "n_stops": 52,
-    "n_routes": 9,
     "n_charging_stations": 47,
     "n_charging_points": 114,
     "total_charging_kw": 4016,
@@ -29,9 +29,6 @@
     "baseline_mae": 161.35,
     "calendar_only_mae": 108.54,
     "lift_over_calendar_pct": 9.4,
-    "avg_peak_headway_min": 14.8,
-    "n_underserved_stops": 9,
-    "n_stops_without_sunday_service": 8,
     "dq_rows_checked": 60320,
     "dq_all_passed": true
   },
@@ -42,8 +39,6 @@
     "baseline_mae": "Seasonal-naive baseline: predict the same hour one week earlier.",
     "calendar_only_mae": "A model using only calendar and weather features - the honest benchmark to beat.",
     "lift_over_calendar_pct": "How much the full model improves on the calendar-only model.",
-    "avg_peak_headway_min": "Mean minutes between consecutive departures during 07:00-09:00 and 16:00-18:00.",
-    "n_underserved_stops": "Stops in the bottom quintile of weekday departures.",
     "n_charging_points": "Individual charging connectors (a station may have several).",
     "dq_rows_checked": "Rows validated by the data-quality gate before any analysis ran."
   },
@@ -90,23 +85,23 @@
     },
     {
       "hour": 2,
-      "is_weekend": true,
-      "avg_count": 32.7
-    },
-    {
-      "hour": 2,
       "is_weekend": false,
       "avg_count": 17.8
     },
     {
-      "hour": 3,
+      "hour": 2,
       "is_weekend": true,
-      "avg_count": 19.5
+      "avg_count": 32.7
     },
     {
       "hour": 3,
       "is_weekend": false,
       "avg_count": 17.6
+    },
+    {
+      "hour": 3,
+      "is_weekend": true,
+      "avg_count": 19.5
     },
     {
       "hour": 4,
@@ -120,23 +115,23 @@
     },
     {
       "hour": 5,
-      "is_weekend": true,
-      "avg_count": 38.9
-    },
-    {
-      "hour": 5,
       "is_weekend": false,
       "avg_count": 129.4
     },
     {
-      "hour": 6,
-      "is_weekend": false,
-      "avg_count": 390.9
+      "hour": 5,
+      "is_weekend": true,
+      "avg_count": 38.9
     },
     {
       "hour": 6,
       "is_weekend": true,
       "avg_count": 77.6
+    },
+    {
+      "hour": 6,
+      "is_weekend": false,
+      "avg_count": 390.9
     },
     {
       "hour": 7,
@@ -150,18 +145,13 @@
     },
     {
       "hour": 8,
-      "is_weekend": false,
-      "avg_count": 871.2
-    },
-    {
-      "hour": 8,
       "is_weekend": true,
       "avg_count": 226.2
     },
     {
-      "hour": 9,
-      "is_weekend": true,
-      "avg_count": 363.6
+      "hour": 8,
+      "is_weekend": false,
+      "avg_count": 871.2
     },
     {
       "hour": 9,
@@ -169,14 +159,19 @@
       "avg_count": 661.9
     },
     {
-      "hour": 10,
-      "is_weekend": false,
-      "avg_count": 532.1
+      "hour": 9,
+      "is_weekend": true,
+      "avg_count": 363.6
     },
     {
       "hour": 10,
       "is_weekend": true,
       "avg_count": 465.6
+    },
+    {
+      "hour": 10,
+      "is_weekend": false,
+      "avg_count": 532.1
     },
     {
       "hour": 11,
@@ -190,13 +185,13 @@
     },
     {
       "hour": 12,
-      "is_weekend": false,
-      "avg_count": 575.6
+      "is_weekend": true,
+      "avg_count": 563.2
     },
     {
       "hour": 12,
-      "is_weekend": true,
-      "avg_count": 563.2
+      "is_weekend": false,
+      "avg_count": 575.6
     },
     {
       "hour": 13,
@@ -210,13 +205,13 @@
     },
     {
       "hour": 14,
-      "is_weekend": true,
-      "avg_count": 545.0
+      "is_weekend": false,
+      "avg_count": 591.8
     },
     {
       "hour": 14,
-      "is_weekend": false,
-      "avg_count": 591.8
+      "is_weekend": true,
+      "avg_count": 545.0
     },
     {
       "hour": 15,
@@ -240,13 +235,13 @@
     },
     {
       "hour": 17,
-      "is_weekend": true,
-      "avg_count": 483.7
+      "is_weekend": false,
+      "avg_count": 874.6
     },
     {
       "hour": 17,
-      "is_weekend": false,
-      "avg_count": 874.6
+      "is_weekend": true,
+      "avg_count": 483.7
     },
     {
       "hour": 18,
@@ -260,18 +255,13 @@
     },
     {
       "hour": 19,
-      "is_weekend": true,
-      "avg_count": 365.7
-    },
-    {
-      "hour": 19,
       "is_weekend": false,
       "avg_count": 527.9
     },
     {
-      "hour": 20,
+      "hour": 19,
       "is_weekend": true,
-      "avg_count": 296.5
+      "avg_count": 365.7
     },
     {
       "hour": 20,
@@ -279,14 +269,19 @@
       "avg_count": 396.1
     },
     {
-      "hour": 21,
-      "is_weekend": false,
-      "avg_count": 266.3
+      "hour": 20,
+      "is_weekend": true,
+      "avg_count": 296.5
     },
     {
       "hour": 21,
       "is_weekend": true,
       "avg_count": 249.2
+    },
+    {
+      "hour": 21,
+      "is_weekend": false,
+      "avg_count": 266.3
     },
     {
       "hour": 22,
@@ -832,7 +827,7 @@
       "total_count": 39402.0,
       "is_weekend": false,
       "is_holiday": true,
-      "holiday_name": "Heilige Drei Koenige"
+      "holiday_name": "Heilige Drei Könige"
     },
     {
       "date": "2025-01-07T00:00:00.000",
@@ -4377,116 +4372,13 @@
       }
     ]
   },
-  "routes": [
-    {
-      "route_id": "R10",
-      "route_short_name": "10",
-      "route_long_name": "Hauptbahnhof - Zentrum - Klinikum",
-      "trips_weekday": 70.0,
-      "trips_saturday": 38.0,
-      "trips_sunday": 27.0,
-      "n_stops": 11,
-      "span_hours": 18.1,
-      "avg_peak_headway_min": 10.9
-    },
-    {
-      "route_id": "R20",
-      "route_short_name": "20",
-      "route_long_name": "Hauptbahnhof - Audi - Nordwest",
-      "trips_weekday": 67.0,
-      "trips_saturday": 35.0,
-      "trips_sunday": 25.0,
-      "n_stops": 9,
-      "span_hours": 18.1,
-      "avg_peak_headway_min": 11.0
-    },
-    {
-      "route_id": "R44",
-      "route_short_name": "44",
-      "route_long_name": "Ringsee - Hauptbahnhof - Nordost",
-      "trips_weekday": 61.0,
-      "trips_saturday": 32.0,
-      "trips_sunday": 22.0,
-      "n_stops": 12,
-      "span_hours": 18.3,
-      "avg_peak_headway_min": 12.2
-    },
-    {
-      "route_id": "R15",
-      "route_short_name": "15",
-      "route_long_name": "Südwest - Rathausplatz - Etting",
-      "trips_weekday": 58.0,
-      "trips_saturday": 31.0,
-      "trips_sunday": 22.0,
-      "n_stops": 8,
-      "span_hours": 18.3,
-      "avg_peak_headway_min": 13.4
-    },
-    {
-      "route_id": "R60",
-      "route_short_name": "60",
-      "route_long_name": "Friedrichshofen - Audi - Oberhaunstadt",
-      "trips_weekday": 52.0,
-      "trips_saturday": 28.0,
-      "trips_sunday": 20.0,
-      "n_stops": 12,
-      "span_hours": 18.0,
-      "avg_peak_headway_min": 14.6
-    },
-    {
-      "route_id": "R21",
-      "route_short_name": "21",
-      "route_long_name": "Unsernherrn - Zentrum - Nordost",
-      "trips_weekday": 50.0,
-      "trips_saturday": 27.0,
-      "trips_sunday": 19.0,
-      "n_stops": 8,
-      "span_hours": 18.3,
-      "avg_peak_headway_min": 15.7
-    },
-    {
-      "route_id": "R16",
-      "route_short_name": "16",
-      "route_long_name": "Ringsee - Zentrum - Oberhaunstadt",
-      "trips_weekday": 45.0,
-      "trips_saturday": 24.0,
-      "trips_sunday": 17.0,
-      "n_stops": 8,
-      "span_hours": 18.2,
-      "avg_peak_headway_min": 17.4
-    },
-    {
-      "route_id": "R40",
-      "route_short_name": "40",
-      "route_long_name": "Südost - Klinikum - Etting",
-      "trips_weekday": 43.0,
-      "trips_saturday": 23.0,
-      "trips_sunday": 16.0,
-      "n_stops": 12,
-      "span_hours": 18.2,
-      "avg_peak_headway_min": 18.5
-    },
-    {
-      "route_id": "R11",
-      "route_short_name": "11",
-      "route_long_name": "Friedrichshofen - Zentrum - Nordost",
-      "trips_weekday": 41.0,
-      "trips_saturday": 22.0,
-      "trips_sunday": 15.0,
-      "n_stops": 11,
-      "span_hours": 18.2,
-      "avg_peak_headway_min": 19.6
-    }
-  ],
   "district_scorecard": [
     {
       "district": "Ringsee",
-      "lat": 48.756626,
-      "lon": 11.407965,
+      "lat": 48.755783,
+      "lon": 11.407667,
       "avg_daily_traffic": 27026.0,
       "n_detectors": 3,
-      "n_stops": 5,
-      "weekday_departures": 558,
       "n_charging_stations": 4,
       "n_charging_points": 12.0,
       "total_charging_kw": 582.0,
@@ -4494,12 +4386,10 @@
     },
     {
       "district": "Nordwest",
-      "lat": 48.77906,
-      "lon": 11.404368,
+      "lat": 48.776967,
+      "lon": 11.405445,
       "avg_daily_traffic": 22023.0,
       "n_detectors": 2,
-      "n_stops": 6,
-      "weekday_departures": 803,
       "n_charging_stations": 2,
       "n_charging_points": 2.0,
       "total_charging_kw": 100.0,
@@ -4507,12 +4397,10 @@
     },
     {
       "district": "Südwest",
-      "lat": 48.742501,
-      "lon": 11.398548,
+      "lat": 48.742936,
+      "lon": 11.398034,
       "avg_daily_traffic": 18763.0,
       "n_detectors": 2,
-      "n_stops": 5,
-      "weekday_departures": 281,
       "n_charging_stations": 6,
       "n_charging_points": 17.0,
       "total_charging_kw": 1049.0,
@@ -4520,12 +4408,10 @@
     },
     {
       "district": "Nordost",
-      "lat": 48.78902,
-      "lon": 11.453212,
+      "lat": 48.787793,
+      "lon": 11.455045,
       "avg_daily_traffic": 17513.0,
       "n_detectors": 1,
-      "n_stops": 6,
-      "weekday_departures": 480,
       "n_charging_stations": 5,
       "n_charging_points": 10.0,
       "total_charging_kw": 326.0,
@@ -4533,12 +4419,10 @@
     },
     {
       "district": "Oberhaunstadt",
-      "lat": 48.803039,
-      "lon": 11.458185,
+      "lat": 48.802586,
+      "lon": 11.45777,
       "avg_daily_traffic": 17385.0,
       "n_detectors": 1,
-      "n_stops": 4,
-      "weekday_departures": 153,
       "n_charging_stations": 3,
       "n_charging_points": 5.0,
       "total_charging_kw": 155.0,
@@ -4546,12 +4430,10 @@
     },
     {
       "district": "Südost",
-      "lat": 48.745856,
-      "lon": 11.45549,
+      "lat": 48.745656,
+      "lon": 11.455289,
       "avg_daily_traffic": 17044.0,
       "n_detectors": 2,
-      "n_stops": 6,
-      "weekday_departures": 701,
       "n_charging_stations": 6,
       "n_charging_points": 14.0,
       "total_charging_kw": 671.0,
@@ -4559,12 +4441,10 @@
     },
     {
       "district": "Etting",
-      "lat": 48.800783,
-      "lon": 11.433491,
+      "lat": 48.801169,
+      "lon": 11.432186,
       "avg_daily_traffic": 8572.0,
       "n_detectors": 2,
-      "n_stops": 5,
-      "weekday_departures": 693,
       "n_charging_stations": 5,
       "n_charging_points": 13.0,
       "total_charging_kw": 410.0,
@@ -4572,12 +4452,10 @@
     },
     {
       "district": "Unsernherrn",
-      "lat": 48.736384,
-      "lon": 11.423881,
+      "lat": 48.739311,
+      "lon": 11.427135,
       "avg_daily_traffic": 2140.0,
       "n_detectors": 1,
-      "n_stops": 6,
-      "weekday_departures": 527,
       "n_charging_stations": 4,
       "n_charging_points": 8.0,
       "total_charging_kw": 121.0,
@@ -4585,12 +4463,10 @@
     },
     {
       "district": "Friedrichshofen",
-      "lat": 48.770627,
-      "lon": 11.381924,
+      "lat": 48.770533,
+      "lon": 11.381808,
       "avg_daily_traffic": 0.0,
       "n_detectors": 0,
-      "n_stops": 5,
-      "weekday_departures": 455,
       "n_charging_stations": 4,
       "n_charging_points": 10.0,
       "total_charging_kw": 349.0,
@@ -4598,12 +4474,10 @@
     },
     {
       "district": "Mitte",
-      "lat": 48.76292,
-      "lon": 11.426688,
+      "lat": 48.763739,
+      "lon": 11.427827,
       "avg_daily_traffic": 0.0,
       "n_detectors": 0,
-      "n_stops": 4,
-      "weekday_departures": 269,
       "n_charging_stations": 8,
       "n_charging_points": 23.0,
       "total_charging_kw": 253.0,
@@ -5196,476 +5070,6 @@
       "district": "Oberhaunstadt"
     }
   ],
-  "stops": [
-    {
-      "stop_id": "S040",
-      "stop_name": "Etting Sued",
-      "district": "Etting",
-      "lat": 48.799548,
-      "lon": 11.434473,
-      "departures_weekday": 122,
-      "departures_sunday": 47
-    },
-    {
-      "stop_id": "S007",
-      "stop_name": "Nordwest Sued",
-      "district": "Nordwest",
-      "lat": 48.785509,
-      "lon": 11.40387,
-      "departures_weekday": 93,
-      "departures_sunday": 35
-    },
-    {
-      "stop_id": "S047",
-      "stop_name": "Unsernherrn West",
-      "district": "Unsernherrn",
-      "lat": 48.732011,
-      "lon": 11.424599,
-      "departures_weekday": 41,
-      "departures_sunday": 15
-    },
-    {
-      "stop_id": "S025",
-      "stop_name": "Südost Ost",
-      "district": "Südost",
-      "lat": 48.748525,
-      "lon": 11.450171,
-      "departures_weekday": 160,
-      "departures_sunday": 61
-    },
-    {
-      "stop_id": "S016",
-      "stop_name": "Nordost Platz",
-      "district": "Nordost",
-      "lat": 48.785951,
-      "lon": 11.448745,
-      "departures_weekday": 67,
-      "departures_sunday": 25
-    },
-    {
-      "stop_id": "S042",
-      "stop_name": "Etting West",
-      "district": "Etting",
-      "lat": 48.799122,
-      "lon": 11.43605,
-      "departures_weekday": 154,
-      "departures_sunday": 57
-    },
-    {
-      "stop_id": "S019",
-      "stop_name": "Südwest Sued",
-      "district": "Südwest",
-      "lat": 48.738702,
-      "lon": 11.400602,
-      "departures_weekday": 43,
-      "departures_sunday": 16
-    },
-    {
-      "stop_id": "S036",
-      "stop_name": "Friedrichshofen Ost",
-      "district": "Friedrichshofen",
-      "lat": 48.77257,
-      "lon": 11.384762,
-      "departures_weekday": 113,
-      "departures_sunday": 42
-    },
-    {
-      "stop_id": "S020",
-      "stop_name": "Südwest Ost",
-      "district": "Südwest",
-      "lat": 48.744973,
-      "lon": 11.400173,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S032",
-      "stop_name": "Ringsee West",
-      "district": "Ringsee",
-      "lat": 48.758173,
-      "lon": 11.408605,
-      "departures_weekday": 174,
-      "departures_sunday": 65
-    },
-    {
-      "stop_id": "S030",
-      "stop_name": "Ringsee Sued",
-      "district": "Ringsee",
-      "lat": 48.75366,
-      "lon": 11.410651,
-      "departures_weekday": 138,
-      "departures_sunday": 52
-    },
-    {
-      "stop_id": "S012",
-      "stop_name": "Nordost Nord",
-      "district": "Nordost",
-      "lat": 48.786287,
-      "lon": 11.450591,
-      "departures_weekday": 45,
-      "departures_sunday": 17
-    },
-    {
-      "stop_id": "S022",
-      "stop_name": "Südost Zentrum",
-      "district": "Südost",
-      "lat": 48.746875,
-      "lon": 11.459486,
-      "departures_weekday": 113,
-      "departures_sunday": 42
-    },
-    {
-      "stop_id": "S018",
-      "stop_name": "Südwest Nord",
-      "district": "Südwest",
-      "lat": 48.741544,
-      "lon": 11.394639,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S038",
-      "stop_name": "Etting Zentrum",
-      "district": "Etting",
-      "lat": 48.803502,
-      "lon": 11.434763,
-      "departures_weekday": 153,
-      "departures_sunday": 57
-    },
-    {
-      "stop_id": "S017",
-      "stop_name": "Südwest Zentrum",
-      "district": "Südwest",
-      "lat": 48.744464,
-      "lon": 11.402516,
-      "departures_weekday": 58,
-      "departures_sunday": 22
-    },
-    {
-      "stop_id": "S039",
-      "stop_name": "Etting Nord",
-      "district": "Etting",
-      "lat": 48.802827,
-      "lon": 11.433352,
-      "departures_weekday": 203,
-      "departures_sunday": 77
-    },
-    {
-      "stop_id": "S004",
-      "stop_name": "Mitte Ost",
-      "district": "Mitte",
-      "lat": 48.761735,
-      "lon": 11.425433,
-      "departures_weekday": 43,
-      "departures_sunday": 16
-    },
-    {
-      "stop_id": "S003",
-      "stop_name": "Mitte Sued",
-      "district": "Mitte",
-      "lat": 48.757791,
-      "lon": 11.426011,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S043",
-      "stop_name": "Unsernherrn Zentrum",
-      "district": "Unsernherrn",
-      "lat": 48.737786,
-      "lon": 11.425662,
-      "departures_weekday": 70,
-      "departures_sunday": 27
-    },
-    {
-      "stop_id": "S023",
-      "stop_name": "Südost Nord",
-      "district": "Südost",
-      "lat": 48.746894,
-      "lon": 11.458716,
-      "departures_weekday": 128,
-      "departures_sunday": 49
-    },
-    {
-      "stop_id": "S008",
-      "stop_name": "Nordwest Ost",
-      "district": "Nordwest",
-      "lat": 48.777563,
-      "lon": 11.403475,
-      "departures_weekday": 136,
-      "departures_sunday": 51
-    },
-    {
-      "stop_id": "S031",
-      "stop_name": "Ringsee Ost",
-      "district": "Ringsee",
-      "lat": 48.757345,
-      "lon": 11.412845,
-      "departures_weekday": 86,
-      "departures_sunday": 32
-    },
-    {
-      "stop_id": "S028",
-      "stop_name": "Ringsee Zentrum",
-      "district": "Ringsee",
-      "lat": 48.76098,
-      "lon": 11.406537,
-      "departures_weekday": 102,
-      "departures_sunday": 37
-    },
-    {
-      "stop_id": "S050",
-      "stop_name": "Oberhaunstadt Nord",
-      "district": "Oberhaunstadt",
-      "lat": 48.80495,
-      "lon": 11.456266,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S051",
-      "stop_name": "Oberhaunstadt Sued",
-      "district": "Oberhaunstadt",
-      "lat": 48.801178,
-      "lon": 11.4562,
-      "departures_weekday": 41,
-      "departures_sunday": 15
-    },
-    {
-      "stop_id": "S041",
-      "stop_name": "Etting Ost",
-      "district": "Etting",
-      "lat": 48.796217,
-      "lon": 11.437948,
-      "departures_weekday": 61,
-      "departures_sunday": 22
-    },
-    {
-      "stop_id": "S045",
-      "stop_name": "Unsernherrn Sued",
-      "district": "Unsernherrn",
-      "lat": 48.735681,
-      "lon": 11.416251,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S001",
-      "stop_name": "Mitte Zentrum",
-      "district": "Mitte",
-      "lat": 48.75884,
-      "lon": 11.428502,
-      "departures_weekday": 70,
-      "departures_sunday": 27
-    },
-    {
-      "stop_id": "S052",
-      "stop_name": "Oberhaunstadt Ost",
-      "district": "Oberhaunstadt",
-      "lat": 48.800644,
-      "lon": 11.463361,
-      "departures_weekday": 112,
-      "departures_sunday": 42
-    },
-    {
-      "stop_id": "S013",
-      "stop_name": "Nordost Sued",
-      "district": "Nordost",
-      "lat": 48.790129,
-      "lon": 11.453462,
-      "departures_weekday": 61,
-      "departures_sunday": 22
-    },
-    {
-      "stop_id": "S026",
-      "stop_name": "Südost West",
-      "district": "Südost",
-      "lat": 48.744721,
-      "lon": 11.454119,
-      "departures_weekday": 180,
-      "departures_sunday": 69
-    },
-    {
-      "stop_id": "S015",
-      "stop_name": "Nordost West",
-      "district": "Nordost",
-      "lat": 48.796567,
-      "lon": 11.450374,
-      "departures_weekday": 41,
-      "departures_sunday": 15
-    },
-    {
-      "stop_id": "S024",
-      "stop_name": "Südost Sued",
-      "district": "Südost",
-      "lat": 48.74627,
-      "lon": 11.457156,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S014",
-      "stop_name": "Nordost Ost",
-      "district": "Nordost",
-      "lat": 48.789651,
-      "lon": 11.453723,
-      "departures_weekday": 173,
-      "departures_sunday": 66
-    },
-    {
-      "stop_id": "S029",
-      "stop_name": "Ringsee Nord",
-      "district": "Ringsee",
-      "lat": 48.758873,
-      "lon": 11.403269,
-      "departures_weekday": 58,
-      "departures_sunday": 22
-    },
-    {
-      "stop_id": "S033",
-      "stop_name": "Friedrichshofen Zentrum",
-      "district": "Friedrichshofen",
-      "lat": 48.775432,
-      "lon": 11.381235,
-      "departures_weekday": 112,
-      "departures_sunday": 42
-    },
-    {
-      "stop_id": "S046",
-      "stop_name": "Unsernherrn Ost",
-      "district": "Unsernherrn",
-      "lat": 48.730212,
-      "lon": 11.417709,
-      "departures_weekday": 110,
-      "departures_sunday": 41
-    },
-    {
-      "stop_id": "S011",
-      "stop_name": "Nordost Zentrum",
-      "district": "Nordost",
-      "lat": 48.79289,
-      "lon": 11.451382,
-      "departures_weekday": 93,
-      "departures_sunday": 35
-    },
-    {
-      "stop_id": "S048",
-      "stop_name": "Unsernherrn Platz",
-      "district": "Unsernherrn",
-      "lat": 48.732378,
-      "lon": 11.421487,
-      "departures_weekday": 195,
-      "departures_sunday": 74
-    },
-    {
-      "stop_id": "S037",
-      "stop_name": "Friedrichshofen West",
-      "district": "Friedrichshofen",
-      "lat": 48.770291,
-      "lon": 11.382634,
-      "departures_weekday": 180,
-      "departures_sunday": 68
-    },
-    {
-      "stop_id": "S005",
-      "stop_name": "Nordwest Zentrum",
-      "district": "Nordwest",
-      "lat": 48.777588,
-      "lon": 11.405518,
-      "departures_weekday": 102,
-      "departures_sunday": 37
-    },
-    {
-      "stop_id": "S021",
-      "stop_name": "Südwest West",
-      "district": "Südwest",
-      "lat": 48.739338,
-      "lon": 11.398929,
-      "departures_weekday": 180,
-      "departures_sunday": 67
-    },
-    {
-      "stop_id": "S034",
-      "stop_name": "Friedrichshofen Nord",
-      "district": "Friedrichshofen",
-      "lat": 48.766897,
-      "lon": 11.377467,
-      "departures_weekday": 50,
-      "departures_sunday": 19
-    },
-    {
-      "stop_id": "S049",
-      "stop_name": "Oberhaunstadt Zentrum",
-      "district": "Oberhaunstadt",
-      "lat": 48.807197,
-      "lon": 11.458575,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S006",
-      "stop_name": "Nordwest Nord",
-      "district": "Nordwest",
-      "lat": 48.784111,
-      "lon": 11.402264,
-      "departures_weekday": 190,
-      "departures_sunday": 72
-    },
-    {
-      "stop_id": "S010",
-      "stop_name": "Nordwest Platz",
-      "district": "Nordwest",
-      "lat": 48.7808,
-      "lon": 11.401261,
-      "departures_weekday": 128,
-      "departures_sunday": 47
-    },
-    {
-      "stop_id": "S002",
-      "stop_name": "Mitte Nord",
-      "district": "Mitte",
-      "lat": 48.766762,
-      "lon": 11.417696,
-      "departures_weekday": 156,
-      "departures_sunday": 58
-    },
-    {
-      "stop_id": "S035",
-      "stop_name": "Friedrichshofen Sued",
-      "district": "Friedrichshofen",
-      "lat": 48.768322,
-      "lon": 11.383989,
-      "departures_weekday": 0,
-      "departures_sunday": 0
-    },
-    {
-      "stop_id": "S009",
-      "stop_name": "Nordwest West",
-      "district": "Nordwest",
-      "lat": 48.777164,
-      "lon": 11.405514,
-      "departures_weekday": 154,
-      "departures_sunday": 58
-    },
-    {
-      "stop_id": "S027",
-      "stop_name": "Südost Platz",
-      "district": "Südost",
-      "lat": 48.743444,
-      "lon": 11.454899,
-      "departures_weekday": 120,
-      "departures_sunday": 46
-    },
-    {
-      "stop_id": "S044",
-      "stop_name": "Unsernherrn Nord",
-      "district": "Unsernherrn",
-      "lat": 48.735606,
-      "lon": 11.421307,
-      "departures_weekday": 111,
-      "departures_sunday": 41
-    }
-  ],
   "siting": {
     "summary": {
       "method": "heuristic gap score (normalised demand minus normalised supply)",
@@ -5696,8 +5100,8 @@
           "rank": 2,
           "lat": 48.813529,
           "lon": 11.464706,
-          "gap_score": 0.325,
-          "demand": 0.405,
+          "gap_score": 0.31,
+          "demand": 0.389,
           "supply": 0.08,
           "nearest_district": "Oberhaunstadt"
         },
@@ -5723,8 +5127,8 @@
           "rank": 5,
           "lat": 48.781176,
           "lon": 11.455882,
-          "gap_score": 0.174,
-          "demand": 0.523,
+          "gap_score": 0.166,
+          "demand": 0.515,
           "supply": 0.349,
           "nearest_district": "Nordost"
         },
@@ -5741,8 +5145,8 @@
           "rank": 7,
           "lat": 48.813529,
           "lon": 11.447059,
-          "gap_score": 0.148,
-          "demand": 0.309,
+          "gap_score": 0.139,
+          "demand": 0.3,
           "supply": 0.161,
           "nearest_district": "Oberhaunstadt"
         },
@@ -6433,7 +5837,7 @@
       {
         "lat": 48.7488235294,
         "lon": 11.3941176471,
-        "demand": 0.765,
+        "demand": 0.766,
         "supply": 0.663,
         "gap_score": 0.103
       },
@@ -6687,12 +6091,12 @@
         "lon": 11.4117647059,
         "demand": 0.927,
         "supply": 0.785,
-        "gap_score": 0.143
+        "gap_score": 0.142
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4117647059,
-        "demand": 0.886,
+        "demand": 0.885,
         "supply": 0.911,
         "gap_score": 0.0
       },
@@ -6722,7 +6126,7 @@
         "lon": 11.4117647059,
         "demand": 0.444,
         "supply": 0.133,
-        "gap_score": 0.312
+        "gap_score": 0.311
       },
       {
         "lat": 48.7876470588,
@@ -6792,7 +6196,7 @@
         "lon": 11.4205882353,
         "demand": 0.236,
         "supply": 0.186,
-        "gap_score": 0.05
+        "gap_score": 0.049
       },
       {
         "lat": 48.7358823529,
@@ -6804,21 +6208,21 @@
       {
         "lat": 48.7423529412,
         "lon": 11.4205882353,
-        "demand": 0.528,
+        "demand": 0.527,
         "supply": 0.497,
-        "gap_score": 0.031
+        "gap_score": 0.03
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4205882353,
-        "demand": 0.651,
+        "demand": 0.649,
         "supply": 0.643,
-        "gap_score": 0.008
+        "gap_score": 0.007
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4205882353,
-        "demand": 0.634,
+        "demand": 0.633,
         "supply": 0.886,
         "gap_score": 0.0
       },
@@ -6846,7 +6250,7 @@
       {
         "lat": 48.7811764706,
         "lon": 11.4205882353,
-        "demand": 0.332,
+        "demand": 0.331,
         "supply": 0.153,
         "gap_score": 0.178
       },
@@ -6855,14 +6259,14 @@
         "lon": 11.4205882353,
         "demand": 0.288,
         "supply": 0.129,
-        "gap_score": 0.16
+        "gap_score": 0.159
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4205882353,
-        "demand": 0.299,
+        "demand": 0.298,
         "supply": 0.205,
-        "gap_score": 0.093
+        "gap_score": 0.092
       },
       {
         "lat": 48.8005882353,
@@ -6874,14 +6278,14 @@
       {
         "lat": 48.8070588235,
         "lon": 11.4205882353,
-        "demand": 0.201,
+        "demand": 0.2,
         "supply": 0.245,
         "gap_score": 0.0
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4205882353,
-        "demand": 0.086,
+        "demand": 0.085,
         "supply": 0.144,
         "gap_score": 0.0
       },
@@ -6916,42 +6320,42 @@
       {
         "lat": 48.7294117647,
         "lon": 11.4294117647,
-        "demand": 0.195,
+        "demand": 0.194,
         "supply": 0.153,
-        "gap_score": 0.043
+        "gap_score": 0.042
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4294117647,
-        "demand": 0.297,
+        "demand": 0.293,
         "supply": 0.286,
-        "gap_score": 0.011
+        "gap_score": 0.007
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4294117647,
-        "demand": 0.396,
+        "demand": 0.389,
         "supply": 0.405,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4294117647,
-        "demand": 0.476,
+        "demand": 0.47,
         "supply": 0.527,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4294117647,
-        "demand": 0.441,
+        "demand": 0.437,
         "supply": 0.785,
         "gap_score": 0.0
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4294117647,
-        "demand": 0.309,
+        "demand": 0.307,
         "supply": 0.959,
         "gap_score": 0.0
       },
@@ -6972,49 +6376,49 @@
       {
         "lat": 48.7811764706,
         "lon": 11.4294117647,
-        "demand": 0.247,
+        "demand": 0.245,
         "supply": 0.229,
-        "gap_score": 0.018
+        "gap_score": 0.016
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4294117647,
-        "demand": 0.298,
+        "demand": 0.295,
         "supply": 0.233,
-        "gap_score": 0.065
+        "gap_score": 0.062
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4294117647,
-        "demand": 0.396,
+        "demand": 0.391,
         "supply": 0.371,
-        "gap_score": 0.025
+        "gap_score": 0.02
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4294117647,
-        "demand": 0.431,
+        "demand": 0.427,
         "supply": 0.475,
         "gap_score": 0.0
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4294117647,
-        "demand": 0.314,
+        "demand": 0.311,
         "supply": 0.4,
         "gap_score": 0.0
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4294117647,
-        "demand": 0.145,
+        "demand": 0.144,
         "supply": 0.22,
         "gap_score": 0.0
       },
       {
         "lat": 48.82,
         "lon": 11.4294117647,
-        "demand": 0.043,
+        "demand": 0.042,
         "supply": 0.073,
         "gap_score": 0.0
       },
@@ -7035,114 +6439,114 @@
       {
         "lat": 48.7229411765,
         "lon": 11.4382352941,
-        "demand": 0.054,
+        "demand": 0.053,
         "supply": 0.032,
-        "gap_score": 0.022
+        "gap_score": 0.021
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4382352941,
-        "demand": 0.132,
+        "demand": 0.128,
         "supply": 0.099,
-        "gap_score": 0.033
+        "gap_score": 0.029
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4382352941,
-        "demand": 0.249,
+        "demand": 0.236,
         "supply": 0.221,
-        "gap_score": 0.029
+        "gap_score": 0.015
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4382352941,
-        "demand": 0.412,
+        "demand": 0.387,
         "supply": 0.354,
-        "gap_score": 0.058
+        "gap_score": 0.032
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4382352941,
-        "demand": 0.527,
+        "demand": 0.5,
         "supply": 0.449,
-        "gap_score": 0.078
+        "gap_score": 0.052
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4382352941,
-        "demand": 0.445,
+        "demand": 0.43,
         "supply": 0.576,
         "gap_score": 0.0
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4382352941,
-        "demand": 0.251,
+        "demand": 0.246,
         "supply": 0.653,
         "gap_score": 0.0
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4382352941,
-        "demand": 0.148,
+        "demand": 0.147,
         "supply": 0.523,
         "gap_score": 0.0
       },
       {
         "lat": 48.7747058824,
         "lon": 11.4382352941,
-        "demand": 0.189,
+        "demand": 0.188,
         "supply": 0.354,
         "gap_score": 0.0
       },
       {
         "lat": 48.7811764706,
         "lon": 11.4382352941,
-        "demand": 0.291,
+        "demand": 0.287,
         "supply": 0.314,
         "gap_score": 0.0
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4382352941,
-        "demand": 0.378,
+        "demand": 0.368,
         "supply": 0.385,
         "gap_score": 0.0
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4382352941,
-        "demand": 0.45,
+        "demand": 0.434,
         "supply": 0.506,
         "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4382352941,
-        "demand": 0.47,
+        "demand": 0.454,
         "supply": 0.547,
         "gap_score": 0.0
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4382352941,
-        "demand": 0.373,
+        "demand": 0.363,
         "supply": 0.417,
         "gap_score": 0.0
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4382352941,
-        "demand": 0.207,
+        "demand": 0.204,
         "supply": 0.211,
         "gap_score": 0.0
       },
       {
         "lat": 48.82,
         "lon": 11.4382352941,
-        "demand": 0.078,
+        "demand": 0.077,
         "supply": 0.065,
-        "gap_score": 0.013
+        "gap_score": 0.012
       },
       {
         "lat": 48.71,
@@ -7154,121 +6558,121 @@
       {
         "lat": 48.7164705882,
         "lon": 11.4470588235,
-        "demand": 0.006,
+        "demand": 0.005,
         "supply": 0.003,
         "gap_score": 0.003
       },
       {
         "lat": 48.7229411765,
         "lon": 11.4470588235,
-        "demand": 0.025,
+        "demand": 0.024,
         "supply": 0.019,
-        "gap_score": 0.007
+        "gap_score": 0.005
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4470588235,
-        "demand": 0.084,
+        "demand": 0.075,
         "supply": 0.085,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4470588235,
-        "demand": 0.228,
+        "demand": 0.197,
         "supply": 0.251,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4470588235,
-        "demand": 0.461,
+        "demand": 0.401,
         "supply": 0.443,
-        "gap_score": 0.018
+        "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4470588235,
-        "demand": 0.607,
+        "demand": 0.543,
         "supply": 0.476,
-        "gap_score": 0.131
+        "gap_score": 0.068
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4470588235,
-        "demand": 0.482,
+        "demand": 0.446,
         "supply": 0.385,
-        "gap_score": 0.097
+        "gap_score": 0.06
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4470588235,
-        "demand": 0.241,
+        "demand": 0.229,
         "supply": 0.306,
         "gap_score": 0.0
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4470588235,
-        "demand": 0.146,
+        "demand": 0.144,
         "supply": 0.237,
         "gap_score": 0.0
       },
       {
         "lat": 48.7747058824,
         "lon": 11.4470588235,
-        "demand": 0.262,
+        "demand": 0.26,
         "supply": 0.237,
-        "gap_score": 0.025
+        "gap_score": 0.023
       },
       {
         "lat": 48.7811764706,
         "lon": 11.4470588235,
-        "demand": 0.447,
+        "demand": 0.44,
         "supply": 0.37,
-        "gap_score": 0.077
+        "gap_score": 0.07
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4470588235,
-        "demand": 0.514,
+        "demand": 0.494,
         "supply": 0.539,
         "gap_score": 0.0
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4470588235,
-        "demand": 0.477,
+        "demand": 0.443,
         "supply": 0.586,
         "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4470588235,
-        "demand": 0.455,
+        "demand": 0.418,
         "supply": 0.503,
         "gap_score": 0.0
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4470588235,
-        "demand": 0.425,
+        "demand": 0.401,
         "supply": 0.34,
-        "gap_score": 0.085
+        "gap_score": 0.061
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4470588235,
-        "demand": 0.309,
+        "demand": 0.3,
         "supply": 0.161,
-        "gap_score": 0.148
+        "gap_score": 0.139
       },
       {
         "lat": 48.82,
         "lon": 11.4470588235,
-        "demand": 0.147,
+        "demand": 0.145,
         "supply": 0.046,
-        "gap_score": 0.1
+        "gap_score": 0.098
       },
       {
         "lat": 48.71,
@@ -7287,114 +6691,114 @@
       {
         "lat": 48.7229411765,
         "lon": 11.4558823529,
-        "demand": 0.012,
+        "demand": 0.01,
         "supply": 0.019,
         "gap_score": 0.0
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4558823529,
-        "demand": 0.056,
+        "demand": 0.043,
         "supply": 0.105,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4558823529,
-        "demand": 0.188,
+        "demand": 0.143,
         "supply": 0.326,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4558823529,
-        "demand": 0.401,
+        "demand": 0.313,
         "supply": 0.565,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4558823529,
-        "demand": 0.512,
+        "demand": 0.419,
         "supply": 0.541,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4558823529,
-        "demand": 0.386,
+        "demand": 0.331,
         "supply": 0.3,
-        "gap_score": 0.086
+        "gap_score": 0.031
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4558823529,
-        "demand": 0.185,
+        "demand": 0.167,
         "supply": 0.125,
-        "gap_score": 0.059
+        "gap_score": 0.042
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4558823529,
-        "demand": 0.14,
+        "demand": 0.136,
         "supply": 0.077,
-        "gap_score": 0.063
+        "gap_score": 0.06
       },
       {
         "lat": 48.7747058824,
         "lon": 11.4558823529,
-        "demand": 0.305,
+        "demand": 0.304,
         "supply": 0.14,
-        "gap_score": 0.166
+        "gap_score": 0.164
       },
       {
         "lat": 48.7811764706,
         "lon": 11.4558823529,
-        "demand": 0.523,
+        "demand": 0.515,
         "supply": 0.349,
-        "gap_score": 0.174
+        "gap_score": 0.166
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4558823529,
-        "demand": 0.558,
+        "demand": 0.533,
         "supply": 0.57,
         "gap_score": 0.0
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4558823529,
-        "demand": 0.453,
+        "demand": 0.405,
         "supply": 0.573,
         "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4558823529,
-        "demand": 0.432,
+        "demand": 0.375,
         "supply": 0.423,
-        "gap_score": 0.008
+        "gap_score": 0.0
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4558823529,
-        "demand": 0.487,
+        "demand": 0.448,
         "supply": 0.265,
-        "gap_score": 0.222
+        "gap_score": 0.183
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4558823529,
-        "demand": 0.42,
+        "demand": 0.405,
         "supply": 0.124,
-        "gap_score": 0.297
+        "gap_score": 0.282
       },
       {
         "lat": 48.82,
         "lon": 11.4558823529,
-        "demand": 0.22,
+        "demand": 0.217,
         "supply": 0.035,
-        "gap_score": 0.185
+        "gap_score": 0.182
       },
       {
         "lat": 48.71,
@@ -7406,121 +6810,121 @@
       {
         "lat": 48.7164705882,
         "lon": 11.4647058824,
-        "demand": 0.001,
+        "demand": 0.0,
         "supply": 0.002,
         "gap_score": 0.0
       },
       {
         "lat": 48.7229411765,
         "lon": 11.4647058824,
-        "demand": 0.006,
+        "demand": 0.004,
         "supply": 0.019,
         "gap_score": 0.0
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4647058824,
-        "demand": 0.033,
+        "demand": 0.022,
         "supply": 0.101,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4647058824,
-        "demand": 0.116,
+        "demand": 0.076,
         "supply": 0.299,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4647058824,
-        "demand": 0.242,
+        "demand": 0.164,
         "supply": 0.497,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4647058824,
-        "demand": 0.295,
+        "demand": 0.21,
         "supply": 0.455,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4647058824,
-        "demand": 0.209,
+        "demand": 0.159,
         "supply": 0.222,
         "gap_score": 0.0
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4647058824,
-        "demand": 0.098,
+        "demand": 0.082,
         "supply": 0.061,
-        "gap_score": 0.037
+        "gap_score": 0.021
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4647058824,
-        "demand": 0.095,
+        "demand": 0.092,
         "supply": 0.023,
-        "gap_score": 0.071
+        "gap_score": 0.068
       },
       {
         "lat": 48.7747058824,
         "lon": 11.4647058824,
-        "demand": 0.231,
+        "demand": 0.23,
         "supply": 0.072,
-        "gap_score": 0.159
+        "gap_score": 0.158
       },
       {
         "lat": 48.7811764706,
         "lon": 11.4647058824,
-        "demand": 0.394,
+        "demand": 0.388,
         "supply": 0.228,
-        "gap_score": 0.166
+        "gap_score": 0.159
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4647058824,
-        "demand": 0.408,
+        "demand": 0.387,
         "supply": 0.401,
-        "gap_score": 0.007
+        "gap_score": 0.0
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4647058824,
-        "demand": 0.326,
+        "demand": 0.281,
         "supply": 0.405,
         "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4647058824,
-        "demand": 0.344,
+        "demand": 0.288,
         "supply": 0.29,
-        "gap_score": 0.053
+        "gap_score": 0.0
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4647058824,
-        "demand": 0.44,
+        "demand": 0.401,
         "supply": 0.176,
-        "gap_score": 0.265
+        "gap_score": 0.225
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4647058824,
-        "demand": 0.405,
+        "demand": 0.389,
         "supply": 0.08,
-        "gap_score": 0.325
+        "gap_score": 0.31
       },
       {
         "lat": 48.82,
         "lon": 11.4647058824,
-        "demand": 0.218,
+        "demand": 0.215,
         "supply": 0.022,
-        "gap_score": 0.196
+        "gap_score": 0.193
       },
       {
         "lat": 48.71,
@@ -7539,114 +6943,114 @@
       {
         "lat": 48.7229411765,
         "lon": 11.4735294118,
-        "demand": 0.002,
+        "demand": 0.001,
         "supply": 0.011,
         "gap_score": 0.0
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4735294118,
-        "demand": 0.014,
+        "demand": 0.008,
         "supply": 0.058,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4735294118,
-        "demand": 0.049,
+        "demand": 0.027,
         "supply": 0.166,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4735294118,
-        "demand": 0.099,
+        "demand": 0.056,
         "supply": 0.266,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4735294118,
-        "demand": 0.115,
+        "demand": 0.068,
         "supply": 0.238,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4735294118,
-        "demand": 0.077,
+        "demand": 0.049,
         "supply": 0.113,
         "gap_score": 0.0
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4735294118,
-        "demand": 0.036,
+        "demand": 0.026,
         "supply": 0.028,
-        "gap_score": 0.008
+        "gap_score": 0.0
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4735294118,
-        "demand": 0.042,
+        "demand": 0.04,
         "supply": 0.007,
-        "gap_score": 0.035
+        "gap_score": 0.033
       },
       {
         "lat": 48.7747058824,
         "lon": 11.4735294118,
-        "demand": 0.109,
+        "demand": 0.108,
         "supply": 0.026,
-        "gap_score": 0.082
+        "gap_score": 0.081
       },
       {
         "lat": 48.7811764706,
         "lon": 11.4735294118,
-        "demand": 0.184,
+        "demand": 0.181,
         "supply": 0.094,
-        "gap_score": 0.09
+        "gap_score": 0.087
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4735294118,
-        "demand": 0.19,
+        "demand": 0.178,
         "supply": 0.174,
-        "gap_score": 0.016
+        "gap_score": 0.004
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4735294118,
-        "demand": 0.16,
+        "demand": 0.132,
         "supply": 0.183,
         "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4735294118,
-        "demand": 0.192,
+        "demand": 0.156,
         "supply": 0.132,
-        "gap_score": 0.06
+        "gap_score": 0.024
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4735294118,
-        "demand": 0.264,
+        "demand": 0.238,
         "supply": 0.077,
-        "gap_score": 0.187
+        "gap_score": 0.161
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4735294118,
-        "demand": 0.248,
+        "demand": 0.238,
         "supply": 0.033,
-        "gap_score": 0.215
+        "gap_score": 0.205
       },
       {
         "lat": 48.82,
         "lon": 11.4735294118,
-        "demand": 0.134,
+        "demand": 0.132,
         "supply": 0.009,
-        "gap_score": 0.126
+        "gap_score": 0.123
       },
       {
         "lat": 48.71,
@@ -7665,58 +7069,58 @@
       {
         "lat": 48.7229411765,
         "lon": 11.4823529412,
-        "demand": 0.001,
+        "demand": 0.0,
         "supply": 0.004,
         "gap_score": 0.0
       },
       {
         "lat": 48.7294117647,
         "lon": 11.4823529412,
-        "demand": 0.004,
+        "demand": 0.002,
         "supply": 0.019,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4823529412,
-        "demand": 0.014,
+        "demand": 0.006,
         "supply": 0.053,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4823529412,
-        "demand": 0.027,
+        "demand": 0.012,
         "supply": 0.083,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4823529412,
-        "demand": 0.03,
+        "demand": 0.014,
         "supply": 0.073,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4823529412,
-        "demand": 0.019,
+        "demand": 0.01,
         "supply": 0.034,
         "gap_score": 0.0
       },
       {
         "lat": 48.7617647059,
         "lon": 11.4823529412,
-        "demand": 0.009,
+        "demand": 0.006,
         "supply": 0.008,
-        "gap_score": 0.001
+        "gap_score": 0.0
       },
       {
         "lat": 48.7682352941,
         "lon": 11.4823529412,
-        "demand": 0.012,
+        "demand": 0.011,
         "supply": 0.002,
-        "gap_score": 0.01
+        "gap_score": 0.009
       },
       {
         "lat": 48.7747058824,
@@ -7728,51 +7132,51 @@
       {
         "lat": 48.7811764706,
         "lon": 11.4823529412,
-        "demand": 0.053,
+        "demand": 0.052,
         "supply": 0.023,
-        "gap_score": 0.03
+        "gap_score": 0.029
       },
       {
         "lat": 48.7876470588,
         "lon": 11.4823529412,
-        "demand": 0.055,
+        "demand": 0.051,
         "supply": 0.045,
-        "gap_score": 0.011
+        "gap_score": 0.006
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4823529412,
-        "demand": 0.051,
+        "demand": 0.04,
         "supply": 0.049,
-        "gap_score": 0.002
+        "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4823529412,
-        "demand": 0.069,
+        "demand": 0.055,
         "supply": 0.036,
-        "gap_score": 0.033
+        "gap_score": 0.019
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4823529412,
-        "demand": 0.099,
+        "demand": 0.089,
         "supply": 0.02,
-        "gap_score": 0.079
+        "gap_score": 0.068
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4823529412,
-        "demand": 0.094,
+        "demand": 0.09,
         "supply": 0.008,
-        "gap_score": 0.086
+        "gap_score": 0.081
       },
       {
         "lat": 48.82,
         "lon": 11.4823529412,
-        "demand": 0.051,
+        "demand": 0.05,
         "supply": 0.002,
-        "gap_score": 0.049
+        "gap_score": 0.048
       },
       {
         "lat": 48.71,
@@ -7798,35 +7202,35 @@
       {
         "lat": 48.7294117647,
         "lon": 11.4911764706,
-        "demand": 0.001,
+        "demand": 0.0,
         "supply": 0.004,
         "gap_score": 0.0
       },
       {
         "lat": 48.7358823529,
         "lon": 11.4911764706,
-        "demand": 0.002,
+        "demand": 0.001,
         "supply": 0.01,
         "gap_score": 0.0
       },
       {
         "lat": 48.7423529412,
         "lon": 11.4911764706,
-        "demand": 0.005,
+        "demand": 0.002,
         "supply": 0.015,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.4911764706,
-        "demand": 0.005,
+        "demand": 0.002,
         "supply": 0.013,
         "gap_score": 0.0
       },
       {
         "lat": 48.7552941176,
         "lon": 11.4911764706,
-        "demand": 0.003,
+        "demand": 0.001,
         "supply": 0.006,
         "gap_score": 0.0
       },
@@ -7861,44 +7265,44 @@
       {
         "lat": 48.7876470588,
         "lon": 11.4911764706,
-        "demand": 0.01,
+        "demand": 0.009,
         "supply": 0.007,
-        "gap_score": 0.003
+        "gap_score": 0.002
       },
       {
         "lat": 48.7941176471,
         "lon": 11.4911764706,
-        "demand": 0.01,
+        "demand": 0.008,
         "supply": 0.007,
-        "gap_score": 0.003
+        "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.4911764706,
-        "demand": 0.016,
+        "demand": 0.012,
         "supply": 0.006,
-        "gap_score": 0.01
+        "gap_score": 0.006
       },
       {
         "lat": 48.8070588235,
         "lon": 11.4911764706,
-        "demand": 0.023,
+        "demand": 0.02,
         "supply": 0.003,
-        "gap_score": 0.02
+        "gap_score": 0.017
       },
       {
         "lat": 48.8135294118,
         "lon": 11.4911764706,
-        "demand": 0.022,
+        "demand": 0.021,
         "supply": 0.001,
-        "gap_score": 0.021
+        "gap_score": 0.02
       },
       {
         "lat": 48.82,
         "lon": 11.4911764706,
         "demand": 0.012,
         "supply": 0.0,
-        "gap_score": 0.012
+        "gap_score": 0.011
       },
       {
         "lat": 48.71,
@@ -7938,14 +7342,14 @@
       {
         "lat": 48.7423529412,
         "lon": 11.5,
-        "demand": 0.001,
+        "demand": 0.0,
         "supply": 0.001,
         "gap_score": 0.0
       },
       {
         "lat": 48.7488235294,
         "lon": 11.5,
-        "demand": 0.001,
+        "demand": 0.0,
         "supply": 0.001,
         "gap_score": 0.0
       },
@@ -7989,21 +7393,21 @@
         "lon": 11.5,
         "demand": 0.001,
         "supply": 0.001,
-        "gap_score": 0.001
+        "gap_score": 0.0
       },
       {
         "lat": 48.7941176471,
         "lon": 11.5,
         "demand": 0.001,
         "supply": 0.001,
-        "gap_score": 0.001
+        "gap_score": 0.0
       },
       {
         "lat": 48.8005882353,
         "lon": 11.5,
         "demand": 0.002,
         "supply": 0.0,
-        "gap_score": 0.002
+        "gap_score": 0.001
       },
       {
         "lat": 48.8070588235,

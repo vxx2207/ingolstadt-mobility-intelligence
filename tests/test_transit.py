@@ -157,6 +157,18 @@ def test_stichtag_rule_prefers_the_dominant_timetable():
     assert wk.n_trips == 3680 and wk.service_date.weekday() in (1, 2, 3)
 
 
+def test_stichtag_skips_periods_where_the_feed_lacks_lines():
+    """DELFI Dec 2026: after 12.12. whole suppliers are missing - more days, fewer lines."""
+    days = pd.date_range("2026-11-24", "2027-02-25", freq="D")
+    early = days < pd.Timestamp("2026-12-12")
+    counts = pd.DataFrame({"service_date": days,
+                           "n_trips": [4500 if e else 3670 for e in early],
+                           "n_routes": [194 if e else 154 for e in early]})
+    wk = pick_stichtage(counts).set_index("day_type").loc["werktag"]
+    assert wk.service_date < dt.date(2026, 12, 12) and wk.n_routes == 194
+    assert "194 Linien" in wk.rule
+
+
 def test_holidays_are_computed_for_any_year():
     assert easter_sunday(2027) == dt.date(2027, 3, 28)
     h = bavarian_holidays(2027)
@@ -189,13 +201,48 @@ def test_transit_runs_without_any_traffic_data(mini_gtfs):
     saved = json.loads((s.processed_dir / "transit_quality.json").read_text(encoding="utf-8"))
     assert saved["thresholds"]["stadt_grenzwert_min"] == 40.0
     assert "Leitlinie" in saved["thresholds"]["stadt_grenzwert_quelle"]
+    assert "Annahme" not in saved["thresholds"]["umland_quelle"]
 
 
-def test_underserved_definition_is_explicit():
-    from ingomob.transit_quality import classify_halts
+def test_transit_export_writes_view_and_report(mini_gtfs):
+    from ingomob.transit_export import export
+    from ingomob.transit_quality import summarize
+    s, d = mini_gtfs
+    build_transit(s, d)
+    summarize(s)
+    out = export(s)
+    assert out["json"].endswith("oepnv.json") and not out["simulated"]
+    payload = json.loads((s.dashboard_dir / "oepnv.json").read_text(encoding="utf-8"))
+    assert {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage"} <= set(payload)
+    assert payload["meta"]["wertart"].startswith("Planwert")
+    report = (s.reports_dir / "oepnv_bericht.md").read_text(encoding="utf-8")
+    assert "Planwerte" in report and "Leitlinie" in report
+
+
+def test_demo_transit_never_overwrites_the_real_view(pipeline):
+    from ingomob.transit_export import export
+    from ingomob.transit_quality import summarize
+    summarize(pipeline)
+    out = export(pipeline)
+    assert out["simulated"] and out["json"].endswith("oepnv_simuliert.json")
+
+
+def test_html_reads_only_keys_the_export_writes():
+    import re
+
+    from ingomob.config import PROJECT_ROOT
+    html = (PROJECT_ROOT / "dashboard" / "oepnv.html").read_text(encoding="utf-8")
+    used = set(re.findall(r"D\.(\w+)", html))
+    assert used <= {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage"}, used
+
+
+def test_underserved_definition_follows_the_leitlinie():
+    from ingomob.transit_quality import THRESHOLDS, classify_halts
     halts = pd.DataFrame({
-        "kreis": ["09161", "09161", "09176", "09176"],
-        "kursintervall_nvz_min": [30.0, 45.0, 55.0, None],
-        "dep_werktag": [60, 40, 33, 0], "dep_bedarf_werktag": [0, 0, 0, 4]})
+        "kreis": ["09161", "09161", "09176", "09176", "09176"],
+        "kursintervall_nvz_min": [30.0, 45.0, 300.0, 600.0, None],
+        "dep_werktag": [60, 40, 8, 4, 0], "dep_bedarf_werktag": [0, 0, 0, 0, 4]})
     k = classify_halts(halts)["klasse"].tolist()
-    assert k == ["erfüllt", "unter Schwelle", "erfüllt", "nur Bedarfsverkehr"]
+    # city: > 40 min fails; Umland: < 6 departures (3 Fahrtenpaare) fails
+    assert k == ["erfüllt", "unter Grenzwert", "erfüllt", "unter Grenzwert", "nur Bedarfsverkehr"]
+    assert "Leitlinie" in THRESHOLDS["umland_quelle"] and "C5" in THRESHOLDS["umland_quelle"]

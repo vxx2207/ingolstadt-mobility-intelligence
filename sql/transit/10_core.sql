@@ -117,9 +117,12 @@ FROM (SELECT * FROM weekly UNION SELECT * FROM adds) u
 WHERE NOT EXISTS (SELECT 1 FROM removals r
                   WHERE r.service_id = u.service_id AND r.service_date = u.service_date);
 
--- Number of OePNV trips per service day, used to pick representative dates.
+-- OePNV trips and active lines per service day, used to pick representative
+-- dates. n_routes reveals incomplete periods: in the Dec 2026 DELFI export
+-- several suppliers deliver data only until the end of the timetable year.
 CREATE OR REPLACE TABLE t_daily_trip_counts AS
-SELECT sd.service_date, dayofweek(sd.service_date) AS dow, COUNT(*) AS n_trips
+SELECT sd.service_date, dayofweek(sd.service_date) AS dow, COUNT(*) AS n_trips,
+       COUNT(DISTINCT t.route_id) AS n_routes
 FROM t_service_days sd
 JOIN t_trips t   ON t.service_id = sd.service_id
 JOIN t_routes r  ON r.route_id = t.route_id AND r.scope = 'oepnv'
