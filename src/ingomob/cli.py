@@ -133,13 +133,13 @@ def cmd_serve(args):
     """Serve the dashboard - cross-platform replacement for a shell script."""
     import functools
     import http.server
-    import socketserver
     s = _settings()
-    if not (s.dashboard_dir / "data.json").exists():
-        log.warning("dashboard/data.json not found - run 'ingomob run-all' first")
+    if not (s.dashboard_dir / "oepnv.json").exists():
+        log.warning("dashboard/oepnv.json not found - run 'ingomob transit' first")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler,
                                 directory=str(s.dashboard_dir))
-    with socketserver.TCPServer(("", args.port), handler) as httpd:
+    # threaded: the web app loads its ES modules and data files in parallel
+    with http.server.ThreadingHTTPServer(("", args.port), handler) as httpd:
         print(f"Dashboard on http://localhost:{args.port}  (Ctrl+C to stop)")
         try:
             httpd.serve_forever()

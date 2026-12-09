@@ -1,0 +1,198 @@
+{
+  "version": "2.0.0",
+  "default": "uebersicht",
+  "groups": [
+    {
+      "id": "overview",
+      "items": [
+        {
+          "id": "uebersicht",
+          "icon": "gauge",
+          "status": "live",
+          "view": "executive",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "items": [
+        {
+          "id": "abdeckung",
+          "icon": "map",
+          "status": "live",
+          "view": "abdeckung",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        },
+        {
+          "id": "linien",
+          "icon": "route",
+          "status": "live",
+          "view": "linien",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        },
+        {
+          "id": "haltestellen",
+          "icon": "pin",
+          "status": "live",
+          "view": "haltestellen",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        },
+        {
+          "id": "gemeinden",
+          "icon": "building",
+          "status": "live",
+          "view": "gemeinden",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        },
+        {
+          "id": "angebot",
+          "icon": "calendar",
+          "status": "live",
+          "view": "angebot",
+          "filters": [
+            "tag",
+            "kreis"
+          ]
+        },
+        {
+          "id": "erreichbarkeit",
+          "icon": "target",
+          "status": "planned",
+          "phase": 6,
+          "view": "roadmap",
+          "filters": []
+        },
+        {
+          "id": "echtzeit",
+          "icon": "radio",
+          "status": "planned",
+          "phase": 3,
+          "view": "roadmap",
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": "planning",
+      "items": [
+        {
+          "id": "szenario",
+          "icon": "sliders",
+          "status": "planned",
+          "phase": 2,
+          "view": "roadmap",
+          "filters": []
+        },
+        {
+          "id": "luecken",
+          "icon": "alert",
+          "status": "live",
+          "view": "luecken",
+          "filters": [
+            "kreis"
+          ]
+        },
+        {
+          "id": "wirtschaftlichkeit",
+          "icon": "coins",
+          "status": "planned",
+          "phase": 7,
+          "view": "roadmap",
+          "filters": []
+        },
+        {
+          "id": "einnahmen",
+          "icon": "pie",
+          "status": "planned",
+          "phase": 7,
+          "view": "roadmap",
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "items": [
+        {
+          "id": "datenqualitaet",
+          "icon": "shield",
+          "status": "live",
+          "view": "datenqualitaet",
+          "filters": []
+        },
+        {
+          "id": "stammdaten",
+          "icon": "database",
+          "status": "planned",
+          "phase": 4,
+          "view": "roadmap",
+          "filters": []
+        },
+        {
+          "id": "fahrplanaenderungen",
+          "icon": "diff",
+          "status": "planned",
+          "phase": 5,
+          "view": "roadmap",
+          "filters": []
+        },
+        {
+          "id": "pipeline",
+          "icon": "workflow",
+          "status": "live",
+          "view": "pipeline",
+          "filters": []
+        }
+      ]
+    },
+    {
+      "id": "project",
+      "items": [
+        {
+          "id": "methodik",
+          "icon": "book",
+          "status": "live",
+          "view": "methodik",
+          "filters": []
+        },
+        {
+          "id": "quellen",
+          "icon": "library",
+          "status": "live",
+          "view": "quellen",
+          "filters": []
+        },
+        {
+          "id": "architektur",
+          "icon": "layers",
+          "status": "live",
+          "view": "architektur",
+          "filters": []
+        },
+        {
+          "id": "projekt",
+          "icon": "info",
+          "status": "live",
+          "view": "projekt",
+          "filters": []
+        }
+      ]
+    }
+  ]
+}

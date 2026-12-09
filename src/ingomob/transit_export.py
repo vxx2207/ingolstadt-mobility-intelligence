@@ -30,7 +30,7 @@ ATTRIBUTION = [
     "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
     "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, "
     "dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
-    "Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), © CARTO",
+    "Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), Kacheln von tile.openstreetmap.org",
 ]
 
 
@@ -95,6 +95,21 @@ def _profiles(lines: pd.DataFrame) -> dict:
             if 0 <= r.hour < HOURS:
                 arr[r.hour] = int(r.n_dep)
         out.setdefault(f"{route}|{direction}", {})[day] = arr
+    return out
+
+
+def _hourly_by_kreis() -> dict:
+    """Departures per hour (0..29) per Kreis and day type, all halts, no on-demand."""
+    if not table_exists("mart_t_kreis_hour"):
+        return {}
+    h = query_df("SELECT * FROM mart_t_kreis_hour ORDER BY kreis, day_type, hour")
+    out: dict = {}
+    for (kreis, day), g in h.groupby(["kreis", "day_type"]):
+        arr = [0] * HOURS
+        for r in g.itertuples():
+            if 0 <= r.hour < HOURS:
+                arr[r.hour] = int(r.n_dep)
+        out.setdefault(str(kreis), {})[day] = arr
     return out
 
 
@@ -191,6 +206,7 @@ def build_payload(s: Settings) -> dict:
         "zellen_ohne": zellen,
         "linien": _records(lines),
         "profile": _profiles(lines),
+        "stunden": _hourly_by_kreis(),
         "haltestellen": _records(halts_out),
         "datenlage": _records(coverage),
         "abgleich": abgleich,

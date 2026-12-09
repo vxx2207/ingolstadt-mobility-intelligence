@@ -150,3 +150,15 @@ JOIN mart_t_route_dir r
   ON r.day_type = d.day_type AND r.route_id = d.route_id
  AND r.direction_key = d.direction_key AND r.ref_halt_id = d.halt_id
 GROUP BY ALL;
+
+-- Departures per hour of the service day (0..29) per Kreis and day type, over
+-- all halts (scheduled OePNV, on-demand excluded): the temporal distribution
+-- of the timetable supply ("Verkehrsangebot nach Tageszeit").
+CREATE OR REPLACE TABLE mart_t_kreis_hour AS
+SELECT d.day_type, h.kreis,
+       CAST(d.dep_sec // 3600 AS INTEGER) AS hour,
+       COUNT(*) AS n_dep
+FROM t_day_departures d
+JOIN t_region_halts h ON h.halt_id = d.halt_id
+WHERE NOT d.is_on_demand
+GROUP BY ALL;

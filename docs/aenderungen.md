@@ -39,24 +39,54 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
    VGI-Gebiet zu, ordnet jede Zelle über die Gemeindegrenzen zu und zählt, wie viele Einwohner
    eine ausreichend bediente Haltestelle in Gehweite haben (KD-Baum, Luftlinie, Meter in UTM32).
 
-## Oberfläche „Ingobility“ (`dashboard/index.html`)
+## Ingobility 2.0: Enterprise-Oberfläche (`dashboard/`)
 
-- **Aufbau Story + Explorer:** oben drei Kennzahlen und vier Erkenntnisse mit je einem Vorbehalt (für
-  den schnellen Eindruck), darunter ein Explorer zum Selbstprüfen. Die Simulation liegt getrennt unter
-  `methodik.html`.
-- **Explorer:**
-  - Tag-Schalter Werktag/Samstag/Sonntag
-  - Filter Kreis → Gemeinde, Linie, Einstufung
-  - Kartenebenen zum Ein- und Ausschalten: Haltestellen, Bahnhalte, Einwohner ohne ausreichende Haltestelle, Gemeinden, Straßenkarte
-  - Gemeinde- und Haltestellen-Steckbrief
-  - Tagesprofil je Linie (Abfahrten je Stunde, beide Richtungen)
-  - sortierbare Tabellen und CSV-Download
-- **Gestaltung:** hell und redaktionell, farbenblind-sichere Palette (Okabe-Ito), Deutsch/Englisch, mobil benutzbar.
-- **Teilbare Ansichten:** Filter, Tag und Sprache stehen in der URL.
-- **Datenschutz:** keine Cookies, keine Tracker, keine Web-Fonts; Plotly liegt lokal. Nur die Straßenkarte lädt Kacheln von OpenStreetMap und ist abschaltbar. CARTO-Kacheln verlangen inzwischen einen API-Schlüssel und sind deshalb nicht im Einsatz.
-- **Vorschaubild:** `og.png` für Links auf LinkedIn und in Messengern.
-- **Zahlen aus den Daten:** Alle Zahlen auf der Seite werden aus `oepnv.json` berechnet, keine ist von Hand eingetragen.
-- **Kennzahl Stadtbuslinien:** Busse mit Zugnummer (z. B. „RE1“, Schienenersatzverkehr) zählen nicht als Stadtbuslinie. Seitdem lautet die Kennzahl 6 von 52 (vorher 53) Richtungen im 15-Minuten-Takt.
+Die lange, redaktionelle Einzelseite ist durch eine Application Shell ersetzt: dunkle, einklappbare
+Sidebar mit fünf Bereichen, Kopfzeile mit Breadcrumb, globalen Filtern, Datenstand und
+Sprachumschaltung, darunter je Modul eine eigene Ansicht. Die Fachlogik (Python, SQL) ist unverändert.
+
+- **Executive Dashboard:** sechs KPI-Karten (Versorgungsquote, Haltestellen, Linien, Abfahrten,
+  Einwohner ohne ausreichende Versorgung, unterversorgte Haltestellen) mit Tooltip zu Definition und
+  Quelle, Datenart-Kennzeichnung und Mini-Diagramm; Karte mit Choroplethen je Gemeinde; Angebot nach
+  Verkehrstag; Gemeinderanking mit Abweichung zum VGI-Durchschnitt; Erkenntnisse; Prüfempfehlungen
+  mit getrenntem Befund und Empfehlung; Datenbasis und Belastbarkeit.
+- **Analysemodule:** Netzabdeckung, Liniencontrolling (Takt, Betriebszeiten, Tagesprofil,
+  Verkehrstagsvergleich, Prüfhinweise), Haltestellenanalyse (Register, Stammdaten, Karte),
+  Gemeindevergleich (Ranking, Profil, Vergleich bis fünf Gemeinden), Verkehrsangebot (Tageszeit,
+  Taktklassen, Sonntagsverkehr), Versorgungslücken.
+- **Data Quality Center:** Testprotokoll (`scripts/qa_snapshot.py` → `dashboard/qa.json`),
+  Datenprüfungen mit Regel und Ergebnis (beim Laden neu berechnet), Feed-Vollständigkeit,
+  Datenaktualität, Quellenabgleich, bekannte Einschränkungen. Die Testanzahl wird ausdrücklich nicht
+  als Datenqualität dargestellt.
+- **Geplante Module** (Szenario-Simulator, Echtzeit, Stammdaten, Fahrplanänderungen, Erreichbarkeit,
+  Wirtschaftlichkeit, Einnahmeaufteilung) stehen mit Phase und dem Hinweis „Geplant · nicht
+  implementiert“ in der Navigation. Ihre Seiten zeigen Zielbild und Datenbedarf, keine Zahlen.
+- **Neue Daten im Export:** `stunden` (Abfahrten je Stunde, Kreis und Verkehrstag) aus der neuen
+  Tabelle `mart_t_kreis_hour`. Die Stundenwerte summieren sich exakt auf die Abfahrten je
+  Verkehrstag (Test in `tests/test_transit.py`, Prüfung im Data Quality Center).
+- **Designsystem:** eigene Palette (Navy, Blau, Grün; keine offiziellen VGI-Farbwerte, kein VGI-Logo),
+  eigenes Logo, Systemschrift mit Inter-Fallback-Kette, tabellarische Ziffern, Radien 6–10 px,
+  eigene Linien-Icons als SVG. Karten nutzen Blau/Orange statt Grün/Rot (farbfehlsichtig lesbar).
+- **Sprache:** sachlich und fachlich statt umgangssprachlich; alle Texte in
+  `dashboard/assets/i18n/de.json` und `en.json` mit identischen Schlüsseln.
+
+### Technische Entscheidungen
+
+- **Kein Framework, kein Build:** Die Anwendung liest einen fertigen Export. ES-Module reichen für die
+  Modularisierung; GitHub Pages liefert sie direkt aus. Ein Framework hätte Build-Kette und
+  Abhängigkeiten gebracht, ohne fachlichen Mehrwert.
+- **Lazy Loading:** Ansichten werden erst beim Aufruf geladen, Plotly (lokal, 4,4 MB) nach der Shell,
+  Diagramme erst beim Sichtbarwerden gezeichnet, Gemeindegrenzen nur für Karten.
+- **Karte:** Haltestellen erscheinen erst ab Ortsebene oder nach Auswahl einer Gemeinde, damit die
+  Übersicht beim Laden lesbar bleibt (zoomabhängige Darstellung statt Clustering, weil Clustering
+  die Einstufungsfarben verdecken würde).
+- **Deep Links:** Ansicht, Verkehrstag, Kreis und Auswahl stehen in der URL. Links der Vorversion
+  (`#tag=…&kreis=…&gem=…`) werden auf die neuen Seiten umgeleitet, `oepnv.html` bleibt Weiterleitung.
+- **Tests ohne Browser:** `tests/test_frontend.py` prüft Registry gegen Ansichten, DE/EN-Parität,
+  Platzhalter, Importe gegen Exporte, verwendete Datenschlüssel, fehlende externe Skripte und dass
+  geplante Module nie als Datenansicht registriert sind.
+- **Entwicklungsserver:** `ingomob serve` nutzt jetzt einen Thread-Server, weil die Anwendung viele
+  Module parallel lädt.
 
 ## Entscheidungen, die man begründen können sollte
 
