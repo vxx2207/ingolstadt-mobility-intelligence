@@ -1,19 +1,29 @@
-# IngoMobility: ÖPNV-Angebot im VGI-Gebiet aus offenen Fahrplandaten
+# Ingobility: Wie gut fährt der Bus in der Region Ingolstadt?
 
 [![CI](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml)
 
-**Wie gut ist die Stadt Ingolstadt und ihr Umland (Landkreise Eichstätt, Neuburg-Schrobenhausen,
-Pfaffenhofen) mit Bus und Bahn versorgt, gemessen an den bayerischen Grenzwerten?** Das Projekt
-schneidet die deutschlandweiten DELFI-Sollfahrplandaten auf das Gebiet des Verkehrsverbunds
-Großraum Ingolstadt (VGI) zu und berechnet Takt, Abfahrten und Versorgungsklassen je Haltestelle.
+**[Live ansehen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md)
+
+[![Ingobility: Startseite mit den wichtigsten Kennzahlen](docs/img/ingobility_start.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
+
+Eine Datenanalyse des ÖPNV-Angebots im Gebiet des Verkehrsverbunds Großraum Ingolstadt (VGI):
+Stadt Ingolstadt und Landkreise Eichstätt, Neuburg-Schrobenhausen und Pfaffenhofen. Offene
+Fahrplandaten (DELFI-GTFS), der Zensus 2022 und die Grenzwerte der bayerischen Leitlinie zur
+Nahverkehrsplanung werden zu nachvollziehbaren Kennzahlen je Haltestelle, Linie und Gemeinde.
+
+## Was dieses Projekt zeigt
 
 | | |
 |---|---|
-| **Ergebnis** | [ÖPNV-Ansicht](dashboard/oepnv.html) · [Bericht](reports/oepnv_bericht.md) · [3 Erkenntnisse](docs/erkenntnisse.md) |
-| **Daten** | DELFI-GTFS (Export 05.12.2026, CC BY), Zensus 2022 (100-m-Gitter, dl-de/by-2-0), Einwohner Bayerisches Landesamt für Statistik, Grenzwerte der Leitlinie zur Nahverkehrsplanung in Bayern. Alle Quellen mit Seitenangabe: [`docs/quellen.md`](docs/quellen.md) |
-| **Art der Zahlen** | Planwerte (Soll-Fahrplan). Keine Fahrgastzahlen, keine Pünktlichkeit. |
-| **Prüfung** | Stichprobe gegen VGI-Linienfahrpläne: [`docs/abgleich_fahrplaene.md`](docs/abgleich_fahrplaene.md) |
-| **Grenzen** | [`docs/limitations.md`](docs/limitations.md) vor jedem Zitat lesen |
+| **Fragestellung** | Wie viele Menschen haben eine ausreichend bediente Haltestelle in Gehweite, und wo nicht? |
+| **Ergebnis** | 86,6 % der 493.986 Einwohner; sonntags bleiben im Umland 3–17 % des Werktagsangebots; in Ingolstadt fahren 6 von 52 Buslinien-Richtungen im 15-Minuten-Takt |
+| **Daten** | 71 Mio. Haltereignisse (DELFI, 4,4 GB) auf das Gebiet zugeschnitten; Zensus-Gitter mit 22.649 bewohnten 100-m-Zellen; amtliche Grenzwerte mit Seitenangabe |
+| **Methode** | Python, DuckDB/SQL, PyArrow-Streaming, Geodaten (Shapely, pyproj, KD-Baum), Plotly |
+| **Qualität** | 97 automatische Tests, CI, Stichprobe gegen VGI-Fahrpläne, jede Zahl als Mess-, Plan- oder Prognosewert gekennzeichnet; eine Datenlücke im Feed gefunden und umgangen |
+| **Oberfläche** | Story mit vier Erkenntnissen und Explorer mit Karte, Ebenen, Tag-Schalter, Filtern, Gemeinde-Steckbrief, Tagesprofil je Linie und CSV-Download; Deutsch und Englisch |
+| **Grenzen** | Soll-Fahrplan statt Ist-Daten, Luftlinie statt Fußweg: [`docs/limitations.md`](docs/limitations.md) |
+
+[![Explorer: Karte mit Ebenen und Gemeinde-Steckbrief](docs/img/ingobility_explorer.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#explorer)
 
 ## Schnellstart
 
@@ -28,7 +38,7 @@ python -m ingomob.cli gtfs-extract --zip data/external/<datei>_gtfs.zip   # -> d
 # optional, Einwohner in Gehweite: Zensus-2022-Gitter und Grenzen von Destatis nach data/external/
 python -m ingomob.cli einwohner --zensus <Zensus2022_Bevoelkerungszahl.zip> --grenzen <Shapefile_Zensus2022.zip>
 python -m ingomob.cli transit --gtfs data/external/gtfs_vgi               # Kennzahlen, Ansicht, Bericht
-python -m ingomob.cli serve                                               # http://localhost:8000/oepnv.html
+python -m ingomob.cli serve                                               # http://localhost:8000
 ```
 
 `gtfs-extract` liest die 4,4 GB große `stop_times.txt` direkt aus der ZIP (rund 1 Minute).
@@ -57,7 +67,7 @@ SQL: `sql/transit/`, Code: `src/ingomob/gtfs_region.py`, `transit_build.py`, `tr
 
 Der ursprüngliche Projektteil (Verkehrsprognose auf Zählschleifen-Daten, Ladestandort-Heuristik)
 läuft weiter auf **synthetischen** Daten, weil die Stadt keine offenen Zählschleifendaten
-veröffentlicht. Er ist im [Dashboard](dashboard/index.html) und im
+veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 [Methodenbericht](reports/strategy_report.md) als **SIMULIERT** gekennzeichnet und enthält keine
 ÖPNV-Zahlen mehr. `python -m ingomob.cli run-all` baut ihn offline nach; ein Demo-Lauf schreibt
 ÖPNV-Ergebnisse nur nach `oepnv_simuliert.json`, nie in die echte Ansicht.
@@ -68,4 +78,4 @@ veröffentlicht. Er ist im [Dashboard](dashboard/index.html) und im
 Konfiguration: [`docs/configuration.md`](docs/configuration.md). Änderungen gegenüber der
 Demo-Fassung: [`docs/aenderungen.md`](docs/aenderungen.md).
 
-MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).
+Erstellt von Velat Isik. MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).

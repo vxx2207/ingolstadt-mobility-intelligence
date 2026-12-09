@@ -32,12 +32,31 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
    Marts je Linie/Richtung, Haltestelle und Kreis.
 3. **`transit_quality.py`:** Grenzwerte mit Quelle und Seite, Einstufung je Haltestelle,
    Einwohnerbezug je Kreis.
-4. **`transit_export.py`:** `dashboard/oepnv.html` + `oepnv.json` und `reports/oepnv_bericht.md`.
+4. **`transit_export.py`:** `dashboard/oepnv.json` (Daten der Startseite `index.html`) und `reports/oepnv_bericht.md`.
    Ein Demo-Lauf schreibt nur `oepnv_simuliert.json`, nie die echte Datei.
 5. **`scripts/abgleich_fahrplan.py`:** Stichprobe gegen VGI-PDF-Fahrpläne.
 6. **`population.py` / `ingomob einwohner`:** schneidet das Zensus-2022-Gitter (100 m) auf das
    VGI-Gebiet zu, ordnet jede Zelle über die Gemeindegrenzen zu und zählt, wie viele Einwohner
    eine ausreichend bediente Haltestelle in Gehweite haben (KD-Baum, Luftlinie, Meter in UTM32).
+
+## Oberfläche „Ingobility“ (`dashboard/index.html`)
+
+- **Aufbau Story + Explorer:** oben drei Kennzahlen und vier Erkenntnisse mit je einem Vorbehalt (für
+  den schnellen Eindruck), darunter ein Explorer zum Selbstprüfen. Die Simulation liegt getrennt unter
+  `methodik.html`.
+- **Explorer:**
+  - Tag-Schalter Werktag/Samstag/Sonntag
+  - Filter Kreis → Gemeinde, Linie, Einstufung
+  - Kartenebenen zum Ein- und Ausschalten: Haltestellen, Bahnhalte, Einwohner ohne ausreichende Haltestelle, Gemeinden, Straßenkarte
+  - Gemeinde- und Haltestellen-Steckbrief
+  - Tagesprofil je Linie (Abfahrten je Stunde, beide Richtungen)
+  - sortierbare Tabellen und CSV-Download
+- **Gestaltung:** hell und redaktionell, farbenblind-sichere Palette (Okabe-Ito), Deutsch/Englisch, mobil benutzbar.
+- **Teilbare Ansichten:** Filter, Tag und Sprache stehen in der URL.
+- **Datenschutz:** keine Cookies, keine Tracker, keine Web-Fonts; Plotly liegt lokal. Nur die Straßenkarte lädt Kacheln von OpenStreetMap und ist abschaltbar. CARTO-Kacheln verlangen inzwischen einen API-Schlüssel und sind deshalb nicht im Einsatz.
+- **Vorschaubild:** `og.png` für Links auf LinkedIn und in Messengern.
+- **Zahlen aus den Daten:** Alle Zahlen auf der Seite werden aus `oepnv.json` berechnet, keine ist von Hand eingetragen.
+- **Kennzahl Stadtbuslinien:** Busse mit Zugnummer (z. B. „RE1“, Schienenersatzverkehr) zählen nicht als Stadtbuslinie. Seitdem lautet die Kennzahl 6 von 52 (vorher 53) Richtungen im 15-Minuten-Takt.
 
 ## Entscheidungen, die man begründen können sollte
 

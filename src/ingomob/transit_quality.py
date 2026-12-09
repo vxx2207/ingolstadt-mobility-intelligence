@@ -37,6 +37,9 @@ from .warehouse import query_df, table_exists
 log = get_logger(__name__)
 
 CITY_KREIS = "09161"
+# stable keys for the UI (labels are translated there)
+KLASSE_KEYS = {"erfüllt": "erfuellt", "unter Grenzwert": "unter_grenzwert",
+               "nur Bedarfsverkehr": "nur_bedarf", "keine Abfahrt am Werktag": "keine_abfahrt"}
 # A headway is only meaningful for a regular service: a direction needs at least
 # this many departures 06-21 Uhr at its reference halt, otherwise "Einzelfahrten".
 MIN_DEP_FOR_TAKT = 6
@@ -80,6 +83,7 @@ def classify_halts(halts: pd.DataFrame) -> pd.DataFrame:
     h.loc[h["dep_werktag"].eq(0) & h["dep_bedarf_werktag"].gt(0), "klasse"] = "nur Bedarfsverkehr"
     h.loc[h["dep_werktag"].eq(0) & h["dep_bedarf_werktag"].eq(0), "klasse"] = "keine Abfahrt am Werktag"
     h["umland_ueber_120min"] = ~is_city & (iv.isna() | (iv > THRESHOLDS["umland_verdichtet_grenzwert_min"]))
+    h["klasse_key"] = h["klasse"].map(KLASSE_KEYS)
     return h
 
 
@@ -89,24 +93,36 @@ def _population() -> pd.DataFrame:
     return pd.DataFrame(columns=["kreis", "name", "einwohner", "stichtag", "quelle"])
 
 
-def population_block(s: Settings, halts: pd.DataFrame) -> tuple[dict | None, pd.DataFrame | None]:
+def population_block(s: Settings, halts: pd.DataFrame):
     """Residents with a (well) served halt in walking distance, if the census grid exists.
 
     Needs ``ingomob einwohner`` to have cut the Zensus 2022 grid to the area
     (default ``data/external/einwohner_gitter_vgi.csv``). Never applied to the
     synthetic demo timetable: real residents next to invented stops mean nothing.
     """
-    from .population import RADII, RADII_SOURCE, coverage, halts_to_utm, summarise
+    from .population import (
+        GEMEINDEN_GEOJSON,
+        RADII,
+        RADII_SOURCE,
+        assign_points,
+        coverage,
+        halts_to_utm,
+        load_municipalities,
+        summarise,
+    )
     path = Path(os.environ.get("INGOMOB_POPULATION_GRID",
                                s.data_dir / "external" / "einwohner_gitter_vgi.csv"))
     if not path.exists():
         log.info("no population grid at %s - population coverage skipped", path)
-        return None, None
+        return None, None, None, None
     cells = pd.read_csv(path, dtype={"kreis": str, "ags": str})
     h = halts_to_utm(halts)
     tables = {}
+    uncovered = None
     for key, radii in RADII.items():
         cov = coverage(cells, h, radii)
+        if key == "nvp":
+            uncovered = cov.loc[~cov["ausreichend"], ["lat", "lon", "einwohner", "ags", "kreis"]]
         tables[key] = {by: summarise(cov.assign(gesamt="VGI"), cols)
                        for by, cols in (("kreis", ["kreis"]), ("gemeinde", ["kreis", "ags", "gemeinde"]),
                                         ("gesamt", ["gesamt"]))}
@@ -120,6 +136,25 @@ def population_block(s: Settings, halts: pd.DataFrame) -> tuple[dict | None, pd.
         .merge(pick("gemeinde", "nvp", ["ags"] + vals), on="ags") \
         .merge(pick("gemeinde", "mild", ["ags"] + vals), on="ags")
     gem["erschliessung_80pct_nvp"] = gem["anteil_erschlossen_pct_nvp"] >= 80
+    # halts per municipality (point in polygon), for the Gemeinde profile
+    halt_ags = pd.Series([None] * len(halts), index=halts.index, dtype=object)
+    gj = path.parent / GEMEINDEN_GEOJSON
+    if gj.exists():
+        halt_ags = pd.Series(assign_points(halts["lat"], halts["lon"], load_municipalities(gj)),
+                             index=halts.index, dtype=object)
+        hs = halts.assign(ags=halt_ags).dropna(subset=["ags"])
+        per = hs.groupby("ags").agg(
+            haltestellen=("halt_id", "size"),
+            haltestellen_bedient=("dep_werktag", lambda x: int((x > 0).sum())),
+            haltestellen_unter_grenzwert=("klasse", lambda x: int((x == "unter Grenzwert").sum())),
+            haltestellen_ohne_sonntag=("dep_sonntag", lambda x: int((x == 0).sum())),
+            abfahrten_werktag=("dep_werktag", "sum"), abfahrten_samstag=("dep_samstag", "sum"),
+            abfahrten_sonntag=("dep_sonntag", "sum")).reset_index()
+        gem = gem.merge(per, on="ags", how="left")
+        for c in per.columns.drop("ags"):
+            gem[c] = gem[c].fillna(0).astype(int)
+        gem["abfahrten_werktag_je_1000_ew"] = (gem["abfahrten_werktag"] * 1000
+                                               / gem["einwohner_zensus"]).round(1)
     kreis = tables["nvp"]["kreis"][["kreis", "einwohner_zensus"]] \
         .merge(pick("kreis", "nvp", ["kreis"] + vals), on="kreis") \
         .merge(pick("kreis", "mild", ["kreis"] + vals), on="kreis")
@@ -140,7 +175,7 @@ def population_block(s: Settings, halts: pd.DataFrame) -> tuple[dict | None, pd.
         "gemeinden_unter_80pct_erschlossen_mild": int((gem["anteil_erschlossen_pct_mild"] < 80).sum()),
         "kreise": json.loads(kreis.to_json(orient="records", force_ascii=False)),
     }
-    return block, gem
+    return block, gem, halt_ags, uncovered
 
 
 def summarize(settings: Settings | None = None) -> dict:
@@ -149,11 +184,11 @@ def summarize(settings: Settings | None = None) -> dict:
         raise NotBuiltError("Transit layer not built. Run 'ingomob transit' first.")
     build = json.loads((s.processed_dir / "transit_build.json").read_text(encoding="utf-8")) \
         if (s.processed_dir / "transit_build.json").exists() else {}
-    halts = classify_halts(query_df("SELECT * FROM mart_t_halt"))
+    halts = classify_halts(query_df("SELECT * FROM mart_t_halt ORDER BY halt_id"))
     rd = query_df("SELECT * FROM mart_t_route_dir ORDER BY day_type, line, direction_key")
     if halts.empty or rd.empty:
         raise NotBuiltError("Transit marts are empty - check the GTFS input and Stichtage.")
-    kreis = query_df("SELECT * FROM mart_t_kreis")
+    kreis = query_df("SELECT * FROM mart_t_kreis ORDER BY kreis")
     pop = _population()
     kreis = kreis.merge(pop[["kreis", "einwohner", "stichtag"]], on="kreis", how="left")
     kreis["name"] = kreis["kreis"].map(VGI_KREISE).fillna(kreis["kreis"])
@@ -169,12 +204,17 @@ def summarize(settings: Settings | None = None) -> dict:
     wk["first_dep"] = wk["first_dep_sec"].map(_hhmm)
     wk["last_dep"] = wk["last_dep_sec"].map(_hhmm)
     regular = wk[~wk["is_on_demand"]]
-    city_lines = regular[(regular["ref_kreis"] == CITY_KREIS) & ~regular["is_rail"]
+    # rail replacement buses carry train numbers (RE1, RB16 ...): not city bus lines
+    sev = regular["line"].astype(str).str.match(r"^(RE|RB|S|IC|ICE)\d")
+    city_lines = regular[(regular["ref_kreis"] == CITY_KREIS) & ~regular["is_rail"] & ~sev
                          & (regular["n_dep_nvz"] >= MIN_DEP_FOR_TAKT)]
 
     gtfs_dir = Path(build.get("gtfs_dir", s.gtfs_dir))
     simulated = s.source == "demo" and gtfs_dir.resolve() == s.gtfs_dir.resolve()
-    bev, gemeinden = (None, None) if simulated else population_block(s, halts)
+    bev, gemeinden, halt_ags, uncovered = ((None,) * 4 if simulated
+                                           else population_block(s, halts))
+    if halt_ags is not None:
+        halts["ags"] = halt_ags
     summary = {
         "simulated": bool(simulated),
         "data_basis": ("Synthetischer Demo-Fahrplan" if simulated else
@@ -215,10 +255,11 @@ def summarize(settings: Settings | None = None) -> dict:
         json.dumps(summary, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     halts.to_csv(out_dir / "transit_halts.csv", index=False)
     wk.to_csv(out_dir / "transit_lines_werktag.csv", index=False)
-    if gemeinden is not None:
-        gemeinden.to_csv(out_dir / "transit_gemeinden.csv", index=False)
-    elif (out_dir / "transit_gemeinden.csv").exists():
-        (out_dir / "transit_gemeinden.csv").unlink()
+    for name, df in (("transit_gemeinden.csv", gemeinden), ("transit_zellen_ohne.csv", uncovered)):
+        if df is not None:
+            df.to_csv(out_dir / name, index=False)
+        elif (out_dir / name).exists():
+            (out_dir / name).unlink()
     log.info("transit: %d halts, %d underserved, %d line-directions on the Werktag",
              summary["n_halts"], summary["n_underserved_halts"], len(regular))
     return summary

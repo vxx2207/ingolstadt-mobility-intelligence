@@ -138,3 +138,15 @@ SELECT kreis,
        SUM(dep_samstag)                               AS dep_samstag,
        SUM(dep_sonntag)                               AS dep_sonntag
 FROM mart_t_halt GROUP BY kreis;
+
+-- Departures per hour of the service day (0..29, after midnight > 23) for each
+-- line and direction at its reference halt: the "Tagesprofil" of a line.
+CREATE OR REPLACE TABLE mart_t_route_dir_hour AS
+SELECT d.day_type, d.route_id, d.direction_key,
+       CAST(d.dep_sec // 3600 AS INTEGER) AS hour,
+       COUNT(*) AS n_dep
+FROM t_day_departures d
+JOIN mart_t_route_dir r
+  ON r.day_type = d.day_type AND r.route_id = d.route_id
+ AND r.direction_key = d.direction_key AND r.ref_halt_id = d.halt_id
+GROUP BY ALL;

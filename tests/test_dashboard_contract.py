@@ -59,7 +59,7 @@ def test_record_shapes(payload):
 def test_html_only_reads_keys_the_exporter_writes(payload):
     """Catch typos like DATA.kpi vs DATA.kpis."""
     d = payload
-    html = (PROJECT_ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
+    html = (PROJECT_ROOT / "dashboard" / "methodik.html").read_text(encoding="utf-8")
     referenced = set(re.findall(r"DATA\.(\w+)", html))
     unknown = referenced - set(d.keys())
     assert not unknown, f"dashboard reads keys that data.json does not provide: {unknown}"

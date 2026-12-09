@@ -1,0 +1,5 @@
+﻿kreis;n_halts;n_halts_served_werktag;n_halts_only_on_demand;n_halts_without_sunday;dep_werktag;dep_samstag;dep_sonntag;einwohner;stichtag;name;abfahrten_werktag_je_1000_ew;erfüllt;keine Abfahrt am Werktag;unter Grenzwert;anteil_halte_unter_grenzwert_pct;bev_einwohner_zensus;bev_anteil_erschlossen_pct_nvp;bev_anteil_ausreichend_pct_nvp;bev_ohne_ausreichende_haltestelle_nvp;bev_anteil_erschlossen_pct_mild;bev_anteil_ausreichend_pct_mild;bev_ohne_ausreichende_haltestelle_mild
+09161;299;299;0;56;33351,0;22153,0;11092,0;140799;2025-12-31;Ingolstadt (kreisfreie Stadt);236,9;244;0;55;18,4;136447;94,2;89,0;14960;100,0;99,6;588
+09176;498;493;0;332;11340,0;3299,0;1827,0;135982;2025-12-31;Landkreis Eichstätt;83,4;396;5;97;19,7;133160;93,8;89,6;13882;99,5;96,9;4108
+09185;414;412;0;384;13662,0;4121,0;444,0;99429;2025-12-31;Landkreis Neuburg-Schrobenhausen;137,4;336;2;76;18,4;96826;90,0;83,2;16264;97,3;92,5;7274
+09186;424;414;0;276;13742,0;3642,0;2397,0;131079;2025-12-31;Landkreis Pfaffenhofen a.d.Ilm;104,8;330;10;84;20,3;127553;89,8;83,3;21320;97,3;92,1;10138

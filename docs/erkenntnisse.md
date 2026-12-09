@@ -34,8 +34,8 @@ Schülerverkehr (Stichtag ist ein Schultag).
 
 ## 2. In Ingolstadt fahren nur drei Linien im 15-Minuten-Takt
 
-Von 53 Buslinien-Richtungen mit regelmäßigem Verkehr erreichen 6 einen 15-Minuten-Takt
-(06–21 Uhr, Median): die Linien **10, 11 und 70**, je beide Richtungen. 34 der 53 fahren im
+Von 52 Buslinien-Richtungen mit regelmäßigem Verkehr (ohne Schienenersatzbusse) erreichen 6 einen 15-Minuten-Takt
+(06–21 Uhr, Median): die Linien **10, 11 und 70**, je beide Richtungen. 34 der 52 fahren im
 30-Minuten-Takt oder dichter. Der Nahverkehrsplan 2017 nannte noch die Linien 10, 11, 20, 60 und 70 als
 „Premiumnetz“ mit 15-Minuten-Takt (Bericht S. 115); Linie 20 fährt im aktuellen Feed im
 30-Minuten-Takt, Linie 60 ebenfalls (im Feed nur in Richtung ZOB enthalten). 55 von 299 Ingolstädter Haltestellen (18 %) verfehlen selbst den mildesten

@@ -50,6 +50,48 @@ RADII_SOURCE = {
     "mild": "Leitlinie zur Nahverkehrsplanung in Bayern, Anhang C, Tab. 1, S. C2: mildeste Grenzwerte",
 }
 DEFAULT_GRID = Path("data") / "external" / "einwohner_gitter_vgi.csv"
+GEMEINDEN_GEOJSON = "gemeinden_vgi.geojson"     # written next to the grid CSV
+
+
+def municipalities_geojson(gem: pd.DataFrame, tolerance_m: float = 20.0) -> dict:
+    """WGS84 FeatureCollection of the municipalities, simplified in metres first."""
+    from shapely import simplify
+    from shapely import transform as shp_transform
+    t = _transformer(25832, 4326)
+
+    def to_wgs(coords):
+        x, y = t.transform(coords[:, 0], coords[:, 1])
+        return np.column_stack([np.round(x, 5), np.round(y, 5)])
+
+    feats = []
+    for m in gem.itertuples():
+        geom = shp_transform(simplify(m.geometry, tolerance_m, preserve_topology=True), to_wgs)
+        feats.append({"type": "Feature",
+                      "properties": {"ags": m.ags, "gemeinde": m.gemeinde, "kreis": m.kreis},
+                      "geometry": json.loads(json.dumps(geom.__geo_interface__))})
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def load_municipalities(path: Path) -> list[tuple[str, str, str, object]]:
+    from shapely.geometry import shape
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [(f["properties"]["ags"], f["properties"]["gemeinde"], f["properties"]["kreis"],
+             shape(f["geometry"])) for f in data["features"]]
+
+
+def assign_points(lats, lons, municipalities) -> list[str | None]:
+    """AGS of the municipality containing each WGS84 point (None outside all)."""
+    from shapely import contains_xy
+    lats, lons = np.asarray(lats, dtype=float), np.asarray(lons, dtype=float)
+    out = np.full(len(lats), None, dtype=object)
+    for ags, _name, _kreis, geom in municipalities:
+        free = np.array([o is None for o in out])
+        if not free.any():
+            break
+        hit = np.zeros(len(lats), dtype=bool)
+        hit[free] = contains_xy(geom, lons[free], lats[free])
+        out[hit] = ags
+    return out.tolist()
 
 
 def _transformer(src: int, dst: int):
@@ -141,6 +183,9 @@ def prepare_grid(zensus_zip: Path, grenzen_zip: Path, out_csv: Path, kreise=VGI_
     }
     out_csv.with_suffix(".json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False),
                                             encoding="utf-8")
+    (out_csv.parent / GEMEINDEN_GEOJSON).write_text(
+        json.dumps(municipalities_geojson(gem), separators=(",", ":"), ensure_ascii=False),
+        encoding="utf-8")
     log.info("population grid: %s", manifest)
     return manifest
 

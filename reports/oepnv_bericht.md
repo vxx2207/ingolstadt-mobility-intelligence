@@ -19,8 +19,8 @@ Fahrgastzahlen, Auslastung oder Pünktlichkeit.*
 | Haltestellen unter dem Leitlinien-Grenzwert | 329 (20,1 %) |
 | davon in Ingolstadt | 55 von 299 |
 | Haltestellen mit Werktags-, aber ohne Sonntagsangebot | 1.048 |
-| Buslinien-Richtungen in Ingolstadt mit 15-Minuten-Takt¹ | 6 von 53 |
-| Buslinien-Richtungen in Ingolstadt mit höchstens 30-Minuten-Takt¹ | 34 von 53 |
+| Buslinien-Richtungen in Ingolstadt mit 15-Minuten-Takt¹ | 6 von 52 |
+| Buslinien-Richtungen in Ingolstadt mit höchstens 30-Minuten-Takt¹ | 34 von 52 |
 
 ¹ Median der Abstände 06-21 Uhr an der meistbedienten Haltestelle der Richtung; nur Richtungen
 mit mindestens 6 Abfahrten in diesem Zeitraum (sonst „Einzelfahrten", kein Takt).
@@ -30,9 +30,9 @@ mit mindestens 6 Abfahrten in diesem Zeitraum (sonst „Einzelfahrten", kein Tak
 | Gebiet | Einwohner 31.12.2025 | Abfahrten Werktag | je 1.000 EW | Abfahrten Sa | Abfahrten So | bediente Haltestellen | unter Grenzwert |
 |---|---|---|---|---|---|---|---|
 | Ingolstadt (kreisfreie Stadt) | 140.799 | 33.351 | 236,9 | 22.153 | 11.092 | 299 | 18,4 % |
-| Landkreis Pfaffenhofen a.d.Ilm | 131.079 | 13.742 | 104,8 | 3.642 | 2.397 | 414 | 20,3 % |
 | Landkreis Eichstätt | 135.982 | 11.340 | 83,4 | 3.299 | 1.827 | 493 | 19,7 % |
 | Landkreis Neuburg-Schrobenhausen | 99.429 | 13.662 | 137,4 | 4.121 | 444 | 412 | 18,4 % |
+| Landkreis Pfaffenhofen a.d.Ilm | 131.079 | 13.742 | 104,8 | 3.642 | 2.397 | 414 | 20,3 % |
 
 Einwohner: Messwert (amtliche Fortschreibung). Abfahrten: Planwert. Eine Fahrt zählt an jeder
 Haltestelle, an der sie abfährt; Abfahrten je 1.000 Einwohner messen also Angebotsdichte, nicht
@@ -86,7 +86,6 @@ Erreichbarkeit.
 | 26 | Vohburg-Pförring | Ingolstadt ZOB | 13 | 60 | 149 | 06:10 | 20:20 |
 | 540 | Baar-Ebenhausen Langenbruck | St. Anton | 19 | 60 | 63 | 06:23 | 24:26 |
 | 540 | Z O B | Hennenbühlstraße | 21 | 60 | 70 | 05:28 | 23:53 |
-| RE1 | Nürnberg Hbf (Nelson-Mandela-Platz/Südausgang) | Ingolstadt, Nordbahnhof West | 18 | 60 | 60 | 05:00 | 24:15 |
 | X109 | Airport Express München | Kurt-Huber-Straße/Goethestraße | 20 | 60 | 60 | 03:08 | 22:23 |
 | X441 | Karlskron | Karlskroner Straße | 11 | 60 | 110 | 08:09 | 22:54 |
 | X80 | Schnellbus Eichstätt | Universität (Kreuztor) | 15 | 60 | 90 | 06:54 | 18:34 |
@@ -112,9 +111,9 @@ Quellen der Radien: Nahverkehrsplan Ingolstadt 2017, Bericht S. 57 (Bus 300 m St
 | Gebiet | Einwohner (Zensus 2022) | erschlossen (NVP-Radien, %) | ausreichend bedient (NVP-Radien, %) | ohne ausreichend bediente Haltestelle | ausreichend bedient (milde Radien, %) |
 |---|---|---|---|---|---|
 | Ingolstadt (kreisfreie Stadt) | 136.447 | 94,2 | 89 | 14.960 | 99,6 |
-| Landkreis Pfaffenhofen a.d.Ilm | 127.553 | 89,8 | 83,3 | 21.320 | 92,1 |
 | Landkreis Eichstätt | 133.160 | 93,8 | 89,6 | 13.882 | 96,9 |
 | Landkreis Neuburg-Schrobenhausen | 96.826 | 90 | 83,2 | 16.264 | 92,5 |
+| Landkreis Pfaffenhofen a.d.Ilm | 127.553 | 89,8 | 83,3 | 21.320 | 92,1 |
 
 **Räumliche Erschließung je Gemeinde** (Leitlinie, Anhang C, Tab. 1: mindestens 80 % der
 Einwohner im Einzugsbereich): 10 von 68
@@ -169,4 +168,4 @@ Schwellen und Quellen:
 - Einwohner aus dem Zensus 2022 (15.05.2022), Fahrplan Dezember 2026: dreieinhalb Jahre Abstand. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV) zählen nicht mit, Randgemeinden können dadurch schlechter erscheinen. Luftlinie statt Fußweg.
 - Rufbusse/Flexi-Verkehre sind nur teilweise im Feed und werden getrennt gezählt.
 
-Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG; Kartenhintergrund: OpenStreetMap-Mitwirkende (ODbL). Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).
+Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG; Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), © CARTO. Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).

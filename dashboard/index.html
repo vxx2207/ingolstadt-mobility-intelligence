@@ -1,840 +1,830 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>IngoMobility · Ingolstadt Open Mobility Intelligence</title>
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<title>Ingobility · Wie gut fährt der Bus in der Region Ingolstadt?</title>
+<meta name="description" content="Datenanalyse des ÖPNV-Angebots im Verkehrsverbund Großraum Ingolstadt: offene Fahrplandaten (DELFI-GTFS), Zensus 2022 und die Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung."/>
+<meta name="author" content="Velat Isik"/>
+<meta property="og:title" content="Ingobility · Wie gut fährt der Bus in der Region Ingolstadt?"/>
+<meta property="og:description" content="86,6 % der Einwohner haben eine ausreichend bediente Haltestelle in Gehweite – sonntags bricht das Angebot im Umland ein. Eine Analyse mit offenen Daten."/>
+<meta property="og:type" content="website"/>
+<meta property="og:image" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/og.png"/>
+<meta property="og:url" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<script src="vendor/plotly-2.35.2.min.js" charset="utf-8"></script>
 <style>
   :root{
-    --bg:#0d1425; --panel:#131e35; --card:#16233f; --card2:#1b2a49; --line:#26364f;
-    --ink:#e9eefb; --muted:#93a4c4; --dim:#6d7f9e;
-    --blue:#3b82f6; --green:#10b981; --red:#ef4444; --amber:#f59e0b; --violet:#8b5cf6;
-    --radius:14px;
+    --bg:#fbfaf7; --paper:#ffffff; --ink:#1b1f24; --ink2:#3c4450; --muted:#626b77; --rule:#e3dfd6;
+    --soft:#f3f1ec; --accent:#0b5cad; --accent-soft:#e7f0fa;
+    /* Okabe-Ito, colour-blind safe */
+    --ok:#009E73; --bad:#D55E00; --demand:#CC79A7; --none:#8c939c;
+    --wk:#0072B2; --sa:#56B4E9; --so:#E69F00;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    --r:10px;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-       background:var(--bg);color:var(--ink);line-height:1.5;font-size:15px}
+  html{scroll-behavior:smooth;scroll-padding-top:64px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)} a:hover{text-decoration:none}
+  :focus-visible{outline:3px solid #f0b429;outline-offset:2px;border-radius:4px}
+  .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:8px;background:#fff;padding:6px 10px;z-index:50}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .prose{max-width:720px}
 
-  header{padding:20px 24px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;
-        max-width:1280px;margin:0 auto}
-  .brand{font-size:21px;font-weight:700;letter-spacing:.2px;margin:0}
-  .brand span{color:var(--blue)}
-  .tagline{color:var(--muted);font-size:13.5px;margin-top:3px;max-width:620px}
-  .provenance{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;
-              max-width:1280px;margin-left:auto;margin-right:auto}
-  .chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);
-        border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:12px;
-        color:var(--muted);white-space:nowrap}
-  .chip b{color:var(--ink);font-weight:600}
-  .chip.warn{border-color:#7a5a1e;background:#2b2110;color:#f5d9a4}
-  .chip.good{border-color:#1c5741;background:#10241c;color:#9ae6c4}
+  /* nav */
+  nav.top{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+  nav.top .wrap{display:flex;align-items:center;gap:22px;height:56px}
+  .brand{font:700 19px/1 var(--serif);color:var(--ink);text-decoration:none;letter-spacing:.2px}
+  .brand span{color:var(--accent)}
+  nav.top ul{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:14px}
+  nav.top ul a{color:var(--ink2);text-decoration:none} nav.top ul a:hover{color:var(--accent)}
+  .lang{margin-left:auto;display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .lang button{border:0;background:transparent;padding:5px 10px;font:600 12px var(--sans);color:var(--muted);cursor:pointer}
+  .lang button[aria-pressed=true]{background:var(--ink);color:#fff}
 
-  /* language switch */
-  .langswitch{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;
-              background:var(--card);flex:0 0 auto}
-  .langswitch button{background:transparent;color:var(--muted);border:0;padding:7px 13px;
-      font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.3px}
-  .langswitch button:hover{color:var(--ink)}
-  .langswitch button[aria-pressed="true"]{background:var(--blue);color:#fff}
+  /* hero */
+  header.hero{padding:56px 0 28px;border-bottom:1px solid var(--rule)}
+  .kicker{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  h1{font:700 clamp(34px,5vw,54px)/1.08 var(--serif);margin:0 0 12px;letter-spacing:-.4px}
+  .sub{font:400 clamp(19px,2.3vw,24px)/1.35 var(--serif);color:var(--ink2);margin:0 0 18px}
+  .lead{font-size:17.5px;color:var(--ink2);margin:0 0 28px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:8px 0 22px}
+  .tile{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:20px 20px 18px}
+  .tile .n{font:700 44px/1 var(--serif);letter-spacing:-.5px}
+  .tile .t{margin-top:8px;font-size:15px;color:var(--ink2)}
+  .tile .s{margin-top:8px;font-size:13px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-size:12.5px;color:var(--ink2);background:var(--soft);border:1px solid var(--rule);border-radius:999px;padding:3px 10px}
+  .chip b{font-weight:600;color:var(--ink)}
+  .chip.plan{background:#fff6e5;border-color:#f1d9a6}
+  .chip.mess{background:#e9f6f1;border-color:#bfe3d4}
 
-  .wrap{padding:20px 24px 40px;max-width:1280px;margin:0 auto}
+  section{padding:56px 0;border-bottom:1px solid var(--rule)}
+  h2{font:700 30px/1.2 var(--serif);margin:0 0 8px;letter-spacing:-.2px}
+  h3{font:700 21px/1.3 var(--serif);margin:0 0 6px}
+  .secintro{color:var(--ink2);margin:0 0 26px}
 
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-       padding:13px 15px;position:relative}
-  .kpi .v{font-size:25px;font-weight:700;line-height:1.15}
-  .kpi .v small{font-size:14px;font-weight:600;color:var(--muted)}
-  .kpi .l{color:var(--muted);font-size:12px;margin-top:3px;display:flex;align-items:center;gap:5px}
-  .kpi .v.blue{color:#7fb0ff}.kpi .v.green{color:#5fd6a8}.kpi .v.amber{color:#f7c069}
-  .info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
-        border-radius:50%;border:1px solid var(--dim);color:var(--dim);font-size:9.5px;
-        cursor:help;flex:0 0 auto;font-weight:700}
-  .kpi:hover .info{border-color:var(--blue);color:var(--blue)}
-  [data-tip]{position:relative}
-  [data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:0;
-      background:#0a1120;color:var(--ink);border:1px solid var(--line);border-radius:9px;
-      padding:9px 11px;font-size:12px;line-height:1.45;width:265px;z-index:60;
-      box-shadow:0 10px 26px rgba(0,0,0,.5);white-space:normal;font-weight:400}
-
-  nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 12px;border-bottom:1px solid var(--line);
-           padding-bottom:12px}
-  nav.tabs button{background:var(--card);color:var(--muted);border:1px solid var(--line);
-      padding:8px 15px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:600;
-      font-family:inherit}
-  nav.tabs button:hover{color:var(--ink);border-color:var(--dim)}
-  nav.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-  .filters{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;background:var(--card);
-           border:1px solid var(--line);border-radius:var(--radius);padding:12px 15px;margin-bottom:16px}
-  .fgroup{display:flex;flex-direction:column;gap:5px}
-  .fgroup label{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
-                font-weight:600}
-  select,button.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line);
-      border-radius:8px;padding:7px 11px;font-size:13.5px;font-family:inherit;cursor:pointer}
-  select:focus{outline:2px solid var(--blue);outline-offset:1px}
-  button.ghost:hover{border-color:var(--blue);color:#7fb0ff}
-  .fnote{color:var(--dim);font-size:12px;margin-left:auto;max-width:340px}
-
-  .panel{display:none}.panel.active{display:block}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .chart-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-              padding:14px 15px 8px;margin-bottom:16px}
-  .chart-card h3{margin:0 0 3px;font-size:15px;font-weight:650}
-  .chart-card .sub{margin:0 0 10px;color:var(--muted);font-size:12.5px}
+  /* story */
+  .finding{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:34px;padding:30px 0;border-top:1px solid var(--rule)}
+  .finding:first-of-type{border-top:0}
+  .finding .num{font:700 13px var(--sans);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+  .finding p{color:var(--ink2);margin:8px 0 12px}
+  .caveat{background:var(--soft);border-left:3px solid var(--none);padding:10px 14px;font-size:14px;color:var(--ink2);border-radius:0 6px 6px 0}
+  .caveat b{color:var(--ink)}
+  .fig{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:12px}
+  .fig .cap{font-size:12.5px;color:var(--muted);margin:6px 4px 0}
   .chart{width:100%;height:330px}
-  .chart.tall{height:430px}
-  .lead{background:linear-gradient(135deg,#16233f,#1a2c50);border-left:3px solid var(--blue)}
+  .chart.tall{height:440px}
 
-  table{width:100%;border-collapse:collapse;font-size:13px}
-  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
-  th:first-child,td:first-child{text-align:left}
-  th{color:var(--muted);font-weight:600;position:sticky;top:0;background:var(--card2);
-     font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
-  tbody tr:hover{background:var(--card2)}
-  .tbl-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-            padding:6px 4px;max-height:430px;overflow:auto;margin-bottom:16px}
+  /* explorer */
+  .controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:14px 16px;margin-bottom:16px}
+  .ctl{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+  .seg{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+  .seg button{border:0;background:var(--paper);padding:7px 12px;font:500 14px var(--sans);color:var(--ink2);cursor:pointer;border-right:1px solid var(--rule)}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+  select,input[type=search]{font:14px var(--sans);color:var(--ink);background:#fff;border:1px solid var(--rule);border-radius:8px;padding:7px 10px;min-width:170px}
+  .btn{font:500 13px var(--sans);border:1px solid var(--rule);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;color:var(--ink2)}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .xgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+  .mapbox{position:relative;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden}
+  #map{height:620px}
+  .layers{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.96);border:1px solid var(--rule);border-radius:8px;padding:10px 12px;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.08);z-index:5;min-width:230px}
+  .layers strong{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .layers label{display:flex;align-items:center;gap:7px;padding:2px 0;cursor:pointer}
+  .legend{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.95);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;font-size:12.5px;z-index:5}
+  .legend div{display:flex;align-items:center;gap:6px}
+  .attrib{position:absolute;right:6px;bottom:4px;font-size:11px;color:#555;background:rgba(255,255,255,.8);padding:1px 6px;border-radius:4px;z-index:5}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+  .panel{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px;max-height:620px;overflow:auto}
+  .panel h3{font-size:19px}
+  .minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mini{background:var(--soft);border-radius:8px;padding:9px 10px}
+  .mini .v{font:700 21px/1.1 var(--serif)}
+  .mini .l{font-size:12px;color:var(--muted);margin-top:3px}
+  .bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:4px}
+  .bar i{display:block;height:100%;background:var(--ok)}
+  .muted{color:var(--muted);font-size:13.5px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--rule);margin:22px 0 0}
+  .tabs button{border:0;background:transparent;padding:9px 14px;font:600 14px var(--sans);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+  .tabpanel{display:none;padding-top:14px}.tabpanel.on{display:block}
+  .tblwrap{max-height:460px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:#fff}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #eeebe4;white-space:nowrap}
+  th{position:sticky;top:0;background:#f7f5f0;font-weight:600;color:var(--ink2);cursor:pointer;user-select:none}
+  th[aria-sort=ascending]::after{content:" ▲";font-size:10px} th[aria-sort=descending]::after{content:" ▼";font-size:10px}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+  tr.sel td{background:var(--accent-soft)}
+  tbody tr{cursor:pointer} tbody tr:hover td{background:#faf8f3}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .p-ok{background:#e1f3ec;color:#0b5e45}.p-bad{background:#fbe7da;color:#8e3a03}.p-none{background:#eceef0;color:#4b525b}
+  .dl{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:13.5px}
 
-  .state{border:1px dashed var(--line);border-radius:var(--radius);padding:34px 22px;
-         text-align:center;color:var(--muted);background:var(--card)}
-  .state h4{margin:0 0 6px;color:var(--ink);font-size:15px}
-  .state code{background:#0a1120;padding:2px 7px;border-radius:6px;font-size:12.5px;color:#9fc4ff}
-  .spinner{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--blue);
-           border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .empty{padding:26px;text-align:center;color:var(--dim);font-size:13.5px}
-  #errorState{display:none}
+  /* quality, method, about */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:16px 18px}
+  .card p,.card li{color:var(--ink2);font-size:14.5px}
+  .card ul{padding-left:18px;margin:6px 0 0}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+  .step{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r);padding:14px;position:relative}
+  .step::before{counter-increment:s;content:counter(s);font:700 13px var(--sans);color:#fff;background:var(--accent);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .step b{display:block;font-size:14.5px}.step span{font-size:13px;color:var(--muted)}
+  .tools{display:flex;flex-wrap:wrap;gap:8px}
+  .tools span{font:600 12.5px var(--sans);background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:4px 9px}
+  .srclist li{margin-bottom:6px;color:var(--ink2);font-size:14px}
+  footer{padding:30px 0 50px;color:var(--muted);font-size:13px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+  .state{padding:80px 20px;text-align:center;color:var(--muted)}
+  .simbanner{display:none;background:#8e3a03;color:#fff;padding:8px 0;font-size:14px}
 
-  footer{color:var(--dim);font-size:12px;padding:16px 24px 30px;border-top:1px solid var(--line);
-         max-width:1280px;margin:0 auto}
-  footer a{color:var(--blue)}
-  .skip{position:absolute;left:-9999px}
-  .skip:focus{left:12px;top:12px;background:var(--blue);color:#fff;padding:8px 12px;border-radius:8px;z-index:99}
-
-  @media(max-width:900px){
-    .grid2{grid-template-columns:1fr}
-    .chart{height:280px}.chart.tall{height:340px}
-    .wrap,header{padding-left:14px;padding-right:14px}
-    .fnote{margin-left:0}
-    [data-tip]:hover::after{width:210px}
+  @media (max-width:980px){
+    .finding,.xgrid{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}
+    .panel{max-height:none}
+    nav.top ul{display:none}
   }
-  .simbanner{margin-top:10px;padding:8px 12px;border-radius:8px;background:#7c2d12;color:#fff;
-    font-size:13px;line-height:1.45}
-  .simbanner a{color:#fde68a}
-  .sub a{color:#93c5fd}
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .tiles,.cards,.steps{grid-template-columns:1fr}
+    #map{height:460px}
+    .layers{position:static;margin:8px;box-shadow:none}
+    .legend{position:static;margin:0 8px 8px}
+    select,input[type=search]{min-width:0;width:100%}
+    .ctl{flex:1 1 140px}
+    .tile .n{font-size:38px}
+  }
 </style>
 </head>
 <body>
-<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
-
-<header>
-  <div class="hrow">
-    <div>
-      <h1 class="brand">Ingo<span>Mobility</span></h1>
-      <div class="tagline" data-i18n="tagline"></div>
-    </div>
-    <div class="langswitch" role="group" aria-label="Language">
-      <button id="langEn" data-lang="en" aria-pressed="true">EN</button>
-      <button id="langDe" data-lang="de" aria-pressed="false">DE</button>
+<a class="skip" href="#erkenntnisse" data-i18n="skip">Zum Inhalt</a>
+<div class="simbanner" id="simbanner"><div class="wrap" data-i18n="simBanner"></div></div>
+<nav class="top" aria-label="Hauptnavigation">
+  <div class="wrap">
+    <a class="brand" href="#top">Ingo<span>bility</span></a>
+    <ul>
+      <li><a href="#erkenntnisse" data-i18n="navFindings"></a></li>
+      <li><a href="#explorer" data-i18n="navExplorer"></a></li>
+      <li><a href="#datenqualitaet" data-i18n="navQuality"></a></li>
+      <li><a href="#methodik" data-i18n="navMethod"></a></li>
+      <li><a href="#ueber" data-i18n="navAbout"></a></li>
+    </ul>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button data-lang="de" aria-pressed="true">DE</button>
+      <button data-lang="en" aria-pressed="false">EN</button>
     </div>
   </div>
-  <div class="provenance" id="provenance"></div>
-  <div class="simbanner" role="note">
-    <b>SIMULIERT</b> &middot; Verkehr, Prognose und Ladestandorte auf dieser Seite beruhen auf
-    synthetischen Daten und beschreiben nicht Ingolstadt. &Ouml;PNV mit echten VGI-Fahrplandaten:
-    <a href="oepnv.html">oepnv.html</a>
+</nav>
+
+<div id="state" class="state" data-i18n="loading">Lade Daten …</div>
+<main id="app" style="display:none">
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="kicker" data-i18n="heroKicker"></p>
+    <h1>Ingobility</h1>
+    <p class="sub" data-i18n="heroSub"></p>
+    <p class="lead prose" id="heroLead"></p>
+    <div class="tiles" id="tiles"></div>
+    <div class="chips" id="chips"></div>
   </div>
 </header>
 
-<div class="wrap" id="main">
-  <div id="loadingState" class="state">
-    <div class="spinner"></div>
-    <h4 data-i18n="loadingTitle"></h4>
-    <div data-i18n="loadingBody"></div>
+<section id="erkenntnisse">
+  <div class="wrap">
+    <h2 data-i18n="findingsTitle"></h2>
+    <p class="secintro prose" data-i18n="findingsIntro"></p>
+
+    <article class="finding">
+      <div>
+        <div class="num" data-i18n="f1num"></div>
+        <h3 data-i18n="f1title"></h3>
+        <p id="f1text"></p>
+        <div class="caveat" id="f1cav"></div>
+      </div>
+      <div>
+        <div class="fig"><div class="chart" id="c_weekend" role="img"></div><p class="cap" data-i18n="f1cap"></p></div>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div>
+        <div class="num" data-i18n="f2num"></div>
+        <h3 data-i18n="f2title"></h3>
+        <p id="f2text"></p>
+        <div class="caveat" id="f2cav"></div>
+      </div>
+      <div>
+        <div class="fig"><div class="chart tall" id="c_gap" role="img"></div><p class="cap" data-i18n="f2cap"></p></div>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div>
+        <div class="num" data-i18n="f3num"></div>
+        <h3 data-i18n="f3title"></h3>
+        <p id="f3text"></p>
+        <div class="caveat" id="f3cav"></div>
+      </div>
+      <div>
+        <div class="fig"><div class="chart tall" id="c_takt" role="img"></div><p class="cap" data-i18n="f3cap"></p></div>
+      </div>
+    </article>
+
+    <article class="finding">
+      <div>
+        <div class="num" data-i18n="f4num"></div>
+        <h3 data-i18n="f4title"></h3>
+        <p id="f4text"></p>
+        <div class="caveat" id="f4cav"></div>
+      </div>
+      <div>
+        <div class="fig"><div class="chart" id="c_feed" role="img"></div><p class="cap" data-i18n="f4cap"></p></div>
+      </div>
+    </article>
   </div>
+</section>
 
-  <div id="errorState" class="state">
-    <h4 data-i18n="errorTitle"></h4>
-    <p data-i18n="errorIntro"></p>
-    <p style="text-align:left;max-width:520px;margin:14px auto;" data-i18n="errorSteps"></p>
-    <p class="empty" data-i18n="errorFile"></p>
-    <button class="ghost" onclick="boot()" data-i18n="retry"></button>
-  </div>
-
-  <div id="app" style="display:none">
-    <div class="kpis" id="kpis"></div>
-
-    <nav class="tabs" id="tabs" role="tablist">
-      <button data-tab="overview" class="active" data-i18n="tabOverview"></button>
-      <button data-tab="traffic" data-i18n="tabTraffic"></button>
-      <button data-tab="forecast" data-i18n="tabForecast"></button>
-      <button data-tab="transit" data-i18n="tabTransit"></button>
-      <button data-tab="charging" data-i18n="tabCharging"></button>
-    </nav>
-
-    <div class="filters" id="filters">
-      <div class="fgroup">
-        <label for="fDistrict" data-i18n="filterDistrict"></label>
-        <select id="fDistrict"></select>
+<section id="explorer">
+  <div class="wrap">
+    <h2 data-i18n="exTitle"></h2>
+    <p class="secintro prose" data-i18n="exIntro"></p>
+    <div class="controls" role="group" aria-label="Filter">
+      <div class="ctl"><span data-i18n="ctlDay"></span>
+        <div class="seg" id="daySeg">
+          <button data-day="werktag" aria-pressed="true" data-i18n="werktag"></button>
+          <button data-day="samstag" aria-pressed="false" data-i18n="samstag"></button>
+          <button data-day="sonntag" aria-pressed="false" data-i18n="sonntag"></button>
+        </div>
       </div>
-      <div class="fgroup">
-        <label for="fRoad" data-i18n="filterRoad"></label>
-        <select id="fRoad"></select>
-      </div>
-      <div class="fgroup">
-        <label for="fDay" data-i18n="filterDay"></label>
-        <select id="fDay"></select>
-      </div>
-      <button class="ghost" id="fReset" data-i18n="filterReset"></button>
-      <div class="fnote" id="filterNote"></div>
+      <label class="ctl"><span data-i18n="ctlKreis"></span><select id="fKreis"></select></label>
+      <label class="ctl"><span data-i18n="ctlGemeinde"></span><select id="fGem"></select></label>
+      <label class="ctl"><span data-i18n="ctlLinie"></span><select id="fLine"></select></label>
+      <label class="ctl"><span data-i18n="ctlKlasse"></span><select id="fKlasse"></select></label>
+      <button class="btn" id="btnReset" data-i18n="reset"></button>
+      <button class="btn" id="btnShare" data-i18n="share"></button>
     </div>
-
-    <section class="panel active" id="tab-overview" role="tabpanel">
-      <div class="chart-card lead">
-        <h3 data-i18n="ovTitle"></h3>
-        <p class="sub" data-i18n="ovSub"></p>
-        <div class="grid2">
-          <div class="chart-card" style="margin:0">
-            <h3 data-i18n="ovForecastTitle"></h3>
-            <p class="sub" id="ovForecast"></p>
-          </div>
-          <div class="chart-card" style="margin:0">
-            <h3 data-i18n="ovTransitTitle"></h3>
-            <p class="sub" id="ovTransit"></p>
-          </div>
+    <div class="xgrid">
+      <div class="mapbox">
+        <div id="map" role="img" aria-label="Karte"></div>
+        <div class="layers" id="layers">
+          <strong data-i18n="layers"></strong>
+          <label><input type="checkbox" data-layer="halts" checked> <span data-i18n="lyHalts"></span></label>
+          <label><input type="checkbox" data-layer="rail" checked> <span data-i18n="lyRail"></span></label>
+          <label><input type="checkbox" data-layer="cells" checked> <span data-i18n="lyCells"></span></label>
+          <label><input type="checkbox" data-layer="gem"> <span data-i18n="lyGem"></span></label>
+          <label><input type="checkbox" data-layer="osm" checked> <span data-i18n="lyOsm"></span></label>
         </div>
-        <div class="chart-card" style="margin:16px 0 0">
-          <h3 data-i18n="ovSitingTitle"></h3>
-          <p class="sub" id="ovSiting"></p>
-        </div>
+        <div class="legend" id="legend"></div>
+        <div class="attrib" id="attrib">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende · Gemeindegrenzen © BKG</div>
       </div>
-      <div class="chart-card">
-        <h3 data-i18n="ladderTitle"></h3>
-        <p class="sub" data-i18n="ladderSub"></p>
-        <div class="chart" id="c_ladder"></div>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-traffic" role="tabpanel">
-      <div class="chart-card">
-        <h3 data-i18n="busyTitle"></h3>
-        <p class="sub" data-i18n="busySub"></p>
-        <div class="chart" id="c_hourly"></div>
-      </div>
-      <div class="grid2">
-        <div class="chart-card">
-          <h3 data-i18n="roadTitle"></h3>
-          <p class="sub" data-i18n="roadSub"></p>
-          <div class="chart" id="c_roadtype"></div>
-        </div>
-        <div class="chart-card">
-          <h3 data-i18n="dailyTitle"></h3>
-          <p class="sub" data-i18n="dailySub"></p>
-          <div class="chart" id="c_daily"></div>
-        </div>
-      </div>
-      <div class="chart-card">
-        <h3 data-i18n="districtTitle"></h3>
-        <p class="sub" data-i18n="districtSub"></p>
-        <div class="chart" id="c_district"></div>
-      </div>
-      <div class="tbl-card"><table id="t_district"></table></div>
-    </section>
-
-    <section class="panel" id="tab-forecast" role="tabpanel">
-      <div class="kpis" id="fc_kpis" style="margin-bottom:16px"></div>
-      <div class="chart-card">
-        <h3 data-i18n="fcTitle"></h3>
-        <p class="sub" data-i18n="fcSub"></p>
-        <div class="chart tall" id="c_forecast"></div>
-      </div>
-      <div class="grid2">
-        <div class="chart-card">
-          <h3 data-i18n="impTitle"></h3>
-          <p class="sub" data-i18n="impSub"></p>
-          <div class="chart" id="c_importance"></div>
-        </div>
-        <div class="chart-card">
-          <h3 data-i18n="foldTitle"></h3>
-          <p class="sub" data-i18n="foldSub"></p>
-          <div class="chart" id="c_folds"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-transit" role="tabpanel">
-      <div class="chart-card">
-        <h3 data-i18n="tabTransit"></h3>
-        <p class="sub" id="transitMoved"></p>
-      </div>
-    </section>
-
-    <section class="panel" id="tab-charging" role="tabpanel">
-      <div class="chart-card">
-        <h3 data-i18n="mapTitle"></h3>
-        <p class="sub" data-i18n="mapSub"></p>
-        <div class="chart tall" id="c_map"></div>
-      </div>
-      <h3 style="font-size:15px;margin:4px 0 8px" data-i18n="rankedTitle"></h3>
-      <div class="tbl-card"><table id="t_siting"></table></div>
-    </section>
+      <aside class="panel" id="panel" aria-live="polite"></aside>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="tLines" data-i18n="tabLines"></button>
+      <button role="tab" aria-selected="false" data-tab="tGem" data-i18n="tabGem"></button>
+      <button role="tab" aria-selected="false" data-tab="tHalts" data-i18n="tabHalts"></button>
+    </div>
+    <div class="tabpanel on" id="tLines">
+      <div class="fig" id="profileFig" style="margin-bottom:14px"><div class="chart" id="c_profile"></div><p class="cap" id="profileCap"></p></div>
+      <div class="tblwrap"><table id="t_lines"></table></div>
+    </div>
+    <div class="tabpanel" id="tGem"><div class="tblwrap"><table id="t_gem"></table></div></div>
+    <div class="tabpanel" id="tHalts"><div class="tblwrap"><table id="t_halts"></table></div></div>
+    <div class="dl" id="downloads"></div>
   </div>
-</div>
+</section>
 
-<footer id="footer"></footer>
+<section id="datenqualitaet">
+  <div class="wrap">
+    <h2 data-i18n="dqTitle"></h2>
+    <p class="secintro prose" data-i18n="dqIntro"></p>
+    <div class="cards" id="dqCards"></div>
+    <h3 style="margin-top:30px" data-i18n="dqAbgleich"></h3>
+    <p class="muted prose" data-i18n="dqAbgleichIntro"></p>
+    <div class="tblwrap" style="max-height:none"><table id="t_abgleich"></table></div>
+    <h3 style="margin-top:30px" data-i18n="dqSources"></h3>
+    <ul class="srclist prose" id="sources"></ul>
+  </div>
+</section>
+
+<section id="methodik">
+  <div class="wrap">
+    <h2 data-i18n="mTitle"></h2>
+    <p class="secintro prose" data-i18n="mIntro"></p>
+    <div class="cards" id="mCards"></div>
+    <p class="prose" style="margin-top:22px" id="mLinks"></p>
+  </div>
+</section>
+
+<section id="ueber" style="border-bottom:0">
+  <div class="wrap">
+    <h2 data-i18n="aTitle"></h2>
+    <p class="prose" data-i18n="aGoal"></p>
+    <div class="steps" id="steps"></div>
+    <h3 data-i18n="aTools"></h3>
+    <div class="tools">
+      <span>Python</span><span>pandas</span><span>DuckDB / SQL</span><span>PyArrow</span><span>GTFS</span>
+      <span>Shapely · pyproj</span><span>Zensus 2022</span><span>Plotly</span><span>pytest</span><span>GitHub Actions</span>
+    </div>
+    <p class="prose" style="margin-top:22px" id="aRepo"></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b data-i18n="createdBy"></b> · <a href="https://github.com/vxx2207/ingolstadt-mobility-intelligence">GitHub</a></div>
+    <div id="footStand"></div>
+    <div data-i18n="privacy"></div>
+  </div>
+</footer>
 
 <script>
 "use strict";
+const REPO='https://github.com/vxx2207/ingolstadt-mobility-intelligence';
+const I18N={
+de:{locale:'de-DE',skip:'Zum Inhalt',loading:'Lade Daten …',
+ simBanner:'SIMULIERT · Diese Ansicht wurde aus dem synthetischen Demo-Fahrplan erzeugt und beschreibt nicht den VGI.',
+ navFindings:'Erkenntnisse',navExplorer:'Explorer',navQuality:'Datenqualität',navMethod:'Methodik',navAbout:'Über',
+ heroKicker:'ÖPNV-Analyse · Region Ingolstadt',heroSub:'Wie gut fährt der Bus in der Region Ingolstadt?',
+ heroLead:(k,m)=>`Eine Datenanalyse für das Gebiet des Verkehrsverbunds Großraum Ingolstadt (VGI): ${fmt(k.n_halts)} Haltestellen, ${k.n_lines_werktag} Linien und ${fmt(k.einwohner_zensus||0)} Einwohner – gemessen an den Grenzwerten der bayerischen Leitlinie zur Nahverkehrsplanung.`,
+ tile1:'der Einwohner haben eine ausreichend bediente Haltestelle in Gehweite',tile1s:(n)=>`${fmt(n)} Menschen haben keine (Radien wie Nahverkehrsplan 2017)`,
+ tile2:'beträgt das Sonntagsangebot im Umland, gemessen am Werktag',tile2s:'in Ingolstadt: ',
+ tile3:'Buslinien-Richtungen in Ingolstadt fahren im 15-Minuten-Takt',tile3s:(n,m)=>`${n} von ${m} mit höchstens 30 Minuten`,
+ chipPlan:'Fahrplan = Planwert',chipMess:'Einwohner = Messwert',chipDays:'Stichtage',chipFeed:'Feed-Export',
+ findingsTitle:'Vier Erkenntnisse',findingsIntro:'Was die Daten über das Busangebot zeigen, jeweils mit dem wichtigsten Vorbehalt. Zahlen sind Planwerte aus dem Soll-Fahrplan, keine Fahrgastzählungen.',
+ f1num:'Erkenntnis 1',f1title:'Am Wochenende bricht das Angebot im Umland ein',
+ f1text:(r)=>`Werktags ist das Umland nicht durchweg schwach. Am Sonntag aber bleiben im Landkreis Neuburg-Schrobenhausen nur ${r.nd} % des Werktagsangebots übrig, und ${r.ndNo} % der werktags bedienten Haltestellen haben gar keine Abfahrt. In Ingolstadt sind es ${r.in} %.`,
+ f1cav:'<b>Vorbehalt:</b> Rufbusse und VGI-Flexi stehen nur teilweise im Feed; das echte Sonntagsangebot kann höher sein. Der Stichtag ist ein Schultag – das Werktagsangebot im Umland enthält viel Schülerverkehr.',
+ f1cap:'Abfahrten je 1.000 Einwohner an den drei Stichtagen. Einwohner: Bayerisches Landesamt für Statistik, 31.12.2025.',
+ f2num:'Erkenntnis 2',f2title:'Wo fehlt der Bus?',
+ f2text:(b)=>`${fmt(b.ohne)} Menschen wohnen nicht in Gehweite einer ausreichend bedienten Haltestelle. ${b.g80} von ${b.g} Gemeinden verfehlen die 80-%-Erschließung der Leitlinie – alle in den Landkreisen Neuburg-Schrobenhausen und Pfaffenhofen.`,
+ f2cav:'<b>Vorbehalt:</b> Zensus 2022, Luftlinie statt Fußweg. Mit den mildesten Radien der Leitlinie sind es deutlich weniger. Haltestellen jenseits der VGI-Grenze zählen nicht mit.',
+ f2cap:'Jeder Punkt eine bewohnte 100-m-Zelle ohne ausreichend bediente Haltestelle in Gehweite (Zensus 2022, Radien wie Nahverkehrsplan 2017).',
+ f3num:'Erkenntnis 3',f3title:'In Ingolstadt fahren nur drei Linien im 15-Minuten-Takt',
+ f3text:(t)=>`${t.n15} von ${t.n} Buslinien-Richtungen erreichen einen 15-Minuten-Takt (Linien 10, 11 und 70). ${t.n30} fahren im 30-Minuten-Takt oder dichter. Der Nahverkehrsplan 2017 nannte noch fünf Linien im 15-Minuten-Takt.`,
+ f3cav:'<b>Vorbehalt:</b> Takt gemessen an einer Referenzhaltestelle je Richtung; auf gemeinsamen Abschnitten mehrerer Linien fährt es dichter.',
+ f3cap:'Median der Abstände zwischen 6 und 21 Uhr am Normalwerktag; je Linie die schwächere Richtung. Linien: 15 und 40 Minuten (Grenzwerte der Leitlinie).',
+ f4num:'Erkenntnis 4',f4title:'Die Datenlage bestimmt das Ergebnis mit',
+ f4text:(f)=>`Ab dem 13.12.2026 fehlen im DELFI-Export ganze Lieferanten: An Werktagen sind ${f.after} statt ${f.before} Linien aktiv. Ein Januar-Stichtag hätte eine Versorgungslücke gezeigt, die in Wahrheit eine Datenlücke ist. Die Stichtage liegen deshalb im vollständigen Zeitraum.`,
+ f4cav:'<b>Vorbehalt:</b> Stichprobe gegen die VGI-Linienfahrpläne: Wochenenden exakt gleich, werktags 1 bis 11 Abfahrten Abweichung (Details unter Datenqualität).',
+ f4cap:'Fahrten und aktive Linien je Werktag im DELFI-Export; rote Linie = gewählter Normalwerktag.',
+ exTitle:'Explorer',exIntro:'Wählen Sie Tag, Gebiet oder Linie. Karte, Steckbrief und Tabellen reagieren gemeinsam; Ebenen lassen sich wie bei einer Kartenapp ein- und ausschalten. Ein Klick auf eine Haltestelle oder Gemeinde öffnet deren Steckbrief.',
+ ctlDay:'Tag',ctlKreis:'Kreis',ctlGemeinde:'Gemeinde',ctlLinie:'Linie',ctlKlasse:'Einstufung (Werktag)',reset:'Zurücksetzen',share:'Ansicht teilen',copied:'Link kopiert',
+ werktag:'Werktag',samstag:'Samstag',sonntag:'Sonntag',all:'alle',
+ layers:'Ebenen',lyHalts:'Haltestellen',lyRail:'Bahnhalte hervorheben',lyCells:'Einwohner ohne ausreichende Haltestelle',lyGem:'Gemeinden (Anteil versorgt)',lyOsm:'Straßenkarte (OpenStreetMap)',
+ k_erfuellt:'erfüllt Grenzwert',k_unter_grenzwert:'unter Grenzwert',k_nur_bedarf:'nur Bedarfsverkehr',k_keine_abfahrt:'keine Abfahrt',
+ legDay:(d)=>`Abfahrten am ${d}`,legNone:'keine Abfahrt',legCells:'Einwohner ohne ausreichende Haltestelle',
+ tabLines:'Linien',tabGem:'Gemeinden',tabHalts:'Haltestellen',
+ thLine:'Linie',thDir:'Richtung',thRef:'gemessen an',thKreis:'Kreis',thTrips:'Fahrten',thTakt:'Takt (min)',thGap:'größte Lücke',thFirst:'erste',thLast:'letzte',
+ thGem:'Gemeinde',thEw:'Einwohner',thErsch:'erschlossen',thAusr:'ausreichend',thOhne:'ohne',thHalts:'Haltestellen',thDep:'Abfahrten',thPer1000:'je 1.000 EW',
+ thHalt:'Haltestelle',thIv:'Kursintervall',thKlasse:'Einstufung',thRoutes:'Linien',
+ einzel:'Einzelfahrten',profileExample:'Beispiel (meistbefahrene Linie):',profileHint:'Linie in der Tabelle anklicken oder oben auswählen, um das Tagesprofil zu sehen.',
+ profileCap:(l,d)=>`Abfahrten je Stunde an der Referenzhaltestelle, Linie ${l}, ${d}. Stunden nach Mitternacht zählen zum Betriebstag.`,
+ dl:'Daten herunterladen (CSV):',
+ pSelTitle:'Auswahl',pArea:'Gebiet',pRegion:'VGI-Gebiet',pHalts:'Haltestellen',pDeps:(d)=>`Abfahrten ${d}`,pUnder:'unter Grenzwert',pNoSun:'ohne Sonntag',
+ pEw:'Einwohner (Zensus 2022)',pAusr:'ausreichend versorgt',pErsch:'erschlossen (irgendeine Haltestelle)',pOhne:'ohne ausreichende Haltestelle',
+ pKreisCmp:(v)=>`Kreisdurchschnitt: ${v} %`,pWeak:'Schwächste Haltestellen (Werktag)',pClickHint:'Tipp: Gemeinde oder Haltestelle auf der Karte anklicken.',
+ pHaltTitle:'Haltestelle',pIv:'Kursintervall 6–21 Uhr',pLines:'Linien',p80:'unter 80 % erschlossen',
+ dqTitle:'Datenqualität',dqIntro:'Wie belastbar die Zahlen sind und woher sie kommen. Kritischer Umgang mit Daten ist Teil des Ergebnisses.',
+ dqAbgleich:'Stichprobe gegen veröffentlichte VGI-Fahrpläne',dqAbgleichIntro:'Abfahrten an einer Haltestelle laut VGI-Linienfahrplan (PDF) und laut DELFI-Feed an den Stichtagen.',
+ thStop:'Haltestelle',thDay:'Tag',thPdf:'VGI-PDF',thDelfi:'DELFI',thEval:'Bewertung',
+ dqSources:'Quellen und Lizenzen',
+ mTitle:'Methodik',mIntro:'Die wichtigsten Definitionen. Jeder Grenzwert stammt aus einer zitierten Quelle; wo eine Setzung nötig war, steht sie hier.',
+ aTitle:'Über das Projekt',
+ aGoal:'Ingobility ist ein Portfolio-Projekt zur Frage, wie gut der öffentliche Nahverkehr in der Region Ingolstadt die Menschen erreicht. Es verbindet offene Fahrplandaten, den Zensus 2022 und die bayerische Leitlinie zur Nahverkehrsplanung zu nachvollziehbaren Kennzahlen – mit Tests, Quellenangaben und offen benannten Grenzen.',
+ aTools:'Werkzeuge',createdBy:'Erstellt von Velat Isik',
+ privacy:'Keine Cookies, keine Tracker. Die Straßenkarte lädt Kacheln von OpenStreetMap; sie lässt sich in den Kartenebenen abschalten.',
+ stand:(d)=>`Datenstand: Fahrplan-Export 05.12.2026, erzeugt ${d}`,
+ steps:[['Zuschneiden','DELFI-GTFS (71 Mio. Haltereignisse) auf das VGI-Gebiet'],['Bereinigen','Kalender, Zeiten > 24 Uhr, Richtungen, Fernverkehr'],['Stichtage','vollständige Feed-Tage, häufigster Fahrplan'],['Bewerten','Takt, Kursintervall, Leitlinien-Grenzwerte'],['Verknüpfen','Zensus-Gitter: Einwohner in Gehweite']],
+ aRepo:`Code, Tests und alle Quellen: <a href="${REPO}">GitHub-Repository</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">Bericht</a> · <a href="${REPO}/blob/main/docs/quellen.md">Quellenliste</a> · <a href="${REPO}/blob/main/docs/limitations.md">Grenzen</a>`,
+ mLinks:`Ergänzend zeigt <a href="methodik.html">ein Prognosemodell für Verkehrszählungen</a> Machine-Learning-Methodik (Kreuzvalidierung, Baselines) – auf <b>simulierten</b> Daten, da Ingolstadt keine offenen Zählschleifendaten veröffentlicht.`,
+},
+en:{locale:'en-GB',skip:'Skip to content',loading:'Loading data …',
+ simBanner:'SIMULATED · This view was built from the synthetic demo timetable and does not describe the VGI.',
+ navFindings:'Findings',navExplorer:'Explorer',navQuality:'Data quality',navMethod:'Method',navAbout:'About',
+ heroKicker:'Public transport analysis · Ingolstadt region',heroSub:'How well does the bus serve the Ingolstadt region?',
+ heroLead:(k,m)=>`A data analysis for the area of the Ingolstadt transport association (VGI): ${fmt(k.n_halts)} stops, ${k.n_lines_werktag} lines and ${fmt(k.einwohner_zensus||0)} residents – measured against the thresholds of the Bavarian public transport planning guideline.`,
+ tile1:'of residents have an adequately served stop within walking distance',tile1s:(n)=>`${fmt(n)} people do not (radii as in the 2017 local transport plan)`,
+ tile2:'is the Sunday service in the surrounding districts, relative to a weekday',tile2s:'in Ingolstadt: ',
+ tile3:'bus line directions in Ingolstadt run every 15 minutes',tile3s:(n,m)=>`${n} of ${m} at least every 30 minutes`,
+ chipPlan:'Timetable = planned value',chipMess:'Residents = measured value',chipDays:'Reference days',chipFeed:'Feed export',
+ findingsTitle:'Four findings',findingsIntro:'What the data show about bus service, each with its main caveat. Figures are planned values from the scheduled timetable, not passenger counts.',
+ f1num:'Finding 1',f1title:'At weekends, service in the surrounding districts collapses',
+ f1text:(r)=>`On weekdays the districts are not uniformly weak. On Sunday, however, Neuburg-Schrobenhausen keeps only ${r.nd} % of its weekday service, and ${r.ndNo} % of stops served on weekdays have no departure at all. In Ingolstadt the share is ${r.in} %.`,
+ f1cav:'<b>Caveat:</b> on-demand buses (VGI-Flexi) are only partly in the feed; actual Sunday service may be higher. The weekday reference is a school day, so weekday service includes school transport.',
+ f1cap:'Departures per 1,000 residents on the three reference days. Residents: Bavarian State Office for Statistics, 31 Dec 2025.',
+ f2num:'Finding 2',f2title:'Where is the bus missing?',
+ f2text:(b)=>`${fmt(b.ohne)} people do not live within walking distance of an adequately served stop. ${b.g80} of ${b.g} municipalities miss the guideline's 80 % coverage rule – all in the districts of Neuburg-Schrobenhausen and Pfaffenhofen.`,
+ f2cav:'<b>Caveat:</b> census 2022, straight-line distance instead of walking routes. With the guideline\'s most lenient radii the number is much lower. Stops beyond the VGI border are not counted.',
+ f2cap:'Each dot is a populated 100 m cell without an adequately served stop within walking distance (census 2022, radii as in the 2017 plan).',
+ f3num:'Finding 3',f3title:'In Ingolstadt only three lines run every 15 minutes',
+ f3text:(t)=>`${t.n15} of ${t.n} bus line directions reach a 15-minute headway (lines 10, 11 and 70). ${t.n30} run every 30 minutes or better. The 2017 local transport plan still listed five lines at 15 minutes.`,
+ f3cav:'<b>Caveat:</b> headway measured at one reference stop per direction; where several lines share a corridor, service is denser.',
+ f3cap:'Median gap between departures from 6 am to 9 pm on the reference weekday; per line the weaker direction. Lines: 15 and 40 minutes (guideline thresholds).',
+ f4num:'Finding 4',f4title:'Data availability shapes the result',
+ f4text:(f)=>`From 13 Dec 2026, entire suppliers are missing from the DELFI export: ${f.after} instead of ${f.before} lines run on weekdays. A January reference day would have shown a service gap that is really a data gap. The reference days therefore lie in the complete period.`,
+ f4cav:'<b>Caveat:</b> spot check against published VGI timetables: weekends match exactly, weekdays differ by 1 to 11 departures (see Data quality).',
+ f4cap:'Trips and active lines per weekday in the DELFI export; red line = chosen reference weekday.',
+ exTitle:'Explorer',exIntro:'Choose a day, area or line. Map, profile and tables update together; layers can be switched on and off like in a map app. Click a stop or municipality to open its profile.',
+ ctlDay:'Day',ctlKreis:'District',ctlGemeinde:'Municipality',ctlLinie:'Line',ctlKlasse:'Rating (weekday)',reset:'Reset',share:'Share view',copied:'Link copied',
+ werktag:'Weekday',samstag:'Saturday',sonntag:'Sunday',all:'all',
+ layers:'Layers',lyHalts:'Stops',lyRail:'Highlight rail stations',lyCells:'Residents without adequate stop',lyGem:'Municipalities (share served)',lyOsm:'Street map (OpenStreetMap)',
+ k_erfuellt:'meets threshold',k_unter_grenzwert:'below threshold',k_nur_bedarf:'on-demand only',k_keine_abfahrt:'no departure',
+ legDay:(d)=>`Departures on ${d}`,legNone:'no departure',legCells:'Residents without adequate stop',
+ tabLines:'Lines',tabGem:'Municipalities',tabHalts:'Stops',
+ thLine:'Line',thDir:'Direction',thRef:'measured at',thKreis:'District',thTrips:'Trips',thTakt:'Headway (min)',thGap:'largest gap',thFirst:'first',thLast:'last',
+ thGem:'Municipality',thEw:'Residents',thErsch:'covered',thAusr:'adequate',thOhne:'without',thHalts:'Stops',thDep:'Departures',thPer1000:'per 1,000 res.',
+ thHalt:'Stop',thIv:'Interval',thKlasse:'Rating',thRoutes:'Lines',
+ einzel:'single trips',profileExample:'Example (busiest line):',profileHint:'Click a line in the table or pick one above to see its daily profile.',
+ profileCap:(l,d)=>`Departures per hour at the reference stop, line ${l}, ${d}. Hours after midnight belong to the service day.`,
+ dl:'Download data (CSV):',
+ pSelTitle:'Selection',pArea:'Area',pRegion:'VGI area',pHalts:'Stops',pDeps:(d)=>`Departures ${d}`,pUnder:'below threshold',pNoSun:'no Sunday service',
+ pEw:'Residents (census 2022)',pAusr:'adequately served',pErsch:'covered (any stop)',pOhne:'without adequate stop',
+ pKreisCmp:(v)=>`District average: ${v} %`,pWeak:'Weakest stops (weekday)',pClickHint:'Tip: click a municipality or stop on the map.',
+ pHaltTitle:'Stop',pIv:'Interval 6 am–9 pm',pLines:'Lines',p80:'below 80 % covered',
+ dqTitle:'Data quality',dqIntro:'How reliable the figures are and where they come from. Treating data critically is part of the result.',
+ dqAbgleich:'Spot check against published VGI timetables',dqAbgleichIntro:'Departures at one stop according to the VGI line timetable (PDF) and the DELFI feed on the reference days.',
+ thStop:'Stop',thDay:'Day',thPdf:'VGI PDF',thDelfi:'DELFI',thEval:'Assessment',
+ dqSources:'Sources and licences',
+ mTitle:'Method',mIntro:'The key definitions. Every threshold comes from a cited source; where a choice had to be made, it is stated here.',
+ aTitle:'About this project',
+ aGoal:'Ingobility is a portfolio project on how well public transport reaches people in the Ingolstadt region. It combines open timetable data, the 2022 census and the Bavarian planning guideline into traceable indicators – with tests, sources and openly stated limitations.',
+ aTools:'Tools',createdBy:'Created by Velat Isik',
+ privacy:'No cookies, no trackers. The street map loads tiles from OpenStreetMap; it can be switched off in the map layers.',
+ stand:(d)=>`Data: timetable export 5 Dec 2026, generated ${d}`,
+ steps:[['Cut','DELFI GTFS (71 m stop events) to the VGI area'],['Clean','calendar, times past midnight, directions, long-distance'],['Reference days','complete feed days, dominant timetable'],['Assess','headway, interval, guideline thresholds'],['Link','census grid: residents within walking distance']],
+ aRepo:`Code, tests and all sources: <a href="${REPO}">GitHub repository</a> · <a href="${REPO}/blob/main/reports/oepnv_bericht.md">Report (German)</a> · <a href="${REPO}/blob/main/docs/quellen.md">Sources</a> · <a href="${REPO}/blob/main/docs/limitations.md">Limitations</a>`,
+ mLinks:`In addition, <a href="methodik.html">a forecasting model for traffic counts</a> demonstrates machine-learning method (cross-validation, baselines) – on <b>simulated</b> data, because Ingolstadt publishes no open loop-detector counts.`,
+}};
+const METHOD={
+de:[['Stichtage','Normalwerktag (Di–Do), Samstag, Sonntag. Nur Tage, an denen der Feed mindestens 95 % der aktiven Linien enthält; darin der häufigste Fahrplan. Feiertage werden berechnet.'],
+    ['Takt','Median der Abstände zwischen aufeinanderfolgenden Abfahrten einer Linie in einer Richtung, an ihrer meistbedienten Haltestelle, 6–21 Uhr. Erst ab 6 Abfahrten, sonst „Einzelfahrten“.'],
+    ['Einstufung einer Haltestelle','Mildester anwendbarer Grenzwert der Leitlinie (1998, Anhang C, Tab. 3): Stadt Kursintervall höchstens 40 min; Umland mindestens 3 Fahrtenpaare je Werktag.'],
+    ['Kursintervall','15 Stunden geteilt durch die regulären Abfahrten 6–21 Uhr je bediente Richtung (höchstens 2).'],
+    ['Gehweite','Luftlinie wie im Nahverkehrsplan Ingolstadt 2017: Bus 300 m (Stadt) / 500 m (Umland), Bahn 600 / 800 m. Untergrenze mit den mildesten Leitlinien-Radien.'],
+    ['Abgrenzung','Fernverkehr (ICE, Nightjet, Fernbus) ausgeschlossen; Rufbusse getrennt gezählt; Haltestellen über die DHID dem Kreis zugeordnet.']],
+en:[['Reference days','Normal weekday (Tue–Thu), Saturday, Sunday. Only days on which the feed contains at least 95 % of active lines; within those, the dominant timetable. Holidays are computed.'],
+    ['Headway','Median gap between consecutive departures of a line in one direction at its most-served stop, 6 am–9 pm. Only from 6 departures, otherwise “single trips”.'],
+    ['Stop rating','Most lenient applicable threshold of the guideline (1998, annex C, table 3): city interval at most 40 min; elsewhere at least 3 trip pairs per weekday.'],
+    ['Interval','15 hours divided by regular departures 6 am–9 pm per served direction (at most 2).'],
+    ['Walking distance','Straight line as in the 2017 Ingolstadt plan: bus 300 m (city) / 500 m (elsewhere), rail 600 / 800 m. Lower bound with the guideline\'s most lenient radii.'],
+    ['Scope','Long-distance (ICE, Nightjet, coach) excluded; on-demand buses counted separately; stops assigned to districts via their DHID.']]};
+const DQ={
+de:[['Feed-Vollständigkeit','Ab 13.12.2026 fehlen mehrere Lieferanten (Lkr. Neuburg-Schrobenhausen: 0 Fahrten im Januar). Stichtage deshalb im vollständigen Zeitraum.'],
+    ['Plan- und Messwerte','Fahrplanzahlen sind Planwerte (Soll). Einwohner sind Messwerte (Zensus 2022, Landesamt 2025). Prognosen werden nur zitiert, nie gerechnet.'],
+    ['Geprüfte Fehlerquellen','Zeiten nach Mitternacht, Kalender-Ausnahmen, Schleifen über zwei Steige, doppelte Fahrten, Fernverkehr, Endhaltestellen: jeweils mit automatischem Test.']],
+en:[['Feed completeness','From 13 Dec 2026 several suppliers are missing (Neuburg-Schrobenhausen: 0 trips in January). Reference days therefore lie in the complete period.'],
+    ['Planned vs measured','Timetable figures are planned values. Residents are measured values (census 2022, state office 2025). Forecasts are only quoted, never computed.'],
+    ['Checked error sources','Times after midnight, calendar exceptions, loops through two platforms, duplicate trips, long-distance, terminal stops: each with an automated test.']]};
 
-/* ------------------------------------------------------------------ *
- * Bilingual UI. All user-facing copy lives here; data.json stays the
- * single source for values. German is the primary market for this
- * project, English the default for an international audience.
- * ------------------------------------------------------------------ */
-const I18N = {
-  en: {
-    htmlLang:'en', locale:'en-US',
-    skip:'Skip to content',
-    tagline:'Simulation: hourly traffic forecast and charging-site heuristic on synthetic data. Real public-transport analysis: oepnv.html.',
-    loadingTitle:'Loading dashboard data…', loadingBody:'Reading data.json',
-    errorTitle:'Dashboard data could not be loaded',
-    errorIntro:'This page needs data.json, which the pipeline generates.',
-    errorSteps:'1. Generate it: ingomob run-all  2. Serve this folder: ingomob serve  3. Open http://localhost:8000',
-    errorFile:'Opening this file directly from disk (file://) will not work, because browsers block local fetch() requests.',
-    retry:'Retry',
-    periodLabel:'Period', generatedLabel:'Generated', dqLabel:'Data quality',
-    dqPassed:'all rules passed', dqFailed:'failures', rowsWord:'rows',
-    srcDemoLabel:'Demo (synthetic, seeded)',
-    srcDemoDetail:'Generated locally to the real Ingolstadt/VGI schemas. Figures are illustrative and must not be read as official statistics.',
-    srcLiveLabel:'Live (official open data)',
-    srcLiveDetail:'Downloaded from DWD Open Data, VGI GTFS and OpenStreetMap/Overpass.',
-    kpiTraffic:'Vehicles per day', kpiMae:'Forecast error (MAE)',
-    kpiLift:'Better than calendar-only', kpiHeadway:'Average peak wait',
-    kpiUnderserved:'Under-served stops', kpiChargePoints:'Charging points',
-    tabOverview:'Overview', tabTraffic:'Traffic', tabForecast:'Demand forecast',
-    tabTransit:'Public transport', tabCharging:'Charging & siting',
-    filterDistrict:'District', filterRoad:'Road type', filterDay:'Day type',
-    allDistricts:'All districts', allRoads:'All road types', allDays:'All days',
-    weekdaysOnly:'Weekdays only', weekendsOnly:'Weekends only', filterReset:'Reset filters',
-    filterIdle:'Filters apply to the traffic, transport and charging views.',
-    filterActive:(n,total)=>`Filtered to <b>${n}</b> of ${total} detectors. Model metrics are computed citywide and do not change with filters.`,
-    ovTitle:'What this dashboard answers',
-    ovSub:'Three decisions, each backed by a separate model. Numbers update with the filters above where applicable.',
-    ovForecastTitle:'Traffic demand, next day',
-    ovTransitTitle:'Public transport (real data)',
-    ovSitingTitle:'Where charging capacity is missing',
-    ladderTitle:'Model quality vs. simpler alternatives',
-    ladderSub:'A model is only as good as the baseline it beats. Lower bars are better; whiskers show variation across cross-validation folds.',
-    busyTitle:'When is the city busy?',
-    busySub:'Average vehicles per hour across the selected detectors. Workdays show two commute peaks; weekends a single midday plateau.',
-    roadTitle:'Which roads carry the load', roadSub:'Weekday profile split by road classification.',
-    dailyTitle:'Daily volume over the period',
-    dailySub:'Red markers are Bavarian public holidays — the clearest demand signal in the data.',
-    districtTitle:'Traffic by district', districtSub:'Mean vehicles counted per day, per district.',
-    fcTitle:'Predicted vs. actual demand',
-    fcSub:'Most recent cross-validation fold. The dotted line is the naive "same hour last week" guess — the gaps show where it fails and the model does not.',
-    impTitle:'What drives the prediction',
-    impSub:'How much accuracy is lost when a feature is shuffled. Bigger = more important.',
-    foldTitle:'Error across folds', foldSub:'Stability matters more than a single lucky split.',
-    headwayTitle:'How long you wait at peak',
-    headwaySub:'Mean minutes between departures, 07–09 and 16–18. Lower is better.',
-    tripsTitle:'Service by day type',
-    tripsSub:'Trips per line. Sunday service is the weakest link across the network.',
-    lineDetail:'Line detail', weakStops:'Stops with the weakest service',
-    mapTitle:'Recommended locations for new charging points',
-    mapSub:'Red stars mark the highest unmet demand: places with heavy mobility activity but little nearby charging. This is a screening heuristic, not a siting decision.',
-    rankedTitle:'Ranked candidates',
-    weekday:'Weekday', weekend:'Weekend', hourOfDay:'Hour of day', hour:'Hour',
-    vehPerHour:'Vehicles per hour', vehPerDay:'Vehicles per day', dailyTotal:'Daily total',
-    holiday:'Public holiday', vehicles:'vehicles', line:'Line', minutes:'Minutes',
-    tripsPerDay:'Trips per day', saturday:'Saturday', sunday:'Sunday',
-    actual:'Actual', model:'Model', naiveWeek:'Same hour last week',
-    cityVehPerHour:'Citywide vehicles per hour', accuracyLost:'Accuracy lost when shuffled',
-    maeAxis:'Mean absolute error (vehicles/hour) — lower is better',
-    bLast:'Last value (24h ago)', bNaive:'Same hour last week',
-    bCal:'Calendar + weather only', bModel:'Full model',
-    fold:'Fold', modelMae:'Model MAE (CV)', calMae:'Calendar-only MAE',
-    naiveMae:'Seasonal-naive MAE', r2cv:'R² (CV)', trainRows:'Training rows', testRows:'Test rows',
-    detector:'Detector', roadTypePrefix:'Road type', trafficDetector:'Traffic detector', existingCharging:'Existing charging',
-    chargingStation:'Charging station', recommendedSite:'Recommended site',
-    recommendation:'Recommendation', rank:'Rank', unmetDemand:'unmet demand',
-    thDistrict:'District', thVehDay:'Vehicles/day', thDetectors:'Detectors', thStops:'Stops',
-    thWeekdayDep:'Weekday departures', thChargePts:'Charge points', thTotalKw:'Total kW',
-    thLine:'Line', thRoute:'Route', thWeekday:'Weekday', thSat:'Sat', thSun:'Sun',
-    thPeakWait:'Peak wait', thSpan:'Service span', thStop:'Stop',
-    thWeekdayDepShort:'Weekday departures', thSundayDep:'Sunday departures', thNone:'none',
-    thRank:'#', thNearest:'Nearest district', thGap:'Unmet demand', thDemand:'Demand',
-    thSupply:'Existing supply', thCoords:'Coordinates',
-    noData:'No data for the current filter combination.',
-    noRows:'No rows match the current filters.',
-    noStops:'No stops match the selected district.',
-    noSites:'No recommended sites in the selected district.',
-    footerPortal:'Open data portal', footerWeather:'Weather', footerTransit:'Transit',
-    g_traffic:'Mean vehicles counted per day across all loop detectors.',
-    g_mae:'Mean absolute error of the demand model, averaged over the rolling-origin CV folds (± is the spread across folds). Lower is better.',
-    g_r2:'Share of hourly variance explained by the model (0-1), mean across folds.',
-    g_base:'Seasonal-naive baseline: predict the same hour one week earlier.',
-    g_cal:'A model using only calendar and weather features — the honest benchmark to beat.',
-    g_lift:'How much the full model improves on the calendar-only model.',
-    g_headway:'Mean minutes between consecutive departures during 07:00–09:00 and 16:00–18:00.',
-    g_under:'Stops in the bottom quintile of weekday departures.',
-    g_points:'Individual charging connectors (a station may have several).'
-  },
-  de: {
-    htmlLang:'de', locale:'de-DE',
-    skip:'Zum Inhalt springen',
-    tagline:'Simulation: stündliche Verkehrsprognose und Ladestandort-Heuristik auf synthetischen Daten. Echte ÖPNV-Auswertung: oepnv.html.',
-    loadingTitle:'Dashboard-Daten werden geladen…', loadingBody:'data.json wird gelesen',
-    errorTitle:'Dashboard-Daten konnten nicht geladen werden',
-    errorIntro:'Diese Seite benötigt die Datei data.json, die von der Pipeline erzeugt wird.',
-    errorSteps:'1. Erzeugen: ingomob run-all  2. Ordner bereitstellen: ingomob serve  3. http://localhost:8000 öffnen',
-    errorFile:'Die Datei direkt von der Festplatte zu öffnen (file://) funktioniert nicht, da Browser lokale fetch()-Anfragen blockieren.',
-    retry:'Erneut versuchen',
-    periodLabel:'Zeitraum', generatedLabel:'Erstellt', dqLabel:'Datenqualität',
-    dqPassed:'alle Regeln bestanden', dqFailed:'Fehler', rowsWord:'Zeilen',
-    srcDemoLabel:'Demo (synthetisch, feste Startwerte)',
-    srcDemoDetail:'Lokal erzeugt nach den echten Ingolstädter/VGI-Schemata. Die Werte veranschaulichen die Methode und sind keine amtlichen Statistiken.',
-    srcLiveLabel:'Live (amtliche offene Daten)',
-    srcLiveDetail:'Geladen von DWD Open Data, VGI GTFS und OpenStreetMap/Overpass.',
-    kpiTraffic:'Fahrzeuge pro Tag', kpiMae:'Prognosefehler (MAE)',
-    kpiLift:'Besser als Kalendermodell', kpiHeadway:'Ø Wartezeit zur Spitzenzeit',
-    kpiUnderserved:'Unterversorgte Haltestellen', kpiChargePoints:'Ladepunkte',
-    tabOverview:'Überblick', tabTraffic:'Verkehr', tabForecast:'Nachfrageprognose',
-    tabTransit:'ÖPNV', tabCharging:'Ladeinfrastruktur',
-    filterDistrict:'Stadtbezirk', filterRoad:'Straßentyp', filterDay:'Tagestyp',
-    allDistricts:'Alle Bezirke', allRoads:'Alle Straßentypen', allDays:'Alle Tage',
-    weekdaysOnly:'Nur Werktage', weekendsOnly:'Nur Wochenende', filterReset:'Filter zurücksetzen',
-    filterIdle:'Filter wirken auf die Ansichten Verkehr, ÖPNV und Ladeinfrastruktur.',
-    filterActive:(n,total)=>`Gefiltert auf <b>${n}</b> von ${total} Detektoren. Die Modellkennzahlen gelten stadtweit und ändern sich durch Filter nicht.`,
-    ovTitle:'Was dieses Dashboard beantwortet',
-    ovSub:'Drei Entscheidungen, jede mit einem eigenen Modell hinterlegt. Wo sinnvoll, wirken die Filter oben.',
-    ovForecastTitle:'Verkehrsaufkommen, nächster Tag',
-    ovTransitTitle:'ÖPNV (echte Daten)',
-    ovSitingTitle:'Wo die Ladekapazität fehlt',
-    ladderTitle:'Modellgüte im Vergleich zu einfacheren Alternativen',
-    ladderSub:'Ein Modell ist nur so gut wie die Vergleichsgröße, die es schlägt. Kürzere Balken sind besser; die Fehlerbalken zeigen die Streuung über die Validierungsdurchläufe.',
-    busyTitle:'Wann ist die Stadt ausgelastet?',
-    busySub:'Durchschnittliche Fahrzeuge pro Stunde über die gewählten Detektoren. Werktags zwei Pendlerspitzen, am Wochenende ein Mittagsplateau.',
-    roadTitle:'Welche Straßen die Last tragen', roadSub:'Werktagsprofil nach Straßenklasse.',
-    dailyTitle:'Tagesaufkommen im Zeitraum',
-    dailySub:'Rote Punkte sind bayerische Feiertage — das deutlichste Nachfragesignal in den Daten.',
-    districtTitle:'Verkehr nach Stadtbezirk', districtSub:'Durchschnittlich gezählte Fahrzeuge pro Tag und Bezirk.',
-    fcTitle:'Prognose gegen tatsächliche Nachfrage',
-    fcSub:'Jüngster Validierungsdurchlauf. Die gepunktete Linie ist die naive Schätzung „gleiche Stunde vor einer Woche" — die Abweichungen zeigen, wo sie versagt und das Modell nicht.',
-    impTitle:'Was die Prognose treibt',
-    impSub:'Wie viel Genauigkeit verloren geht, wenn ein Merkmal zufällig vertauscht wird. Größer = wichtiger.',
-    foldTitle:'Fehler über die Durchläufe', foldSub:'Stabilität zählt mehr als ein einzelner glücklicher Datenschnitt.',
-    headwayTitle:'Wie lange man zur Spitzenzeit wartet',
-    headwaySub:'Durchschnittliche Minuten zwischen Abfahrten, 07–09 und 16–18 Uhr. Weniger ist besser.',
-    tripsTitle:'Angebot nach Tagestyp',
-    tripsSub:'Fahrten je Linie. Das Sonntagsangebot ist die schwächste Stelle im Netz.',
-    lineDetail:'Liniendetails', weakStops:'Haltestellen mit dem schwächsten Angebot',
-    mapTitle:'Empfohlene Standorte für neue Ladepunkte',
-    mapSub:'Rote Sterne markieren die größte ungedeckte Nachfrage: viel Mobilität, wenig Lademöglichkeit in der Nähe. Eine Vorauswahl-Heuristik, keine Standortentscheidung.',
-    rankedTitle:'Bewertete Standortvorschläge',
-    weekday:'Werktag', weekend:'Wochenende', hourOfDay:'Tagesstunde', hour:'Stunde',
-    vehPerHour:'Fahrzeuge pro Stunde', vehPerDay:'Fahrzeuge pro Tag', dailyTotal:'Tagessumme',
-    holiday:'Feiertag', vehicles:'Fahrzeuge', line:'Linie', minutes:'Minuten',
-    tripsPerDay:'Fahrten pro Tag', saturday:'Samstag', sunday:'Sonntag',
-    actual:'Tatsächlich', model:'Modell', naiveWeek:'Gleiche Stunde vor einer Woche',
-    cityVehPerHour:'Fahrzeuge pro Stunde, stadtweit', accuracyLost:'Genauigkeitsverlust bei Vertauschung',
-    maeAxis:'Mittlerer absoluter Fehler (Fahrzeuge/Stunde) — weniger ist besser',
-    bLast:'Letzter Wert (vor 24 h)', bNaive:'Gleiche Stunde vor einer Woche',
-    bCal:'Nur Kalender + Wetter', bModel:'Vollständiges Modell',
-    fold:'Durchlauf', modelMae:'Modell-MAE (CV)', calMae:'MAE Kalendermodell',
-    naiveMae:'MAE naive Schätzung', r2cv:'R² (CV)', trainRows:'Trainingszeilen', testRows:'Testzeilen',
-    detector:'Detektor', roadTypePrefix:'Straßentyp', trafficDetector:'Verkehrsdetektor', existingCharging:'Bestehende Ladepunkte',
-    chargingStation:'Ladestation', recommendedSite:'Empfohlener Standort',
-    recommendation:'Empfehlung', rank:'Rang', unmetDemand:'ungedeckte Nachfrage',
-    thDistrict:'Bezirk', thVehDay:'Fahrzeuge/Tag', thDetectors:'Detektoren', thStops:'Haltestellen',
-    thWeekdayDep:'Abfahrten werktags', thChargePts:'Ladepunkte', thTotalKw:'Gesamt kW',
-    thLine:'Linie', thRoute:'Strecke', thWeekday:'Werktag', thSat:'Sa', thSun:'So',
-    thPeakWait:'Wartezeit Spitze', thSpan:'Betriebszeit', thStop:'Haltestelle',
-    thWeekdayDepShort:'Abfahrten werktags', thSundayDep:'Abfahrten sonntags', thNone:'keine',
-    thRank:'#', thNearest:'Nächster Bezirk', thGap:'Ungedeckte Nachfrage', thDemand:'Nachfrage',
-    thSupply:'Bestand', thCoords:'Koordinaten',
-    noData:'Keine Daten für die gewählte Filterkombination.',
-    noRows:'Keine Zeilen passen zu den aktuellen Filtern.',
-    noStops:'Keine Haltestellen im gewählten Bezirk.',
-    noSites:'Keine empfohlenen Standorte im gewählten Bezirk.',
-    footerPortal:'Open-Data-Portal', footerWeather:'Wetter', footerTransit:'ÖPNV',
-    g_traffic:'Durchschnittlich gezählte Fahrzeuge pro Tag über alle Induktionsschleifen.',
-    g_mae:'Mittlerer absoluter Fehler des Nachfragemodells, gemittelt über die Validierungsdurchläufe (± ist die Streuung). Weniger ist besser.',
-    g_r2:'Anteil der stündlichen Varianz, den das Modell erklärt (0–1), Mittelwert über die Durchläufe.',
-    g_base:'Naive Vergleichsgröße: die gleiche Stunde eine Woche zuvor.',
-    g_cal:'Ein Modell nur mit Kalender- und Wettermerkmalen — die ehrliche Vergleichsgröße.',
-    g_lift:'Um wie viel das vollständige Modell das reine Kalendermodell übertrifft.',
-    g_headway:'Durchschnittliche Minuten zwischen aufeinanderfolgenden Abfahrten von 07:00–09:00 und 16:00–18:00 Uhr.',
-    g_under:'Haltestellen im untersten Fünftel der werktäglichen Abfahrten.',
-    g_points:'Einzelne Ladeanschlüsse (eine Station kann mehrere haben).'
+let LANG='de', D=null, GEO=null, lastHash='';
+const S={day:'werktag',kreis:'',gem:'',line:'',klasse:'',sel:null,layers:{halts:true,rail:true,cells:true,gem:false,osm:true},tab:'tLines',sort:{}};
+const g=id=>document.getElementById(id);
+const t=k=>{const v=I18N[LANG][k];return v===undefined?(I18N.de[k]??k):v};
+const fmt=(v,d=0)=>v==null||isNaN(v)?'–':new Intl.NumberFormat(I18N[LANG].locale,{minimumFractionDigits:d,maximumFractionDigits:d}).format(v);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KCOL={erfuellt:'#009E73',unter_grenzwert:'#D55E00',nur_bedarf:'#CC79A7',keine_abfahrt:'#8c939c'};
+const DAYCOL={werktag:'#0072B2',samstag:'#56B4E9',sonntag:'#E69F00'};
+const SHORT={'09161':'Ingolstadt','09176':'Lkr. Eichstätt','09185':'Lkr. Neuburg-Schrob.','09186':'Lkr. Pfaffenhofen'};
+const AX={gridcolor:'#ece8df',zerolinecolor:'#d9d4c9',color:'#626b77',tickfont:{size:12}};
+const BASE={paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)',font:{family:'-apple-system,Segoe UI,Roboto,Arial,sans-serif',color:'#1b1f24',size:12.5},margin:{l:52,r:14,t:16,b:40},legend:{orientation:'h',y:1.12,x:0},hoverlabel:{bgcolor:'#fff',bordercolor:'#c9c4b8',font:{color:'#1b1f24'}}};
+const CFG={displaylogo:false,responsive:true,modeBarButtonsToRemove:['lasso2d','select2d','toImage','autoScale2d']};
+const plot=(id,data,layout)=>Plotly.react(id,data,{...BASE,...layout},CFG);
+const OSM_TILES=['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
+function mapStyle(center,zoom,osm){
+  const layers=[];
+  if(osm) layers.push({sourcetype:'raster',source:OSM_TILES,below:'traces',opacity:.42});
+  if(GEO) layers.push({sourcetype:'geojson',source:GEO,type:'line',color:'#9a9284',line:{width:.7},below:'traces'});
+  return {style:'white-bg',center,zoom,layers};
+}
+const day=d=>t(d);
+const depKey=d=>`dep_${d}`;
+
+/* ---------- static text ---------- */
+function applyI18n(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const v=t(el.dataset.i18n); if(typeof v==='string') el.innerHTML=v;});
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+}
+
+/* ---------- hero ---------- */
+function stich(dt){return (D.meta.stichtage.find(s=>s.day_type===dt)||{}).service_date||''}
+function dshort(s){const [y,m,d]=String(s).slice(0,10).split('-');return LANG==='de'?`${d}.${m}.${y}`:`${d}/${m}/${y}`}
+function sundayRatios(){
+  const r={};D.kreise.forEach(k=>r[k.kreis]=k.dep_sonntag/k.dep_werktag*100);
+  const um=Object.entries(r).filter(([k])=>k!=='09161').map(([,v])=>v);
+  return {min:Math.min(...um),max:Math.max(...um),in:r['09161'],nd:r['09185']};
+}
+function renderHero(){
+  const k=D.kpis, sr=sundayRatios();
+  g('heroLead').innerHTML=I18N[LANG].heroLead(k,D.meta);
+  const tiles=[];
+  if(k.anteil_ausreichend_pct_nvp!=null) tiles.push([`${fmt(k.anteil_ausreichend_pct_nvp,1)} %`,t('tile1'),I18N[LANG].tile1s(k.ohne_ausreichende_haltestelle_nvp)]);
+  tiles.push([`${fmt(sr.min,0)}–${fmt(sr.max,0)} %`,t('tile2'),t('tile2s')+fmt(sr.in,0)+' %']);
+  tiles.push([`${k.city_lines_meeting_15min} / ${k.city_line_directions}`,t('tile3'),I18N[LANG].tile3s(k.city_lines_meeting_30min,k.city_line_directions)]);
+  g('tiles').innerHTML=tiles.map(([n,tt,s])=>`<div class="tile"><div class="n">${n}</div><div class="t">${tt}</div><div class="s">${s}</div></div>`).join('');
+  g('chips').innerHTML=[
+    `<span class="chip plan">${t('chipPlan')}</span>`,`<span class="chip mess">${t('chipMess')}</span>`,
+    `<span class="chip">${t('chipDays')}: <b>${dshort(stich('werktag'))}</b> · <b>${dshort(stich('samstag'))}</b> · <b>${dshort(stich('sonntag'))}</b></span>`,
+    `<span class="chip">${t('chipFeed')}: <b>DELFI ${LANG==='de'?'05.12.2026':'5 Dec 2026'}</b></span>`].join('');
+}
+
+/* ---------- story ---------- */
+function renderStory(){
+  const ks=[...D.kreise].sort((a,b)=>b.abfahrten_werktag_je_1000_ew-a.abfahrten_werktag_je_1000_ew);
+  const sr=sundayRatios(), nd=D.kreise.find(k=>k.kreis==='09185'), inn=D.kreise.find(k=>k.kreis==='09161');
+  g('f1text').innerHTML=I18N[LANG].f1text({nd:fmt(sr.nd,0),ndNo:fmt(nd.n_halts_without_sunday*100/nd.n_halts_served_werktag,0),in:fmt(inn.n_halts_without_sunday*100/inn.n_halts_served_werktag,0)});
+  g('f1cav').innerHTML=t('f1cav');
+  plot('c_weekend',['werktag','samstag','sonntag'].map(d=>({type:'bar',name:day(d),x:ks.map(k=>SHORT[k.kreis]),
+    y:ks.map(k=>k[depKey(d)]*1000/k.einwohner),marker:{color:DAYCOL[d]},
+    hovertemplate:`%{x}<br>%{y:.0f} ${LANG==='de'?'je 1.000 EW':'per 1,000 res.'}<extra>${day(d)}</extra>`})),
+    {barmode:'group',yaxis:{...AX,title:{text:LANG==='de'?'Abfahrten je 1.000 Einwohner':'Departures per 1,000 residents'}},xaxis:{...AX}});
+
+  const b=D.einwohner;
+  if(b){
+    g('f2text').innerHTML=I18N[LANG].f2text({ohne:b.ohne_ausreichende_haltestelle_nvp,g80:b.gemeinden_unter_80pct_erschlossen_nvp,g:b.gemeinden});
+    g('f2cav').innerHTML=t('f2cav');
+    const z=D.zellen_ohne;
+    plot('c_gap',[{type:'scattermapbox',lat:z.map(c=>c[0]),lon:z.map(c=>c[1]),mode:'markers',
+      marker:{size:z.map(c=>Math.max(3,Math.min(11,2+Math.sqrt(c[2])))),color:'#D55E00',opacity:.55},
+      text:z.map(c=>`${c[2]} ${LANG==='de'?'Einwohner':'residents'}`),hovertemplate:'%{text}<extra></extra>'}],
+      {margin:{l:0,r:0,t:0,b:0},showlegend:false,mapbox:mapStyle({lat:48.70,lon:11.40},8.4,true)});
+  } else { document.querySelectorAll('.finding')[1].style.display='none'; }
+
+  const cl=cityLines('werktag');
+  g('f3text').innerHTML=I18N[LANG].f3text({n15:D.kpis.city_lines_meeting_15min,n:D.kpis.city_line_directions,n30:D.kpis.city_lines_meeting_30min});
+  g('f3cav').innerHTML=t('f3cav');
+  const byLine={};
+  cl.forEach(l=>{(byLine[l.line]=byLine[l.line]||[]).push(l);});
+  const rows=Object.entries(byLine).map(([line,ds])=>{const w=ds.reduce((a,b)=>b.tage.werktag.takt>a.tage.werktag.takt?b:a);
+    return {line,takt:w.tage.werktag.takt,detail:ds.map(d=>`→ ${esc(d.headsign)}: ${fmt(d.tage.werktag.takt,d.tage.werktag.takt%1?1:0)} min`).join('<br>')};})
+    .sort((a,b)=>b.takt-a.takt);
+  plot('c_takt',[{type:'bar',orientation:'h',y:rows.map(r=>(LANG==='de'?'Linie ':'Line ')+r.line),x:rows.map(r=>r.takt),
+    marker:{color:rows.map(r=>r.takt<=15?'#009E73':r.takt<=30?'#0072B2':'#D55E00')},customdata:rows.map(r=>r.detail),
+    hovertemplate:'<b>%{y}</b><br>%{customdata}<extra></extra>'}],
+    {margin:{l:80,r:14,t:10,b:44},xaxis:{...AX,title:{text:LANG==='de'?'Minuten (Median, 6–21 Uhr)':'minutes (median, 6 am–9 pm)'}},yaxis:{...AX,automargin:true,dtick:1,tickfont:{size:11}},
+     shapes:[15,40].map(v=>({type:'line',x0:v,x1:v,y0:0,y1:1,yref:'paper',line:{color:v===15?'#009E73':'#D55E00',dash:'dot',width:1.5}}))});
+
+  const f=D.datenlage.filter(r=>[2,3,4].includes(r.dow));
+  const med=a=>{const v=[...a].sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:0;};
+  const before=med(f.filter(r=>r.datum<'2026-12-13').map(r=>r.n_routes)), after=med(f.filter(r=>r.datum>'2027-01-10').map(r=>r.n_routes));
+  g('f4text').innerHTML=I18N[LANG].f4text({before,after});
+  g('f4cav').innerHTML=t('f4cav');
+  const wkDate=String(stich('werktag')).slice(0,10);
+  plot('c_feed',[
+    {type:'scatter',mode:'lines',name:LANG==='de'?'aktive Linien':'active lines',x:f.map(r=>r.datum),y:f.map(r=>r.n_routes),line:{color:'#0072B2',width:2.2}},
+    {type:'scatter',mode:'lines',name:LANG==='de'?'Fahrten (rechte Achse)':'trips (right axis)',x:f.map(r=>r.datum),y:f.map(r=>r.n_trips),yaxis:'y2',line:{color:'#8c939c',width:1.4,dash:'dot'}}],
+    {xaxis:{...AX},yaxis:{...AX,title:{text:LANG==='de'?'Linien':'lines'},rangemode:'tozero'},yaxis2:{...AX,overlaying:'y',side:'right',showgrid:false,rangemode:'tozero'},margin:{l:52,r:52,t:16,b:40},
+     shapes:[{type:'line',x0:wkDate,x1:wkDate,y0:0,y1:1,yref:'paper',line:{color:'#D55E00',width:2}},{type:'rect',x0:'2026-12-13',x1:'2027-04-01',y0:0,y1:1,yref:'paper',fillcolor:'rgba(213,94,0,.06)',line:{width:0}}]});
+}
+function cityLines(d){return D.linien.filter(l=>l.ref_kreis==='09161'&&l.verkehrsmittel==='Bus'&&!/^(RE|RB|S|IC|ICE)\d/.test(l.line)&&l.tage[d]&&l.tage[d].takt!=null)}
+
+/* ---------- explorer state ---------- */
+function haltsFiltered(){
+  return D.haltestellen.filter(h=>(!S.kreis||h.kreis===S.kreis)&&(!S.gem||h.ags===S.gem)&&(!S.klasse||h.klasse_key===S.klasse)&&(!S.line||(h.linien||[]).includes(S.line)));
+}
+function initControls(){
+  const kr=Object.entries(D.meta.gebiet);
+  g('fKreis').innerHTML=`<option value="">${t('all')}</option>`+kr.map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+  fillGem();
+  const lines=[...D.linien].sort((a,b)=>String(a.line).localeCompare(String(b.line),'de',{numeric:true})||String(a.direction_key).localeCompare(b.direction_key));
+  g('fLine').innerHTML=`<option value="">${t('all')}</option>`+lines.map(l=>`<option value="${esc(l.id)}">${esc(l.line)} → ${esc(String(l.headsign||'').slice(0,28))}</option>`).join('');
+  g('fKlasse').innerHTML=`<option value="">${t('all')}</option>`+Object.keys(KCOL).map(k=>`<option value="${k}">${t('k_'+k)}</option>`).join('');
+  g('fKreis').value=S.kreis; g('fGem').value=S.gem; g('fLine').value=S.line; g('fKlasse').value=S.klasse;
+  document.querySelectorAll('#daySeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===S.day));
+  document.querySelectorAll('#layers input').forEach(i=>i.checked=!!S.layers[i.dataset.layer]);
+}
+function fillGem(){
+  const gs=(D.gemeinden||[]).filter(x=>!S.kreis||x.kreis===S.kreis).sort((a,b)=>a.gemeinde.localeCompare(b.gemeinde,'de'));
+  g('fGem').innerHTML=`<option value="">${t('all')}</option>`+gs.map(x=>`<option value="${x.ags}">${esc(x.gemeinde)}</option>`).join('');
+  g('fGem').disabled=!gs.length;
+}
+function bindControls(){
+  document.querySelectorAll('#daySeg button').forEach(b=>b.onclick=()=>{S.day=b.dataset.day;update();});
+  g('fKreis').onchange=e=>{S.kreis=e.target.value;S.gem='';fillGem();update(true);};
+  g('fGem').onchange=e=>{S.gem=e.target.value;const x=(D.gemeinden||[]).find(y=>y.ags===S.gem);if(x){S.kreis=x.kreis;g('fKreis').value=S.kreis;}S.sel=null;update(true);};
+  g('fLine').onchange=e=>{S.line=e.target.value;update();};
+  g('fKlasse').onchange=e=>{S.klasse=e.target.value;update();};
+  document.querySelectorAll('#layers input').forEach(i=>i.onchange=()=>{S.layers[i.dataset.layer]=i.checked;renderMap(false);writeHash();});
+  g('btnReset').onclick=()=>{Object.assign(S,{day:'werktag',kreis:'',gem:'',line:'',klasse:'',sel:null});initControls();update(true);};
+  g('btnShare').onclick=()=>{writeHash();navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{const b=g('btnShare');b.textContent=t('copied');setTimeout(()=>b.textContent=t('share'),1600);});};
+  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;showTab();});
+  document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{LANG=b.dataset.lang;try{localStorage.setItem('ingobility-lang',LANG)}catch(e){};renderAll();});
+}
+function showTab(){
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===S.tab));
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.toggle('on',p.id===S.tab));
+  if(S.tab==='tLines') Plotly.Plots.resize('c_profile');
+}
+function update(refocus){
+  document.querySelectorAll('#daySeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.day===S.day));
+  renderMap(refocus); renderPanel(); renderTables(); renderProfile(); writeHash();
+}
+
+/* ---------- map ---------- */
+let mapReady=false;
+function renderMap(refocus){
+  const hs=haltsFiltered(), dk=depKey(S.day), tr=[];
+  if(S.layers.gem&&GEO&&D.gemeinden.length){
+    const gs=D.gemeinden.filter(x=>!S.kreis||x.kreis===S.kreis);
+    tr.push({type:'choroplethmapbox',geojson:GEO,featureidkey:'properties.ags',locations:gs.map(x=>x.ags),z:gs.map(x=>x.anteil_ausreichend_pct_nvp),
+      zmin:40,zmax:100,colorscale:[[0,'#D55E00'],[0.5,'#f3d9a4'],[1,'#e9f3ee']],marker:{opacity:.45,line:{width:.8,color:'#7d7668'}},
+      customdata:gs.map(x=>x.ags),text:gs.map(x=>x.gemeinde),showscale:false,
+      hovertemplate:`<b>%{text}</b><br>${t('pAusr')}: %{z:.1f} %<extra></extra>`});
   }
-};
-
-let LANG = (function(){
-  try { return localStorage.getItem('ingomob_lang') === 'de' ? 'de' : 'en'; }
-  catch (e) { return 'en'; }
-})();
-const t = k => { const v = I18N[LANG][k]; return v === undefined ? (I18N.en[k] ?? k) : v; };
-let FMT = new Intl.NumberFormat(I18N[LANG].locale);
-
-const AXIS = {gridcolor:'#26364f', zerolinecolor:'#26364f', color:'#93a4c4',
-              tickfont:{size:11}, titlefont:{size:12}};
-const LAYOUT = {paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)',
-  font:{color:'#e9eefb', size:12, family:'-apple-system,Segoe UI,Roboto,sans-serif'},
-  margin:{l:56,r:16,t:12,b:42}, hovermode:'closest',
-  legend:{orientation:'h', y:1.16, x:0, font:{size:11}}, xaxis:{...AXIS}, yaxis:{...AXIS}};
-const CFG = {responsive:true, displayModeBar:false};
-const ROAD_COLORS = {arterial:'#3b82f6', ring:'#8b5cf6', collector:'#10b981', local:'#f59e0b'};
-/* Road types are stable identifiers in the data; only their labels are localised. */
-const ROAD_LABELS = {
-  en:{arterial:'Arterial road', ring:'Ring road', collector:'Collector road', local:'Local street'},
-  de:{arterial:'Hauptstraße', ring:'Ringstraße', collector:'Sammelstraße', local:'Anliegerstraße'}
-};
-const rt = k => (ROAD_LABELS[LANG] && ROAD_LABELS[LANG][k]) || ROAD_LABELS.en[k] || k;
-
-/* Model features carry technical names in the data. A dashboard should never
-   show a client a raw column name like "roll_mean_24" without explanation. */
-const FEATURE_LABELS = {
-  en:{hour_sin:'Hour of day (sine)', hour_cos:'Hour of day (cosine)',
-      lag_24:'Same hour yesterday', lag_168:'Same hour last week',
-      roll_mean_24:'Average of last 24 h', roll_std_24:'Variability of last 24 h',
-      is_weekend:'Weekend', is_holiday:'Public holiday', is_school_holiday:'School holiday',
-      dow:'Day of week', month:'Month', temp_c:'Temperature', precip_mm:'Precipitation'},
-  de:{hour_sin:'Tageszeit (Sinus)', hour_cos:'Tageszeit (Kosinus)',
-      lag_24:'Gleiche Stunde gestern', lag_168:'Gleiche Stunde letzte Woche',
-      roll_mean_24:'Mittelwert der letzten 24 h', roll_std_24:'Schwankung der letzten 24 h',
-      is_weekend:'Wochenende', is_holiday:'Feiertag', is_school_holiday:'Schulferien',
-      dow:'Wochentag', month:'Monat', temp_c:'Temperatur', precip_mm:'Niederschlag'}
-};
-function featLabel(name){
-  const map = FEATURE_LABELS[LANG] || FEATURE_LABELS.en;
-  if(map[name]) return map[name];
-  if(name.startsWith('road_type_')) return t('roadTypePrefix') + ': ' + rt(name.slice(10));
-  if(name.startsWith('detector_id_')) return t('detector') + ' ' + name.slice(12);
-  return name;
+  if(S.layers.cells&&D.zellen_ohne.length){
+    const z=D.zellen_ohne.filter(c=>(!S.gem||c[3]===S.gem)&&(!S.kreis||String(c[3]).startsWith(S.kreis)));
+    tr.push({type:'scattermapbox',name:t('legCells'),lat:z.map(c=>c[0]),lon:z.map(c=>c[1]),mode:'markers',
+      marker:{size:z.map(c=>Math.max(3,Math.min(10,2+Math.sqrt(c[2])))),color:'#D55E00',opacity:.32},
+      text:z.map(c=>`${c[2]} ${t('thEw')}`),hovertemplate:`%{text}<br>${t('legCells')}<extra></extra>`,showlegend:false});
+  }
+  if(S.layers.halts){
+    const groups=S.day==='werktag'
+      ? Object.keys(KCOL).map(k=>[k,t('k_'+k),KCOL[k],hs.filter(h=>h.klasse_key===k)])
+      : [['none',t('legNone'),'#8c939c',hs.filter(h=>!h[dk])],['lo','1–10','#9ecae1',hs.filter(h=>h[dk]>0&&h[dk]<=10)],['mid','11–50','#4292c6',hs.filter(h=>h[dk]>10&&h[dk]<=50)],['hi','> 50','#08519c',hs.filter(h=>h[dk]>50)]];
+    if(S.layers.rail){
+      const rail=hs.filter(h=>h.has_rail);
+      tr.push({type:'scattermapbox',lat:rail.map(h=>h.lat),lon:rail.map(h=>h.lon),mode:'markers',marker:{size:17,color:'#1b1f24',opacity:.9},hoverinfo:'skip',showlegend:false});
+    }
+    groups.forEach(([k,label,col,arr])=>tr.push({type:'scattermapbox',name:label,lat:arr.map(h=>h.lat),lon:arr.map(h=>h.lon),mode:'markers',
+      marker:{size:arr.map(h=>Math.max(6,Math.min(16,4+Math.sqrt(h[dk]||1)))),color:col,opacity:.9},
+      customdata:arr.map(h=>h.halt_id),text:arr.map(h=>`<b>${esc(h.halt_name)}</b><br>${esc(SHORT[h.kreis]||'')}<br>${t('thDep')}: ${t('werktag')} ${h.dep_werktag} · ${t('samstag')} ${h.dep_samstag} · ${t('sonntag')} ${h.dep_sonntag}`),
+      hovertemplate:'%{text}<extra></extra>',showlegend:false}));
+  }
+  const sel=S.gem?(D.gemeinden||[]).find(x=>x.ags===S.gem):null;
+  let center={lat:48.70,lon:11.38},zoom=8.6;
+  const pts=hs.length?hs:D.haltestellen.filter(h=>!S.kreis||h.kreis===S.kreis);
+  if((S.kreis||S.gem)&&pts.length){
+    const la=pts.map(h=>h.lat),lo=pts.map(h=>h.lon);
+    center={lat:(Math.min(...la)+Math.max(...la))/2,lon:(Math.min(...lo)+Math.max(...lo))/2};
+    const span=Math.max(Math.max(...la)-Math.min(...la),(Math.max(...lo)-Math.min(...lo))*.66);
+    zoom=span<0.03?13:span<0.08?12:span<0.16?11:span<0.3?10:span<0.6?9:8.6;
+  }
+  const layout={margin:{l:0,r:0,t:0,b:0},showlegend:false,uirevision:refocus?Math.random():'keep',
+    mapbox:mapStyle(center,zoom,S.layers.osm)};
+  g('attrib').style.display=S.layers.osm?'block':'none';
+  Plotly.react('map',tr,{...BASE,...layout},{...CFG,scrollZoom:true});
+  renderLegend();
+  if(!mapReady){
+    g('map').on('plotly_click',ev=>{
+      const p=ev.points&&ev.points[0]; if(!p) return;
+      if(p.data.type==='choroplethmapbox'){S.gem=p.customdata||p.location;const x=D.gemeinden.find(y=>y.ags===S.gem);if(x){S.kreis=x.kreis;fillGem();g('fKreis').value=S.kreis;g('fGem').value=S.gem;}S.sel=null;update(false);}
+      else if(p.customdata){S.sel=p.customdata;const h=D.haltestellen.find(y=>y.halt_id===S.sel);if(h&&h.ags){S.gem=h.ags;S.kreis=h.kreis;fillGem();g('fKreis').value=S.kreis;g('fGem').value=S.gem;}renderPanel();renderTables();writeHash();}
+    });
+    mapReady=true;
+  }
+}
+function renderLegend(){
+  const items=S.day==='werktag'?Object.keys(KCOL).map(k=>[KCOL[k],t('k_'+k)]):[['#8c939c',t('legNone')],['#9ecae1','1–10'],['#4292c6','11–50'],['#08519c','> 50']];
+  g('legend').innerHTML=`<div style="font-weight:600;margin-bottom:3px">${S.day==='werktag'?t('ctlKlasse'):I18N[LANG].legDay(day(S.day))}</div>`+
+    items.map(([c,l])=>`<div><span class="dot" style="background:${c}"></span>${l}</div>`).join('')+
+    (S.layers.cells?`<div style="margin-top:3px"><span class="dot" style="background:#D55E00;opacity:.45"></span>${t('legCells')}</div>`:'');
 }
 
-let DATA = null;
-const state = {tab:'overview', district:'', road:'', day:''};
-const drawn = {};
-
-const g = id => document.getElementById(id);
-const num = v => (v===null||v===undefined||Number.isNaN(v)) ? '–' : FMT.format(v);
-const GLOSSARY = {avg_daily_traffic_citywide:'g_traffic', forecast_mae:'g_mae', forecast_r2:'g_r2',
-  baseline_mae:'g_base', calendar_only_mae:'g_cal', lift_over_calendar_pct:'g_lift',
-  avg_peak_headway_min:'g_headway', n_underserved_stops:'g_under', n_charging_points:'g_points'};
-
-function tip(key){
-  const k = GLOSSARY[key];
-  const txt = k ? t(k) : ((DATA && DATA.glossary) ? DATA.glossary[key] : null);
-  return txt ? `<span class="info" data-tip="${txt.replace(/"/g,'&quot;')}">i</span>` : '';
-}
-function kpi(value, label, cls, key){
-  return `<div class="kpi"><div class="v ${cls||''}">${value}</div>
-          <div class="l">${label}${tip(key)}</div></div>`;
-}
-function emptyInto(id, msg){ const el=g(id); if(el) el.innerHTML = `<div class="empty">${msg}</div>`; }
-function table(id, head, rows, emptyMsg){
-  const el = g(id);
-  if(!rows.length){ el.innerHTML = `<tr><td class="empty">${emptyMsg||t('noRows')}</td></tr>`; return; }
-  el.innerHTML = '<thead><tr>' + head.map(c=>`<th>${c}</th>`).join('') + '</tr></thead><tbody>'
-    + rows.map(r=>'<tr>'+r.map(c=>`<td>${c}</td>`).join('')+'</tr>').join('') + '</tbody>';
-}
-function plot(id, traces, layout){
-  if(!traces.length || traces.every(tr => !(tr.x||tr.lat||[]).length)){ emptyInto(id, t('noData')); return; }
-  Plotly.newPlot(id, traces, {...LAYOUT, ...layout}, CFG);
-}
-
-function detectorIds(){
-  return new Set(DATA.detectors
-    .filter(d => (!state.district || d.district===state.district) &&
-                 (!state.road || d.road_type===state.road))
-    .map(d => d.detector_id));
-}
-const filteredDaily = () => DATA.daily_traffic.filter(r =>
-  !state.day || (state.day==='weekend' ? r.is_weekend : !r.is_weekend));
-const filterActive = () => !!(state.district||state.road||state.day);
-function updateFilterNote(){
-  g('filterNote').innerHTML = filterActive()
-    ? t('filterActive')(detectorIds().size, DATA.detectors.length)
-    : t('filterIdle');
-}
-
-function renderProvenance(){
-  const m = DATA.meta, dq = m.data_quality||{};
-  const demo = m.source_mode === 'demo';
-  const label = demo ? t('srcDemoLabel') : t('srcLiveLabel');
-  const detail = demo ? t('srcDemoDetail') : t('srcLiveDetail');
-  const mode = `<span class="chip ${demo?'warn':'good'}" data-tip="${detail}">${demo?'⚠':'●'} <b>${label}</b></span>`;
-  g('provenance').innerHTML = mode
-    + `<span class="chip">${t('periodLabel')} <b>${m.window.start||'–'} → ${m.window.end||'–'}</b></span>`
-    + `<span class="chip">${t('generatedLabel')} <b>${(m.generated_at||'').replace('T',' ')}</b></span>`
-    + `<span class="chip ${dq.all_passed?'good':'warn'}">${t('dqLabel')}
-        <b>${dq.all_passed?t('dqPassed'):t('dqFailed')}</b> · ${num(dq.rows_checked)} ${t('rowsWord')}</span>`;
-}
-function renderKpis(){
-  const k = DATA.kpis;
-  g('kpis').innerHTML = [
-    kpi(num(k.avg_daily_traffic_citywide),t('kpiTraffic'),'blue','avg_daily_traffic_citywide'),
-    kpi(`${k.forecast_mae ?? '–'} <small>± ${k.forecast_mae_std ?? '–'}</small>`,t('kpiMae'),'green','forecast_mae'),
-    kpi(`${k.lift_over_calendar_pct ?? '–'}%`,t('kpiLift'),'green','lift_over_calendar_pct'),
-    kpi(num(k.n_charging_points),t('kpiChargePoints'),'','n_charging_points')
-  ].join('');
-}
-function renderOverview(){
-  const k = DATA.kpis, m = DATA.forecast.metrics, s = DATA.siting.summary||{};
-  const cv = m.cv||{};
-  const nRec = (s.recommendations||[]).length;
-  if(LANG==='de'){
-    g('ovForecast').innerHTML = `Über ${cv.n_folds||'–'} Validierungsdurchläufe prognostiziert das Modell
-      den stündlichen Verkehr mit einem durchschnittlichen Fehler von <b>${k.forecast_mae}</b> Fahrzeugen
-      pro Stunde (R² ${k.forecast_r2}). Es übertrifft ein reines Kalendermodell um
-      <b>${k.lift_over_calendar_pct} %</b> — das ist der ehrliche Vergleich — und eine naive Schätzung
-      deutlich stärker.`;
-    g('ovTransit').innerHTML = TRANSIT_MOVED_DE;
-    g('ovSiting').innerHTML = `Das Standortmodell bewertet die Stadt in einem Raster und benennt
-      <b>${nRec} Standortvorschläge</b>, an denen viel Mobilitätsnachfrage auf wenig Ladeangebot trifft.
-      ${(s.caveats||[]).length ? 'Einschränkungen: ordinaler Score; Netzkapazität, Flächen und Kosten sind nicht modelliert; der Ladebestand kann unvollständig sein.' : ''}`;
+/* ---------- side panel ---------- */
+function mini(v,l){return `<div class="mini"><div class="v">${v}</div><div class="l">${l}</div></div>`}
+function renderPanel(){
+  const dk=depKey(S.day), hs=haltsFiltered();
+  const area=S.gem?(D.gemeinden.find(x=>x.ags===S.gem)||{}).gemeinde:S.kreis?D.meta.gebiet[S.kreis]:t('pRegion');
+  let h=`<div><div class="muted">${t('pArea')}${S.line?' · '+t('ctlLinie')+' '+esc((D.linien.find(l=>l.id===S.line)||{}).line||''):''}</div><h3>${esc(area)}</h3></div>`;
+  const under=hs.filter(x=>x.klasse_key!=='erfuellt').length, noSun=hs.filter(x=>x.dep_werktag>0&&x.dep_sonntag===0).length;
+  h+=`<div class="minis">${mini(fmt(hs.length),t('pHalts'))}${mini(fmt(hs.reduce((a,x)=>a+(x[dk]||0),0)),I18N[LANG].pDeps(day(S.day)))}${mini(fmt(under),t('pUnder'))}${mini(fmt(noSun),t('pNoSun'))}</div>`;
+  let pop=null;
+  if(S.gem) pop=D.gemeinden.find(x=>x.ags===S.gem);
+  else if(S.kreis){const k=D.kreise.find(x=>x.kreis===S.kreis); if(k&&k.bev_einwohner_zensus) pop={einwohner_zensus:k.bev_einwohner_zensus,anteil_ausreichend_pct_nvp:k.bev_anteil_ausreichend_pct_nvp,anteil_erschlossen_pct_nvp:k.bev_anteil_erschlossen_pct_nvp,ohne_ausreichende_haltestelle_nvp:k.bev_ohne_ausreichende_haltestelle_nvp};}
+  else if(D.einwohner) pop={einwohner_zensus:D.einwohner.einwohner_zensus,anteil_ausreichend_pct_nvp:D.einwohner.anteil_ausreichend_pct_nvp,anteil_erschlossen_pct_nvp:D.einwohner.anteil_erschlossen_pct_nvp,ohne_ausreichende_haltestelle_nvp:D.einwohner.ohne_ausreichende_haltestelle_nvp};
+  if(pop&&!S.line){
+    const kk=S.gem?D.kreise.find(x=>x.kreis===pop.kreis):null;
+    h+=`<div><div class="muted">${t('pEw')}: <b>${fmt(pop.einwohner_zensus)}</b>${S.gem&&!pop.erschliessung_80pct_nvp?` <span class="pill p-bad">${t('p80')}</span>`:''}</div>
+      <div style="margin-top:8px;font-size:14px">${t('pAusr')}: <b>${fmt(pop.anteil_ausreichend_pct_nvp,1)} %</b></div><div class="bar"><i style="width:${pop.anteil_ausreichend_pct_nvp}%"></i></div>
+      <div style="margin-top:6px;font-size:14px">${t('pErsch')}: <b>${fmt(pop.anteil_erschlossen_pct_nvp,1)} %</b></div><div class="bar"><i style="width:${pop.anteil_erschlossen_pct_nvp}%;background:#56B4E9"></i></div>
+      <div class="muted" style="margin-top:6px">${t('pOhne')}: <b>${fmt(pop.ohne_ausreichende_haltestelle_nvp)}</b>${kk?' · '+I18N[LANG].pKreisCmp(fmt(kk.bev_anteil_ausreichend_pct_nvp,1)):''}</div></div>`;
+  }
+  if(S.sel){
+    const x=D.haltestellen.find(y=>y.halt_id===S.sel);
+    if(x){
+      const ln=(x.linien||[]).map(id=>(D.linien.find(l=>l.id===id)||{}).line).filter(Boolean);
+      h+=`<div style="border-top:1px solid var(--rule);padding-top:10px"><div class="muted">${t('pHaltTitle')}</div><h3>${esc(x.halt_name)}</h3>
+        <div class="minis">${mini(x.dep_werktag,t('werktag'))}${mini(x.dep_samstag,t('samstag'))}${mini(x.dep_sonntag,t('sonntag'))}${mini(x.kursintervall_nvz_min==null?'–':fmt(x.kursintervall_nvz_min,0)+' min',t('pIv'))}</div>
+        <div style="margin-top:8px"><span class="pill ${x.klasse_key==='erfuellt'?'p-ok':x.klasse_key==='unter_grenzwert'?'p-bad':'p-none'}">${t('k_'+x.klasse_key)}</span></div>
+        <div class="muted" style="margin-top:8px">${t('pLines')}: ${esc([...new Set(ln)].sort((a,b)=>String(a).localeCompare(String(b),'de',{numeric:true})).join(', ')||'–')}</div></div>`;
+    }
   } else {
-    g('ovForecast').innerHTML = `Across ${cv.n_folds||'–'} rolling-origin folds the model predicts
-      hourly traffic with an average error of <b>${k.forecast_mae}</b> vehicles/hour
-      (R² ${k.forecast_r2}). It beats a calendar-only model by <b>${k.lift_over_calendar_pct}%</b> —
-      the honest comparison — and a naive "same hour last week" guess by far more.`;
-    g('ovTransit').innerHTML = TRANSIT_MOVED_EN;
-    g('ovSiting').innerHTML = `The siting model scores the city on a grid and ranks
-      <b>${nRec} candidate locations</b> where mobility demand is high but charging supply is thin.
-      ${(s.caveats||[]).length ? 'Caveats: ' + s.caveats.join('; ') + '.' : ''}`;
+    const weak=hs.filter(x=>x.dep_werktag>0).sort((a,b)=>a.dep_werktag-b.dep_werktag).slice(0,5);
+    if(weak.length&&(S.gem||S.kreis)) h+=`<div><div class="muted" style="margin-bottom:4px">${t('pWeak')}</div>${weak.map(x=>`<div style="font-size:14px;display:flex;justify-content:space-between;gap:8px"><span>${esc(x.halt_name)}</span><span class="muted">${x.dep_werktag}</span></div>`).join('')}</div>`;
+    h+=`<div class="muted">${t('pClickHint')}</div>`;
   }
-
-  const summ = (m.cv&&m.cv.summary)||{};
-  const order = [['last_value','bLast'],['seasonal_naive','bNaive'],
-                 ['calendar_only','bCal'],['model','bModel']];
-  const avail = order.filter(([k2])=>summ[k2]);
-  plot('c_ladder',[{type:'bar',orientation:'h',
-    x:avail.map(([k2])=>summ[k2].mae.mean), y:avail.map(([,lk])=>t(lk)),
-    error_x:{type:'data',array:avail.map(([k2])=>summ[k2].mae.std),color:'#93a4c4',thickness:1.4},
-    marker:{color:['#6d7f9e','#ef4444','#f59e0b','#3b82f6'].slice(0,avail.length)},
-    hovertemplate:'%{y}<br>MAE %{x:.1f}<extra></extra>'}],
-    {margin:{l:190,r:20,t:10,b:52},
-     xaxis:{...AXIS,title:t('maeAxis')}, yaxis:{...AXIS,automargin:true}});
-}
-function renderTraffic(){
-  const hp = DATA.hourly_profile;
-  const showWd = state.day!=='weekend', showWe = state.day!=='weekday';
-  const traces=[];
-  if(showWd){const d=hp.filter(r=>!r.is_weekend);
-    traces.push({x:d.map(r=>r.hour),y:d.map(r=>r.avg_count),name:t('weekday'),mode:'lines',
-      line:{color:'#3b82f6',width:3},hovertemplate:'%{x}:00 · %{y:.0f}<extra>'+t('weekday')+'</extra>'});}
-  if(showWe){const d=hp.filter(r=>r.is_weekend);
-    traces.push({x:d.map(r=>r.hour),y:d.map(r=>r.avg_count),name:t('weekend'),mode:'lines',
-      line:{color:'#f59e0b',width:3},hovertemplate:'%{x}:00 · %{y:.0f}<extra>'+t('weekend')+'</extra>'});}
-  plot('c_hourly',traces,{xaxis:{...AXIS,title:t('hourOfDay'),dtick:2},
-    yaxis:{...AXIS,title:t('vehPerHour')}});
-
-  const rt = DATA.hourly_by_roadtype.filter(r=>!state.road || r.road_type===state.road);
-  const types=[...new Set(rt.map(r=>r.road_type))];
-  plot('c_roadtype', types.map(ty=>{const rows=rt.filter(r=>r.road_type===ty);
-    return {x:rows.map(r=>r.hour),y:rows.map(r=>r.avg_count),name:rt(ty),mode:'lines',
-      line:{color:ROAD_COLORS[ty]||'#93a4c4',width:2.5},
-      hovertemplate:'%{x}:00 · %{y:.0f}<extra>'+rt(ty)+'</extra>'};}),
-    {xaxis:{...AXIS,title:t('hour'),dtick:3},yaxis:{...AXIS,title:t('vehPerHour')}});
-
-  const d=filteredDaily(), hol=d.filter(r=>r.is_holiday);
-  plot('c_daily',[
-    {x:d.map(r=>r.date),y:d.map(r=>r.total_count),mode:'lines',name:t('dailyTotal'),
-     line:{color:'#10b981',width:1.8},hovertemplate:'%{x}<br>%{y:,} '+t('vehicles')+'<extra></extra>'},
-    {x:hol.map(r=>r.date),y:hol.map(r=>r.total_count),mode:'markers',name:t('holiday'),
-     marker:{color:'#ef4444',size:9},text:hol.map(r=>r.holiday_name),
-     hovertemplate:'<b>%{text}</b><br>%{y:,} '+t('vehicles')+'<extra></extra>'}],
-    {yaxis:{...AXIS,title:t('vehPerDay')}});
-
-  let ds=[...DATA.district_scorecard].sort((a,b)=>b.avg_daily_traffic-a.avg_daily_traffic);
-  if(state.district) ds=ds.filter(r=>r.district===state.district);
-  plot('c_district',[{type:'bar',x:ds.map(x=>x.district),y:ds.map(x=>x.avg_daily_traffic),
-    marker:{color:'#3b82f6'},hovertemplate:'%{x}<br>%{y:,}<extra></extra>'}],
-    {yaxis:{...AXIS,title:t('vehPerDay')},xaxis:{...AXIS,automargin:true}});
-
-  table('t_district',[t('thDistrict'),t('thVehDay'),t('thDetectors'),
-    t('thChargePts'),t('thTotalKw')],
-    ds.map(x=>[x.district,num(x.avg_daily_traffic),x.n_detectors,
-      x.n_charging_points,num(x.total_charging_kw)]));
-}
-function renderForecast(){
-  const m=DATA.forecast.metrics, cv=m.cv||{}, summ=cv.summary||{}, h=m.holdout||{};
-  g('fc_kpis').innerHTML=[
-    kpi(summ.model? `${summ.model.mae.mean} <small>± ${summ.model.mae.std}</small>`:'–',
-        t('modelMae'),'green','forecast_mae'),
-    kpi(summ.calendar_only? summ.calendar_only.mae.mean:'–',t('calMae'),'amber','calendar_only_mae'),
-    kpi(summ.seasonal_naive? summ.seasonal_naive.mae.mean:'–',t('naiveMae'),'','baseline_mae'),
-    kpi(summ.model? summ.model.r2.mean:'–',t('r2cv'),'green','forecast_r2'),
-    kpi(num(h.n_train),t('trainRows')),
-    kpi(num(h.n_test),t('testRows'))
-  ].join('');
-
-  const ts=DATA.forecast.timeseries||[];
-  plot('c_forecast',[
-    {x:ts.map(r=>r.ts),y:ts.map(r=>r.baseline),name:t('naiveWeek'),mode:'lines',
-     line:{color:'#ef4444',width:1,dash:'dot'}},
-    {x:ts.map(r=>r.ts),y:ts.map(r=>r.actual),name:t('actual'),mode:'lines',line:{color:'#93a4c4',width:2}},
-    {x:ts.map(r=>r.ts),y:ts.map(r=>r.predicted),name:t('model'),mode:'lines',line:{color:'#3b82f6',width:2}}
-  ],{yaxis:{...AXIS,title:t('cityVehPerHour')}});
-
-  const fi=(m.top_features||[]).slice(0,10).reverse();
-  plot('c_importance',[{type:'bar',orientation:'h',x:fi.map(f=>f.importance),
-    y:fi.map(f=>featLabel(f.feature)),
-    marker:{color:'#8b5cf6'},hovertemplate:'%{y}<br>+%{x:.1f} MAE<extra></extra>'}],
-    {margin:{l:210,r:18,t:10,b:42},xaxis:{...AXIS,title:t('accuracyLost')},
-     yaxis:{...AXIS,automargin:true}});
-
-  const per=(cv.per_fold)||{};
-  const labels=(per.model||[]).map((_,i)=>t('fold')+' '+(i+1));
-  plot('c_folds',[
-    {type:'bar',name:t('bModel'),x:labels,y:(per.model||[]).map(f=>f.mae),marker:{color:'#3b82f6'}},
-    {type:'bar',name:t('bCal'),x:labels,y:(per.calendar_only||[]).map(f=>f.mae),marker:{color:'#f59e0b'}},
-    {type:'bar',name:t('bNaive'),x:labels,y:(per.seasonal_naive||[]).map(f=>f.mae),marker:{color:'#ef4444'}}
-  ],{barmode:'group',yaxis:{...AXIS,title:'MAE'}});
-}
-const TRANSIT_MOVED_DE = 'Die ÖPNV-Auswertung nutzt jetzt echte VGI-Fahrplandaten (DELFI-GTFS) '
-  + 'und steht auf einer eigenen Seite: <a href="oepnv.html">oepnv.html</a>. '
-  + 'Simulierte Buslinien werden hier nicht mehr gezeigt.';
-const TRANSIT_MOVED_EN = 'Public transport now uses real VGI timetable data (DELFI GTFS) on its own '
-  + 'page: <a href="oepnv.html">oepnv.html</a>. Simulated bus lines are no longer shown here.';
-function renderTransit(){
-  g('transitMoved').innerHTML = LANG==='de' ? TRANSIT_MOVED_DE : TRANSIT_MOVED_EN;
-}
-function renderCharging(){
-  const det=DATA.detectors.filter(d=>(!state.district||d.district===state.district)&&
-                                     (!state.road||d.road_type===state.road));
-  const ch=DATA.charging_stations.filter(c=>!state.district||c.district===state.district);
-  const rec=(DATA.siting.summary&&DATA.siting.summary.recommendations)||[];
-  const recF=rec.filter(r=>!state.district||r.nearest_district===state.district);
-  const traces=[];
-  [...new Set(det.map(d=>d.road_type))].forEach(ty=>{
-    const rows=det.filter(d=>d.road_type===ty);
-    traces.push({type:'scattermapbox',lat:rows.map(d=>d.lat),lon:rows.map(d=>d.lon),
-      name:t('detector')+' · '+rt(ty),mode:'markers',marker:{size:9,color:ROAD_COLORS[ty]||'#93a4c4'},
-      text:rows.map(d=>d.detector_name),hovertemplate:'%{text}<extra>'+t('trafficDetector')+'</extra>'});});
-  traces.push({type:'scattermapbox',lat:ch.map(d=>d.lat),lon:ch.map(d=>d.lon),name:t('existingCharging'),
-    mode:'markers',marker:{size:9,color:'#22d3ee'},
-    text:ch.map(d=>`${d.station_name} · ${d.num_points}× ${d.power_kw} kW`),
-    hovertemplate:'%{text}<extra>'+t('chargingStation')+'</extra>'});
-  // Numbered red circles: scattermapbox ignores marker symbols on raster tile
-  // styles such as open-street-map, which previously left these invisible.
-  traces.push({type:'scattermapbox',lat:recF.map(d=>d.lat),lon:recF.map(d=>d.lon),
-    name:t('recommendedSite'),mode:'markers+text',
-    marker:{size:26,color:'#ef4444',opacity:0.95},
-    text:recF.map(d=>String(d.rank)),textposition:'middle center',
-    textfont:{color:'#ffffff',size:13,family:'-apple-system,Segoe UI,Roboto,sans-serif'},
-    hovertext:recF.map(d=>`${t('rank')} ${d.rank} · ${d.nearest_district} · ${t('unmetDemand')} ${d.gap_score}`),
-    hovertemplate:'%{hovertext}<extra>'+t('recommendation')+'</extra>'});
-  plot('c_map',traces,{margin:{l:0,r:0,t:0,b:0},
-    mapbox:{style:'open-street-map',center:{lat:48.7665,lon:11.4258},zoom:11.1},
-    legend:{bgcolor:'rgba(19,30,53,.85)',bordercolor:'#26364f',borderwidth:1,
-            y:0.98,x:0.01,orientation:'v',font:{size:11}}});
-
-  table('t_siting',[t('thRank'),t('thNearest'),t('thGap'),t('thDemand'),t('thSupply'),t('thCoords')],
-    recF.map(d=>[d.rank,d.nearest_district,d.gap_score,d.demand,d.supply,
-      `${d.lat.toFixed(4)}, ${d.lon.toFixed(4)}`]),
-    t('noSites'));
+  g('panel').innerHTML=h;
 }
 
-const RENDER={overview:renderOverview,traffic:renderTraffic,forecast:renderForecast,
-              transit:renderTransit,charging:renderCharging};
-
-function show(tab){
-  state.tab=tab;
-  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
-  g('filters').style.display = (tab==='forecast'||tab==='overview') ? 'none' : 'flex';
-  RENDER[tab]();
-  drawn[tab]=true;
-  document.querySelectorAll('#tab-'+tab+' .chart').forEach(c=>{ if(c.data) Plotly.Plots.resize(c); });
+/* ---------- tables ---------- */
+function sortable(id,heads,rows,numCols,onRow){
+  const st=S.sort[id]||{c:-1,d:1};
+  if(st.c>=0) rows.sort((a,b)=>{const x=a.v[st.c],y=b.v[st.c];return (typeof x==='number'&&typeof y==='number'?x-y:String(x??'').localeCompare(String(y??''),'de',{numeric:true}))*st.d;});
+  g(id).innerHTML='<thead><tr>'+heads.map((h,i)=>`<th class="${numCols.includes(i)?'n':''}" data-c="${i}" ${st.c===i?`aria-sort="${st.d>0?'ascending':'descending'}"`:''} tabindex="0">${h}</th>`).join('')+'</tr></thead><tbody>'+
+    rows.map(r=>`<tr data-k="${esc(r.k)}" class="${r.sel?'sel':''}">`+r.h.map((c,i)=>`<td class="${numCols.includes(i)?'n':''}">${c}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  g(id).querySelectorAll('th').forEach(th=>{const f=()=>{const c=+th.dataset.c;S.sort[id]={c,d:st.c===c?-st.d:1};renderTables();};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter')f();};});
+  if(onRow) g(id).querySelectorAll('tbody tr').forEach(tr=>tr.onclick=()=>onRow(tr.dataset.k));
 }
-function refresh(){ updateFilterNote(); RENDER[state.tab](); }
-
-function applyStaticText(){
-  document.documentElement.lang = I18N[LANG].htmlLang;
-  document.querySelectorAll('[data-i18n]').forEach(el=>{
-    const v = t(el.getAttribute('data-i18n'));
-    if(typeof v === 'string') el.textContent = v;
-  });
-  const districts = (DATA&&DATA.filters?DATA.filters.districts:[]);
-  const roads = (DATA&&DATA.filters?DATA.filters.road_types:[]);
-  const selD = g('fDistrict');
-  if(selD){ const cur=selD.value;
-    selD.innerHTML = `<option value="">${t('allDistricts')}</option>`
-      + districts.map(d=>`<option value="${d}">${d}</option>`).join('');
-    selD.value=cur; }
-  const selR = g('fRoad');
-  if(selR){ const cur=selR.value;
-    selR.innerHTML = `<option value="">${t('allRoads')}</option>`
-      + roads.map(d=>`<option value="${d}">${rt(d)}</option>`).join('');
-    selR.value=cur; }
-  const day=g('fDay');
-  if(day){ const cur=day.value;
-    day.innerHTML = `<option value="">${t('allDays')}</option>`
-      + `<option value="weekday">${t('weekdaysOnly')}</option>`
-      + `<option value="weekend">${t('weekendsOnly')}</option>`;
-    day.value=cur; }
-  g('langEn').setAttribute('aria-pressed', String(LANG==='en'));
-  g('langDe').setAttribute('aria-pressed', String(LANG==='de'));
+function linesFiltered(withLine=true){
+  const d=S.day;
+  let gemIds=null;
+  if(S.gem){gemIds=new Set();D.haltestellen.filter(h=>h.ags===S.gem).forEach(h=>(h.linien||[]).forEach(id=>gemIds.add(id)));}
+  return D.linien.filter(l=>l.tage[d]&&(gemIds?gemIds.has(l.id):(!S.kreis||l.ref_kreis===S.kreis))
+    &&(!withLine||!S.line||l.route_id===S.line.split('|')[0]));
 }
-function setLang(lang){
-  if(lang===LANG) return;
-  LANG = lang;
-  try { localStorage.setItem('ingomob_lang', lang); } catch(e){ /* private mode */ }
-  FMT = new Intl.NumberFormat(I18N[LANG].locale);
-  applyStaticText();
-  if(!DATA) return;
-  renderProvenance(); renderKpis(); updateFilterNote(); renderFooter();
-  Object.keys(drawn).forEach(k=>delete drawn[k]);
-  show(state.tab);
+function renderTables(){
+  const d=S.day;
+  const ls=linesFiltered();
+  sortable('t_lines',[t('thLine'),t('thDir'),t('thRef'),t('thKreis'),t('thTrips'),t('thTakt'),t('thGap'),t('thFirst'),t('thLast')],
+    ls.map(l=>{const x=l.tage[d];return {k:l.id,sel:l.id===S.line,v:[l.line,l.headsign,l.ref_halt_name,SHORT[l.ref_kreis],x.fahrten,x.takt,x.luecke,x.erste,x.letzte],
+      h:[`<b>${esc(l.line)}</b>`,esc(l.headsign),esc(l.ref_halt_name),esc(SHORT[l.ref_kreis]||''),x.fahrten,x.takt==null?`<span class="pill p-none">${t('einzel')}</span>`:fmt(x.takt,x.takt%1?1:0),x.luecke==null?'–':fmt(x.luecke,0),x.erste||'–',x.letzte||'–']}}),
+    [4,5,6],k=>{S.line=k;g('fLine').value=k;update();});
+  const gs=(D.gemeinden||[]).filter(x=>(!S.kreis||x.kreis===S.kreis));
+  sortable('t_gem',[t('thGem'),t('thKreis'),t('thEw'),t('thErsch'),t('thAusr'),t('thOhne'),t('thHalts'),I18N[LANG].pDeps(day(d)),t('thPer1000')],
+    gs.map(x=>{const dep=x['abfahrten_'+d];return {k:x.ags,sel:x.ags===S.gem,v:[x.gemeinde,SHORT[x.kreis],x.einwohner_zensus,x.anteil_erschlossen_pct_nvp,x.anteil_ausreichend_pct_nvp,x.ohne_ausreichende_haltestelle_nvp,x.haltestellen,dep,dep*1000/x.einwohner_zensus],
+      h:[esc(x.gemeinde)+(x.erschliessung_80pct_nvp?'':` <span class="pill p-bad">&lt; 80 %</span>`),esc(SHORT[x.kreis]),fmt(x.einwohner_zensus),fmt(x.anteil_erschlossen_pct_nvp,1)+' %',fmt(x.anteil_ausreichend_pct_nvp,1)+' %',fmt(x.ohne_ausreichende_haltestelle_nvp),fmt(x.haltestellen),fmt(dep),fmt(dep*1000/x.einwohner_zensus,1)]}}),
+    [2,3,4,5,6,7,8],k=>{S.gem=k;const x=D.gemeinden.find(y=>y.ags===k);S.kreis=x.kreis;fillGem();g('fKreis').value=S.kreis;g('fGem').value=k;S.sel=null;update(true);});
+  const hs=haltsFiltered(), dk=depKey(d);
+  sortable('t_halts',[t('thHalt'),t('thKreis'),I18N[LANG].pDeps(day(d)),t('thIv'),t('thKlasse')],
+    hs.map(x=>({k:x.halt_id,sel:x.halt_id===S.sel,v:[x.halt_name,SHORT[x.kreis],x[dk],x.kursintervall_nvz_min,t('k_'+x.klasse_key)],
+      h:[esc(x.halt_name),esc(SHORT[x.kreis]),fmt(x[dk]),x.kursintervall_nvz_min==null?'–':fmt(x.kursintervall_nvz_min,0)+' min',`<span class="pill ${x.klasse_key==='erfuellt'?'p-ok':x.klasse_key==='unter_grenzwert'?'p-bad':'p-none'}">${t('k_'+x.klasse_key)}</span>`]})),
+    [2,3],k=>{S.sel=k;renderPanel();renderTables();});
+  const dls=D.meta.downloads||[];
+  g('downloads').innerHTML=dls.length?`<span class="muted">${t('dl')}</span>`+dls.map(f=>`<a href="daten/${f}" download>${f}</a>`).join(''):'';
 }
-function renderFooter(){
-  const m = DATA.meta;
-  const detail = m.source_mode==='demo' ? t('srcDemoDetail') : t('srcLiveDetail');
-  g('footer').innerHTML = `${detail} · ${t('footerPortal')}:
-    <a href="https://ingolstadt.bydata.de" target="_blank" rel="noopener">ingolstadt.bydata.de</a>
-    · ${t('footerWeather')}: <a href="https://opendata.dwd.de" target="_blank" rel="noopener">DWD Open Data</a>
-    · ${t('footerTransit')}: <a href="https://www.vgi.de" target="_blank" rel="noopener">VGI</a>`;
+function renderProfile(){
+  let l=D.linien.find(x=>x.id===S.line), example=false;
+  if(!l){
+    const cand=linesFiltered(false).sort((a,b)=>b.tage[S.day].fahrten-a.tage[S.day].fahrten);
+    l=cand[0]; example=true;
+    if(!l){Plotly.purge('c_profile');g('profileCap').textContent=t('profileHint');return;}
+  }
+  const route=l.route_id, dirs=D.linien.filter(x=>x.route_id===route);
+  const hours=[...Array(30).keys()], lbl=hours.map(h=>h<24?String(h):`${h-24}⁺`);
+  plot('c_profile',dirs.map((x,i)=>({type:'bar',name:'→ '+(x.headsign||x.direction_key),x:lbl,y:((D.profile[x.id]||{})[S.day])||hours.map(()=>0),
+    marker:{color:i===0?'#0072B2':'#E69F00'}})),{barmode:'group',xaxis:{...AX,title:{text:LANG==='de'?'Stunde':'hour'},type:'category'},yaxis:{...AX,title:{text:t('thDep')}}});
+  g('profileCap').textContent=(example?t('profileExample')+' ':'')+I18N[LANG].profileCap(l.line,day(S.day))+(example?' '+t('profileHint'):'');
 }
 
-async function boot(){
-  applyStaticText();
-  g('loadingState').style.display='block';
-  g('errorState').style.display='none';
-  g('app').style.display='none';
+/* ---------- quality, method, about ---------- */
+function renderStatic(){
+  g('dqCards').innerHTML=DQ[LANG].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+  sortable('t_abgleich',[t('thLine'),t('thStop'),t('thDay'),t('thDir'),t('thPdf'),t('thDelfi'),t('thEval')],
+    (D.abgleich||[]).map(r=>({k:'',v:[r.linie,r.haltestelle,r.tag,r.richtung,r.vgi_pdf,r.delfi,r.bewertung],h:[`<b>${r.linie}</b>`,esc(r.haltestelle),esc(r.tag),esc(r.richtung),r.vgi_pdf,r.delfi,esc(r.bewertung)]})),[4,5]);
+  g('sources').innerHTML=D.meta.quellen.map(q=>`<li>${esc(q)}</li>`).join('')+`<li><a href="${REPO}/blob/main/docs/quellen.md">${LANG==='de'?'Vollständige Quellenliste mit Seitenangaben':'Full source list with page references'}</a></li>`;
+  g('mCards').innerHTML=METHOD[LANG].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+  g('mLinks').innerHTML=t('mLinks');
+  g('steps').innerHTML=I18N[LANG].steps.map(([b,s])=>`<div class="step"><b>${b}</b><span>${s}</span></div>`).join('');
+  g('aRepo').innerHTML=t('aRepo');
+  g('footStand').textContent=I18N[LANG].stand(dshort(D.meta.erzeugt));
+  g('simbanner').style.display=D.meta.simuliert?'block':'none';
+}
+
+/* ---------- URL state ---------- */
+function writeHash(){
+  const p=new URLSearchParams();
+  if(S.day!=='werktag')p.set('tag',S.day); if(S.kreis)p.set('kreis',S.kreis); if(S.gem)p.set('gem',S.gem);
+  if(S.line)p.set('linie',S.line); if(S.klasse)p.set('klasse',S.klasse); if(LANG!=='de')p.set('lang',LANG);
+  const off=Object.entries(S.layers).filter(([,v])=>!v).map(([k])=>k), on=Object.entries(S.layers).filter(([k,v])=>v&&k==='gem').map(([k])=>k);
+  if(off.length)p.set('aus',off.join(',')); if(on.length)p.set('an',on.join(','));
+  const h=p.toString(); lastHash=h; history.replaceState(null,'',h?'#'+h:location.pathname+location.search);
+}
+function readHash(){
+  const p=new URLSearchParams(location.hash.slice(1));
+  if(['werktag','samstag','sonntag'].includes(p.get('tag')))S.day=p.get('tag');
+  S.kreis=p.get('kreis')||''; S.gem=p.get('gem')||''; S.line=p.get('linie')||''; S.klasse=p.get('klasse')||'';
+  LANG=p.get('lang')==='en'?'en':(p.has('lang')?'de':LANG);
+  (p.get('aus')||'').split(',').filter(Boolean).forEach(k=>S.layers[k]=false);
+  (p.get('an')||'').split(',').filter(Boolean).forEach(k=>S.layers[k]=true);
+}
+
+function renderAll(){
+  applyI18n(); renderHero(); renderStory(); initControls(); renderStatic(); update(true); showTab();
+}
+async function load(){
+  for(const f of ['oepnv.json','oepnv_simuliert.json']){
+    try{const r=await fetch(f,{cache:'no-store'}); if(r.ok) return await r.json();}catch(e){}
+  }
+  throw new Error('no data');
+}
+(async()=>{
+  try{const l=localStorage.getItem('ingobility-lang'); if(l==='en'||l==='de')LANG=l;}catch(e){}
+  readHash(); applyI18n();
   try{
-    const res=await fetch('./data.json',{cache:'no-store'});
-    if(!res.ok) throw new Error('HTTP '+res.status);
-    DATA=await res.json();
-    if(!DATA || !DATA.kpis) throw new Error('malformed payload');
+    D=await load();
+    if(D.meta.gemeindegrenzen){try{GEO=await (await fetch(D.meta.gemeindegrenzen)).json();}catch(e){GEO=null;}}
+    g('state').style.display='none'; g('app').style.display='block';
+    bindControls(); renderAll();
+    window.addEventListener('hashchange',()=>{if(location.hash.slice(1)===lastHash)return;readHash();renderAll();});
   }catch(e){
-    g('loadingState').style.display='none';
-    g('errorState').style.display='block';
-    return;
+    g('state').innerHTML=LANG==='de'?'Die Daten konnten nicht geladen werden. Bitte über einen Webserver öffnen (<code>python -m ingomob.cli serve</code>).':'Data could not be loaded. Please open via a web server (<code>python -m ingomob.cli serve</code>).';
+    console.error(e);
   }
-  g('loadingState').style.display='none';
-  g('app').style.display='block';
-  applyStaticText();
-  renderProvenance(); renderKpis(); updateFilterNote(); renderFooter();
-
-  g('fDistrict').onchange=e=>{state.district=e.target.value;refresh();};
-  g('fRoad').onchange=e=>{state.road=e.target.value;refresh();};
-  g('fDay').onchange=e=>{state.day=e.target.value;refresh();};
-  g('fReset').onclick=()=>{state.district=state.road=state.day='';
-    g('fDistrict').value='';g('fRoad').value='';g('fDay').value='';refresh();};
-  g('tabs').addEventListener('click',e=>{ if(e.target.dataset.tab) show(e.target.dataset.tab); });
-  g('langEn').onclick=()=>setLang('en');
-  g('langDe').onclick=()=>setLang('de');
-
-  show('overview');
-  window.addEventListener('resize',()=>{
-    document.querySelectorAll('.panel.active .chart').forEach(c=>{ if(c.data) Plotly.Plots.resize(c); });
-  });
-}
-boot();
+})();
 </script>
 </body>
 </html>

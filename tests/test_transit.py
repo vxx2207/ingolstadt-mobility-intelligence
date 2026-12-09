@@ -231,10 +231,26 @@ def test_html_reads_only_keys_the_export_writes():
     import re
 
     from ingomob.config import PROJECT_ROOT
-    html = (PROJECT_ROOT / "dashboard" / "oepnv.html").read_text(encoding="utf-8")
-    used = set(re.findall(r"D\.(\w+)", html))
+    html = (PROJECT_ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
+    used = set(re.findall(r"\bD\.(\w+)", html))
     assert used <= {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage",
-                    "einwohner", "gemeinden"}, used
+                    "einwohner", "gemeinden", "zellen_ohne", "profile", "abgleich"}, used
+
+
+def test_export_carries_daily_line_metrics_and_profiles(mini_gtfs):
+    from ingomob.transit_export import build_payload
+    from ingomob.transit_quality import summarize
+    s, d = mini_gtfs
+    build_transit(s, d)
+    summarize(s)
+    p = build_payload(s)
+    line = next(x for x in p["linien"] if x["line"] == "1" and str(x["direction_key"]) == "0")
+    assert line["tage"]["werktag"]["takt"] == 15.0
+    prof = p["profile"][line["id"]]["werktag"]
+    assert len(prof) == 30 and prof[6] == 4          # 06:00, 06:15, 06:30, 06:45 at halt A
+    assert prof[24] >= 1, "the 24:10 departure belongs to hour 24 of the service day"
+    halt = next(h for h in p["haltestellen"] if h["halt_id"] == "de:09161:100")
+    assert line["id"] in halt["linien"] and halt["klasse_key"] in {"erfuellt", "unter_grenzwert"}
 
 
 def test_underserved_definition_follows_the_leitlinie():

@@ -19,7 +19,7 @@ SOURCE_LABELS = {
                        "illustrative and must not be read as official statistics."},
     "live": {"label": "Live (official open data)",
              "detail": "Downloaded from DWD Open Data and OpenStreetMap/Overpass; traffic counts "
-                       "from a local export. Public transport: see oepnv.html."},
+                       "from a local export. Public transport: see index.html."},
 }
 
 
@@ -104,7 +104,7 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
             "source_label": SOURCE_LABELS[s.source]["label"],
             "source_detail": SOURCE_LABELS[s.source]["detail"],
             "simulated": s.source == "demo",
-            "transit_view": "oepnv.html",
+            "transit_view": "index.html",
             "window": {"start": dates.min() if len(dates) else None,
                        "end": dates.max() if len(dates) else None},
             "data_quality": {"rows_checked": dq.get("total_rows_checked"),

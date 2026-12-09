@@ -30,7 +30,7 @@ ATTRIBUTION = [
     "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
     "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, "
     "dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
-    "Kartenhintergrund: OpenStreetMap-Mitwirkende (ODbL)",
+    "Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), © CARTO",
 ]
 
 
@@ -45,33 +45,67 @@ def _records(df: pd.DataFrame) -> list[dict]:
     return json.loads(df.to_json(orient="records", force_ascii=False, date_format="iso"))
 
 
+DAYS = ("werktag", "samstag", "sonntag")
+HOURS = 30          # service-day hours 0..29 (after midnight counts beyond 23)
+
+
+def _lines(rd: pd.DataFrame) -> pd.DataFrame:
+    """One record per line and direction, with metrics for every Stichtag."""
+    rd = rd.copy()
+    for col in ("first_dep_sec", "last_dep_sec"):
+        rd[col.replace("_sec", "")] = rd[col].map(_hhmm)
+    few = rd["n_dep_nvz"] < MIN_DEP_FOR_TAKT
+    rd.loc[few, ["median_gap_nvz_min", "max_gap_nvz_min"]] = None
+    rd["takt_hinweis"] = few.map({True: "Einzelfahrten", False: ""})
+    key = ["route_id", "direction_key"]
+    # descriptive attributes: Werktag first, else the first day the line runs
+    order = {d: i for i, d in enumerate(DAYS)}
+    base = (rd.assign(_o=rd["day_type"].map(order)).sort_values("_o")
+            .drop_duplicates(key)[key + ["line", "agency_name", "is_rail", "headsign",
+                                         "ref_halt_name", "ref_kreis"]])
+    base["id"] = base["route_id"] + "|" + base["direction_key"].astype(str)
+    base["kreis_name"] = base["ref_kreis"].map(VGI_KREISE)
+    base["verkehrsmittel"] = base["is_rail"].map({True: "Bahn", False: "Bus"})
+    tage = {}
+    for r in rd.itertuples():
+        tage.setdefault((r.route_id, r.direction_key), {})[r.day_type] = {
+            "fahrten": int(r.n_trips), "nvz": int(r.n_dep_nvz),
+            "takt": None if pd.isna(r.median_gap_nvz_min) else float(r.median_gap_nvz_min),
+            "luecke": None if pd.isna(r.max_gap_nvz_min) else float(r.max_gap_nvz_min),
+            "erste": r.first_dep, "letzte": r.last_dep, "hinweis": r.takt_hinweis}
+    base["tage"] = [tage.get((r.route_id, r.direction_key), {}) for r in base.itertuples()]
+    # flat Werktag columns, used by the Markdown report
+    wk = rd[rd["day_type"] == "werktag"][key + ["n_trips", "n_dep_nvz", "median_gap_nvz_min",
+                                                "max_gap_nvz_min", "takt_hinweis",
+                                                "first_dep", "last_dep"]]
+    base = base.merge(wk, on=key, how="left")
+    for d in DAYS:
+        base[f"fahrten_{d}"] = [t.get(d, {}).get("fahrten") for t in base["tage"]]
+    return base.drop(columns=["is_rail"]).sort_values("id").reset_index(drop=True)
+
+
+def _profiles(lines: pd.DataFrame) -> dict:
+    if not table_exists("mart_t_route_dir_hour"):
+        return {}
+    h = query_df("SELECT * FROM mart_t_route_dir_hour")
+    out: dict = {}
+    for (route, direction, day), g in h.groupby(["route_id", "direction_key", "day_type"]):
+        arr = [0] * HOURS
+        for r in g.itertuples():
+            if 0 <= r.hour < HOURS:
+                arr[r.hour] = int(r.n_dep)
+        out.setdefault(f"{route}|{direction}", {})[day] = arr
+    return out
+
+
 def build_payload(s: Settings) -> dict:
     if not table_exists("mart_t_halt"):
         raise NotBuiltError("Transit layer not built. Run 'ingomob transit' first.")
     tq = json.loads((s.processed_dir / "transit_quality.json").read_text(encoding="utf-8"))
-    halts = pd.read_csv(s.processed_dir / "transit_halts.csv", dtype={"kreis": str})
+    halts = pd.read_csv(s.processed_dir / "transit_halts.csv", dtype={"kreis": str, "ags": str})
     rd = query_df("SELECT * FROM mart_t_route_dir WHERE NOT is_on_demand "
                   "ORDER BY day_type, line, direction_key")
-    for col in ("first_dep_sec", "last_dep_sec"):
-        rd[col.replace("_sec", "")] = rd[col].map(_hhmm)
-    wk = rd[rd["day_type"] == "werktag"].copy()
-    few = wk["n_dep_nvz"] < MIN_DEP_FOR_TAKT
-    wk.loc[few, ["median_gap_nvz_min", "max_gap_nvz_min"]] = None
-    wk["takt_hinweis"] = few.map({True: "Einzelfahrten", False: ""})
-    trips = (rd.pivot_table(index=["route_id", "direction_key"], columns="day_type",
-                            values="n_trips", aggfunc="sum").reset_index()
-             .rename(columns={"werktag": "fahrten_werktag", "samstag": "fahrten_samstag",
-                              "sonntag": "fahrten_sonntag"}))
-    for col in ("fahrten_werktag", "fahrten_samstag", "fahrten_sonntag"):
-        if col not in trips:
-            trips[col] = None   # day type without service in the feed
-    wk = wk.merge(trips, on=["route_id", "direction_key"], how="left")
-    wk["kreis_name"] = wk["ref_kreis"].map(VGI_KREISE)
-    wk["verkehrsmittel"] = wk["is_rail"].map({True: "Bahn", False: "Bus"})
-    lines = wk[["line", "agency_name", "verkehrsmittel", "direction_key", "headsign",
-                "ref_halt_name", "ref_kreis", "kreis_name", "n_trips", "n_dep_nvz",
-                "median_gap_nvz_min", "max_gap_nvz_min", "takt_hinweis", "first_dep", "last_dep",
-                "fahrten_werktag", "fahrten_samstag", "fahrten_sonntag"]]
+    lines = _lines(rd)
     coverage = query_df("SELECT CAST(service_date AS VARCHAR) AS datum, dow, n_trips, n_routes "
                         "FROM t_feed_coverage ORDER BY service_date") \
         if table_exists("t_feed_coverage") else pd.DataFrame()
@@ -83,6 +117,8 @@ def build_payload(s: Settings) -> dict:
         "n_halts": tq["n_halts"],
         "n_lines_werktag": tq["n_lines_werktag"],
         "dep_werktag": int(halts["dep_werktag"].sum()),
+        "dep_samstag": int(halts["dep_samstag"].sum()),
+        "dep_sonntag": int(halts["dep_sonntag"].sum()),
         "n_underserved_halts": tq["n_underserved_halts"],
         "pct_underserved_halts": round(tq["n_underserved_halts"] * 100 / tq["n_halts"], 1),
         "n_halts_without_sunday_service": tq["n_halts_without_sunday_service"],
@@ -94,7 +130,7 @@ def build_payload(s: Settings) -> dict:
     }
     bev = tq.get("bevoelkerung")
     kreise = tq["kreise"]
-    gemeinden = []
+    gemeinden, zellen = [], []
     if bev:
         kpis.update({
             "einwohner_zensus": bev["einwohner_zensus"],
@@ -113,13 +149,26 @@ def build_payload(s: Settings) -> dict:
             g = pd.read_csv(gpath, dtype={"kreis": str, "ags": str})
             g["kreis_name"] = g["kreis"].map(VGI_KREISE)
             gemeinden = _records(g.sort_values("anteil_ausreichend_pct_nvp"))
-    halts_out = halts[["halt_id", "halt_name", "lat", "lon", "kreis", "dep_werktag",
-                       "dep_samstag", "dep_sonntag", "dep_bedarf_werktag", "routes_werktag",
-                       "has_rail", "kursintervall_nvz_min", "klasse"]].copy()
+        zpath = s.processed_dir / "transit_zellen_ohne.csv"
+        if zpath.exists():
+            z = pd.read_csv(zpath, dtype={"kreis": str, "ags": str})
+            zellen = [[round(r.lat, 5), round(r.lon, 5), int(r.einwohner), r.ags]
+                      for r in z.itertuples()]
+    cols = ["halt_id", "halt_name", "lat", "lon", "kreis", "dep_werktag", "dep_samstag",
+            "dep_sonntag", "dep_bedarf_werktag", "routes_werktag", "has_rail",
+            "kursintervall_nvz_min", "klasse", "klasse_key"]
+    halts_out = halts[cols + (["ags"] if "ags" in halts else [])].copy()
     halts_out["kreis_name"] = halts_out["kreis"].map(VGI_KREISE)
+    # line directions serving each halt on any Stichtag (for the line filter on the map)
+    served = query_df("SELECT halt_id, list(DISTINCT route_id || '|' || direction_key) AS l "
+                      "FROM t_day_departures GROUP BY halt_id")
+    by_halt = dict(zip(served["halt_id"], served["l"], strict=True))
+    halts_out["linien"] = [sorted(by_halt.get(h, [])) for h in halts_out["halt_id"]]
+    abgleich_csv = s.sql_dir.parent / "data" / "reference" / "abgleich_fahrplaene.csv"
+    abgleich = _records(pd.read_csv(abgleich_csv)) if abgleich_csv.exists() else []
     return {
         "meta": {
-            "titel": "ÖPNV im VGI-Gebiet - Fahrplanangebot",
+            "titel": "Ingobility: ÖPNV im VGI-Gebiet",
             "simuliert": tq["simulated"],
             "datenbasis": tq["data_basis"],
             "wertart": tq["value_type"],
@@ -131,6 +180,7 @@ def build_payload(s: Settings) -> dict:
                                                          "routes", "stop_times")},
             "erzeugt": dt.datetime.now().isoformat(timespec="seconds"),
             "schwellen": THRESHOLDS,
+            "min_abfahrten_takt": MIN_DEP_FOR_TAKT,
             "methode": tq["method_note"],
             "quellen": ATTRIBUTION,
         },
@@ -138,9 +188,12 @@ def build_payload(s: Settings) -> dict:
         "kreise": kreise,
         "einwohner": {k: v for k, v in (bev or {}).items() if k != "kreise"} or None,
         "gemeinden": gemeinden,
+        "zellen_ohne": zellen,
         "linien": _records(lines),
+        "profile": _profiles(lines),
         "haltestellen": _records(halts_out),
         "datenlage": _records(coverage),
+        "abgleich": abgleich,
     }
 
 
@@ -153,6 +206,7 @@ def write_report(payload: dict, path: Path) -> None:
     kreise = pd.DataFrame(payload["kreise"])
     lines = pd.DataFrame(payload["linien"])
     city = lines[(lines["ref_kreis"] == CITY_KREIS) & (lines["verkehrsmittel"] == "Bus")
+                 & ~lines["line"].astype(str).str.match(r"^(RE|RB|S|IC|ICE)\d")
                  & lines["median_gap_nvz_min"].notna()]
 
     def de(v, nd=0):
@@ -295,15 +349,38 @@ Quellen: {"; ".join(m['quellen'])}. Vollständige Liste: [`docs/quellen.md`](../
     path.write_text(md, encoding="utf-8")
 
 
+def _write_downloads(payload: dict, folder: Path) -> list[str]:
+    """CSV downloads for the page (real data only)."""
+    folder.mkdir(parents=True, exist_ok=True)
+    files = {
+        "haltestellen.csv": pd.DataFrame(payload["haltestellen"]).drop(
+            columns=["klasse_key", "linien"], errors="ignore"),
+        "linien.csv": pd.DataFrame(payload["linien"]).drop(columns=["tage"], errors="ignore"),
+        "kreise.csv": pd.DataFrame(payload["kreise"]),
+    }
+    if payload["gemeinden"]:
+        files["gemeinden.csv"] = pd.DataFrame(payload["gemeinden"])
+    for name, df in files.items():
+        df.to_csv(folder / name, index=False, encoding="utf-8-sig", sep=";", decimal=",")
+    return sorted(files)
+
+
 def export(settings: Settings | None = None) -> dict:
     s = settings or load_settings()
     payload = build_payload(s)
-    suffix = "_simuliert" if payload["meta"]["simuliert"] else ""
+    simulated = payload["meta"]["simuliert"]
+    suffix = "_simuliert" if simulated else ""
     s.dashboard_dir.mkdir(parents=True, exist_ok=True)
     s.reports_dir.mkdir(parents=True, exist_ok=True)
+    if not simulated:
+        payload["meta"]["downloads"] = _write_downloads(payload, s.dashboard_dir / "daten")
+        gj = s.data_dir / "external" / "gemeinden_vgi.geojson"
+        if payload["gemeinden"] and gj.exists():
+            (s.dashboard_dir / "gemeinden.geojson").write_bytes(gj.read_bytes())
+            payload["meta"]["gemeindegrenzen"] = "gemeinden.geojson"
     out = s.dashboard_dir / f"oepnv{suffix}.json"
     out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     report = s.reports_dir / f"oepnv_bericht{suffix}.md"
     write_report(payload, report)
     log.info("transit view: %s (%s bytes), %s", out.name, f"{out.stat().st_size:,}", report.name)
-    return {"json": str(out), "report": str(report), "simulated": payload["meta"]["simuliert"]}
+    return {"json": str(out), "report": str(report), "simulated": simulated}
