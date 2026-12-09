@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-09T23:59:27",
- "commit": "cb013ab",
+ "generated": "2026-12-10T00:13:16",
+ "commit": "5b86a42",
  "python": "3.12.10",
  "platform": "Windows",
  "total": 110,
  "passed": 109,
  "failed": 0,
  "skipped": 1,
- "duration_s": 61.6,
+ "duration_s": 42.0,
  "files": [
   {
    "file": "test_analytics.py",
