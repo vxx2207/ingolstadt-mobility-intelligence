@@ -29,3 +29,6 @@ java/out/
 !dashboard/data.json
 !reports/strategy_report.md
 !reports/figures/*.png
+
+# Externe Rohdaten (DELFI-GTFS, Grenzen, Zensus) - nie committen
+data/external/**
