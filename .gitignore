@@ -32,3 +32,4 @@ java/out/
 
 # Externe Rohdaten (DELFI-GTFS, Grenzen, Zensus) - nie committen
 data/external/**
+.gstack/

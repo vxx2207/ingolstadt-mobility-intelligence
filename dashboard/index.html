@@ -119,6 +119,9 @@
     .fnote{margin-left:0}
     [data-tip]:hover::after{width:210px}
   }
+  .simbanner{margin-top:10px;padding:8px 12px;border-radius:8px;background:#7c2d12;color:#fff;
+    font-size:13px;line-height:1.45}
+  .simbanner a{color:#fde68a}
 </style>
 </head>
 <body>
@@ -136,6 +139,11 @@
     </div>
   </div>
   <div class="provenance" id="provenance"></div>
+  <div class="simbanner" role="note">
+    <b>SIMULIERT</b> &middot; Verkehr, Prognose und Ladestandorte auf dieser Seite beruhen auf
+    synthetischen Daten und beschreiben nicht Ingolstadt. &Ouml;PNV mit echten VGI-Fahrplandaten:
+    <a href="oepnv.html">oepnv.html</a>
+  </div>
 </header>
 
 <div class="wrap" id="main">
@@ -255,22 +263,10 @@
     </section>
 
     <section class="panel" id="tab-transit" role="tabpanel">
-      <div class="grid2">
-        <div class="chart-card">
-          <h3 data-i18n="headwayTitle"></h3>
-          <p class="sub" data-i18n="headwaySub"></p>
-          <div class="chart" id="c_headway"></div>
-        </div>
-        <div class="chart-card">
-          <h3 data-i18n="tripsTitle"></h3>
-          <p class="sub" data-i18n="tripsSub"></p>
-          <div class="chart" id="c_trips"></div>
-        </div>
+      <div class="chart-card">
+        <h3 data-i18n="tabTransit"></h3>
+        <p class="sub" id="transitMoved"></p>
       </div>
-      <h3 style="font-size:15px;margin:4px 0 8px" data-i18n="lineDetail"></h3>
-      <div class="tbl-card"><table id="t_routes"></table></div>
-      <h3 style="font-size:15px;margin:4px 0 8px" data-i18n="weakStops"></h3>
-      <div class="tbl-card"><table id="t_stops"></table></div>
     </section>
 
     <section class="panel" id="tab-charging" role="tabpanel">
@@ -299,7 +295,7 @@ const I18N = {
   en: {
     htmlLang:'en', locale:'en-US',
     skip:'Skip to content',
-    tagline:'Where should Ingolstadt add charging points, which bus lines are under-served, and how much traffic is coming tomorrow? One open-data pipeline, three answers.',
+    tagline:'Simulation: hourly traffic forecast and charging-site heuristic on synthetic data. Real public-transport analysis: oepnv.html.',
     loadingTitle:'Loading dashboard data…', loadingBody:'Reading data.json',
     errorTitle:'Dashboard data could not be loaded',
     errorIntro:'This page needs data.json, which the pipeline generates.',
@@ -325,7 +321,7 @@ const I18N = {
     ovTitle:'What this dashboard answers',
     ovSub:'Three decisions, each backed by a separate model. Numbers update with the filters above where applicable.',
     ovForecastTitle:'Traffic demand, next day',
-    ovTransitTitle:'Service gaps in the bus network',
+    ovTransitTitle:'Public transport (real data)',
     ovSitingTitle:'Where charging capacity is missing',
     ladderTitle:'Model quality vs. simpler alternatives',
     ladderSub:'A model is only as good as the baseline it beats. Lower bars are better; whiskers show variation across cross-validation folds.',
@@ -387,7 +383,7 @@ const I18N = {
   de: {
     htmlLang:'de', locale:'de-DE',
     skip:'Zum Inhalt springen',
-    tagline:'Wo sollte Ingolstadt Ladepunkte ergänzen, welche Buslinien sind unterversorgt, und wie viel Verkehr kommt morgen? Eine Open-Data-Pipeline, drei Antworten.',
+    tagline:'Simulation: stündliche Verkehrsprognose und Ladestandort-Heuristik auf synthetischen Daten. Echte ÖPNV-Auswertung: oepnv.html.',
     loadingTitle:'Dashboard-Daten werden geladen…', loadingBody:'data.json wird gelesen',
     errorTitle:'Dashboard-Daten konnten nicht geladen werden',
     errorIntro:'Diese Seite benötigt die Datei data.json, die von der Pipeline erzeugt wird.',
@@ -413,7 +409,7 @@ const I18N = {
     ovTitle:'Was dieses Dashboard beantwortet',
     ovSub:'Drei Entscheidungen, jede mit einem eigenen Modell hinterlegt. Wo sinnvoll, wirken die Filter oben.',
     ovForecastTitle:'Verkehrsaufkommen, nächster Tag',
-    ovTransitTitle:'Servicelücken im Busnetz',
+    ovTransitTitle:'ÖPNV (echte Daten)',
     ovSitingTitle:'Wo die Ladekapazität fehlt',
     ladderTitle:'Modellgüte im Vergleich zu einfacheren Alternativen',
     ladderSub:'Ein Modell ist nur so gut wie die Vergleichsgröße, die es schlägt. Kürzere Balken sind besser; die Fehlerbalken zeigen die Streuung über die Validierungsdurchläufe.',
@@ -555,7 +551,6 @@ function detectorIds(){
                  (!state.road || d.road_type===state.road))
     .map(d => d.detector_id));
 }
-const filteredStops = () => DATA.stops.filter(s => !state.district || s.district===state.district);
 const filteredDaily = () => DATA.daily_traffic.filter(r =>
   !state.day || (state.day==='weekend' ? r.is_weekend : !r.is_weekend));
 const filterActive = () => !!(state.district||state.road||state.day);
@@ -583,8 +578,6 @@ function renderKpis(){
     kpi(num(k.avg_daily_traffic_citywide),t('kpiTraffic'),'blue','avg_daily_traffic_citywide'),
     kpi(`${k.forecast_mae ?? '–'} <small>± ${k.forecast_mae_std ?? '–'}</small>`,t('kpiMae'),'green','forecast_mae'),
     kpi(`${k.lift_over_calendar_pct ?? '–'}%`,t('kpiLift'),'green','lift_over_calendar_pct'),
-    kpi(`${k.avg_peak_headway_min} min`,t('kpiHeadway'),'','avg_peak_headway_min'),
-    kpi(num(k.n_underserved_stops),t('kpiUnderserved'),'amber','n_underserved_stops'),
     kpi(num(k.n_charging_points),t('kpiChargePoints'),'','n_charging_points')
   ].join('');
 }
@@ -598,10 +591,7 @@ function renderOverview(){
       pro Stunde (R² ${k.forecast_r2}). Es übertrifft ein reines Kalendermodell um
       <b>${k.lift_over_calendar_pct} %</b> — das ist der ehrliche Vergleich — und eine naive Schätzung
       deutlich stärker.`;
-    g('ovTransit').innerHTML = `Über ${k.n_routes} Linien beträgt die durchschnittliche Wartezeit zur
-      Spitzenzeit <b>${k.avg_peak_headway_min} Minuten</b>. Dennoch liegen <b>${k.n_underserved_stops}
-      Haltestellen</b> im schwächsten Fünftel, und <b>${k.n_stops_without_sunday_service}</b> haben
-      sonntags gar kein Angebot.`;
+    g('ovTransit').innerHTML = TRANSIT_MOVED_DE;
     g('ovSiting').innerHTML = `Das Standortmodell bewertet die Stadt in einem Raster und benennt
       <b>${nRec} Standortvorschläge</b>, an denen viel Mobilitätsnachfrage auf wenig Ladeangebot trifft.
       ${(s.caveats||[]).length ? 'Einschränkungen: ordinaler Score; Netzkapazität, Flächen und Kosten sind nicht modelliert; der Ladebestand kann unvollständig sein.' : ''}`;
@@ -610,9 +600,7 @@ function renderOverview(){
       hourly traffic with an average error of <b>${k.forecast_mae}</b> vehicles/hour
       (R² ${k.forecast_r2}). It beats a calendar-only model by <b>${k.lift_over_calendar_pct}%</b> —
       the honest comparison — and a naive "same hour last week" guess by far more.`;
-    g('ovTransit').innerHTML = `Across ${k.n_routes} lines the average peak wait is
-      <b>${k.avg_peak_headway_min} minutes</b>, but <b>${k.n_underserved_stops} stops</b> sit in the
-      weakest service quintile and <b>${k.n_stops_without_sunday_service}</b> have no Sunday service.`;
+    g('ovTransit').innerHTML = TRANSIT_MOVED_EN;
     g('ovSiting').innerHTML = `The siting model scores the city on a grid and ranks
       <b>${nRec} candidate locations</b> where mobility demand is high but charging supply is thin.
       ${(s.caveats||[]).length ? 'Caveats: ' + s.caveats.join('; ') + '.' : ''}`;
@@ -666,10 +654,10 @@ function renderTraffic(){
     marker:{color:'#3b82f6'},hovertemplate:'%{x}<br>%{y:,}<extra></extra>'}],
     {yaxis:{...AXIS,title:t('vehPerDay')},xaxis:{...AXIS,automargin:true}});
 
-  table('t_district',[t('thDistrict'),t('thVehDay'),t('thDetectors'),t('thStops'),
-    t('thWeekdayDep'),t('thChargePts'),t('thTotalKw')],
-    ds.map(x=>[x.district,num(x.avg_daily_traffic),x.n_detectors,x.n_stops,
-      num(x.weekday_departures),x.n_charging_points,num(x.total_charging_kw)]));
+  table('t_district',[t('thDistrict'),t('thVehDay'),t('thDetectors'),
+    t('thChargePts'),t('thTotalKw')],
+    ds.map(x=>[x.district,num(x.avg_daily_traffic),x.n_detectors,
+      x.n_charging_points,num(x.total_charging_kw)]));
 }
 function renderForecast(){
   const m=DATA.forecast.metrics, cv=m.cv||{}, summ=cv.summary||{}, h=m.holdout||{};
@@ -706,29 +694,13 @@ function renderForecast(){
     {type:'bar',name:t('bNaive'),x:labels,y:(per.seasonal_naive||[]).map(f=>f.mae),marker:{color:'#ef4444'}}
   ],{barmode:'group',yaxis:{...AXIS,title:'MAE'}});
 }
+const TRANSIT_MOVED_DE = 'Die ÖPNV-Auswertung nutzt jetzt echte VGI-Fahrplandaten (DELFI-GTFS) '
+  + 'und steht auf einer eigenen Seite: <a href="oepnv.html">oepnv.html</a>. '
+  + 'Simulierte Buslinien werden hier nicht mehr gezeigt.';
+const TRANSIT_MOVED_EN = 'Public transport now uses real VGI timetable data (DELFI GTFS) on its own '
+  + 'page: <a href="oepnv.html">oepnv.html</a>. Simulated bus lines are no longer shown here.';
 function renderTransit(){
-  const r=DATA.routes;
-  plot('c_headway',[{type:'bar',x:r.map(x=>'L'+x.route_short_name),
-    y:r.map(x=>x.avg_peak_headway_min),marker:{color:'#3b82f6'},
-    hovertemplate:t('line')+' %{x}<br>%{y} min<extra></extra>'}],
-    {xaxis:{...AXIS,title:t('line')},yaxis:{...AXIS,title:t('minutes')}});
-  plot('c_trips',[
-    {type:'bar',name:t('weekday'),x:r.map(x=>'L'+x.route_short_name),y:r.map(x=>x.trips_weekday),marker:{color:'#3b82f6'}},
-    {type:'bar',name:t('saturday'),x:r.map(x=>'L'+x.route_short_name),y:r.map(x=>x.trips_saturday),marker:{color:'#10b981'}},
-    {type:'bar',name:t('sunday'),x:r.map(x=>'L'+x.route_short_name),y:r.map(x=>x.trips_sunday),marker:{color:'#f59e0b'}}
-  ],{barmode:'group',xaxis:{...AXIS,title:t('line')},yaxis:{...AXIS,title:t('tripsPerDay')}});
-
-  table('t_routes',[t('thLine'),t('thRoute'),t('thStops'),t('thWeekday'),t('thSat'),t('thSun'),
-    t('thPeakWait'),t('thSpan')],
-    r.map(x=>[`L${x.route_short_name}`,x.route_long_name,x.n_stops,x.trips_weekday,
-      x.trips_saturday,x.trips_sunday,x.avg_peak_headway_min+' min',x.span_hours+' h']));
-
-  const weak=filteredStops().filter(s=>s.departures_weekday>0)
-    .sort((a,b)=>a.departures_weekday-b.departures_weekday).slice(0,12);
-  table('t_stops',[t('thStop'),t('thDistrict'),t('thWeekdayDepShort'),t('thSundayDep')],
-    weak.map(s=>[s.stop_name,s.district,s.departures_weekday,
-      s.departures_sunday===0?`<span style="color:#f7c069">${t('thNone')}</span>`:s.departures_sunday]),
-    t('noStops'));
+  g('transitMoved').innerHTML = LANG==='de' ? TRANSIT_MOVED_DE : TRANSIT_MOVED_EN;
 }
 function renderCharging(){
   const det=DATA.detectors.filter(d=>(!state.district||d.district===state.district)&&

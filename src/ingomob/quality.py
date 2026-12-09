@@ -47,13 +47,14 @@ class RuleResult:
                 "failed": int(self.failed), "sample_issues": self.sample_issues}
 
 
-def _in_box(lat, lon) -> bool:
+def _in_box(lat, lon, box=None) -> bool:
+    box = box or C.BBOX
     try:
         lat, lon = float(lat), float(lon)
     except (TypeError, ValueError):
         return False
-    return (C.BBOX["min_lat"] <= lat <= C.BBOX["max_lat"]
-            and C.BBOX["min_lon"] <= lon <= C.BBOX["max_lon"])
+    return (box["min_lat"] <= lat <= box["max_lat"]
+            and box["min_lon"] <= lon <= box["max_lon"])
 
 
 def _rule(name, table, mask: pd.Series) -> RuleResult:
@@ -70,7 +71,9 @@ def evaluate(settings: Settings) -> dict:
              "charging": s.raw_dir / "charging_stations.csv",
              "stops": s.gtfs_dir / "stops.txt"}
     for label, path in files.items():
-        if not path.exists():
+        # GTFS is optional here: the transit layer (ingomob transit) has its own
+        # checks, and the traffic warehouse must not depend on a GTFS feed.
+        if label != "stops" and not path.exists():
             raise SourceError(f"Data-quality gate: {label} file not found at {path}")
 
     results: list[RuleResult] = []
@@ -96,11 +99,19 @@ def evaluate(settings: Settings) -> dict:
     results.append(_rule("num_points_ge_1", "charging_stations",
                          pd.to_numeric(c["num_points"], errors="coerce") >= 1))
 
-    st = pd.read_csv(files["stops"])
-    total += len(st)
-    results.append(_rule("stop_coords_within_bbox", "gtfs_stops",
-                         st.apply(lambda r: _in_box(r["stop_lat"], r["stop_lon"]), axis=1)))
-    results.append(_rule("stop_id_unique", "gtfs_stops", ~st["stop_id"].duplicated()))
+    if files["stops"].exists():
+        st = pd.read_csv(files["stops"], dtype={"stop_id": str})
+        total += len(st)
+        # stops are checked against the VGI area, not the city box: regional
+        # lines legitimately serve Eichstaett, Neuburg or Pfaffenhofen.
+        results.append(_rule("stop_coords_within_bbox", "gtfs_stops",
+                             st.apply(lambda r: _in_box(r["stop_lat"], r["stop_lon"],
+                                                        C.REGION_BBOX), axis=1)))
+        results.append(_rule("stop_id_unique", "gtfs_stops", ~st["stop_id"].duplicated()))
+    else:
+        empty = pd.Series([], dtype=bool)
+        results.append(_rule("stop_coords_within_bbox", "gtfs_stops", empty))
+        results.append(_rule("stop_id_unique", "gtfs_stops", empty))
 
     report = {"generated_at": dt.datetime.now().isoformat(timespec="seconds"),
               "total_rows_checked": int(total),

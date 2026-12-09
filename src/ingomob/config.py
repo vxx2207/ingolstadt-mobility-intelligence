@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .errors import ConfigError
+from .holidays import holidays_for_years
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -134,6 +135,9 @@ def load_settings() -> Settings:
 # --------------------------------------------------------------------------- #
 CITY_CENTER = (48.7665, 11.4258)
 BBOX = {"min_lat": 48.71, "max_lat": 48.82, "min_lon": 11.35, "max_lon": 11.50}
+# VGI area: Ingolstadt + Landkreise Eichstaett, Neuburg-Schrobenhausen, Pfaffenhofen.
+# Envelope of all DELFI stops with these Kreisschluessel (Dec 2026 feed), rounded out.
+REGION_BBOX = {"min_lat": 48.40, "max_lat": 49.10, "min_lon": 10.90, "max_lon": 11.80}
 SIM_START = dt.date(2025, 1, 1)
 
 DISTRICTS = [
@@ -168,18 +172,12 @@ ROAD_TYPES = {
     "local": (210, 3),
 }
 
-BAVARIA_HOLIDAYS = {
-    dt.date(2025, 1, 1): "Neujahr",
-    dt.date(2025, 1, 6): "Heilige Drei Koenige",
-    dt.date(2025, 4, 18): "Karfreitag",
-    dt.date(2025, 4, 21): "Ostermontag",
-    dt.date(2025, 5, 1): "Tag der Arbeit",
-    dt.date(2025, 5, 29): "Christi Himmelfahrt",
-    dt.date(2025, 6, 9): "Pfingstmontag",
-    dt.date(2025, 6, 19): "Fronleichnam",
-}
+# Public holidays are computed (ingomob.holidays), not hard-coded for 2025.
+BAVARIA_HOLIDAYS = holidays_for_years(range(2015, 2036))
 
-# Bavarian school holidays in the window (traffic behaves differently).
+# Bavarian school holidays used by the synthetic demo generator (2025 only).
+# Carried over from the original repo and NOT re-verified against km.bayern.de;
+# dim_date marks is_school_holiday as NULL for every year not listed here.
 SCHOOL_HOLIDAYS = [
     (dt.date(2025, 1, 1), dt.date(2025, 1, 6)),
     (dt.date(2025, 3, 3), dt.date(2025, 3, 7)),

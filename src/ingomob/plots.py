@@ -80,17 +80,6 @@ def fig_importance():
     return _save(fig, "feature_importance.png")
 
 
-def fig_headway():
-    r = query_df("SELECT route_short_name, avg_peak_headway_min FROM mart_route_service "
-                 "ORDER BY avg_peak_headway_min")
-    r["route_short_name"] = r["route_short_name"].astype(str)
-    fig, ax = plt.subplots(figsize=(8, 4))
-    ax.bar("L" + r.route_short_name, r.avg_peak_headway_min, color="#2563eb")
-    ax.set(xlabel="Line", ylabel="Peak headway (min)",
-           title="Weekday peak headway by bus line (lower = better)")
-    return _save(fig, "headway.png")
-
-
 def fig_siting_map():
     det = query_df("SELECT lat, lon, road_type, peak_base FROM dim_detector")
     ch = query_df("SELECT lat, lon FROM dim_charging_station")
@@ -144,7 +133,6 @@ def make_all() -> dict:
         "hourly_profile": str(fig_hourly_profile()),
         "forecast": str(fig_forecast()),
         "feature_importance": str(fig_importance()),
-        "headway": str(fig_headway()),
         "siting_map": str(fig_siting_map()),
     }
 
