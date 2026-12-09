@@ -14,16 +14,19 @@ Everything is environment-driven; nothing needs editing in code.
 | `INGOMOB_SIM_DAYS` | `180` | Days of demo history (28–1095) |
 | `INGOMOB_HTTP_TIMEOUT` | `30` | Per-request timeout in seconds (live mode) |
 | `INGOMOB_HTTP_RETRIES` | `3` | Retry attempts with exponential backoff |
-| `INGOMOB_GITHUB_USER` | *(empty)* | Used only to render repository links |
+| `INGOMOB_GTFS_DIR` | `<data>/raw/gtfs` | GTFS directory for `ingomob transit` (or `--gtfs`) |
+| `INGOMOB_TRANSIT_REGION` | VGI-Kreise | Kreisschlüssel, comma-separated (`09161,09176,...`) or `all` |
 
 ### Live-mode endpoint overrides
 | Variable | Default |
 |---|---|
 | `INGOMOB_DWD_STATIONS_URL` | DWD CDC hourly station description |
 | `INGOMOB_DWD_BASE` | DWD CDC hourly base URL |
-| `INGOMOB_GTFS_URL` | VGI GTFS static archive |
+| `INGOMOB_GTFS_ZIP` | Local DELFI GTFS zip; cut to the VGI area (preferred over the URL) |
+| `INGOMOB_GTFS_URL` | GTFS archive URL (default address on vgi.de, not verified) |
 | `INGOMOB_OVERPASS_URL` | `https://overpass-api.de/api/interpreter` |
-| `INGOMOB_TRAFFIC_CSV` | Local CSV of loop-detector counts (required for a full live run) |
+| `INGOMOB_DISTRICTS_GEOJSON` | Official district polygons (WGS84) for charging stations; without it the district is "Ingolstadt" |
+| `INGOMOB_TRAFFIC_CSV` + `INGOMOB_TRAFFIC_DETECTORS_CSV` | Local loop-detector counts and inventory; without them live mode skips traffic and only the traffic warehouse stops |
 
 ### Exit codes
 | Code | Meaning |
