@@ -1,3 +1,5 @@
+> **Historisch (Juli 2026).** Dieser Bericht beschreibt die Demo-Fassung vor der Umstellung auf echte VGI-Fahrplandaten. Aktueller Stand: `README.md`, `docs/aenderungen.md`, `docs/limitations.md`. Der Platzhalter `YOUR_GITHUB_USER` und `scripts/set_repo_links.py` wurden entfernt.
+
 # Verification report — IngoMobility v2
 
 Second review pass, conducted at senior-data-engineer / recruiter level.
@@ -111,11 +113,3 @@ seasonal-naive, which is the flattering comparison and is labelled as such).
 10. **Batch, single-machine** — no orchestration, incremental loads or CDC.
 
 ---
-
-## 5. One action required before publishing
-
-```bash
-python scripts/set_repo_links.py <your-github-username>
-```
-
-This is the only place a personal identifier appears; nothing else is hard-coded.

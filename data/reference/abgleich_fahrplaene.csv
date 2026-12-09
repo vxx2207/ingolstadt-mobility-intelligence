@@ -1,0 +1,10 @@
+linie,haltestelle,tag,richtung,vgi_pdf,delfi,bewertung
+10,Rathausplatz,Sa,Knoglersfreude,28,28,gleich
+10,Rathausplatz,Sa,Herschelstraße,29,29,gleich
+10,Rathausplatz,So,beide,26,26,gleich
+10,Rathausplatz,Mo-Fr,Knoglersfreude,59,60,+1
+10,Rathausplatz,Mo-Fr,Herschelstraße,53,64,+11 (Linienvariante mittags)
+11,Scherzerstraße,Sa,beide,62,62,gleich
+11,Scherzerstraße,So,Bahnhof Ingolstadt Audi,13,13,gleich
+11,Scherzerstraße,Mo-Fr,Bahnhof Ingolstadt Audi,68,63,-5
+400,"Schrobenhausen, Omnibusbahnhof",Mo-Fr,Petershausen,26,25,-1

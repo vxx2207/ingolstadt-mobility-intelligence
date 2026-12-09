@@ -43,8 +43,10 @@ def pipeline():
     from ingomob.java_validate import run_validation
     from ingomob.sources.demo import DemoSource
     from ingomob.transform import build_warehouse
+    from ingomob.transit_build import build_transit
     s = load_settings()
     DemoSource(s).materialise()
+    build_transit(s)
     run_validation(prefer_java=False, settings=s)
     build_warehouse()
     return s

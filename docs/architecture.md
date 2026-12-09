@@ -34,17 +34,21 @@ erDiagram
   dim_date       ||--o{ fact_traffic : date_key
   dim_detector   ||--o{ fact_traffic : detector_key
   dim_district   ||--o{ fact_traffic : district_key
-  dim_route      ||--o{ fact_stop_departures : route_key
-  dim_stop       ||--o{ fact_stop_departures : stop_key
   dim_district   ||--o{ fact_charging : district_key
   dim_charging_station ||--o{ fact_charging : station_key
 ```
 
 | Layer | File | Builds |
 |---|---|---|
-| Dimensions | `sql/01_dimensions.sql` | `dim_date` (incl. public + school holidays), `dim_time`, `dim_district`, `dim_stop`, `dim_route`, `dim_detector`, `dim_charging_station` |
-| Facts | `sql/02_facts.sql` | `fact_traffic`, `fact_stop_departures`, `fact_charging` |
-| Marts | `sql/03_marts.sql` | `mart_hourly_profile`, `mart_daily_traffic`, `mart_route_service`, `mart_stop_service`, `mart_district_scorecard` |
+| Dimensions | `sql/01_dimensions.sql` | `dim_date` (span from the data, computed holidays), `dim_time`, `dim_district`, `dim_detector`, `dim_charging_station` |
+| Facts | `sql/02_facts.sql` | `fact_traffic`, `fact_charging` |
+| Marts | `sql/03_marts.sql` | `mart_hourly_profile`, `mart_daily_traffic`, `mart_district_scorecard` |
+| Transit (separate) | `sql/transit/10_core.sql`, `20_marts.sql` | see `docs/data_dictionary.md`, built by `ingomob transit` from GTFS only |
+
+The traffic/charging warehouse runs on synthetic data (no open loop-detector feed exists) and is
+labelled as simulated everywhere. Public transport is a separate layer built from real DELFI GTFS:
+`gtfs_region.py` (cut to the VGI area) → `transit_build.py` (calendar, Stichtage) →
+`transit_quality.py` (thresholds) → `transit_export.py` (`dashboard/oepnv.json`, report).
 
 ## Module map
 
@@ -60,7 +64,9 @@ erDiagram
 | `quality.py` / `java_validate.py` | Rule spec / engine dispatch |
 | `warehouse.py` | DuckDB access, quote-aware SQL splitter |
 | `features.py`, `forecast.py` | Leakage-audited features, rolling-origin CV |
-| `siting.py`, `transit_quality.py` | Domain analytics |
+| `siting.py` | Charging heuristic (simulation) |
+| `gtfs_region.py`, `transit_build.py`, `transit_quality.py`, `transit_export.py` | OePNV layer on real GTFS |
+| `holidays.py`, `geo.py` | Computed Bavarian holidays; point-in-polygon area assignment |
 | `export_dashboard.py`, `plots.py`, `report.py` | Outputs |
 | `cli.py` | Subcommands, exit codes, `doctor`, `serve` |
 

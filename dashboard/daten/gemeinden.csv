@@ -1,0 +1,69 @@
+﻿kreis;ags;gemeinde;einwohner_zensus;anteil_erschlossen_pct_nvp;anteil_ausreichend_pct_nvp;ohne_ausreichende_haltestelle_nvp;anteil_erschlossen_pct_mild;anteil_ausreichend_pct_mild;ohne_ausreichende_haltestelle_mild;erschliessung_80pct_nvp;haltestellen;haltestellen_bedient;haltestellen_unter_grenzwert;haltestellen_ohne_sonntag;abfahrten_werktag;abfahrten_samstag;abfahrten_sonntag;abfahrten_werktag_je_1000_ew;kreis_name
+09186;09186152;Schweitenkirchen;5489;76,7;20,2;4378;86,8;22,1;4278;False;23;21;18;23;74;6;0;13,5;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185131;Gachenbach;2589;73,1;49,3;1313;95,2;59,8;1040;False;7;7;5;7;38;11;0;14,7;Landkreis Neuburg-Schrobenhausen
+09186;09186128;Hohenwart;4730;65,1;50,6;2336;84,8;66,2;1599;False;10;10;4;10;89;19;0;18,8;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185153;Rennertshofen;4793;97,7;58,5;1989;99,3;67,4;1564;True;25;24;14;25;133;17;0;27,7;Landkreis Neuburg-Schrobenhausen
+09185;09185166;Waidhofen;2282;58,8;58,8;940;73,6;72,9;619;False;6;6;2;6;60;8;0;26,3;Landkreis Neuburg-Schrobenhausen
+09185;09185123;Brunnen;1771;97,6;61,1;689;98,7;62,5;664;True;11;11;4;10;113;39;39;63,8;Landkreis Neuburg-Schrobenhausen
+09186;09186130;Ilmmünster;2210;70,4;62,9;821;99,3;94,3;126;False;5;5;1;1;96;36;30;43,4;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185125;Burgheim;4545;76,8;64,4;1619;99,8;97,4;118;False;16;16;5;14;182;76;74;40,0;Landkreis Neuburg-Schrobenhausen
+09186;09186151;Scheyern;4675;74,8;65,8;1597;92,3;90,1;462;False;10;10;3;10;104;0;0;22,2;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185116;Berg im Gau;1303;67,9;67,9;418;77,3;77,3;296;False;4;4;0;4;50;24;0;38,4;Landkreis Neuburg-Schrobenhausen
+09176;09176114;Beilngries;9901;92,2;70,6;2912;99,7;88,4;1147;True;42;39;20;28;537;132;128;54,2;Landkreis Eichstätt
+09186;09186146;Reichertshausen;5095;84,4;74,9;1278;98,0;89,7;524;True;17;17;5;5;413;193;171;81,1;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176137;Kinding;2561;95,4;75,0;641;100,0;78,6;549;True;23;23;6;17;270;95;92;105,4;Landkreis Eichstätt
+09185;09185163;Königsmoos;4735;81,2;75,4;1167;97,8;95,1;232;True;26;26;5;26;580;194;0;122,5;Landkreis Neuburg-Schrobenhausen
+09186;09186126;Hettenshausen;2171;75,6;75,6;530;80,9;80,9;414;False;5;4;0;1;121;48;40;55,7;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176164;Titting;2745;97,0;75,7;666;99,8;80,0;548;True;20;20;10;20;121;26;0;44,1;Landkreis Eichstätt
+09185;09185150;Oberhausen;3177;77,2;76,9;735;99,3;99,3;23;False;13;13;6;12;128;38;37;40,3;Landkreis Neuburg-Schrobenhausen
+09176;09176153;Pförring;3956;86,3;78,6;848;95,8;86,9;520;True;11;11;1;7;143;40;14;36,1;Landkreis Eichstätt
+09185;09185113;Aresing;2962;92,3;80,1;590;99,1;91,0;266;True;15;15;4;15;415;10;0;140,1;Landkreis Neuburg-Schrobenhausen
+09185;09185139;Karlshuld;5907;88,0;81,8;1078;98,4;95,5;264;True;26;26;5;18;581;95;40;98,4;Landkreis Neuburg-Schrobenhausen
+09185;09185127;Ehekirchen;3736;85,6;83,7;608;99,9;98,0;73;True;27;27;2;27;672;90;0;179,9;Landkreis Neuburg-Schrobenhausen
+09185;09185118;Bergheim;1954;91,8;83,9;314;100,0;91,9;159;True;8;8;3;8;72;17;0;36,8;Landkreis Neuburg-Schrobenhausen
+09185;09185168;Weichering;2408;83,9;83,9;387;98,1;98,0;48;True;7;7;0;3;176;71;58;73,1;Landkreis Neuburg-Schrobenhausen
+09176;09176149;Nassenfels;2289;97,2;84,3;359;100,0;95,5;104;True;8;8;3;8;80;16;0;34,9;Landkreis Eichstätt
+09186;09186162;Wolnzach;11430;91,4;84,3;1793;99,4;95,2;551;True;47;47;11;32;1180;332;271;103,2;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176112;Altmannstein;7025;87,5;85,0;1054;99,2;97,4;182;True;38;38;8;23;520;52;55;74,0;Landkreis Eichstätt
+09176;09176131;Hepberg;3164;85,7;85,7;452;100,0;100,0;0;True;3;3;0;0;152;64;50;48,0;Landkreis Eichstätt
+09185;09185158;Schrobenhausen;17176;88,0;86,4;2328;94,3;93,7;1088;True;68;68;4;67;1980;102;39;115,3;Landkreis Neuburg-Schrobenhausen
+09186;09186143;Pfaffenhofen a.d. Ilm;25677;93,4;87,3;3263;97,7;95,5;1161;True;98;92;13;83;4870;935;377;189,7;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176121;Dollnstein;2892;87,8;87,7;355;95,5;95,5;131;True;17;17;2;16;262;57;38;90,6;Landkreis Eichstätt
+09186;09186147;Reichertshofen;8104;89,2;87,8;988;99,5;98,3;140;True;24;23;4;13;750;299;164;92,5;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185143;Langenmosen;1585;96,0;88,8;177;99,7;98,7;21;True;6;6;2;6;70;0;0;44,2;Landkreis Neuburg-Schrobenhausen
+09176;09176116;Böhmfeld;1731;88,9;88,9;193;100,0;100,0;0;True;4;3;0;4;82;0;0;47,4;Landkreis Eichstätt
+09161;09161000;Ingolstadt;136447;94,2;89,0;14960;100,0;99,6;588;True;300;300;55;56;33415;22207;11114;244,9;Ingolstadt (kreisfreie Stadt)
+09186;09186125;Gerolsbach;3715;89,1;89,1;404;94,2;94,2;215;True;24;24;0;24;639;0;0;172,0;Landkreis Pfaffenhofen a.d.Ilm
+09186;09186137;Manching;12822;92,3;89,1;1401;100,0;99,8;29;True;30;30;6;16;1176;406;278;91,7;Landkreis Pfaffenhofen a.d.Ilm
+09186;09186144;Pörnbach;2149;90,1;89,8;219;99,4;99,4;13;True;8;8;1;8;112;16;0;52,1;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176167;Wettstetten;5054;89,8;89,8;518;100,0;100,0;0;True;5;5;0;0;399;225;130;78,9;Landkreis Eichstätt
+09176;09176120;Denkendorf;4866;90,3;90,3;473;100,0;99,9;7;True;17;17;3;10;228;62;59;46,9;Landkreis Eichstätt
+09176;09176118;Buxheim;3658;90,9;90,4;352;99,8;99,8;7;True;9;9;2;8;145;56;38;39,6;Landkreis Eichstätt
+09176;09176155;Pollenfeld;3045;95,8;90,7;284;99,9;94,8;158;True;12;12;4;12;99;13;0;32,5;Landkreis Eichstätt
+09176;09176126;Gaimersheim;12236;94,6;90,8;1128;99,9;99,9;18;True;23;23;2;9;1104;406;264;90,2;Landkreis Eichstätt
+09176;09176138;Kipfenberg;5769;91,2;91,2;506;99,2;99,2;47;True;25;25;0;7;560;114;114;97,1;Landkreis Eichstätt
+09176;09176111;Adelschlag;2990;91,5;91,3;261;99,8;99,3;20;True;8;8;1;7;179;76;38;59,9;Landkreis Eichstätt
+09186;09186113;Baar-Ebenhausen;5437;91,3;91,3;475;99,8;99,8;10;True;5;5;0;0;274;163;102;50,4;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185140;Karlskron;4664;93,4;91,4;400;99,4;99,0;47;True;26;26;4;18;595;136;75;127,6;Landkreis Neuburg-Schrobenhausen
+09186;09186132;Jetzendorf;3084;91,4;91,4;264;95,7;95,7;134;True;13;13;1;6;633;127;120;205,3;Landkreis Pfaffenhofen a.d.Ilm
+09186;09186149;Rohrbach;5981;95,7;91,6;500;100,0;94,1;355;True;17;17;3;7;1042;409;355;174,2;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176147;Mindelstetten;1760;94,3;92,0;140;99,2;99,2;14;True;9;9;1;4;132;16;15;75,0;Landkreis Eichstätt
+09176;09176160;Schernfeld;3185;97,7;92,5;239;99,0;98,8;38;True;14;14;3;14;118;0;0;37,0;Landkreis Eichstätt
+09176;09176129;Großmehring;7309;94,4;92,7;534;99,9;99,2;60;True;21;21;6;10;459;166;64;62,8;Landkreis Eichstätt
+09176;09176148;Mörnsheim;1543;94,6;92,8;111;97,5;97,5;39;True;10;10;1;10;80;0;0;51,8;Landkreis Eichstätt
+09176;09176122;Egweil;1242;93,6;93,6;79;99,5;99,5;6;True;3;3;0;3;62;16;0;49,9;Landkreis Eichstätt
+09176;09176161;Stammham;4087;94,2;94,2;238;100,0;100,0;0;True;10;10;1;0;321;110;72;78,5;Landkreis Eichstätt
+09176;09176139;Kösching;9507;97,5;94,5;520;99,5;96,5;330;True;25;25;7;9;999;257;225;105,1;Landkreis Eichstätt
+09176;09176166;Wellheim;2827;99,9;94,8;146;100,0;94,9;143;True;16;16;3;16;234;14;0;82,8;Landkreis Eichstätt
+09186;09186122;Geisenfeld;11342;97,6;94,8;594;99,9;99,0;119;True;47;47;11;32;962;240;184;84,8;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176165;Walting;2270;95,2;94,8;119;99,7;99,7;7;True;17;17;4;12;154;20;20;67,8;Landkreis Eichstätt
+09185;09185149;Neuburg a.d. Donau;29628;98,8;95,0;1496;99,2;97,5;744;True;109;108;10;107;7452;3133;74;251,5;Landkreis Neuburg-Schrobenhausen
+09176;09176143;Lenting;4687;95,0;95,0;233;100,0;100,0;0;True;10;10;0;1;608;231;173;129,7;Landkreis Eichstätt
+09186;09186158;Vohburg a.d. Donau;8710;95,0;95,0;436;99,9;99,9;8;True;22;22;2;9;673;215;162;77,3;Landkreis Pfaffenhofen a.d.Ilm
+09176;09176132;Hitzhofen;2977;95,4;95,4;137;99,9;99,9;3;True;6;6;0;6;163;0;0;54,8;Landkreis Eichstätt
+09176;09176150;Oberdolling;1300;95,4;95,4;60;98,9;98,9;14;True;8;8;0;3;180;31;30;138,5;Landkreis Eichstätt
+09176;09176124;Eitensheim;2981;97,9;97,9;64;100,0;100,0;0;True;6;6;1;5;200;72;38;67,1;Landkreis Eichstätt
+09176;09176123;Eichstätt;13603;99,4;98,1;260;100,0;99,9;16;True;77;76;8;66;2738;930;170;201,3;Landkreis Eichstätt
+09186;09186116;Ernsgaden;1666;98,4;98,4;27;100,0;100,0;0;True;4;4;0;2;109;37;34;65,4;Landkreis Pfaffenhofen a.d.Ilm
+09185;09185157;Rohrenfels;1611;99,0;99,0;16;99,5;99,5;8;True;15;15;1;15;384;62;0;238,4;Landkreis Neuburg-Schrobenhausen
+09186;09186139;Münchsmünster;3066;99,5;99,5;16;100,0;100,0;0;True;14;14;1;3;353;107;95;115,1;Landkreis Pfaffenhofen a.d.Ilm

@@ -22,21 +22,6 @@ JOIN dim_detector det     ON det.detector_id = t.detector_id
 JOIN dim_date dd          ON dd.date = CAST(t.date AS DATE)
 JOIN dim_district dist    ON dist.district = det.district;
 
-CREATE OR REPLACE TABLE fact_stop_departures AS
-SELECT
-    r.route_key,
-    tr.route_id,
-    tr.service_id,
-    s.stop_key,
-    st.stop_id,
-    st.stop_sequence,
-    CAST(st.departure_time AS TIME) AS departure_time,
-    EXTRACT(EPOCH FROM CAST(st.departure_time AS TIME)) / 60.0 AS dep_min
-FROM stg_stop_times st
-JOIN stg_trips tr    ON tr.trip_id = st.trip_id
-JOIN dim_route r     ON r.route_id = tr.route_id
-JOIN dim_stop s      ON s.stop_id  = st.stop_id;
-
 CREATE OR REPLACE TABLE fact_charging AS
 SELECT
     cs.station_key,

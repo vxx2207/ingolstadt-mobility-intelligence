@@ -6,11 +6,11 @@ from ingomob.transit_quality import summarize
 
 def test_transit_summary_is_internally_consistent(pipeline):
     s = summarize(pipeline)
-    assert s["n_routes"] > 0 and s["n_stops"] > 0
-    assert s["best_route"]["headway_min"] <= s["worst_route"]["headway_min"]
-    assert 0 < s["weekend_service_ratio_pct"] < 100
-    assert s["n_underserved_stops"] <= s["n_stops"]
+    assert s["n_lines_werktag"] > 0 and s["n_halts"] > 0
+    assert s["n_underserved_halts"] <= s["n_halts"]
+    assert s["simulated"], "demo GTFS must be labelled as simulated"
     assert s["method_note"], "metric must be self-documenting"
+    assert {r["day_type"] for r in s["stichtage"]} >= {"werktag", "samstag", "sonntag"}
 
 
 def test_siting_respects_its_own_spacing_constraint(pipeline):

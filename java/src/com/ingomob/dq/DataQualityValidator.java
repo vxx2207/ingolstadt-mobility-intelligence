@@ -23,6 +23,8 @@ import java.util.Set;
 public class DataQualityValidator {
 
     static final double MIN_LAT = 48.71, MAX_LAT = 48.82, MIN_LON = 11.35, MAX_LON = 11.50;
+    /** VGI area (Ingolstadt + Lkr. Eichstaett, Neuburg-Schrobenhausen, Pfaffenhofen). */
+    static final double R_MIN_LAT = 48.40, R_MAX_LAT = 49.10, R_MIN_LON = 10.90, R_MAX_LON = 11.80;
 
     static class Check {
         final String name;
@@ -127,7 +129,7 @@ public class DataQualityValidator {
             for (int i = 1; i < rows.size(); i++) {
                 String[] r = rows.get(i);
                 total++;
-                sGeo.record(inBox(pd(r[h.get("stop_lat")]), pd(r[h.get("stop_lon")])), "row " + i);
+                sGeo.record(inRegion(pd(r[h.get("stop_lat")]), pd(r[h.get("stop_lon")])), "row " + i);
                 sUniq.record(ids.add(r[h.get("stop_id")]), "dup " + r[h.get("stop_id")]);
             }
         }
@@ -170,6 +172,10 @@ public class DataQualityValidator {
 
     static boolean inBox(double lat, double lon) {
         return lat >= MIN_LAT && lat <= MAX_LAT && lon >= MIN_LON && lon <= MAX_LON;
+    }
+
+    static boolean inRegion(double lat, double lon) {
+        return lat >= R_MIN_LAT && lat <= R_MAX_LAT && lon >= R_MIN_LON && lon <= R_MAX_LON;
     }
 
     static String esc(String s) {

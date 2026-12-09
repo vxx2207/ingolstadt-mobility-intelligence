@@ -149,8 +149,31 @@ def test_overpass_tags_parsed_with_sane_defaults(server, isolated_env, monkeypat
     assert row.num_points == 4 and row.power_kw == 22 and row.operator == "Stadtwerke"
     fallback = df[df.station_id == "OSM2"].iloc[0]
     assert fallback.num_points == 1 and fallback.operator == "unknown"
-    assert set(df["district"]) <= {d[0] for d in __import__("ingomob.config",
-                                                            fromlist=["x"]).DISTRICTS}
+    # without official polygons nothing is mapped to (synthetic) city districts
+    assert set(df["district"]) == {"Ingolstadt"}
+
+
+def test_charging_query_is_limited_to_the_city_area(server, isolated_env, monkeypatch):
+    src = _live(server, isolated_env, monkeypatch)
+    seen = {}
+    real = src._fetch
+    monkeypatch.setattr(src, "_fetch", lambda url, suffix: seen.setdefault("u", url) and real(url, suffix))
+    src.charging()
+    from urllib.parse import unquote
+    q = unquote(seen["u"])
+    assert "09161000" in q and "around:" not in q
+
+
+def test_umland_point_is_not_put_into_a_city_district(isolated_env, monkeypatch, tmp_path):
+    """Old rule: nearest synthetic centroid - Gaimersheim landed in an Ingolstadt district."""
+    gj = tmp_path / "bezirke.geojson"
+    square = [[11.40, 48.75], [11.45, 48.75], [11.45, 48.78], [11.40, 48.78], [11.40, 48.75]]
+    gj.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"name": "Mitte"},
+         "geometry": {"type": "Polygon", "coordinates": [square]}}]}), encoding="utf-8")
+    monkeypatch.setenv("INGOMOB_DISTRICTS_GEOJSON", str(gj))
+    got = LiveSource.assign_districts([48.7630, 48.8070], [11.4250, 11.3700])
+    assert got == ["Mitte", "nicht zugeordnet"]
 
 
 def test_http_cache_avoids_a_second_request(server, isolated_env, monkeypatch):
@@ -200,9 +223,18 @@ def test_gtfs_missing_file_is_reported(server, isolated_env, monkeypatch):
     assert "missing" in str(exc.value).lower()
 
 
-def test_live_mode_states_the_traffic_limitation(server, isolated_env, monkeypatch):
+def test_live_mode_without_traffic_still_writes_transit_inputs(server, isolated_env, monkeypatch):
+    """Old behaviour: everything was downloaded, then the run aborted on the missing
+    traffic CSV and the GTFS feed was never written."""
     monkeypatch.delenv("INGOMOB_TRAFFIC_CSV", raising=False)
+    manifest = _live(server, isolated_env, monkeypatch).materialise()
+    assert manifest["traffic_rows"] is None
+    assert "INGOMOB_TRAFFIC_CSV" in manifest["traffic_note"]
+    assert (isolated_env.gtfs_dir / "stop_times.txt").exists()
+    assert (isolated_env.raw_dir / "weather.csv").exists()
+    # the traffic warehouse - and only it - stops with the actionable hint
     from ingomob.errors import SourceError
+    from ingomob.transform import build_warehouse
     with pytest.raises(SourceError) as exc:
-        _live(server, isolated_env, monkeypatch).materialise()
-    assert "INGOMOB_TRAFFIC_CSV" in str(exc.value)
+        build_warehouse()
+    assert "traffic" in str(exc.value)

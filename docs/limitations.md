@@ -1,35 +1,51 @@
-# Limitations
+# Grenzen
 
-Stated plainly, because a portfolio project that hides its limits is not credible.
+Vor jedem Zitat einer Zahl lesen.
 
-## Data
-1. **The default `demo` source is synthetic.** It follows the real Ingolstadt/VGI schemas
-   and is statistically realistic, but the numbers describe a simulation, not the city.
-   No figure from `demo` mode should be quoted as a fact about Ingolstadt.
-2. **`live` mode is partial.** The City of Ingolstadt does not publish an open hourly
-   loop-detector feed. Live mode covers weather (DWD), public transport (VGI GTFS) and
-   charging infrastructure (OpenStreetMap). Traffic counts require a local export via
-   `INGOMOB_TRAFFIC_CSV`.
-3. **OpenStreetMap charging data is crowd-sourced** and may be incomplete or stale
-   compared with the Bundesnetzagentur register.
-4. **The live endpoints were not reachable from the environment this project was built in**
-   (no outbound network). The live code path is covered by tests against a local mock
-   server that replays the real file formats — the parsers are verified, the production
-   endpoints are not. Run `ingomob --source live generate` on a networked machine, or the
-   `live-smoke` CI workflow, to confirm.
+## ÖPNV-Auswertung (echte Daten)
 
-## Modelling
-5. Metrics on synthetic data measure process recovery, not forecast skill — see
-   [`model_card.md`](model_card.md).
-6. One-hour horizon only; no uncertainty intervals; no event or roadworks feed.
-7. The **siting score is an ordinal heuristic**, not an optimisation. It ignores grid
-   capacity, land availability, parking turnover and cost. Use it to shortlist, not to decide.
-8. Transit analysis uses **scheduled** GTFS data. Without GTFS-Realtime, punctuality and
-   actual headway cannot be measured.
+1. **Planwerte, keine Messwerte.** Grundlage ist der Soll-Fahrplan (GTFS). Ausfälle, Verspätungen,
+   Fahrgastzahlen und Auslastung sind nicht enthalten. Ohne GTFS-Realtime lassen sich Pünktlichkeit
+   und tatsächlicher Takt nicht messen.
+2. **Der DELFI-Export vom 05.12.2026 ist ab dem 13.12.2026 lückenhaft.** Mehrere Lieferanten fehlen
+   (Betreiber „Landkreis Neuburg-Schrobenhausen“: 0 Fahrten im Januar; außerdem u. a. die
+   Ingolstädter Linien 15, 22 und 60 sowie die Linien 401–405). Deshalb liegen alle Stichtage vor dem 12.12.2026. Ein Stichtag im Januar hätte
+   152 statt 191 Linien und 396 statt 329 Haltestellen unter Grenzwert ergeben.
+3. **Raumkategorien der Leitlinie sind nicht zugeordnet.** Die Leitlinie unterscheidet Kernbereich,
+   hohe/niedrige Nutzungsdichte, verdichteten und ländlichen Raum. Ohne diese Zuordnung gilt je
+   Haltestelle der *mildeste* mögliche Grenzwert. „Unterversorgt“ ist damit eine Untergrenze: Mit den
+   strengeren Werten (z. B. 15 min im Ingolstädter Kernbereich) wären es mehr Haltestellen.
+4. **Einwohner in Gehweite sind eine Näherung.** Einwohner stammen aus dem Zensus 2022
+   (15.05.2022), der Fahrplan aus Dezember 2026. Gemessen wird Luftlinie vom Zellmittelpunkt
+   (100 m) zur Haltestelle, nicht der Fußweg. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV im
+   Süden) zählen nicht mit; Randgemeinden wie Schweitenkirchen können dadurch schlechter erscheinen.
+   Ingolstädter Stadtbezirke sind nicht ausgewertet (keine offenen Bezirksgrenzen gefunden).
+5. **Kursintervall ist eine Näherung.** 15 Stunden geteilt durch die Abfahrten je bediente Richtung
+   (höchstens 2). Unregelmäßige Fahrpläne erscheinen dichter, als sie sich anfühlen; deshalb steht die
+   größte Lücke je Linie mit im Bericht.
+6. **Bedarfsverkehr ist unvollständig.** VGI-Flexi und Rufbusse stehen nur teilweise im Feed
+   (`route_type` 715) und werden getrennt gezählt. Das echte Sonntagsangebot im Umland kann dadurch
+   höher sein als ausgewiesen.
+7. **Datenfehler im Feed.** Buslinie 614 ist als Typ 100 (Eisenbahn) eingetragen; Schiene wird deshalb
+   nur über die Typen 2 und 106–117 erkannt. Einzelne Abfahrtszeiten weichen 1–3 Minuten von den
+   VGI-PDFs ab (`docs/abgleich_fahrplaene.md`).
+8. **Werks- und Schulhaltestellen** (z. B. Audi-Tore, Schulzentren) erscheinen oft als „unter
+   Grenzwert“, weil sie nur zu Schicht- oder Schulzeiten bedient werden. Das ist für ihren Zweck
+   ausreichend und kein Versorgungsproblem der Wohnbevölkerung.
 
-## Engineering
-9. Single-machine, batch-only. No orchestration, no incremental loads, no CDC.
-10. The Java and Python data-quality engines duplicate the rule logic. A test asserts the
-    rule names match, but semantic drift is possible in principle.
-11. No authentication, multi-tenancy or PII handling — none is needed for open data,
-    but this is not a production service.
+## Simulation (Verkehr, Prognose, Laden)
+
+9. **Synthetische Daten.** Die Stadt Ingolstadt veröffentlicht keine offenen stündlichen
+   Zählschleifendaten. Verkehrsprognose und Ladestandort-Heuristik laufen auf einem seeded
+   Generator und beschreiben Ingolstadt nicht. Sie sind überall als „simuliert“ markiert.
+10. **Modellmetriken** auf synthetischen Daten messen, wie gut ein bekannter Prozess wiedergefunden
+    wird, nicht echte Prognosegüte (siehe `docs/model_card.md`).
+11. **Die Ladestandort-Bewertung ist ordinal.** Netzkapazität, Flächen, Parkdauer und Kosten fehlen.
+12. **Live-Endpunkte** (DWD, Overpass) sind nur gegen einen lokalen Mock-Server getestet. Die
+    Overpass-Abfrage auf das Stadtgebiet (Gemeindeschlüssel 09161000) wurde nicht gegen den
+    Produktivserver ausgeführt.
+
+## Technik
+
+13. Einzelrechner, Batch. Keine Orchestrierung, keine inkrementellen Loads.
+14. Java- und Python-Datenqualitätsprüfung duplizieren die Regeln; ein Test prüft nur gleiche Namen.

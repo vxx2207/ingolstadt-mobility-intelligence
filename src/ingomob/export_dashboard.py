@@ -18,7 +18,8 @@ SOURCE_LABELS = {
              "detail": "Generated locally to the real Ingolstadt/VGI schemas. Figures are "
                        "illustrative and must not be read as official statistics."},
     "live": {"label": "Live (official open data)",
-             "detail": "Downloaded from DWD Open Data, VGI GTFS and OpenStreetMap/Overpass."},
+             "detail": "Downloaded from DWD Open Data and OpenStreetMap/Overpass; traffic counts "
+                       "from a local export. Public transport: see index.html."},
 }
 
 
@@ -32,11 +33,9 @@ def _read_json(path):
 
 def build_dashboard_data(settings: Settings | None = None) -> dict:
     s = settings or load_settings()
-    if not table_exists("mart_route_service"):
+    if not table_exists("fact_traffic"):
         raise NotBuiltError("Warehouse not built. Run 'ingomob warehouse' first.")
 
-    routes = query_df("SELECT * FROM mart_route_service ORDER BY avg_peak_headway_min")
-    routes["route_short_name"] = routes["route_short_name"].astype(str)
     district = query_df("SELECT * FROM mart_district_scorecard ORDER BY avg_daily_traffic DESC")
     daily = query_df("SELECT date, total_count, is_weekend, is_holiday, holiday_name "
                      "FROM mart_daily_traffic ORDER BY date")
@@ -50,8 +49,6 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
                          "FROM dim_detector")
     charging = query_df("SELECT station_id, station_name, operator, lat, lon, num_points, "
                         "power_kw, district FROM dim_charging_station")
-    stops = query_df("SELECT stop_id, stop_name, district, lat, lon, departures_weekday, "
-                     "departures_sunday FROM mart_stop_service")
 
     metrics_path = s.processed_dir / "forecast_metrics.json"
     if not metrics_path.exists():
@@ -60,7 +57,6 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
             "Run 'ingomob forecast' (or 'run-all') first.")
     metrics = _read_json(metrics_path)
     siting = _read_json(s.processed_dir / "siting_summary.json")
-    transit = _read_json(s.processed_dir / "transit_quality.json")
     dq = _read_json(s.processed_dir / "data_quality_report.json")
 
     def _csv(name):
@@ -70,8 +66,6 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
     cv = metrics.get("cv", {}).get("summary", {})
     kpis = {
         "n_detectors": int(len(detectors)),
-        "n_stops": int(len(stops)),
-        "n_routes": int(len(routes)),
         "n_charging_stations": int(len(charging)),
         "n_charging_points": int(charging["num_points"].sum()),
         "total_charging_kw": int((charging["num_points"] * charging["power_kw"]).sum()),
@@ -82,9 +76,6 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
         "baseline_mae": cv.get("seasonal_naive", {}).get("mae", {}).get("mean"),
         "calendar_only_mae": cv.get("calendar_only", {}).get("mae", {}).get("mean"),
         "lift_over_calendar_pct": metrics.get("lift_over_calendar_only_pct"),
-        "avg_peak_headway_min": round(float(routes["avg_peak_headway_min"].mean()), 1),
-        "n_underserved_stops": transit.get("n_underserved_stops"),
-        "n_stops_without_sunday_service": transit.get("n_stops_without_sunday_service"),
         "dq_rows_checked": dq.get("total_rows_checked"),
         "dq_all_passed": dq.get("all_passed"),
     }
@@ -100,9 +91,6 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
         "calendar_only_mae": "A model using only calendar and weather features - the honest "
                              "benchmark to beat.",
         "lift_over_calendar_pct": "How much the full model improves on the calendar-only model.",
-        "avg_peak_headway_min": "Mean minutes between consecutive departures during "
-                                "07:00-09:00 and 16:00-18:00.",
-        "n_underserved_stops": "Stops in the bottom quintile of weekday departures.",
         "n_charging_points": "Individual charging connectors (a station may have several).",
         "dq_rows_checked": "Rows validated by the data-quality gate before any analysis ran.",
     }
@@ -115,6 +103,8 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
             "source_mode": s.source,
             "source_label": SOURCE_LABELS[s.source]["label"],
             "source_detail": SOURCE_LABELS[s.source]["detail"],
+            "simulated": s.source == "demo",
+            "transit_view": "index.html",
             "window": {"start": dates.min() if len(dates) else None,
                        "end": dates.max() if len(dates) else None},
             "data_quality": {"rows_checked": dq.get("total_rows_checked"),
@@ -129,11 +119,9 @@ def build_dashboard_data(settings: Settings | None = None) -> dict:
         "hourly_by_roadtype": _records(hourly_roadtype),
         "daily_traffic": _records(daily),
         "forecast": {"metrics": metrics, "timeseries": _csv("forecast_timeseries.csv")},
-        "routes": _records(routes),
         "district_scorecard": _records(district),
         "detectors": _records(detectors),
         "charging_stations": _records(charging),
-        "stops": _records(stops),
         "siting": {"summary": siting, "grid": _csv("siting_grid.csv")},
     }
     s.dashboard_dir.mkdir(parents=True, exist_ok=True)

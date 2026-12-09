@@ -2,27 +2,22 @@
 -- Dimension layer (star schema) - conformed dimensions
 -- ============================================================
 
+-- The calendar spans exactly the dates present in the data (traffic and
+-- weather), instead of a hard-coded January-June 2025 window. Public holidays
+-- are computed per year in Python (ingomob.holidays) and staged as
+-- stg_holidays; school holidays come from stg_school_holidays and are NULL
+-- (unknown) outside the years that table covers.
 CREATE OR REPLACE TABLE dim_date AS
-WITH days AS (
-    SELECT CAST(g AS DATE) AS date
-    FROM range(TIMESTAMP '2025-01-01', TIMESTAMP '2025-06-30', INTERVAL 1 DAY) t(g)
+WITH bounds AS (
+    SELECT MIN(d) AS lo, MAX(d) AS hi FROM (
+        SELECT CAST(date AS DATE) AS d FROM stg_traffic
+        UNION ALL SELECT CAST(date AS DATE) FROM stg_weather) x
 ),
-school(start_date, end_date) AS (
-    VALUES (DATE '2025-01-01', DATE '2025-01-06'),
-           (DATE '2025-03-03', DATE '2025-03-07'),
-           (DATE '2025-04-14', DATE '2025-04-25'),
-           (DATE '2025-06-10', DATE '2025-06-20')
+days AS (
+    SELECT CAST(unnest(generate_series(lo::TIMESTAMP, hi::TIMESTAMP, INTERVAL 1 DAY)) AS DATE) AS date
+    FROM bounds
 ),
-hol(date, holiday_name) AS (
-    VALUES (DATE '2025-01-01','Neujahr'),
-           (DATE '2025-01-06','Heilige Drei Koenige'),
-           (DATE '2025-04-18','Karfreitag'),
-           (DATE '2025-04-21','Ostermontag'),
-           (DATE '2025-05-01','Tag der Arbeit'),
-           (DATE '2025-05-29','Christi Himmelfahrt'),
-           (DATE '2025-06-09','Pfingstmontag'),
-           (DATE '2025-06-19','Fronleichnam')
-)
+school_years AS (SELECT DISTINCT CAST(covered_year AS INTEGER) AS y FROM stg_school_holidays)
 SELECT
     ROW_NUMBER() OVER (ORDER BY d.date) AS date_key,
     d.date,
@@ -33,14 +28,17 @@ SELECT
     DAYNAME(d.date)            AS day_name,
     (EXTRACT(dow FROM d.date) IN (0, 6))              AS is_weekend,
     (h.date IS NOT NULL)                              AS is_holiday,
-    EXISTS (SELECT 1 FROM school sc
-            WHERE d.date BETWEEN sc.start_date AND sc.end_date) AS is_school_holiday,
+    CASE WHEN EXTRACT(year FROM d.date) IN (SELECT y FROM school_years)
+         THEN EXISTS (SELECT 1 FROM stg_school_holidays sc
+                      WHERE d.date BETWEEN CAST(sc.start_date AS DATE) AND CAST(sc.end_date AS DATE))
+    END                                               AS is_school_holiday,
     h.holiday_name,
     CASE WHEN EXTRACT(month FROM d.date) IN (12,1,2) THEN 'Winter'
          WHEN EXTRACT(month FROM d.date) IN (3,4,5)  THEN 'Spring'
-         ELSE 'Summer' END AS season
+         WHEN EXTRACT(month FROM d.date) IN (6,7,8)  THEN 'Summer'
+         ELSE 'Autumn' END AS season
 FROM days d
-LEFT JOIN hol h ON h.date = d.date;
+LEFT JOIN stg_holidays h ON CAST(h.date AS DATE) = d.date;
 
 CREATE OR REPLACE TABLE dim_time AS
 SELECT
@@ -54,11 +52,12 @@ SELECT
     (h IN (7,8,16,17)) AS is_peak
 FROM range(0, 24) t(h);
 
+-- Districts of the traffic/charging domain. Transit stops are no longer
+-- mapped here: the transit layer (sql/transit) assigns stops to their real
+-- Kreis via the DHID instead of the nearest synthetic district centroid.
 CREATE OR REPLACE TABLE dim_district AS
 WITH pts AS (
-    SELECT d.district, s.stop_lat AS lat, s.stop_lon AS lon
-    FROM stg_stops s JOIN stg_stop_districts d USING (stop_id)
-    UNION ALL SELECT district, lat, lon FROM stg_charging
+    SELECT district, lat, lon FROM stg_charging
     UNION ALL SELECT district, lat, lon FROM stg_detectors
 )
 SELECT ROW_NUMBER() OVER (ORDER BY district) AS district_key,
@@ -66,17 +65,6 @@ SELECT ROW_NUMBER() OVER (ORDER BY district) AS district_key,
        ROUND(AVG(lat), 6) AS lat,
        ROUND(AVG(lon), 6) AS lon
 FROM pts GROUP BY district;
-
-CREATE OR REPLACE TABLE dim_stop AS
-SELECT ROW_NUMBER() OVER (ORDER BY s.stop_id) AS stop_key,
-       s.stop_id, s.stop_name, s.stop_lat AS lat, s.stop_lon AS lon, d.district
-FROM stg_stops s
-LEFT JOIN stg_stop_districts d USING (stop_id);
-
-CREATE OR REPLACE TABLE dim_route AS
-SELECT ROW_NUMBER() OVER (ORDER BY route_id) AS route_key,
-       route_id, route_short_name, route_long_name, route_type
-FROM stg_routes;
 
 CREATE OR REPLACE TABLE dim_detector AS
 SELECT ROW_NUMBER() OVER (ORDER BY detector_id) AS detector_key,

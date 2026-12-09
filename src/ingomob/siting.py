@@ -60,8 +60,11 @@ def recommend(n_recommend=8, grid_n=18, sigma_km=1.3,
         JOIN dim_detector d ON d.detector_key = q.detector_key
         GROUP BY d.lat, d.lon
     """)
-    stops = query_df("SELECT lat, lon, departures_weekday AS w FROM mart_stop_service "
-                     "WHERE departures_weekday > 0")
+    # transit activity comes from the transit layer (ingomob transit); without it the
+    # heuristic falls back to traffic demand only instead of failing
+    stops = (query_df("SELECT lat, lon, dep_werktag AS w FROM mart_t_halt "
+                      "WHERE dep_werktag > 0")
+             if table_exists("mart_t_halt") else pd.DataFrame(columns=["lat", "lon", "w"]))
     charging = query_df("SELECT lat, lon, num_points AS w FROM dim_charging_station")
 
     grid = _grid(grid_n)

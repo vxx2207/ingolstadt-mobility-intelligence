@@ -1,0 +1,370 @@
+﻿route_id;direction_key;line;agency_name;headsign;ref_halt_name;ref_kreis;id;kreis_name;verkehrsmittel;n_trips;n_dep_nvz;median_gap_nvz_min;max_gap_nvz_min;takt_hinweis;first_dep;last_dep;fahrten_werktag;fahrten_samstag;fahrten_sonntag
+2233908_106;0;RB15;agilis;Ingolstadt Hbf;Neuburg (Donau);09185;2233908_106|0;Landkreis Neuburg-Schrobenhausen;Bahn;25,0;20,0;57,0;65,0;;04:57;23:31;25,0;19,0;18,0
+2233908_106;1;RB15;agilis;Ulm Hauptbahnhof;Ingolstadt Hbf;09161;2233908_106|1;Ingolstadt (kreisfreie Stadt);Bahn;25,0;19,0;49,5;69,0;;00:38;23:11;25,0;19,0;19,0
+2233909_106;0;RB17;agilis;Regensburg Hbf;Ingolstadt Hbf;09161;2233909_106|0;Ingolstadt (kreisfreie Stadt);Bahn;25,0;19,0;52,5;73,0;;00:41;23:05;25,0;11,0;11,0
+2233909_106;1;RB17;agilis;Ingolstadt Nord;Ernsgaden;09186;2233909_106|1;Landkreis Pfaffenhofen a.d.Ilm;Bahn;27,0;20,0;52,0;63,0;;04:34;23:43;27,0;12,0;11,0
+2233942_106;0;RB13;Bayerische Regiobahn;Dasing;Ingolstadt Hbf;09161;2233942_106|0;Ingolstadt (kreisfreie Stadt);Bahn;19,0;15,0;60,0;63,0;;04:58;23:08;19,0;19,0;19,0
+2233942_106;1;RB13;Bayerische Regiobahn;Ingolstadt Hbf;Schrobenhausen;09185;2233942_106|1;Landkreis Neuburg-Schrobenhausen;Bahn;21,0;15,0;60,0;61,0;;05:24;24:56;21,0;20,0;20,0
+2233943_106;0;RB14;Bayerische Regiobahn;Eichstätt Bahnhof;Eichstätt Stadt;09176;2233943_106|0;Landkreis Eichstätt;Bahn;26,0;21,0;36,5;64,0;;05:12;23:34;26,0;20,0;20,0
+2233943_106;1;RB14;Bayerische Regiobahn;Eichstätt Stadt;Wasserzell (b Eichstätt);09176;2233943_106|1;Landkreis Eichstätt;Bahn;26,0;21,0;36,0;68,0;;05:31;24:07;26,0;16,0;16,0
+4281475_106;0;RE18;agilis;Regensburg Hbf;Ingolstadt Hbf;09161;4281475_106|0;Ingolstadt (kreisfreie Stadt);Bahn;;;;;;;;;8,0;8,0
+7108269_3;0;X90;Omnibus2;Ingolstadt;Audi - Tor 10;09161;7108269_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;3,0;;;Einzelfahrten;05:22;21:38;5,0;;
+7108269_3;1;X90;Omnibus2;Altmannstein;Bahnhof Ingolstadt Audi;09161;7108269_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;4,0;;;Einzelfahrten;06:10;22:15;5,0;;
+7108420_3;0;X441;Landkreis Neuburg-Schrobenhausen;Karlskron;Karlskroner Straße;09161;7108420_3|0;Ingolstadt (kreisfreie Stadt);Bus;1,0;1,0;;;Einzelfahrten;06:00;06:00;1,0;;
+7108421_3;0;X44;Landkreis Neuburg-Schrobenhausen;Zuchering Karlskroner Str.;Langer Oberfeldweg;09161;7108421_3|0;Ingolstadt (kreisfreie Stadt);Bus;1,0;0,0;;;Einzelfahrten;05:58;05:58;1,0;;
+7108422_3;0;425;Landkreis Neuburg-Schrobenhausen;Klingsmoos via Südpark;Neuburg-Feldkirchen, Mittelweg;09185;7108422_3|0;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;11:03;13:23;3,0;2,0;
+7108422_3;1;425;Landkreis Neuburg-Schrobenhausen;Neuburg via Südpark;Neuburg, Baywa;09185;7108422_3|1;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;07:30;16:04;2,0;2,0;
+7108423_3;0;710;Landkreis Neuburg-Schrobenhausen;Schrobenhausen Platte;Schrobenhausen, Am Oberen Tor;09185;7108423_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;66,7;;07:21;17:49;13,0;;
+7108424_3;0;720;Landkreis Neuburg-Schrobenhausen;Steingriff Lenbachstraße;Schrobenhausen, Bahnhofstraße;09185;7108424_3|0;Landkreis Neuburg-Schrobenhausen;Bus;11,0;11,0;60,0;60,0;;07:23;17:20;11,0;;
+7126873_3;0;410;Landkreis Neuburg-Schrobenhausen;Neuburg Hofgarten;Ambach, Am Wiesenrain;09185;7126873_3|0;Landkreis Neuburg-Schrobenhausen;Bus;14,0;12,0;60,0;128,0;;06:07;16:12;14,0;3,0;
+7126873_3;1;410;Landkreis Neuburg-Schrobenhausen;Pöttmes;Ehekirchen Kreis;09185;7126873_3|1;Landkreis Neuburg-Schrobenhausen;Bus;16,0;12,0;51,0;155,0;;07:48;18:44;16,0;3,0;
+7126874_3;0;420;Landkreis Neuburg-Schrobenhausen;Neuburg Hofgarten;Karlshuld, Schule;09185;7126874_3|0;Landkreis Neuburg-Schrobenhausen;Bus;8,0;8,0;66,0;200,0;;06:25;15:02;8,0;1,0;
+7126874_3;1;420;Landkreis Neuburg-Schrobenhausen;Pötmes via Karlshuld;Karlshuld, Schule;09185;7126874_3|1;Landkreis Neuburg-Schrobenhausen;Bus;12,0;9,0;58,0;171,0;;08:53;18:27;12,0;1,0;
+7126875_3;0;430;Landkreis Neuburg-Schrobenhausen;Neuburg Hofgarten;Neuburg (Donau), Krankenhaus;09185;7126875_3|0;Landkreis Neuburg-Schrobenhausen;Bus;5,0;4,0;;;Einzelfahrten;07:27;18:06;5,0;2,0;
+7126875_3;1;430;Landkreis Neuburg-Schrobenhausen;Neuburg Schrobenhasuen;Schrobenhausen-Mühlried, Feuerwehrhaus;09185;7126875_3|1;Landkreis Neuburg-Schrobenhausen;Bus;6,0;4,0;;;Einzelfahrten;07:38;16:56;6,0;2,0;
+7126876_3;0;435;Landkreis Neuburg-Schrobenhausen;Neuburg Karlshuld;Brunnen, Ingolstädter Straße 12;09185;7126876_3|0;Landkreis Neuburg-Schrobenhausen;Bus;4,0;4,0;;;Einzelfahrten;07:04;16:42;4,0;;
+7126876_3;1;435;Landkreis Neuburg-Schrobenhausen;Karlshuld Schrobenhausen;Schrobenhausen, Landratsamt;09185;7126876_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;09:15;16:09;3,0;;
+7126877_3;0;445;Landkreis Neuburg-Schrobenhausen;Schulbus;Karlskron, Firma Spangler;09185;7126877_3|0;Landkreis Neuburg-Schrobenhausen;Bus;10,0;5,0;;;Einzelfahrten;06:14;14:26;10,0;;
+7126877_3;1;445;Landkreis Neuburg-Schrobenhausen;Schulbus;Karlskron, Probfeld Nr. 7;09185;7126877_3|1;Landkreis Neuburg-Schrobenhausen;Bus;7,0;4,0;;;Einzelfahrten;08:50;16:03;7,0;;
+7126879_3;0;450;Landkreis Neuburg-Schrobenhausen;Neuburg via Karlshuld;Neuburg-Donau,Rödenhof,Hauptstraße;09185;7126879_3|0;Landkreis Neuburg-Schrobenhausen;Bus;4,0;3,0;;;Einzelfahrten;07:16;14:28;4,0;;
+7126879_3;1;450;Landkreis Neuburg-Schrobenhausen;Karlskron via Karlshuld;Karlshuld, Schule;09185;7126879_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;3,0;;;Einzelfahrten;13:10;17:21;4,0;;
+7126880_3;0;455;Landkreis Neuburg-Schrobenhausen;Schrobenhausen via Brunnen;Schrobenhausen, Landratsamt;09185;7126880_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;07:17;07:17;1,0;;
+7126880_3;1;455;Landkreis Neuburg-Schrobenhausen;Karlskron via Brunnen;Schrobenhausen, Landratsamt;09185;7126880_3|1;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;14:45;14:45;1,0;;
+7126881_3;0;460;Landkreis Neuburg-Schrobenhausen;Schulbus;Unterhausen, Kirche;09185;7126881_3|0;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;07:25;12:49;2,0;;
+7126881_3;1;460;Landkreis Neuburg-Schrobenhausen;Neuburg Weidorf-Walda;Neuburg, Hofgarten Ri. Bittenbrunn;09185;7126881_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;2,0;;;Einzelfahrten;11:45;16:00;3,0;;
+7126883_3;0;480;Landkreis Neuburg-Schrobenhausen;Neuburg Berufl. Schulz.;Neuburg, Hofgarten Ri. Bittenbrunn;09185;7126883_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;07:38;07:38;1,0;;
+7126883_3;1;480;Landkreis Neuburg-Schrobenhausen;Ergertshausen;Isenhofen, Hauptstraße;09185;7126883_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;11:48;13:41;3,0;;
+7126884_3;0;490;Landkreis Neuburg-Schrobenhausen;Walda-Ehekirchen Schrobenhausen;Klingsmoos, Kirche;09185;7126884_3|0;Landkreis Neuburg-Schrobenhausen;Bus;5,0;4,0;;;Einzelfahrten;07:30;15:38;5,0;;
+7126885_3;0;X425;Landkreis Neuburg-Schrobenhausen;Neuburg Südpark;Neuburg-Feldkirchen, Südpark;09185;7126885_3|0;Landkreis Neuburg-Schrobenhausen;Bus;7,0;7,0;60,0;150,0;;10:00;18:00;7,0;4,0;
+7126885_3;1;X425;Landkreis Neuburg-Schrobenhausen;Neuburg Südpark;Neuburg-Feldkrichen, Eternitweg;09185;7126885_3|1;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;09:58;15:28;2,0;4,0;
+7127579_3;0;730;Landkreis Neuburg-Schrobenhausen;Steingriff Lenbachstraße;Schrobenhausen, Landratsamt;09185;7127579_3|0;Landkreis Neuburg-Schrobenhausen;Bus;6,0;6,0;60,0;204,0;;06:46;13:47;6,0;;
+7128258_3;0;9227;Omnibus2;Hiendorf;Beilngries, ZOB Volksfestplatz;09176;7128258_3|0;Landkreis Eichstätt;Bus;4,0;4,0;;;Einzelfahrten;07:40;15:20;4,0;;
+7128258_3;1;9227;Omnibus2;Beilngries;Schamhaupten, Schloss;09176;7128258_3|1;Landkreis Eichstätt;Bus;6,0;3,0;;;Einzelfahrten;07:03;16:33;6,0;;
+7144988_3;0;RE1;DB Regio AG Bayern;Nürnberg Hbf (Nelson-Mandela-Platz/Südausgang);Ingolstadt, Nordbahnhof West;09161;7144988_3|0;Ingolstadt (kreisfreie Stadt);Bus;18,0;15,0;60,0;60,0;;05:00;24:15;18,0;26,0;26,0
+7144988_3;1;RE1;DB Regio AG Bayern;Ingolstadt Nord Nordbahnhof West;Kinding, Marktplatz;09176;7144988_3|1;Landkreis Eichstätt;Bus;18,0;15,0;60,0;65,0;;04:35;23:10;18,0;26,0;26,0
+7145650_3;0;RB16;DB Regio AG Bayern;Bahnhof, Treuchtlingen;Eichstätt Stadt;09176;7145650_3|0;Landkreis Eichstätt;Bus;;;;;;;;;1,0;
+7145650_3;1;RB16;DB Regio AG Bayern;Hauptbahnhof Bussteig 2, Ingolstadt;Bahnhof Ingolstadt Audi;09161;7145650_3|1;Ingolstadt (kreisfreie Stadt);Bus;;;;;;;;;2,0;
+de:DB:106001:6001_3;0;6001;Bus8;Riedenburg;Schafshill;09176;de:DB:106001:6001_3|0;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;07:12;07:12;1,0;;
+de:DB:106001:6001_3;1;6001;Bus8;Winden;Schafshill;09176;de:DB:106001:6001_3|1;Landkreis Eichstätt;Bus;2,0;2,0;;;Einzelfahrten;13:30;16:25;2,0;;
+de:DB:106008:6008_3;0;6008;Bus8;Ingolstadt  Hbf;Kaiserstraße;09186;de:DB:106008:6008_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;4,0;3,0;;;Einzelfahrten;05:09;18:13;4,0;;
+de:DB:106008:6008_3;1;6008;Bus8;Abensberg Bf;Ingolstadt Hbf;09161;de:DB:106008:6008_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;4,0;;;Einzelfahrten;06:15;18:55;4,0;;
+de:beg:RB16:_106;0;RB16;DB Regio AG Bayern;München Hbf;Ingolstadt Hbf;09161;de:beg:RB16:_106|0;Ingolstadt (kreisfreie Stadt);Bahn;26,0;17,0;58,0;74,0;;04:37;23:40;26,0;22,0;22,0
+de:beg:RB16:_106;1;RB16;DB Regio AG Bayern;Nürnberg Hbf;Ingolstadt Hbf;09161;de:beg:RB16:_106|1;Ingolstadt (kreisfreie Stadt);Bahn;25,0;16,0;60,0;64,0;;01:29;24:29;25,0;23,0;22,0
+de:beg:RE1:_106;0;RE1;DB Regio AG Bayern;München Hbf;Ingolstadt Hbf;09161;de:beg:RE1:_106|0;Ingolstadt (kreisfreie Stadt);Bahn;18,0;15,0;60,0;65,0;;06:12;24:15;18,0;9,0;9,0
+de:beg:RE1:_106;1;RE1;DB Regio AG Bayern;Nürnberg Hbf;Pfaffenhofen (Ilm);09186;de:beg:RE1:_106|1;Landkreis Pfaffenhofen a.d.Ilm;Bahn;18,0;15,0;60,0;64,0;;05:30;23:32;18,0;10,0;10,0
+de:mvv-muenchen:19-663_663_RegionalBus:1073_3;0;663;MVV-Regionalbus;Freising;Sünzhausen;09186;de:mvv-muenchen:19-663_663_RegionalBus:1073_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;3,0;2,0;;;Einzelfahrten;04:54;14:40;3,0;4,0;
+de:mvv-muenchen:19-663_663_RegionalBus:1073_3;1;663;MVV-Regionalbus;Au, Hopfenhalle;Sünzhausen;09186;de:mvv-muenchen:19-663_663_RegionalBus:1073_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;5,0;;;Einzelfahrten;14:03;19:22;5,0;2,0;
+de:mvv-muenchen:19-664_664_RegionalBus:1077_3;0;664;MVV-Regionalbus;Freising;Dietersdorf;09186;de:mvv-muenchen:19-664_664_RegionalBus:1077_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;07:06;07:06;1,0;;
+de:mvv-muenchen:19-664_664_RegionalBus:1077_3;1;664;MVV-Regionalbus;Pfaffenhofen (Ilm) Busbahnhof;Dietersdorf;09186;de:mvv-muenchen:19-664_664_RegionalBus:1077_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;2,0;2,0;;;Einzelfahrten;13:48;17:03;2,0;;
+de:mvv-muenchen:19-706_706_RegionalBus:1011_3;0;706;MVV-Regionalbus;Allach Bf. Ost;Klenau;09186;de:mvv-muenchen:19-706_706_RegionalBus:1011_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;0,0;;;Einzelfahrten;05:20;05:20;1,0;;
+de:mvv-muenchen:19-706_706_RegionalBus:1011_3;1;706;MVV-Regionalbus;Klenau;Junkenhofen;09186;de:mvv-muenchen:19-706_706_RegionalBus:1011_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;16:41;16:41;1,0;;
+de:mvv-muenchen:19-707_707_RegionalBus:1325_3;0;707;MVV-Regionalbus;Petershausen (S) West;Volkersdorf;09186;de:mvv-muenchen:19-707_707_RegionalBus:1325_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;19,0;16,0;60,0;120,0;;04:49;21:49;19,0;8,0;8,0
+de:mvv-muenchen:19-707_707_RegionalBus:1325_3;1;707;MVV-Regionalbus;Altomünster;Volkersdorf;09186;de:mvv-muenchen:19-707_707_RegionalBus:1325_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;17,0;14,0;60,0;120,0;;05:12;22:12;17,0;8,0;8,0
+de:vgi:101:_3;0;101;Omnibus2;Maxweiler;Neuburg, Budweisstraße;09185;de:vgi:101:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;6,0;4,0;;;Einzelfahrten;11:42;16:11;6,0;;
+de:vgi:101:_3;1;101;Omnibus2;Neuburg Hofgarten;Neuburg (Donau), Landratsamt;09185;de:vgi:101:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;4,0;;;Einzelfahrten;07:33;16:54;4,0;;
+de:vgi:102:_3;0;102;Omnibus2;Rennertshofen Bertoldsheim;Hatzenhofen, Neuburger Straße;09185;de:vgi:102:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;7,0;7,0;70,0;335,0;;07:01;17:37;7,0;1,0;
+de:vgi:102:_3;1;102;Omnibus2;Neuburg Bahnhof;Neuburg, Mühlenweg;09185;de:vgi:102:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;6,0;5,0;;;Einzelfahrten;06:33;17:03;6,0;1,0;
+de:vgi:103:_3;0;103;Omnibus2;Hütting;Ellenbrunn, Ellenstraße;09185;de:vgi:103:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;07:01;13:37;2,0;1,0;
+de:vgi:104:_3;0;104;Omnibus2;Neuburg Bahnhof;Konstein, West;09176;de:vgi:104:_3|0;Landkreis Eichstätt;Bus;2,0;2,0;;;Einzelfahrten;06:50;13:51;2,0;;
+de:vgi:104:_3;1;104;Omnibus2;Konstein;Konstein, West;09176;de:vgi:104:_3|1;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;13:48;13:48;1,0;;
+de:vgi:10:_3;0;10;Omnibus2;Isidor-Stürber-Straße;St. Anton;09161;de:vgi:10:_3|0;Ingolstadt (kreisfreie Stadt);Bus;61,0;58,0;15,0;15,0;;05:38;20:08;61,0;29,0;13,0
+de:vgi:10:_3;1;10;Omnibus2;Herschelstraße;St. Anton;09161;de:vgi:10:_3|1;Ingolstadt (kreisfreie Stadt);Bus;64,0;61,0;15,0;15,0;;05:19;20:41;64,0;29,0;13,0
+de:vgi:11:_3;0;11;Omnibus2;Urnenfelderstraße;Bahnhof Ingolstadt Audi;09161;de:vgi:11:_3|0;Ingolstadt (kreisfreie Stadt);Bus;61,0;57,0;15,0;30,0;;05:23;20:30;61,0;30,0;13,0
+de:vgi:11:_3;1;11;Omnibus2;Bahnhof Ingolstadt Audi;Scherzerstraße;09161;de:vgi:11:_3|1;Ingolstadt (kreisfreie Stadt);Bus;64,0;59,0;15,0;30,0;;05:17;21:17;64,0;32,0;14,0
+de:vgi:15:_3;0;15;Omnibus2;Z O B;Audi - Tor 10;09161;de:vgi:15:_3|0;Ingolstadt (kreisfreie Stadt);Bus;37,0;35,0;26,5;65,0;;05:23;20:41;37,0;26,0;11,0
+de:vgi:15:_3;1;15;Omnibus2;Wettstetten;Kleingartenanlage;09161;de:vgi:15:_3|1;Ingolstadt (kreisfreie Stadt);Bus;34,0;34,0;27,0;93,0;;06:14;20:47;34,0;24,0;10,0
+de:vgi:16:_3;0;16;Omnibus2;Manching;Oberstimm, Kapellenstraße;09186;de:vgi:16:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;33,0;33,0;30,0;60,0;;06:22;20:50;33,0;15,0;11,0
+de:vgi:16:_3;1;16;Omnibus2;Z O B;Aubürgerstraße;09161;de:vgi:16:_3|1;Ingolstadt (kreisfreie Stadt);Bus;37,0;32,0;30,0;62,0;;05:40;20:10;37,0;14,0;12,0
+de:vgi:17:_3;0;17;Omnibus2;Boschstraße;Eriagstraße;09161;de:vgi:17:_3|0;Ingolstadt (kreisfreie Stadt);Bus;12,0;12,0;30,0;429,0;;06:42;18:55;12,0;;
+de:vgi:17:_3;1;17;Omnibus2;Hauptbahnhof Ost;Eriagstraße;09161;de:vgi:17:_3|1;Ingolstadt (kreisfreie Stadt);Bus;12,0;12,0;30,0;429,0;;06:52;19:05;12,0;;
+de:vgi:201:_3;0;201;Omnibus2;Weinleite;Eichstätt, Krankenhaus;09176;de:vgi:201:_3|0;Landkreis Eichstätt;Bus;24,0;24,0;30,0;60,0;;06:39;18:39;24,0;9,0;
+de:vgi:201:_3;1;201;Omnibus2;Landershofen;Eichstätt, Krankenhaus;09176;de:vgi:201:_3|1;Landkreis Eichstätt;Bus;25,0;24,0;30,0;60,0;;06:48;18:48;25,0;8,0;
+de:vgi:202:_3;0;202;Omnibus2;Eichstätt Stadt;Eichstätt, Seidlkreuz Süd;09176;de:vgi:202:_3|0;Landkreis Eichstätt;Bus;23,0;22,0;30,0;60,0;;06:24;18:54;23,0;9,0;
+de:vgi:203:_3;0;203;Omnibus2;Stadtbahnhof;Eichstätt, Residenzpl./Landr.;09176;de:vgi:203:_3|0;Landkreis Eichstätt;Bus;17,0;17,0;45,0;60,0;;06:32;18:32;17,0;9,0;
+de:vgi:203:_3;1;203;Omnibus2;Eichstätt, Sollnau/Kemeter;Eichstätt, Industriestr./Osram;09176;de:vgi:203:_3|1;Landkreis Eichstätt;Bus;17,0;17,0;45,0;60,0;;06:22;18:22;17,0;9,0;
+de:vgi:204:_3;0;204;Omnibus2;Buchenhüll;Buchenhüll, Haus Nr. 53;09176;de:vgi:204:_3|0;Landkreis Eichstätt;Bus;4,0;4,0;;;Einzelfahrten;11:48;17:28;4,0;;
+de:vgi:204:_3;1;204;Omnibus2;Schottenau Schulzentrum;Buchenhüll, Haus Nr. 53;09176;de:vgi:204:_3|1;Landkreis Eichstätt;Bus;2,0;2,0;;;Einzelfahrten;07:05;08:05;2,0;;
+de:vgi:20:_3;0;20;Omnibus2;Ringsee;Geibelstraße;09161;de:vgi:20:_3|0;Ingolstadt (kreisfreie Stadt);Bus;32,0;30,0;30,0;38,0;;05:45;20:49;32,0;29,0;13,0
+de:vgi:20:_3;1;20;Omnibus2;Goethestraße;Buchnerstraße;09161;de:vgi:20:_3|1;Ingolstadt (kreisfreie Stadt);Bus;32,0;31,0;30,0;42,0;;05:40;20:40;32,0;29,0;14,0
+de:vgi:210:_3;0;210;Omnibus2;Dollnstein;Dollnstein, Schlehenweg;09176;de:vgi:210:_3|0;Landkreis Eichstätt;Bus;12,0;4,0;;;Einzelfahrten;06:56;12:55;12,0;;
+de:vgi:210:_3;1;210;Omnibus2;Mühlheim ü. Mörnsheim;Dollnstein;09176;de:vgi:210:_3|1;Landkreis Eichstätt;Bus;7,0;5,0;;;Einzelfahrten;13:40;17:26;7,0;;
+de:vgi:21:_3;0;21;Omnibus2;Audi-Sportpark;Ganghoferstraße;09161;de:vgi:21:_3|0;Ingolstadt (kreisfreie Stadt);Bus;33,0;32,0;30,0;35,0;;05:57;20:27;33,0;27,0;13,0
+de:vgi:21:_3;1;21;Omnibus2;Mailing;Ganghoferstraße;09161;de:vgi:21:_3|1;Ingolstadt (kreisfreie Stadt);Bus;32,0;31,0;30,0;35,0;;06:07;20:07;32,0;27,0;12,0
+de:vgi:220:_3;0;220;Omnibus2;Harthof;Sappenfeld, Waldstraße;09176;de:vgi:220:_3|0;Landkreis Eichstätt;Bus;11,0;7,0;64,5;232,0;;07:19;16:27;11,0;;
+de:vgi:220:_3;1;220;Omnibus2;Eberswang;Schönau;09176;de:vgi:220:_3|1;Landkreis Eichstätt;Bus;8,0;6,0;55,0;167,0;;11:30;17:38;8,0;;
+de:vgi:22:_3;0;22;Omnibus2;Weiherfeld ü. Hauptbahnhof;St. Anton;09161;de:vgi:22:_3|0;Ingolstadt (kreisfreie Stadt);Bus;14,0;14,0;60,0;60,0;;07:41;20:41;14,0;13,0;
+de:vgi:22:_3;1;22;Omnibus2;Ingolstadt Village;Weiherfeld;09161;de:vgi:22:_3|1;Ingolstadt (kreisfreie Stadt);Bus;14,0;14,0;60,0;65,0;;07:03;20:08;14,0;14,0;
+de:vgi:25:_3;0;25;Omnibus2;Ingolstadt Z O B;Geibelstraße;09161;de:vgi:25:_3|0;Ingolstadt (kreisfreie Stadt);Bus;11,0;11,0;61,0;243,0;;06:07;19:19;11,0;7,0;2,0
+de:vgi:25:_3;1;25;Omnibus2;Theißing;Katharinenberg;09176;de:vgi:25:_3|1;Landkreis Eichstätt;Bus;10,0;10,0;48,0;243,0;;08:49;18:51;10,0;6,0;2,0
+de:vgi:26:_3;0;26;Omnibus2;Ingolstadt Z O B;Kurt-Huber-Straße/Goethestraße;09161;de:vgi:26:_3|0;Ingolstadt (kreisfreie Stadt);Bus;12,0;12,0;83,0;129,0;;06:02;19:52;12,0;4,0;2,0
+de:vgi:26:_3;1;26;Omnibus2;Vohburg-Pförring;Ingolstadt ZOB;09161;de:vgi:26:_3|1;Ingolstadt (kreisfreie Stadt);Bus;13,0;13,0;60,0;149,0;;06:10;20:20;13,0;4,0;2,0
+de:vgi:280:_3;0;280;Omnibus2;Hofstetten;Eichstätt, Schottenau/Schulz.;09176;de:vgi:280:_3|0;Landkreis Eichstätt;Bus;4,0;2,0;;;Einzelfahrten;07:28;07:29;4,0;;
+de:vgi:280:_3;1;280;Omnibus2;Böhmfeld;Eichstätt, Schottenau/Schulz.;09176;de:vgi:280:_3|1;Landkreis Eichstätt;Bus;7,0;5,0;;;Einzelfahrten;12:38;17:06;7,0;;
+de:vgi:2:_3;0;2;Omnibus2;Spitalplatz;Neuburg, An der Wolfsschütt;09185;de:vgi:2:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;07:06;19:36;26,0;12,0;
+de:vgi:2:_3;1;2;Omnibus2;Herrenwörth;Neuburg, Ostendkreis;09185;de:vgi:2:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:56;19:26;26,0;11,0;
+de:vgi:30:_3;0;30;Omnibus2;Niederfeld;Weningstraße;09161;de:vgi:30:_3|0;Ingolstadt (kreisfreie Stadt);Bus;35,0;32,0;30,0;31,0;;05:41;20:11;35,0;28,0;13,0
+de:vgi:30:_3;1;30;Omnibus2;Oberhaunstadt;Christoph-Scheiner-Gymnasium;09161;de:vgi:30:_3|1;Ingolstadt (kreisfreie Stadt);Bus;34,0;31,0;30,0;43,0;;05:52;20:22;34,0;27,0;11,0
+de:vgi:310:_3;0;310;Omnibus2;Ensfeld;Dollnstein, Schlehenweg;09176;de:vgi:310:_3|0;Landkreis Eichstätt;Bus;12,0;4,0;;;Einzelfahrten;06:56;12:55;12,0;;
+de:vgi:310:_3;1;310;Omnibus2;Mühlheim ü. Mörnsheim;Dollnstein;09176;de:vgi:310:_3|1;Landkreis Eichstätt;Bus;7,0;5,0;;;Einzelfahrten;13:35;17:25;7,0;;
+de:vgi:315:_3;0;315;Omnibus2;Wettstetten;Audi - Tor 10;09161;de:vgi:315:_3|0;Ingolstadt (kreisfreie Stadt);Bus;30,0;29,0;30,0;60,0;;05:42;20:12;30,0;26,0;11,0
+de:vgi:315:_3;1;315;Omnibus2;Ingolstadt Z O B;Audi - Tor 10;09161;de:vgi:315:_3|1;Ingolstadt (kreisfreie Stadt);Bus;32,0;30,0;29,0;60,0;;05:14;20:40;32,0;28,0;13,0
+de:vgi:316:_3;0;316;Omnibus2;Beilngries;Zum Riedelshof;09176;de:vgi:316:_3|0;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;07:14;07:14;1,0;;
+de:vgi:316:_3;1;316;Omnibus2;Schelldorf;Beilngries, ZOB Volksfestplatz;09176;de:vgi:316:_3|1;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;13:05;13:05;1,0;;
+de:vgi:317:_3;0;317;Omnibus2;Biberg;Am Westerberg;09161;de:vgi:317:_3|0;Ingolstadt (kreisfreie Stadt);Bus;3,0;3,0;;;Einzelfahrten;13:42;16:42;3,0;;
+de:vgi:31:_3;0;31;Omnibus2;Hauptbahnhof;Am Kreuzäcker;09161;de:vgi:31:_3|0;Ingolstadt (kreisfreie Stadt);Bus;2,0;2,0;;;Einzelfahrten;06:52;07:13;2,0;;
+de:vgi:31:_3;1;31;Omnibus2;Oberhaunstadt;Ingolstadt, Nordbahnhof Ost;09161;de:vgi:31:_3|1;Ingolstadt (kreisfreie Stadt);Bus;2,0;2,0;;;Einzelfahrten;12:34;13:23;2,0;;
+de:vgi:350:_3;0;350;Omnibus2;Z O B;Hitzhofen, Schule;09176;de:vgi:350:_3|0;Landkreis Eichstätt;Bus;6,0;4,0;;;Einzelfahrten;05:32;14:17;6,0;;
+de:vgi:350:_3;1;350;Omnibus2;Hofstetten;Hitzhofen, Schule;09176;de:vgi:350:_3|1;Landkreis Eichstätt;Bus;12,0;10,0;41,0;349,0;;07:16;19:16;12,0;;
+de:vgi:370:_3;0;370_VGI;Omnibus2;Hiendorf;Beilngries, ZOB Volksfestplatz;09176;de:vgi:370:_3|0;Landkreis Eichstätt;Bus;6,0;5,0;;;Einzelfahrten;07:18;16:55;6,0;;
+de:vgi:370:_3;1;370_VGI;Omnibus2;Oberndorf;Beilngries, ZOB Volksfestplatz;09176;de:vgi:370:_3|1;Landkreis Eichstätt;Bus;7,0;5,0;;;Einzelfahrten;07:37;16:50;7,0;;
+de:vgi:3:_3;0;3;Omnibus2;Spitalplatz;Neuburg (Donau);09185;de:vgi:3:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;27,0;30,0;30,0;;06:34;19:34;27,0;12,0;
+de:vgi:3:_3;1;3;Omnibus2;Neuburg Bahnhof;Neuburg (Donau), Krankenhaus;09185;de:vgi:3:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:59;19:29;26,0;11,0;
+de:vgi:4001:_3;0;1;Omnibus2;Spitalplatz;Heinrichsheim, Maibaum;09185;de:vgi:4001:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;27,0;30,0;30,0;;06:33;19:32;27,0;12,0;
+de:vgi:4001:_3;1;1;Omnibus2;Heinrichsheim M. Bauer Str;Neuburg, Münchener Str./Post;09185;de:vgi:4001:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;25,0;25,0;30,0;30,0;;07:22;19:22;25,0;11,0;
+de:vgi:4002:_3;0;2;Omnibus2;Spitalplatz;Neuburg, An der Wolfsschütt;09185;de:vgi:4002:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;07:06;19:36;26,0;12,0;
+de:vgi:4002:_3;1;2;Omnibus2;Herrenwörth;Neuburg, Ostendkreis;09185;de:vgi:4002:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:56;19:26;26,0;11,0;
+de:vgi:4003:_3;0;3;Omnibus2;Spitalplatz;Neuburg (Donau);09185;de:vgi:4003:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;27,0;30,0;30,0;;06:34;19:34;27,0;12,0;
+de:vgi:4003:_3;1;3;Omnibus2;Neuburg Bahnhof;Neuburg (Donau), Krankenhaus;09185;de:vgi:4003:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:59;19:29;26,0;11,0;
+de:vgi:4004:_3;0;4;Omnibus2;Spitalplatz;Adolf-Kolping-Straße;09185;de:vgi:4004:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:38;18:38;13,0;5,0;
+de:vgi:4004:_3;1;4;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:4004:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:48;18:48;13,0;5,0;
+de:vgi:4005:_3;0;5;Omnibus2;Spitalplatz;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:4005:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:53;18:53;13,0;6,0;
+de:vgi:4005:_3;1;5;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:4005:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;07:18;19:18;13,0;6,0;
+de:vgi:400:_3;0;400;Omnibus2;Petershausen S;Schrobenhausen, Omnibusbahnhof;09185;de:vgi:400:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;21,0;40,0;120,0;;05:08;19:45;27,0;;
+de:vgi:400:_3;1;400;Omnibus2;Schrobenhsn Bf Hagenauer Forst;Gerolsbacher Straße 72;09185;de:vgi:400:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;22,0;22,0;40,0;120,0;;06:06;20:06;22,0;;
+de:vgi:401:_3;0;401;Omnibus2;Spitalplatz;Heinrichsheim, Maibaum;09185;de:vgi:401:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;27,0;30,0;30,0;;06:33;19:32;27,0;12,0;
+de:vgi:401:_3;1;401;Omnibus2;Heinrichsheim Martin Bauer Str;Neuburg, Münchener Str./Post;09185;de:vgi:401:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;25,0;25,0;30,0;30,0;;07:22;19:22;25,0;11,0;
+de:vgi:402:_3;0;402;Omnibus2;Spitalplatz;Neuburg, An der Wolfsschütt;09185;de:vgi:402:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;07:06;19:36;26,0;12,0;
+de:vgi:402:_3;1;402;Omnibus2;Herrenwörth;Neuburg, Ostendkreis;09185;de:vgi:402:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:56;19:26;26,0;11,0;
+de:vgi:403:_3;0;403;Omnibus2;Spitalplatz;Neuburg (Donau);09185;de:vgi:403:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;27,0;27,0;30,0;30,0;;06:34;19:34;27,0;12,0;
+de:vgi:403:_3;1;403;Omnibus2;Neuburg Bahnhof;Neuburg (Donau), Krankenhaus;09185;de:vgi:403:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;26,0;26,0;30,0;30,0;;06:59;19:29;26,0;11,0;
+de:vgi:404:_3;0;404;Omnibus2;Spitalplatz;Adolf-Kolping-Straße;09185;de:vgi:404:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:38;18:38;13,0;5,0;
+de:vgi:404:_3;1;404;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:404:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:48;18:48;13,0;5,0;
+de:vgi:405:_3;0;405;Omnibus2;Spitalplatz;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:405:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:53;18:53;13,0;6,0;
+de:vgi:405:_3;1;405;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:405:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;07:18;19:18;13,0;6,0;
+de:vgi:40:_3;0;40;Omnibus2;Kösching;Hölderlinstraße;09161;de:vgi:40:_3|0;Ingolstadt (kreisfreie Stadt);Bus;31,0;30,0;30,0;30,0;;05:53;20:23;31,0;29,0;12,0
+de:vgi:40:_3;1;40;Omnibus2;Z O B;Nürnberger Straße;09161;de:vgi:40:_3|1;Ingolstadt (kreisfreie Stadt);Bus;33,0;33,0;30,0;36,0;;06:05;20:35;33,0;30,0;14,0
+de:vgi:410::_3;0;410;Omnibus2;Neuburg Hofgarten;Ambach, Am Wiesenrain;09185;de:vgi:410::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;14,0;12,0;60,0;128,0;;06:07;16:12;14,0;3,0;
+de:vgi:410::_3;1;410;Omnibus2;Pöttmes;Ehekirchen Kreis;09185;de:vgi:410::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;16,0;12,0;51,0;155,0;;07:48;18:44;16,0;3,0;
+de:vgi:41:_3;0;41;Omnibus2;Osnabrücker Str.;Schulzentrum SW, Gustav-Adolf-Straße;09161;de:vgi:41:_3|0;Ingolstadt (kreisfreie Stadt);Bus;6,0;5,0;;;Einzelfahrten;07:39;13:09;6,0;;
+de:vgi:41:_3;1;41;Omnibus2;Z O B;Schulzentrum SW, Gustav-Adolf-Straße;09161;de:vgi:41:_3|1;Ingolstadt (kreisfreie Stadt);Bus;3,0;3,0;;;Einzelfahrten;07:35;13:05;3,0;;
+de:vgi:420::_3;0;420;Omnibus2;Neuburg Hofgarten;Karlshuld, Schule;09185;de:vgi:420::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;8,0;8,0;66,0;200,0;;06:25;15:02;8,0;1,0;
+de:vgi:420::_3;1;420;Omnibus2;Pöttmes via Karlshuld;Karlshuld, Schule;09185;de:vgi:420::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;12,0;9,0;58,0;171,0;;08:53;18:27;12,0;1,0;
+de:vgi:425::_3;0;425;Omnibus2;425 Klingsmoos via Südpark;Neuburg-Feldkirchen, Mittelweg;09185;de:vgi:425::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;11:03;13:23;3,0;2,0;
+de:vgi:425::_3;1;425;Omnibus2;425 Neuburg via Südpark;Neuburg, Baywa;09185;de:vgi:425::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;07:30;16:04;2,0;2,0;
+de:vgi:430::_3;0;430;Omnibus2;Neuburg Hofgarten;Neuburg (Donau), Krankenhaus;09185;de:vgi:430::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;5,0;4,0;;;Einzelfahrten;07:27;18:06;5,0;2,0;
+de:vgi:430::_3;1;430;Omnibus2;Neuburg/Donau;Schrobenhausen-Mühlried, Feuerwehrhaus;09185;de:vgi:430::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;6,0;4,0;;;Einzelfahrten;07:38;16:56;6,0;2,0;
+de:vgi:435::_3;0;435;Omnibus2;Karlshuld;Brunnen, Ingolstädter Straße 12;09185;de:vgi:435::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;4,0;4,0;;;Einzelfahrten;07:04;16:42;4,0;;
+de:vgi:435::_3;1;435;Omnibus2;Schrobenhausen;Karlshuld, Kirche;09185;de:vgi:435::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;4,0;;;Einzelfahrten;08:57;15:52;4,0;;
+de:vgi:445::_3;0;445;Omnibus2;Schulbus;Karlskron, Firma Spangler;09185;de:vgi:445::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;10,0;5,0;;;Einzelfahrten;06:14;14:26;10,0;;
+de:vgi:445::_3;1;445;Omnibus2;Schulbus;Karlskron, Probfeld Nr. 7;09185;de:vgi:445::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;7,0;4,0;;;Einzelfahrten;08:50;16:03;7,0;;
+de:vgi:44:_3;0;44;Omnibus2;Zuchering-Hagau;Einbogen;09161;de:vgi:44:_3|0;Ingolstadt (kreisfreie Stadt);Bus;36,0;34,0;30,0;32,0;;06:20;20:20;36,0;26,0;13,0
+de:vgi:44:_3;1;44;Omnibus2;Nordfriedhof;Brunnerstraße;09161;de:vgi:44:_3|1;Ingolstadt (kreisfreie Stadt);Bus;35,0;34,0;30,0;43,0;;05:30;20:30;35,0;28,0;14,0
+de:vgi:450::_3;0;450;Omnibus2;Neuburg via Karlshuld;Neuburg-Donau,Rödenhof,Hauptstraße;09185;de:vgi:450::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;4,0;3,0;;;Einzelfahrten;07:16;14:28;4,0;;
+de:vgi:450::_3;1;450;Omnibus2;Karlskron via Karlshuld;Karlshuld, Schule;09185;de:vgi:450::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;3,0;;;Einzelfahrten;13:10;17:21;4,0;;
+de:vgi:455:_3;0;455;Omnibus2;Schrobenhausen via Brunnen;Schrobenhausen, Landratsamt;09185;de:vgi:455:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;07:17;07:17;1,0;;
+de:vgi:455:_3;1;455;Omnibus2;Karlskron via Brunnen;Schrobenhausen, Landratsamt;09185;de:vgi:455:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;14:45;14:45;1,0;;
+de:vgi:45:_3;0;45;Omnibus2;Hundszell;Hagauer Straße;09161;de:vgi:45:_3|0;Ingolstadt (kreisfreie Stadt);Bus;3,0;3,0;;;Einzelfahrten;11:32;13:22;3,0;;
+de:vgi:45:_3;1;45;Omnibus2;Z O B;Wittelsbacher Straße;09161;de:vgi:45:_3|1;Ingolstadt (kreisfreie Stadt);Bus;3,0;3,0;;;Einzelfahrten;07:01;07:22;3,0;;
+de:vgi:460::_3;0;460;Omnibus2;Schulbus;Unterhausen, Kirche;09185;de:vgi:460::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;07:25;12:49;2,0;;
+de:vgi:460::_3;1;460;Omnibus2;Walda-Weidorf;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:460::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;2,0;;;Einzelfahrten;11:45;16:00;3,0;;
+de:vgi:480::_3;0;480;Omnibus2;Neuburg Berufl. Schulztr;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:480::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;07:38;07:38;1,0;;
+de:vgi:480::_3;1;480;Omnibus2;Ergertshausen;Isenhofen, Hauptstraße;09185;de:vgi:480::_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;11:48;13:41;3,0;;
+de:vgi:490::_3;0;490;Omnibus2;Walda-Ehekirchen Schrobenhausen;Klingsmoos, Kirche;09185;de:vgi:490::_3|0;Landkreis Neuburg-Schrobenhausen;Bus;5,0;4,0;;;Einzelfahrten;07:30;15:38;5,0;;
+de:vgi:4:_3;0;4;Omnibus2;Spitalplatz;Adolf-Kolping-Straße;09185;de:vgi:4:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:38;18:38;13,0;5,0;
+de:vgi:4:_3;1;4;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:4:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:48;18:48;13,0;5,0;
+de:vgi:5001:_3;0;1;Omnibus2;Königsberger Straße;Schulstraße;09186;de:vgi:5001:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;29,0;30,0;47,0;;05:58;20:30;30,0;5,0;
+de:vgi:5001:_3;1;1;Omnibus2;Pfaffenhofen, Heindlstraße;Pfaffenhofen, Kellerstr. / Altstadt Nord;09186;de:vgi:5001:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;29,0;30,0;47,0;;05:40;20:27;30,0;4,0;
+de:vgi:5002:_3;0;2;Omnibus2;Kornstraße;Schulstraße;09186;de:vgi:5002:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;31,0;29,0;30,0;47,0;;05:27;20:31;31,0;4,0;
+de:vgi:5002:_3;1;2;Omnibus2;Mozartstraße;Kornstraße;09186;de:vgi:5002:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;29,0;30,0;47,0;;05:36;20:23;30,0;5,0;
+de:vgi:5003:_3;0;3;Omnibus2;Am Wald;Pfaffenhofen, Görlitzer Straße;09186;de:vgi:5003:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;29,0;30,0;53,0;;05:32;20:25;30,0;4,0;
+de:vgi:5003:_3;1;3;Omnibus2;Pfaffenhofen, Görlitzer Straße;Pfaffenhofen (Ilm), Hirschbergerwiese/Fr;09186;de:vgi:5003:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;29,0;30,0;53,0;;05:36;20:29;30,0;5,0;
+de:vgi:5004:_3;0;4;Omnibus2;Ilmtalklinik;Michael-Weingartner-Straße;09186;de:vgi:5004:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;27,0;27,0;30,0;45,0;;06:11;20:17;27,0;;
+de:vgi:5004:_3;1;4;Omnibus2;Pfaffelleiten;Pfaffenhofen, Holzmannstraße;09186;de:vgi:5004:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;26,0;26,0;30,0;60,0;;06:22;20:28;26,0;;
+de:vgi:50:_3;0;50;Omnibus2;Z O B;Klinikum;09161;de:vgi:50:_3|0;Ingolstadt (kreisfreie Stadt);Bus;29,0;27,0;40,0;45,0;;05:45;20:35;29,0;23,0;13,0
+de:vgi:50:_3;1;50;Omnibus2;Lippertshofen;Gaimersheim, Gewerbegebiet;09176;de:vgi:50:_3|1;Landkreis Eichstätt;Bus;25,0;24,0;40,0;45,0;;05:56;19:56;25,0;22,0;13,0
+de:vgi:510:_3;0;510;Omnibus2;Volksfestplatz;Hopfenmuseum;09186;de:vgi:510:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;21,0;19,0;58,0;60,0;;05:46;20:45;21,0;8,0;7,0
+de:vgi:510:_3;1;510;Omnibus2;Pfaffenhofen;Abzweigung Starzhausen;09186;de:vgi:510:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;23,0;19,0;60,0;80,0;;05:56;20:56;23,0;8,0;7,0
+de:vgi:520:_3;0;520;Omnibus2;Münchsmünster;Oberwöhr, Abzweigung;09186;de:vgi:520:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;13,0;13,0;60,0;118,0;;06:47;19:50;13,0;7,0;6,0
+de:vgi:520:_3;1;520;Omnibus2;Vohburg;Kaiserstraße;09186;de:vgi:520:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;14,0;13,0;60,0;118,0;;05:56;19:56;14,0;8,0;7,0
+de:vgi:521:_3;0;521;Omnibus2;Vohburg Schule;Ulmenstraße;09186;de:vgi:521:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;6,0;2,0;;;Einzelfahrten;07:06;07:11;6,0;;
+de:vgi:521:_3;1;521;Omnibus2;Geisenfeld Schule;Vohburg-Hartacker, Schule;09186;de:vgi:521:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;11,0;9,0;25,0;145,0;;11:08;16:50;11,0;;
+de:vgi:522:_3;0;522;Omnibus2;Münchsmünster Schule;Forstpriel B16a;09186;de:vgi:522:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;07:17;07:17;1,0;;
+de:vgi:522:_3;1;522;Omnibus2;Forstpriel;Mitterwöhr, Kirche;09186;de:vgi:522:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;3,0;3,0;;;Einzelfahrten;11:24;13:01;3,0;;
+de:vgi:523:_3;0;523;Omnibus2;S C H U L B U S Ernsgaden;Manching-Westenhausen, Erlenstraße;09186;de:vgi:523:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;07:12;07:12;1,0;;
+de:vgi:523:_3;1;523;Omnibus2;Westenhausen;Manching-Westenhausen, Erlenstraße;09186;de:vgi:523:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;4,0;4,0;;;Einzelfahrten;11:18;16:13;4,0;;
+de:vgi:525:_3;0;525;Omnibus2;Beilngries;Beilngries, ZOB Volksfestplatz;09176;de:vgi:525:_3|0;Landkreis Eichstätt;Bus;3,0;2,0;;;Einzelfahrten;07:45;07:48;3,0;1,0;
+de:vgi:525:_3;1;525;Omnibus2;Greding;Beilngries, ZOB Volksfestplatz;09176;de:vgi:525:_3|1;Landkreis Eichstätt;Bus;7,0;4,0;;;Einzelfahrten;07:45;17:07;7,0;1,0;
+de:vgi:52:_3;0;52;Omnibus2;St. Monika;Saturn-Arena;09161;de:vgi:52:_3|0;Ingolstadt (kreisfreie Stadt);Bus;33,0;32,0;30,0;45,0;;06:00;20:30;33,0;29,0;12,0
+de:vgi:52:_3;1;52;Omnibus2;Rathausplatz;Peisserstraße;09161;de:vgi:52:_3|1;Ingolstadt (kreisfreie Stadt);Bus;32,0;31,0;30,0;43,0;;05:10;20:12;32,0;28,0;12,0
+de:vgi:531:_3;0;531;Omnibus2;Manching Realschule;Zentrum;09186;de:vgi:531:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;5,0;;;Einzelfahrten;07:54;15:54;5,0;;
+de:vgi:531:_3;1;531;Omnibus2;Münchsmünster;Realschule;09186;de:vgi:531:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;4,0;;;Einzelfahrten;13:30;16:10;5,0;;
+de:vgi:532:_3;0;532;Omnibus2;Manching Schule;Lindenstraße;09186;de:vgi:532:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;4,0;;;Einzelfahrten;07:12;07:24;5,0;;
+de:vgi:532:_3;1;532;Omnibus2;Westenhausen;Grund- und Mittelschule;09186;de:vgi:532:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;9,0;6,0;46,0;189,0;;11:15;16:07;9,0;;
+de:vgi:533:_3;0;533;Omnibus2;Wolnzach Hallertau-Gymn.;Oberstimm, Kapellenstraße;09186;de:vgi:533:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;07:13;07:13;1,0;;
+de:vgi:533:_3;1;533;Omnibus2;Manching Oberstimm;Gymnasium;09186;de:vgi:533:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;2,0;2,0;;;Einzelfahrten;13:30;16:30;2,0;;
+de:vgi:53:_3;0;53;Omnibus2;Z O B;Brodmühlweg;09161;de:vgi:53:_3|0;Ingolstadt (kreisfreie Stadt);Bus;7,0;7,0;54,5;247,0;;07:32;16:33;7,0;;
+de:vgi:53:_3;1;53;Omnibus2;Humboldtstraße;Linnestraße;09161;de:vgi:53:_3|1;Ingolstadt (kreisfreie Stadt);Bus;7,0;7,0;54,5;248,0;;07:26;16:28;7,0;;
+de:vgi:540:_3;0;540;Omnibus2;Baar-Ebenhausen Langenbruck;St. Anton;09161;de:vgi:540:_3|0;Ingolstadt (kreisfreie Stadt);Bus;19,0;17,0;60,0;63,0;;06:23;24:26;19,0;16,0;8,0
+de:vgi:540:_3;1;540;Omnibus2;Z O B;Hennenbühlstraße;09161;de:vgi:540:_3|1;Ingolstadt (kreisfreie Stadt);Bus;21,0;18,0;60,0;70,0;;05:28;23:53;21,0;15,0;8,0
+de:vgi:541:_3;0;541;Omnibus2;Langenbruck Schule;Hennenbühlstraße;09161;de:vgi:541:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;2,0;;;Einzelfahrten;07:23;07:25;4,0;;
+de:vgi:541:_3;1;541;Omnibus2;Ronnweg;Reichertshofen-Agelsberg, Müllerweg;09186;de:vgi:541:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;5,0;;;Einzelfahrten;12:21;16:22;5,0;;
+de:vgi:542:_3;0;542;Omnibus2;Reichertshofen Schule;Pörnbacher Straße;09186;de:vgi:542:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;2,0;1,0;;;Einzelfahrten;07:37;07:37;2,0;;
+de:vgi:542:_3;1;542;Omnibus2;Au am Aign;Reichertshofen-Winden, Dorfplatz;09186;de:vgi:542:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;4,0;4,0;;;Einzelfahrten;11:44;14:15;4,0;;
+de:vgi:545:_3;0;545;Omnibus2;Pörnbach;Angerstraße;09186;de:vgi:545:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;8,0;8,0;60,0;477,0;;06:01;19:39;8,0;;
+de:vgi:545:_3;1;545;Omnibus2;Rohrbach Bf;Wackerstraße;09186;de:vgi:545:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;10,0;9,0;89,5;180,0;;05:19;19:27;10,0;;
+de:vgi:546:_3;0;546;Omnibus2;Manching Realschule;Kellerweg;09186;de:vgi:546:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;7,0;5,0;;;Einzelfahrten;07:40;16:09;7,0;;
+de:vgi:546:_3;1;546;Omnibus2;Pörnbach;Ingolstädter Straße;09186;de:vgi:546:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;7,0;6,0;54,0;331,0;;07:26;16:24;7,0;;
+de:vgi:55:_3;0;55;Omnibus2;Z O B;Böhmfeld, Feuerwehrhaus;09176;de:vgi:55:_3|0;Landkreis Eichstätt;Bus;5,0;4,0;;;Einzelfahrten;05:46;13:51;5,0;;
+de:vgi:55:_3;1;55;Omnibus2;Böhmfeld;Böhmfeld, Feuerwehrhaus;09176;de:vgi:55:_3|1;Landkreis Eichstätt;Bus;7,0;7,0;66,0;404,0;;07:00;19:00;7,0;;
+de:vgi:571:_3;0;571;Omnibus2;Geisenfeld Realschule;Vohburg-Hartacker, Schule;09186;de:vgi:571:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;10,0;4,0;;;Einzelfahrten;07:12;07:21;10,0;;
+de:vgi:571:_3;1;571;Omnibus2;Ilmendorf;Grund- und Mittelschule;09186;de:vgi:571:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;16,0;11,0;4,5;138,0;;11:35;16:00;16,0;;
+de:vgi:580:_3;0;580;Omnibus2;Wolnzach Hallertau-Gymn.;Rohrbach (Ilm);09186;de:vgi:580:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;16,0;16,0;60,0;88,0;;06:14;20:16;16,0;7,0;6,0
+de:vgi:580:_3;1;580;Omnibus2;Vohburg;Zell, Moosweg;09186;de:vgi:580:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;16,0;16,0;60,0;78,0;;06:07;20:07;16,0;8,0;7,0
+de:vgi:581:_3;0;581;Omnibus2;Pfaffenhofen;Luitpoldstraße;09186;de:vgi:581:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;06:51;06:51;1,0;;
+de:vgi:581:_3;1;581;Omnibus2;Geisenfeld Schule;Luitpoldstraße;09186;de:vgi:581:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;12:41;12:41;1,0;;
+de:vgi:582:_3;0;582;Omnibus2;Wolnzach Hallertau-Gymn.;Grund- und Mittelschule;09186;de:vgi:582:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;30,0;13,0;6,0;230,0;;07:36;15:57;30,0;;
+de:vgi:582:_3;1;582;Omnibus2;Geisenfeld Realschule;Gymnasium;09186;de:vgi:582:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;28,0;13,0;2,0;132,0;;13:28;17:25;28,0;;
+de:vgi:583:_3;0;583;Omnibus2;Geisenfeld Realschule;Ottersrieder Straße;09186;de:vgi:583:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;3,0;2,0;;;Einzelfahrten;07:25;07:29;3,0;;
+de:vgi:583:_3;1;583;Omnibus2;Ortsmitte;Realschule;09186;de:vgi:583:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;4,0;2,0;;;Einzelfahrten;13:15;16:02;4,0;;
+de:vgi:584:_3;0;584;Omnibus2;Fahlenbach;Parleiten;09186;de:vgi:584:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;2,0;1,0;;;Einzelfahrten;07:37;07:37;2,0;;
+de:vgi:584:_3;1;584;Omnibus2;Kreut;Gymnasium;09186;de:vgi:584:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;16,0;8,0;17,0;134,0;;13:27;17:25;16,0;;
+de:vgi:586:_3;0;586;Omnibus2;Wolnzach Schule;Gschwend;09186;de:vgi:586:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;07:47;07:47;1,0;;
+de:vgi:586:_3;1;586;Omnibus2;Hüll;Gschwend;09186;de:vgi:586:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;6,0;6,0;55,0;125,0;;12:01;17:41;6,0;;
+de:vgi:589:_3;0;589;Omnibus2;Eschelbach;Kapuzinerstraße (Schule);09186;de:vgi:589:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;11,0;7,0;48,0;135,0;;11:45;16:35;11,0;;
+de:vgi:589:_3;1;589;Omnibus2;Heißmanning Am Wald;Weingartenfeld;09186;de:vgi:589:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;3,0;;;Einzelfahrten;12:53;17:03;5,0;;
+de:vgi:58:_3;0;58;Omnibus2;Audi-Sportpark;Saturn-Arena;09161;de:vgi:58:_3|0;Ingolstadt (kreisfreie Stadt);Bus;34,0;33,0;30,0;34,0;;06:36;20:59;34,0;29,0;13,0
+de:vgi:58:_3;1;58;Omnibus2;Pfingstäckerweg über Klinikum;Donautherme;09161;de:vgi:58:_3|1;Ingolstadt (kreisfreie Stadt);Bus;36,0;31,0;30,0;38,0;;05:13;20:06;36,0;29,0;12,0
+de:vgi:5:_3;0;5;Omnibus2;Spitalplatz;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:5:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;06:53;18:53;13,0;6,0;
+de:vgi:5:_3;1;5;Omnibus2;Neuburg Parkschule;Neuburg, Spitalplatz;09185;de:vgi:5:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;13,0;13,0;60,0;60,0;;07:18;19:18;13,0;6,0;
+de:vgi:60:_3;0;60;Omnibus2;Ingolstadt ZOB;Langgässerstraße;09161;de:vgi:60:_3|0;Ingolstadt (kreisfreie Stadt);Bus;36,0;35,0;30,0;30,0;;05:50;20:20;36,0;;
+de:vgi:61:_3;0;61;Omnibus2;Z O B;Buxheimer Weg;09161;de:vgi:61:_3|0;Ingolstadt (kreisfreie Stadt);Bus;38,0;36,0;30,0;35,0;;05:57;20:57;38,0;29,0;13,0
+de:vgi:61:_3;1;61;Omnibus2;Laubenstraße;Langgässerstraße;09161;de:vgi:61:_3|1;Ingolstadt (kreisfreie Stadt);Bus;39,0;36,0;30,0;30,0;;05:34;20:04;39,0;28,0;12,0
+de:vgi:70:_3;0;70;Omnibus2;Mailing;St. Pius / Mozartstraße;09161;de:vgi:70:_3|0;Ingolstadt (kreisfreie Stadt);Bus;65,0;60,0;15,0;15,0;;05:40;22:10;65,0;31,0;12,0
+de:vgi:70:_3;1;70;Omnibus2;Klinikum;Johann-Michael-Sailer-Straße;09161;de:vgi:70:_3|1;Ingolstadt (kreisfreie Stadt);Bus;64,0;60,0;15,0;18,0;;05:28;21:48;64,0;31,0;12,0
+de:vgi:710:_3;0;710;Omnibus2;Platte;Schrobenhausen, Am Oberen Tor;09185;de:vgi:710:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;12,0;12,0;60,0;66,7;;07:21;16:49;12,0;;
+de:vgi:720:_3;0;720;Omnibus2;Lenbachstraße;Schrobenhausen, Bahnhofstraße;09185;de:vgi:720:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;11,0;11,0;60,0;60,0;;07:23;17:20;11,0;;
+de:vgi:730:_3;0;730;Omnibus2;Lenbachstraße;Schrobenhausen, Landratsamt;09185;de:vgi:730:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;6,0;6,0;60,0;204,0;;06:46;13:47;6,0;;
+de:vgi:85:_3;0;85;Omnibus2;Z O B;Hitzhofen, Schule;09176;de:vgi:85:_3|0;Landkreis Eichstätt;Bus;4,0;4,0;;;Einzelfahrten;06:48;14:18;4,0;;
+de:vgi:85:_3;1;85;Omnibus2;Hofstetten;Hitzhofen, Schule;09176;de:vgi:85:_3|1;Landkreis Eichstätt;Bus;8,0;8,0;46,0;130,0;;11:20;17:22;8,0;;
+de:vgi:9112:_3;0;9112;Omnibus2;Irgertsheim;Neuburg, Hofgarten Ri. Bittenbrunn;09185;de:vgi:9112:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;7,0;7,0;110,0;169,0;;06:25;17:20;7,0;1,0;
+de:vgi:9112:_3;1;9112;Omnibus2;Neuburg Bahnhof;Laubenstraße;09161;de:vgi:9112:_3|1;Ingolstadt (kreisfreie Stadt);Bus;6,0;6,0;90,0;270,0;;06:55;17:50;6,0;1,0;
+de:vgi:9114:_3;0;9114;Omnibus2;Neuburg Grundschule;Neuburg, Kreuzberg;09185;de:vgi:9114:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;7,0;4,0;;;Einzelfahrten;07:11;07:35;7,0;;
+de:vgi:9114:_3;1;9114;Omnibus2;Burgheim Kunding;Neuburg, Kreuzberg;09185;de:vgi:9114:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;12,0;6,0;88,0;147,0;;11:48;17:23;12,0;;
+de:vgi:9150:_3;0;9150;Omnibus2;Schrobenhausen;Schrobenhausen, Augsburger Straße;09185;de:vgi:9150:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;4,0;4,0;;;Einzelfahrten;07:48;15:17;4,0;1,0;
+de:vgi:9150:_3;1;9150;Omnibus2;Gachenbach über Kühbach;Peutenhausen, Hauptstraße;09185;de:vgi:9150:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;5,0;5,0;;;Einzelfahrten;12:41;17:43;5,0;1,0;
+de:vgi:9151:_3;0;9151;Omnibus2;Schrobenhausen;Langenmosen, Kirche;09185;de:vgi:9151:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;3,0;2,0;;;Einzelfahrten;07:05;07:30;3,0;;
+de:vgi:9151:_3;1;9151;Omnibus2;Langenmosen;Malzhausen, Ortsstraße;09185;de:vgi:9151:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;3,0;;;Einzelfahrten;14:05;18:01;4,0;;
+de:vgi:9153:_3;0;9153;Omnibus2;Schrobenhausen;Waidhofen, Hofmarkstraße;09185;de:vgi:9153:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;8,0;7,0;65,0;271,0;;06:33;17:12;8,0;1,0;
+de:vgi:9153:_3;1;9153;Omnibus2;Hohenwart;Waidhofen, Hofmarkstraße;09185;de:vgi:9153:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;7,0;7,0;60,0;297,0;;08:43;17:43;7,0;1,0;
+de:vgi:9154:_3;0;9154;Omnibus2;Schrobenhausen;Adelshausen, Siedlungsstraße;09185;de:vgi:9154:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;07:10;07:10;1,0;;
+de:vgi:9154:_3;1;9154;Omnibus2;Deimhausen;Adelshausen, Siedlungsstraße;09185;de:vgi:9154:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;14:09;17:56;3,0;;
+de:vgi:9157:_3;0;9157;Omnibus2;Schrobenhausen;Schrobenhausen,Sandizell, Asamstraße;09185;de:vgi:9157:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;1,0;1,0;;;Einzelfahrten;14:13;14:13;1,0;1,0;
+de:vgi:9157:_3;1;9157;Omnibus2;Pöttmes;Schrobenhausen;09185;de:vgi:9157:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;4,0;2,0;;;Einzelfahrten;13:29;16:29;4,0;1,0;
+de:vgi:9158:_3;0;9158;Omnibus2;Schrobenhausen;Schrobenhausen, Omnibusbahnhof;09185;de:vgi:9158:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;07:49;16:37;3,0;1,0;
+de:vgi:9158:_3;1;9158;Omnibus2;Schiltberg;Weilach, Dorfstaße;09185;de:vgi:9158:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;3,0;3,0;;;Einzelfahrten;13:58;18:04;3,0;1,0;
+de:vgi:9159:_3;0;9159;Omnibus2;Petershausen S;Riederner Äcker;09186;de:vgi:9159:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;22,0;20,0;46,0;90,0;;05:26;19:54;22,0;;
+de:vgi:9159:_3;1;9159;Omnibus2;Hagenauer Forst via SOB Bahnhof;Riederner Äcker;09186;de:vgi:9159:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;22,0;19,0;45,0;90,0;;05:56;19:56;22,0;;
+de:vgi:9201:_3;0;9201;Omnibus2;Pfaffenhofen;Stadtplatz;09186;de:vgi:9201:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;1,0;1,0;;;Einzelfahrten;13:20;13:20;1,0;1,0;
+de:vgi:9201:_3;1;9201;Omnibus2;Geisenfeld über Wolnzach;Rohrbach (Ilm);09186;de:vgi:9201:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;3,0;3,0;;;Einzelfahrten;07:22;17:15;3,0;1,0;
+de:vgi:9202:_3;0;9202;Omnibus2;Pfaffenhofen;Reichertshausen (Ilm);09186;de:vgi:9202:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;18,0;14,0;60,0;117,0;;05:36;19:06;18,0;6,0;5,0
+de:vgi:9202:_3;1;9202;Omnibus2;Petershausen S;Pfaffenhofener Straße;09186;de:vgi:9202:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;21,0;19,0;54,0;95,0;;06:24;19:56;21,0;6,0;5,0
+de:vgi:9221:_3;0;9221;Omnibus2;Ingolstadt Z O B;Kösching, Ingolst. Str.;09176;de:vgi:9221:_3|0;Landkreis Eichstätt;Bus;16,0;14,0;60,0;178,0;;06:01;19:03;16,0;5,0;4,0
+de:vgi:9221:_3;1;9221;Omnibus2;Riedenburg ü. Altmannstein;Kösching, Ingolst. Str.;09176;de:vgi:9221:_3|1;Landkreis Eichstätt;Bus;17,0;14,0;55,0;178,0;;05:15;18:42;17,0;4,0;4,0
+de:vgi:9223:_3;0;9223;Omnibus2;Kipfenberg;Schelldorf, Attenzeller Str.;09176;de:vgi:9223:_3|0;Landkreis Eichstätt;Bus;12,0;12,0;50,0;222,0;;06:16;19:02;12,0;2,0;2,0
+de:vgi:9223:_3;1;9223;Omnibus2;Ingolstadt Z O B;Dunsdorf, Kapellenstraße;09176;de:vgi:9223:_3|1;Landkreis Eichstätt;Bus;8,0;8,0;112,0;215,0;;06:17;18:47;8,0;2,0;2,0
+de:vgi:9224:_3;0;9224;Omnibus2;Greding;Lüften;09176;de:vgi:9224:_3|0;Landkreis Eichstätt;Bus;13,0;9,0;29,0;139,0;;11:07;17:12;13,0;1,0;
+de:vgi:9224:_3;1;9224;Omnibus2;Eichstätt;Titting, Marktplatz;09176;de:vgi:9224:_3|1;Landkreis Eichstätt;Bus;9,0;6,0;185,0;240,0;;05:47;18:47;9,0;1,0;
+de:vgi:9226:_3;0;9226;Omnibus2;Ingolstadt Z O B;Hepberg, Kapellenweg;09176;de:vgi:9226:_3|0;Landkreis Eichstätt;Bus;27,0;16,0;32,0;152,0;;06:02;18:15;27,0;6,0;4,0
+de:vgi:9226:_3;1;9226;Omnibus2;Beilngries ü. Appertshofen;Hepberg, Kapellenweg;09176;de:vgi:9226:_3|1;Landkreis Eichstätt;Bus;23,0;16,0;44,0;130,0;;06:42;18:49;23,0;5,0;5,0
+de:vgi:9231:_3;0;9231;Omnibus2;Wellheim;Dollnstein, Beixenhartstr.;09176;de:vgi:9231:_3|0;Landkreis Eichstätt;Bus;10,0;9,0;75,0;244,0;;07:22;18:41;10,0;1,0;
+de:vgi:9231:_3;1;9231;Omnibus2;Eichstätt;Dollnstein, Beixenhartstr.;09176;de:vgi:9231:_3|1;Landkreis Eichstätt;Bus;9,0;8,0;59,0;311,0;;06:19;18:00;9,0;1,0;
+de:vgi:9232:_3;0;9232;Omnibus2;Beilngries;Eichstätt, Bisch. Ordinariat;09176;de:vgi:9232:_3|0;Landkreis Eichstätt;Bus;12,0;8,0;50,0;235,0;;06:32;17:02;12,0;2,0;2,0
+de:vgi:9232:_3;1;9232;Omnibus2;Eichstätt;Gungolding, Brücke;09176;de:vgi:9232:_3|1;Landkreis Eichstätt;Bus;10,0;7,0;43,0;261,0;;06:57;14:07;10,0;2,0;2,0
+de:vgi:9233:_3;0;9233;Omnibus2;Eichstätt;Buxheim, Eitensheimer Str.;09176;de:vgi:9233:_3|0;Landkreis Eichstätt;Bus;14,0;11,0;66,5;193,0;;06:41;18:42;14,0;2,0;
+de:vgi:9233:_3;1;9233;Omnibus2;Ingolstadt Z O B;Eichstätt, Industriestr./Osram;09176;de:vgi:9233:_3|1;Landkreis Eichstätt;Bus;9,0;7,0;82,5;304,0;;06:02;17:18;9,0;2,0;
+de:vgi:9234:_3;0;9234;Omnibus2;Beilngries;Kinding, Schule;09176;de:vgi:9234:_3|0;Landkreis Eichstätt;Bus;13,0;7,0;34,0;280,0;;07:06;17:40;13,0;;
+de:vgi:9234:_3;1;9234;Omnibus2;Eichstätt;Kinding, Schule;09176;de:vgi:9234:_3|1;Landkreis Eichstätt;Bus;8,0;5,0;;;Einzelfahrten;06:12;17:10;8,0;;
+de:vgi:9235:_3;0;9235;Omnibus2;Tauberfeld;Gaimersheim, Feuerwehrhaus;09176;de:vgi:9235:_3|0;Landkreis Eichstätt;Bus;14,0;7,0;31,0;390,0;;06:53;16:43;14,0;;
+de:vgi:9235:_3;1;9235;Omnibus2;Kösching;Lenting, Hofmark;09176;de:vgi:9235:_3|1;Landkreis Eichstätt;Bus;14,0;8,0;28,0;400,0;;07:04;17:14;14,0;;
+de:vgi:9236:_3;0;9236;Omnibus2;Lenting;Kösching, Altes Schulhaus;09176;de:vgi:9236:_3|0;Landkreis Eichstätt;Bus;4,0;3,0;;;Einzelfahrten;07:04;07:09;4,0;;
+de:vgi:9236:_3;1;9236;Omnibus2;Schelldorf;Lenting, Landratsamt;09176;de:vgi:9236:_3|1;Landkreis Eichstätt;Bus;6,0;3,0;;;Einzelfahrten;12:56;15:37;6,0;;
+de:vgi:9237:_3;0;9237;Omnibus2;Eichstätt;Eichstätt, Heilige Familie;09176;de:vgi:9237:_3|0;Landkreis Eichstätt;Bus;2,0;2,0;;;Einzelfahrten;07:24;07:28;2,0;;
+de:vgi:9237:_3;1;9237;Omnibus2;Zell;Eichstätt, Bisch. Ordinariat;09176;de:vgi:9237:_3|1;Landkreis Eichstätt;Bus;4,0;2,0;;;Einzelfahrten;13:19;16:32;4,0;;
+de:vgi:9238:_3;0;9238;Omnibus2;Gammersfeld;Wellheim, Schule;09176;de:vgi:9238:_3|0;Landkreis Eichstätt;Bus;9,0;8,0;80,0;193,0;;07:30;17:30;9,0;;
+de:vgi:9238:_3;1;9238;Omnibus2;Biesenhard;Biesenhard, Pfahlstraße;09176;de:vgi:9238:_3|1;Landkreis Eichstätt;Bus;7,0;6,0;68,0;311,0;;06:45;16:34;7,0;;
+de:vgi:9239:_3;0;9239;Omnibus2;Neuburg ü. Nassenfels;Eichstätt, Industriestr./Osram;09176;de:vgi:9239:_3|0;Landkreis Eichstätt;Bus;6,0;6,0;50,0;349,0;;06:07;16:39;6,0;2,0;
+de:vgi:9239:_3;1;9239;Omnibus2;Eichstätt;Ried, Eubelgasse;09185;de:vgi:9239:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;8,0;8,0;80,0;255,0;;06:57;18:15;8,0;2,0;
+de:vgi:9241:_3;0;9241;Omnibus2;Scheyern;Hauptstraße;09186;de:vgi:9241:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;10,0;9,0;80,5;236,0;;06:15;18:45;10,0;;
+de:vgi:9241:_3;1;9241;Omnibus2;Pfaffenhofen Realschule;Schyrenplatz;09186;de:vgi:9241:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;11,0;9,0;58,5;225,0;;05:58;18:19;11,0;;
+de:vgi:9242:_3;0;9242;Omnibus2;Pfaffenhofen;Am Schmiedberg;09186;de:vgi:9242:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;3,0;;;Einzelfahrten;06:30;14:10;5,0;;
+de:vgi:9242:_3;1;9242;Omnibus2;Schrobenhausen;Am Schmiedberg;09186;de:vgi:9242:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;5,0;;;Einzelfahrten;07:11;18:23;5,0;;
+de:vgi:9243:_3;0;9243;Omnibus2;Pfaffenhofen Gymnasium;Joseph-Fraunhofer-Straße;09186;de:vgi:9243:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;2,0;2,0;;;Einzelfahrten;06:52;06:55;2,0;;
+de:vgi:9243:_3;1;9243;Omnibus2;Niederthann;Schyren Gymnasium;09186;de:vgi:9243:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;3,0;3,0;;;Einzelfahrten;12:35;17:02;3,0;;
+de:vgi:9314:_3;0;9314;Omnibus2;Volksfestplatz;Rohrbach (Ilm);09186;de:vgi:9314:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;19,0;18,0;60,0;66,0;;05:35;20:34;19,0;7,0;6,0
+de:vgi:9314:_3;1;9314;Omnibus2;Pfaffenhofen;Abzweigung Starzhausen;09186;de:vgi:9314:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;21,0;18,0;60,0;60,0;;05:56;20:56;21,0;8,0;7,0
+de:vgi:N10:_3;0;N10;Omnibus2;Niederfeld über Ringsee;Canisiusstraße;09161;de:vgi:N10:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:43;24:43;5,0;5,0;5,0
+de:vgi:N10:_3;1;N10;Omnibus2;Z O B über St. Monika;Buchnerstraße;09161;de:vgi:N10:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;0,0;;;Einzelfahrten;21:04;25:04;5,0;5,0;5,0
+de:vgi:N11:_3;0;N11;Omnibus2;Niederfeld;Christoph-Scheiner-Gymnasium;09161;de:vgi:N11:_3|0;Ingolstadt (kreisfreie Stadt);Bus;7,0;0,0;;;Einzelfahrten;21:05;24:20;7,0;10,0;4,0
+de:vgi:N11:_3;1;N11;Omnibus2;Z O B;Christoph-Scheiner-Gymnasium;09161;de:vgi:N11:_3|1;Ingolstadt (kreisfreie Stadt);Bus;6,0;0,0;;;Einzelfahrten;21:21;23:51;6,0;9,0;3,0
+de:vgi:N12:_3;0;N12;Omnibus2;Urnenfelderstr.;St. Anton;09161;de:vgi:N12:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;0,0;;;Einzelfahrten;21:08;25:08;5,0;5,0;5,0
+de:vgi:N12:_3;1;N12;Omnibus2;Z O B;Einbogen;09161;de:vgi:N12:_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:40;24:40;4,0;4,0;4,0
+de:vgi:N13:_3;0;N13;Omnibus2;Hauptbahnhof;St. Anton;09161;de:vgi:N13:_3|0;Ingolstadt (kreisfreie Stadt);Bus;7,0;1,0;;;Einzelfahrten;20:53;23:53;7,0;7,0;7,0
+de:vgi:N13:_3;1;N13;Omnibus2;Z O B;St. Anton;09161;de:vgi:N13:_3|1;Ingolstadt (kreisfreie Stadt);Bus;7,0;0,0;;;Einzelfahrten;21:02;24:02;7,0;7,0;7,0
+de:vgi:N14:_3;0;N14;Omnibus2;Zuchering-Hagau;Langer Oberfeldweg;09161;de:vgi:N14:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:59;24:59;5,0;5,0;5,0
+de:vgi:N14:_3;1;N14;Omnibus2;Z O B;Langer Oberfeldweg;09161;de:vgi:N14:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:57;24:57;5,0;5,0;5,0
+de:vgi:N15:_3;0;N15;Omnibus2;Knoglersfreude;Oberringstraße;09161;de:vgi:N15:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:46;24:46;5,0;5,0;5,0
+de:vgi:N15:_3;1;N15;Omnibus2;Z O B;Hagauer Straße;09161;de:vgi:N15:_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:01;24:01;4,0;4,0;4,0
+de:vgi:N16:_3;0;N16;Omnibus2;Manching;St. Anton;09161;de:vgi:N16:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:08;24:28;4,0;5,0;4,0
+de:vgi:N16:_3;1;N16;Omnibus2;Z O B;Aubürgerstraße;09161;de:vgi:N16:_3|1;Ingolstadt (kreisfreie Stadt);Bus;3,0;0,0;;;Einzelfahrten;21:40;23:56;3,0;4,0;3,0
+de:vgi:N1:_3;0;N1;Omnibus2;Nordbahnhof;Mühlackerweg;09161;de:vgi:N1:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:29;24:29;4,0;4,0;4,0
+de:vgi:N1:_3;1;N1;Omnibus2;Irgertsheim;Mühlackerweg;09161;de:vgi:N1:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:53;24:53;5,0;5,0;5,0
+de:vgi:N25:_3;0;N25;Omnibus2;Großmehring;Geibelstraße;09161;de:vgi:N25:_3|0;Ingolstadt (kreisfreie Stadt);Bus;;;;;;;;;1,0;
+de:vgi:N26:_3;0;N26;Omnibus2;Vohburg-Pförring ü. Großmehring;Geibelstraße;09161;de:vgi:N26:_3|0;Ingolstadt (kreisfreie Stadt);Bus;;;;;;;;;1,0;
+de:vgi:N2:_3;0;N2;Omnibus2;Z O B;Gabelsbergerstraße;09161;de:vgi:N2:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:21;24:20;4,0;4,0;4,0
+de:vgi:N2:_3;1;N2;Omnibus2;Gaimersheim Gewerbegebiet;Gabelsbergerstraße;09161;de:vgi:N2:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:34;24:34;5,0;5,0;5,0
+de:vgi:N3:_3;0;N3;Omnibus2;Z O B;Gaimersheimer Straße;09161;de:vgi:N3:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:19;24:19;4,0;4,0;4,0
+de:vgi:N3:_3;1;N3;Omnibus2;Herschelstraße;Gaimersheimer Straße;09161;de:vgi:N3:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;0,0;;;Einzelfahrten;21:08;25:08;5,0;5,0;5,0
+de:vgi:N4:_3;0;N4;Omnibus2;Z O B;Audi - Tor 10;09161;de:vgi:N4:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:08;24:08;4,0;4,0;4,0
+de:vgi:N4:_3;1;N4;Omnibus2;Wettstetten;Audi - Tor 10;09161;de:vgi:N4:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:45;24:45;5,0;5,0;5,0
+de:vgi:N5:_3;0;N5;Omnibus2;Z O B;Am Kreuzäcker;09161;de:vgi:N5:_3|0;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:09;24:09;4,0;4,0;4,0
+de:vgi:N5:_3;1;N5;Omnibus2;Oberhaunstadt;Am Kreuzäcker;09161;de:vgi:N5:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:45;24:45;5,0;5,0;5,0
+de:vgi:N6:_3;0;N6;Omnibus2;Unterhaunstadt;Hölderlinstraße;09161;de:vgi:N6:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:40;24:40;5,0;5,0;5,0
+de:vgi:N6:_3;1;N6;Omnibus2;Z O B;Hölderlinstraße;09161;de:vgi:N6:_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:13;24:13;4,0;4,0;4,0
+de:vgi:N7:_3;0;N7;Omnibus2;Z O B;Gutenbergstraße;09161;de:vgi:N7:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:47;24:47;5,0;5,0;5,0
+de:vgi:N7:_3;1;N7;Omnibus2;Goethestraße;Geibelstraße;09161;de:vgi:N7:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:38;24:38;5,0;5,0;5,0
+de:vgi:N8:_3;0;N8;Omnibus2;Mailing;Ganghoferstraße;09161;de:vgi:N8:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;1,0;;;Einzelfahrten;20:41;24:41;5,0;5,0;5,0
+de:vgi:N8:_3;1;N8;Omnibus2;Z O B;Ganghoferstraße;09161;de:vgi:N8:_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;0,0;;;Einzelfahrten;21:17;24:17;4,0;4,0;4,0
+de:vgi:N9:_3;0;N9;Omnibus2;Niederfeld über St. Monika;Buchnerstraße;09161;de:vgi:N9:_3|0;Ingolstadt (kreisfreie Stadt);Bus;5,0;0,0;;;Einzelfahrten;21:20;25:20;5,0;5,0;5,0
+de:vgi:N9:_3;1;N9;Omnibus2;Z O B über Ringsee;Canisiusstraße;09161;de:vgi:N9:_3|1;Ingolstadt (kreisfreie Stadt);Bus;5,0;0,0;;;Einzelfahrten;21:42;25:42;5,0;5,0;5,0
+de:vgi:S1:_3;0;S1;Omnibus2;Lessing-Schule Emmi-Böck-Schule;Canisiusstraße;09161;de:vgi:S1:_3|0;Ingolstadt (kreisfreie Stadt);Bus;1,0;1,0;;;Einzelfahrten;07:35;07:35;1,0;;
+de:vgi:S1:_3;1;S1;Omnibus2;Mailing;Friedrich-Ebert-Straße;09161;de:vgi:S1:_3|1;Ingolstadt (kreisfreie Stadt);Bus;4,0;4,0;;;Einzelfahrten;12:41;16:26;4,0;;
+de:vgi:X109:_3;0;X109;Omnibus2;Airport Express München;Kurt-Huber-Straße/Goethestraße;09161;de:vgi:X109:_3|0;Ingolstadt (kreisfreie Stadt);Bus;20,0;15,0;60,0;60,0;;03:08;22:23;20,0;20,0;20,0
+de:vgi:X12:_3;0;X12;Omnibus2;Bahnhof Ingolstadt Audi;Audi Tor 3;09161;de:vgi:X12:_3|0;Ingolstadt (kreisfreie Stadt);Bus;10,0;9,0;30,0;240,0;;05:23;13:53;10,0;;
+de:vgi:X12:_3;1;X12;Omnibus2;Goethestraße;Bahnhof Ingolstadt Audi;09161;de:vgi:X12:_3|1;Ingolstadt (kreisfreie Stadt);Bus;10,0;9,0;26,5;53,0;;14:37;22:07;10,0;;
+de:vgi:X13:_3;0;X13;Omnibus2;Gaimersheim Bahnhof;Gaimersheim, Magnusweg;09176;de:vgi:X13:_3|0;Landkreis Eichstätt;Bus;10,0;9,0;30,0;332,0;;05:14;17:26;10,0;;
+de:vgi:X13:_3;1;X13;Omnibus2;Bahnhof I N Audi;Gaimersheim, Magnusweg;09176;de:vgi:X13:_3|1;Landkreis Eichstätt;Bus;11,0;10,0;30,0;401,0;;06:16;22:30;11,0;;
+de:vgi:X14:_3;0;X14;Omnibus2;Bahnhof I N Audi;Klinikum;09161;de:vgi:X14:_3|0;Ingolstadt (kreisfreie Stadt);Bus;14,0;12,0;30,0;330,0;;05:15;18:02;14,0;;
+de:vgi:X14:_3;1;X14;Omnibus2;Klinikum;Bahnhof Ingolstadt Audi;09161;de:vgi:X14:_3|1;Ingolstadt (kreisfreie Stadt);Bus;12,0;10,0;30,0;405,0;;05:36;22:12;12,0;;
+de:vgi:X19:_3;0;X19;Omnibus2;Audi;Bahnhof Ingolstadt Audi;09161;de:vgi:X19:_3|0;Ingolstadt (kreisfreie Stadt);Bus;6,0;5,0;;;Einzelfahrten;05:33;13:43;6,0;;
+de:vgi:X19:_3;1;X19;Omnibus2;Kösching;Bahnhof Ingolstadt Audi;09161;de:vgi:X19:_3|1;Ingolstadt (kreisfreie Stadt);Bus;7,0;6,0;40,0;40,0;;14:50;22:20;7,0;;
+de:vgi:X30:_3;0;X30;Omnibus2;Bahnhof Ingolstadt Audi;Audi - T 35 / T 23;09161;de:vgi:X30:_3|0;Ingolstadt (kreisfreie Stadt);Bus;2,0;1,0;;;Einzelfahrten;05:33;13:55;2,0;;
+de:vgi:X30:_3;1;X30;Omnibus2;Hepberg Stammham;Bahnhof Ingolstadt Audi;09161;de:vgi:X30:_3|1;Ingolstadt (kreisfreie Stadt);Bus;2,0;1,0;;;Einzelfahrten;14:48;22:18;2,0;;
+de:vgi:X425:_3;0;X425;Omnibus2;Geisenfeld über Wolnzach;Neuburg-Feldkirchen, Südpark;09185;de:vgi:X425:_3|0;Landkreis Neuburg-Schrobenhausen;Bus;7,0;7,0;60,0;150,0;;10:00;18:00;7,0;4,0;
+de:vgi:X425:_3;1;X425;Omnibus2;Geisenfeld über Wolnzach;Neuburg-Feldkrichen, Eternitweg;09185;de:vgi:X425:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;2,0;2,0;;;Einzelfahrten;09:58;15:28;2,0;4,0;
+de:vgi:X441:_3;0;X441;Omnibus2;Karlskron;Karlskroner Straße;09161;de:vgi:X441:_3|0;Ingolstadt (kreisfreie Stadt);Bus;11,0;9,0;60,0;110,0;;08:09;22:54;11,0;6,0;4,0
+de:vgi:X441:_3;1;X441;Omnibus2;Zuchering Karlskroner Str.;Karlskron, Firma Spangler;09185;de:vgi:X441:_3|1;Landkreis Neuburg-Schrobenhausen;Bus;10,0;8,0;60,0;137,0;;04:35;15:38;10,0;7,0;5,0
+de:vgi:X44:_3;0;X44;Omnibus2;Karlshuld;Langer Oberfeldweg;09161;de:vgi:X44:_3|0;Ingolstadt (kreisfreie Stadt);Bus;8,0;8,0;90,0;184,0;;08:27;20:27;8,0;5,0;4,0
+de:vgi:X44:_3;1;X44;Omnibus2;Zuchering Karlskroner Str.;Langer Oberfeldweg;09161;de:vgi:X44:_3|1;Ingolstadt (kreisfreie Stadt);Bus;7,0;7,0;114,0;192,0;;06:58;18:58;7,0;6,0;3,0
+de:vgi:X80:_3;0;X80;Omnibus2;Schnellbus Ingolstadt Z O B;Universität (Kreuztor);09161;de:vgi:X80:_3|0;Ingolstadt (kreisfreie Stadt);Bus;16,0;16,0;48,0;90,0;;06:38;18:18;16,0;6,0;
+de:vgi:X80:_3;1;X80;Omnibus2;Schnellbus Eichstätt;Universität (Kreuztor);09161;de:vgi:X80:_3|1;Ingolstadt (kreisfreie Stadt);Bus;15,0;15,0;60,0;90,0;;06:54;18:34;15,0;6,0;
+de:vgi:Z60:_3;0;Z60;Omnibus2;Pfaffenhofen;Schloßplatz;09186;de:vgi:Z60:_3|0;Landkreis Pfaffenhofen a.d.Ilm;Bus;6,0;6,0;124,0;286,0;;06:38;17:45;6,0;2,0;
+de:vgi:Z60:_3;1;Z60;Omnibus2;Hohenwart;Münchener Straße;09186;de:vgi:Z60:_3|1;Landkreis Pfaffenhofen a.d.Ilm;Bus;5,0;5,0;;;Einzelfahrten;12:51;18:24;5,0;2,0;
+de:vgn:700_515:0_3;0;515;Merz Reisen;Neumarkt;Beilngries, Neumarkter Str.;09176;de:vgn:700_515:0_3|0;Landkreis Eichstätt;Bus;16,0;15,0;54,0;82,0;;05:33;19:06;16,0;6,0;6,0
+de:vgn:700_515:0_3;1;515;Merz Reisen;Dietfurt;Beilngries, Ringstr.;09176;de:vgn:700_515:0_3|1;Landkreis Eichstätt;Bus;17,0;16,0;55,0;112,0;;06:29;20:02;17,0;6,0;6,0
+de:vgn:700_517:0_3;0;517;Merz Reisen;Neumarkt;Litterzhofen, Kirche;09176;de:vgn:700_517:0_3|0;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;06:31;06:31;1,0;;
+de:vgn:700_519:0_3;0;519;Bus6;Rappersdorf;Beilngries, ZOB Volksfestplatz;09176;de:vgn:700_519:0_3|0;Landkreis Eichstätt;Bus;2,0;1,0;;;Einzelfahrten;13:03;13:03;2,0;;
+de:vgn:700_519:0_3;1;519;Bus6;Beilngries Realschule;Beilngries, Volksf. (deakt.);09176;de:vgn:700_519:0_3|1;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;07:43;07:43;1,0;;
+de:vgn:700_524:0_3;0;524;Bus6;Beilngries Gymnasium;Beilngries, Realschule;09176;de:vgn:700_524:0_3|0;Landkreis Eichstätt;Bus;4,0;2,0;;;Einzelfahrten;07:28;07:38;4,0;;
+de:vgn:700_524:0_3;1;524;Bus6;Wolfsbuch;Beilngries, Deutscher Hof;09176;de:vgn:700_524:0_3|1;Landkreis Eichstätt;Bus;3,0;2,0;;;Einzelfahrten;13:10;13:22;3,0;;
+de:vgn:700_526:0_3;1;526;Bus6;Jettingsdorf;Beilngries, Realschule;09176;de:vgn:700_526:0_3|1;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;16:40;16:40;1,0;;
+de:vgn:700_614:0_700;0;614;Bus Region (Private VU);Greding Hallenbad;Kinding (Altmühltal);09176;de:vgn:700_614:0_700|0;Landkreis Eichstätt;Bus;1,0;1,0;;;Einzelfahrten;17:41;17:41;1,0;;

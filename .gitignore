@@ -29,3 +29,11 @@ java/out/
 !dashboard/data.json
 !reports/strategy_report.md
 !reports/figures/*.png
+
+# Externe Rohdaten (DELFI-GTFS, Grenzen, Zensus) - nie committen
+data/external/**
+.gstack/
+
+# Simulated transit view from demo runs (real results: dashboard/oepnv.json)
+dashboard/oepnv_simuliert.json
+reports/oepnv_bericht_simuliert.md

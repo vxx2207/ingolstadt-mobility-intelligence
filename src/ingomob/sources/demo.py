@@ -275,7 +275,9 @@ class DemoSource:
         routes.to_csv(s.gtfs_dir / "routes.txt", index=False)
         trips.to_csv(s.gtfs_dir / "trips.txt", index=False)
         stop_times.to_csv(s.gtfs_dir / "stop_times.txt", index=False)
-        stops[["stop_id", "district"]].to_csv(s.raw_dir / "stop_districts.csv", index=False)
+        # synthetic stops are all inside the city (Kreisschluessel 09161)
+        stops.assign(kreis="09161").rename(columns={"district": "area"})[
+            ["stop_id", "kreis", "area"]].to_csv(s.raw_dir / "stop_areas.csv", index=False)
         charging.to_csv(s.raw_dir / "charging_stations.csv", index=False)
         detectors.to_csv(s.raw_dir / "traffic_detectors.csv", index=False)
         weather.to_csv(s.raw_dir / "weather.csv", index=False)

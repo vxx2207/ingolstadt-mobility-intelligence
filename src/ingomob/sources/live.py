@@ -6,7 +6,7 @@ Endpoints (all public, keyless, documented):
 | Domain | Provider | Endpoint |
 |---|---|---|
 | Hourly weather | Deutscher Wetterdienst, CDC | ``opendata.dwd.de/.../climate/hourly/air_temperature/recent/`` |
-| Public transport | VGI / INVG GTFS static | ``INGOMOB_GTFS_URL`` (see docs) |
+| Public transport | DELFI GTFS (Germany), cut to the VGI area | ``INGOMOB_GTFS_ZIP`` (local file) or ``INGOMOB_GTFS_URL`` |
 | Charging stations | OpenStreetMap via Overpass API | ``INGOMOB_OVERPASS_URL`` |
 
 Design notes
@@ -17,9 +17,17 @@ Design notes
 * DWD files use ``;``-separated fixed columns, an ``eor`` terminator and
   ``-999`` as the missing-value sentinel - all handled explicitly.
 * Traffic loop-detector counts are **not** published as an open feed by the City
-  of Ingolstadt at the time of writing. ``live`` mode therefore raises a clear
-  error for that domain unless ``INGOMOB_TRAFFIC_CSV`` points at a local export.
-  This limitation is stated up front rather than papered over.
+  of Ingolstadt at the time of writing. ``live`` mode therefore materialises
+  GTFS, weather and charging data and *skips* traffic unless
+  ``INGOMOB_TRAFFIC_CSV`` (+ ``INGOMOB_TRAFFIC_DETECTORS_CSV``) point at local
+  exports. The transit analysis (``ingomob transit``) never needs them; only the
+  traffic warehouse stops with a clear error.
+* Charging stations are queried **inside the city boundary** (OSM area with
+  Gemeindeschluessel 09161000), not in a 9 km radius that reaches into the
+  neighbouring districts. They are assigned to a city district only if official
+  district polygons are supplied (``INGOMOB_DISTRICTS_GEOJSON``); otherwise the
+  district is "Ingolstadt". The Overpass area filter has not been run against
+  the production endpoint from the build environment.
 """
 from __future__ import annotations
 
@@ -33,6 +41,8 @@ import pandas as pd
 from .. import config as C
 from ..config import Settings
 from ..errors import DownloadError, SourceError
+from ..geo import UNASSIGNED, assign_area, load_areas
+from ..gtfs_region import extract_region
 from ..http_client import fetch
 from ..logging_conf import get_logger
 from ..schemas import CHARGING_STATIONS, GTFS_STOPS, WEATHER
@@ -43,7 +53,11 @@ DWD_BASE = ("https://opendata.dwd.de/climate_environment/CDC/observations_german
             "climate/hourly")
 DWD_STATIONS_URL = f"{DWD_BASE}/air_temperature/recent/TU_Stundenwerte_Beschreibung_Stationen.txt"
 DEFAULT_OVERPASS = "https://overpass-api.de/api/interpreter"
-DEFAULT_GTFS_URL = "https://www.vgi.de/fileadmin/user_upload/VGI/Downloads/GTFS/vgi_gtfs.zip"
+DEFAULT_GTFS_URL = "https://www.vgi.de/fileadmin/user_upload/VGI/Downloads/GTFS/vgi_gtfs.zip"  # unverified
+CITY_AREA_KEY = "09161000"   # amtlicher Gemeindeschluessel Ingolstadt
+GTFS_ALL = ("stops.txt", "routes.txt", "trips.txt", "stop_times.txt", "agency.txt",
+            "calendar.txt", "calendar_dates.txt", "feed_info.txt")
+GTFS_REQUIRED = ("stops.txt", "routes.txt", "trips.txt", "stop_times.txt")
 
 MISSING_SENTINEL = -999
 
@@ -189,35 +203,52 @@ class LiveSource:
         return pd.DataFrame(rows)
 
     def charging(self) -> pd.DataFrame:
-        query = ('[out:json][timeout:60];node(around:9000,'
-                 f'{C.CITY_CENTER[0]},{C.CITY_CENTER[1]})[amenity=charging_station];out center;')
+        query = ('[out:json][timeout:60];'
+                 f'area["de:amtlicher_gemeindeschluessel"="{CITY_AREA_KEY}"]->.city;'
+                 'nwr(area.city)[amenity=charging_station];out center;')
         import json
         import urllib.parse
         url = f"{self.overpass_url}?data={urllib.parse.quote(query)}"
         path = self._fetch(url, ".json")
         df = self.parse_overpass(json.loads(path.read_text(encoding="utf-8")))
-        df["district"] = [self._nearest_district(r.lat, r.lon) for r in df.itertuples()]
+        df["district"] = self.assign_districts(df["lat"], df["lon"])
         CHARGING_STATIONS.validate(df, "Overpass")
-        log.info("Overpass: %d charging stations around Ingolstadt", len(df))
+        log.info("Overpass: %d charging stations in Ingolstadt", len(df))
         return df
 
     @staticmethod
-    def _nearest_district(lat, lon) -> str:
-        return min(C.DISTRICTS, key=lambda d: _haversine_km(lat, lon, d[1], d[2]))[0]
+    def assign_districts(lats, lons) -> list[str]:
+        """Official polygons if supplied, else the whole city as one area.
+
+        Never the nearest synthetic centroid: that rule assigned points outside
+        the city (or anywhere) to an Ingolstadt district.
+        """
+        geojson = os.environ.get("INGOMOB_DISTRICTS_GEOJSON")
+        if not geojson:
+            return ["Ingolstadt"] * len(lats)
+        areas = load_areas(geojson, os.environ.get("INGOMOB_DISTRICTS_NAME_FIELD", "name"))
+        return [assign_area(la, lo, areas, UNASSIGNED) for la, lo in zip(lats, lons, strict=True)]
 
     # -- GTFS ------------------------------------------------------------
     def gtfs(self) -> dict[str, pd.DataFrame]:
+        """Regional GTFS: a local DELFI archive cut to the VGI area, or a download."""
+        local_zip = os.environ.get("INGOMOB_GTFS_ZIP")
+        if local_zip:
+            tmp = self.s.cache_dir / "gtfs_region"
+            extract_region(local_zip, tmp)
+            return {name: pd.read_csv(tmp / name, dtype=str, keep_default_na=False)
+                    for name in GTFS_ALL if (tmp / name).exists()}
         path = self._fetch(self.gtfs_url, ".zip")
         out = {}
         with zipfile.ZipFile(path) as z:
             available = set(z.namelist())
-            for fname in ("stops.txt", "routes.txt", "trips.txt", "stop_times.txt",
-                          "agency.txt", "calendar.txt"):
+            for fname in GTFS_ALL:
                 if fname not in available:
-                    if fname in ("agency.txt", "calendar.txt"):
+                    if fname not in GTFS_REQUIRED:
                         continue
                     raise SourceError(f"GTFS archive is missing {fname}; got {sorted(available)}")
-                out[fname] = pd.read_csv(io.BytesIO(z.read(fname)))
+                out[fname] = pd.read_csv(io.BytesIO(z.read(fname)), dtype=str,
+                                         keep_default_na=False)
         GTFS_STOPS.validate(out["stops.txt"], "GTFS stops.txt")
         log.info("GTFS: %d stops, %d routes, %d trips", len(out["stops.txt"]),
                  len(out["routes.txt"]), len(out["trips.txt"]))
@@ -225,29 +256,41 @@ class LiveSource:
 
     # -- entrypoint ------------------------------------------------------
     def materialise(self) -> dict:
+        """Write every domain that is available; traffic is optional.
+
+        The old version fetched everything and then aborted when the traffic CSV
+        was missing - discarding the GTFS feed the transit analysis needs.
+        """
         s = self.s
         s.ensure_dirs()
-        weather = self.weather()
-        charging = self.charging()
+        manifest: dict = {"source": "live"}
+
         gtfs = self.gtfs()
+        for name, df in gtfs.items():
+            df.to_csv(s.gtfs_dir / name, index=False)
+        manifest["stops"] = len(gtfs["stops.txt"])
+
+        weather = self.weather()
+        weather.to_csv(s.raw_dir / "weather.csv", index=False)
+        manifest["weather_rows"] = len(weather)
+
+        charging = self.charging()
+        charging.to_csv(s.raw_dir / "charging_stations.csv", index=False)
+        manifest["charging_stations"] = len(charging)
 
         traffic_csv = os.environ.get("INGOMOB_TRAFFIC_CSV")
-        if not traffic_csv:
-            raise SourceError(
-                "Live mode fetched weather, charging and GTFS successfully, but the City of "
-                "Ingolstadt does not publish an open hourly loop-detector feed. Set "
-                "INGOMOB_TRAFFIC_CSV=/path/to/counts.csv (columns: detector_id,date,hour,"
-                "vehicle_count) to complete the live pipeline, or use --source demo."
-            )
-        traffic = pd.read_csv(traffic_csv)
-
-        for name, df in (("stops.txt", gtfs["stops.txt"]), ("routes.txt", gtfs["routes.txt"]),
-                         ("trips.txt", gtfs["trips.txt"]),
-                         ("stop_times.txt", gtfs["stop_times.txt"])):
-            df.to_csv(s.gtfs_dir / name, index=False)
-        weather.to_csv(s.raw_dir / "weather.csv", index=False)
-        charging.to_csv(s.raw_dir / "charging_stations.csv", index=False)
-        traffic.to_csv(s.raw_dir / "traffic_counts.csv", index=False)
-        return {"source": "live", "weather_rows": len(weather),
-                "charging_stations": len(charging), "stops": len(gtfs["stops.txt"]),
-                "traffic_rows": len(traffic)}
+        detectors_csv = os.environ.get("INGOMOB_TRAFFIC_DETECTORS_CSV")
+        if traffic_csv and detectors_csv:
+            traffic = pd.read_csv(traffic_csv)
+            traffic.to_csv(s.raw_dir / "traffic_counts.csv", index=False)
+            pd.read_csv(detectors_csv).to_csv(s.raw_dir / "traffic_detectors.csv", index=False)
+            manifest["traffic_rows"] = len(traffic)
+        else:
+            manifest["traffic_rows"] = None
+            manifest["traffic_note"] = (
+                "skipped: the City of Ingolstadt publishes no open hourly loop-detector feed. "
+                "Set INGOMOB_TRAFFIC_CSV (detector_id,date,hour,vehicle_count) and "
+                "INGOMOB_TRAFFIC_DETECTORS_CSV (detector_id,name,lat,lon,road_type,district) "
+                "for the traffic warehouse. 'ingomob transit' runs without them.")
+            log.warning("live: %s", manifest["traffic_note"])
+        return manifest

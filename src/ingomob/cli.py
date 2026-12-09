@@ -47,10 +47,55 @@ def cmd_warehouse(args):
 
 def cmd_analytics(args):
     from .siting import recommend
+    recommend(settings=_settings())
+
+
+def _date(value):
+    import datetime as dt
+    return dt.date.fromisoformat(value) if value else None
+
+
+def cmd_gtfs_extract(args):
+    from pathlib import Path
+
+    from .gtfs_region import extract_region
+    s = _settings()
+    out = Path(args.out) if args.out else s.data_dir / "external" / "gtfs_vgi"
+    print(json.dumps(extract_region(Path(args.zip), out), indent=2, ensure_ascii=False))
+
+
+def cmd_einwohner(args):
+    """Cut the Zensus 2022 100 m grid to the VGI area (needs the two Destatis zips)."""
+    from pathlib import Path
+
+    from .population import prepare_grid
+    s = _settings()
+    out = Path(args.out) if args.out else s.data_dir / "external" / "einwohner_gitter_vgi.csv"
+    print(json.dumps(prepare_grid(Path(args.zensus), Path(args.grenzen), out), indent=2,
+                     ensure_ascii=False))
+
+
+def cmd_transit(args):
+    """OePNV analysis from GTFS only - no traffic, weather or charging data needed."""
+    from pathlib import Path
+
+    from .transit_build import build_transit
+    from .transit_export import export
     from .transit_quality import summarize
     s = _settings()
-    summarize(s)
-    recommend(settings=s)
+    overrides = {k: _date(getattr(args, k, None)) for k in ("werktag", "samstag", "sonntag")}
+    overrides = {k: v for k, v in overrides.items() if v}
+    gtfs = Path(args.gtfs) if getattr(args, "gtfs", None) else None
+    info = build_transit(s, gtfs, overrides)
+    summ = summarize(s)
+    for st in info["stichtage"]:
+        print(f"Stichtag {st['day_type']:8s} {str(st['service_date'])[:10]}  "
+              f"({st['n_trips']} Fahrten; {st['rule']})")
+    print(f"{summ['n_halts']} Haltestellen, {summ['n_underserved_halts']} unter Grenzwert, "
+          f"{summ['n_lines_werktag']} Linien am Werktag")
+    out = export(s)
+    print(f"ÖPNV-Ansicht: {out['json']}  Bericht: {out['report']}"
+          + ("  (SIMULIERT)" if out["simulated"] else ""))
 
 
 def cmd_forecast(args):
@@ -78,7 +123,7 @@ def cmd_report(args):
 
 
 def cmd_run_all(args):
-    for step in (cmd_generate, cmd_validate, cmd_warehouse, cmd_analytics,
+    for step in (cmd_generate, cmd_transit, cmd_validate, cmd_warehouse, cmd_analytics,
                  cmd_forecast, cmd_dashboard, cmd_report):
         step(args)
     log.info("pipeline complete")
@@ -143,7 +188,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("generate", cmd_generate, "materialise raw data for the selected source"),
         ("validate", cmd_validate, "run the data-quality gate"),
         ("warehouse", cmd_warehouse, "build the DuckDB star schema"),
-        ("analytics", cmd_analytics, "transit quality + charging siting"),
+        ("analytics", cmd_analytics, "charging siting heuristic (traffic warehouse)"),
         ("forecast", cmd_forecast, "train + cross-validate the demand model"),
         ("dashboard", cmd_dashboard, "export dashboard payload and figures"),
         ("report", cmd_report, "render the analysis report"),
@@ -153,6 +198,20 @@ def build_parser() -> argparse.ArgumentParser:
     for name, fn, help_ in stages:
         sp = sub.add_parser(name, help=help_)
         sp.set_defaults(func=fn)
+    sp = sub.add_parser("transit", help="OePNV analysis from a GTFS feed (independent of traffic)")
+    sp.add_argument("--gtfs", help="GTFS directory (default: INGOMOB_GTFS_DIR or data/raw/gtfs)")
+    for k in ("werktag", "samstag", "sonntag"):
+        sp.add_argument(f"--{k}", help=f"override the {k} Stichtag (YYYY-MM-DD)")
+    sp.set_defaults(func=cmd_transit)
+    sp = sub.add_parser("gtfs-extract", help="cut the VGI area out of a nationwide DELFI GTFS zip")
+    sp.add_argument("--zip", required=True, help="path to the DELFI GTFS zip")
+    sp.add_argument("--out", help="output directory (default: data/external/gtfs_vgi)")
+    sp.set_defaults(func=cmd_gtfs_extract)
+    sp = sub.add_parser("einwohner", help="cut the Zensus 2022 100 m grid to the VGI area")
+    sp.add_argument("--zensus", required=True, help="Zensus2022_Bevoelkerungszahl.zip (Destatis)")
+    sp.add_argument("--grenzen", required=True, help="Shapefile_Zensus2022.zip (Destatis, VG250)")
+    sp.add_argument("--out", help="output CSV (default: data/external/einwohner_gitter_vgi.csv)")
+    sp.set_defaults(func=cmd_einwohner)
     sp = sub.add_parser("serve", help="serve the dashboard over HTTP")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(func=cmd_serve)

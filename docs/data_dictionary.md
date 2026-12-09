@@ -55,16 +55,6 @@ Other dimensions: `dim_time` (hour, daypart, is_peak), `dim_district`
 | temp_c, precip_mm | DOUBLE | weather |
 | is_holiday | BOOL | |
 
-### `fact_stop_departures` — grain: trip × stop
-| Column | Type | Notes |
-|---|---|---|
-| route_key, stop_key | INT | foreign keys |
-| route_id, stop_id | VARCHAR | |
-| service_id | VARCHAR | weekday/saturday/sunday |
-| stop_sequence | INT | |
-| departure_time | TIME | |
-| dep_min | DOUBLE | minutes since midnight |
-
 ### `fact_charging` — grain: station
 | Column | Type | Notes |
 |---|---|---|
@@ -77,3 +67,22 @@ Other dimensions: `dim_time` (hour, daypart, is_peak), `dim_district`
 Calendar (`hour, dow, month, is_weekend, is_holiday`), weather
 (`temp_c, precip_mm`), detector level (`peak_base`, `road_type`, `detector_id`),
 and autoregressive lags (`lag_24`, `lag_168`, `roll_mean_24`).
+
+## Transit layer (`sql/transit/`, built by `ingomob transit`)
+
+Independent of the traffic warehouse; input is any GTFS directory. All `gtfs_*` staging tables
+are VARCHAR. Times are seconds since the start of the service day (may exceed 86 400).
+
+| Table | Grain | Key columns |
+|---|---|---|
+| `t_routes` | route | `line`, `route_type`, `scope` (oepnv/fernverkehr), `is_rail`, `is_on_demand` |
+| `t_trips` | trip | `service_id`, `direction_key` (direction_id, else headsign) |
+| `t_stops` / `t_halts` | platform / halt | `halt_id` (DHID prefix `de:<Kreis>:<Nr>`), `kreis` |
+| `t_stop_events` | trip × stop | `dep_sec`, `pickup_type`, `is_last` |
+| `t_service_days` | service × date | from calendar + calendar_dates (additions, removals) |
+| `t_daily_trip_counts` / `t_feed_coverage` | date | `n_trips`, `n_routes` (feed completeness) |
+| `t_stichtage` | day type | `werktag`/`samstag`/`sonntag`, chosen date, rule text |
+| `t_day_events` | day type × trip × halt | one departure per trip and halt |
+| `mart_t_route_dir` | day type × line × direction | `median_gap_nvz_min`, `max_gap_nvz_min`, reference halt |
+| `mart_t_halt` | halt | departures Werktag/Sa/So, `kursintervall_nvz_min` |
+| `mart_t_kreis` | Kreis | departures, halts without Sunday service |
