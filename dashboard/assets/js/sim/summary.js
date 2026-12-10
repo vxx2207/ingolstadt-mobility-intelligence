@@ -30,6 +30,8 @@ export function summarize(ctx, ev, p) {
     day, radii: ev.radii, minDep: ev.minDep, total,
     dayInd: ind(ev[day]), adequate: ind(ev.adequate),
     byKreis: { day: byK(ev[day]), adequate: byK(ev.adequate) },
+    // whole VGI area: the reference of costs per newly covered resident (costs are for complete trips)
+    vgi: { day: ev[day].newly.ew, adequate: ev.adequate.newly.ew },
     byGem: { day: byG(ev[day]), adequate: byG(ev.adequate) },
     cells: { day: mapCells(day), adequate: mapCells('adequate') },
     halts: { newServed: ev.halts.newServed[day], newServedExtra: ev.halts.newServed[`${day}_extra`], classUp: ev.halts.classUp,

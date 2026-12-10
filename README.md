@@ -64,11 +64,12 @@ Ausgangswerte exakt; eine unabhängige Python-Referenz bestätigt die Ergebnisse
 
 | Fallstudie | Maßnahme (regelbasiert gewählt) | Modellierte Wirkung |
 |---|---|---|
-| Sonntag im Lkr. Neuburg-Schrobenhausen | Linie 430 sonntags, 7 Fahrten je Richtung 8–20 Uhr | Sonntagserschließung 19,7 % → 34,7 %, +14.597 Einwohner, 14 Fahrten, 371 Abfahrten, mind. 470 Fahrzeug-km je Sonntag; Werktagsquote unverändert |
-| Schweitenkirchen (niedrigste Werktagsquote) | Linie 9243, 4 zusätzliche Werktagsfahrten 6–20 Uhr | Versorgungsquote der Gemeinde 20,2 % → 61,2 %, +2.247 Einwohner ausreichend versorgt (VGI-weit +2.826), 13 Haltestellen über Grenzwert |
+| Sonntag im Lkr. Neuburg-Schrobenhausen | Linie 430 sonntags, 7 Fahrten je Richtung 8–20 Uhr | Sonntagserschließung 19,7 % → 35,4 %, +15.275 Einwohner, 14 Fahrten, 602 Abfahrten, mind. 635 Fahrzeug-km je Sonntag (Luftlinie); Werktagsquote unverändert |
+| Schweitenkirchen (niedrigste Werktagsquote) | Linie 9243, 4 zusätzliche Werktagsfahrten 6–20 Uhr | Versorgungsquote der Gemeinde 20,2 % → 61,2 % unter der vereinfachten Umlandregel (≥ 6 Abfahrten je Werktag, kein Nachweis von Fahrtenpaaren), +2.247 Einwohner (VGI-weit +2.826), 13 Haltestellen über der Regel |
 
 Kosten sind ausschließlich Benutzerannahmen (€/km, €/h, Betriebstage); ohne Eingabe zeigt der
-Simulator keinen Betrag. Keine Nachfrage- oder Einnahmenprognose. Details:
+Simulator keinen Betrag. Kilometer sind Luftlinie (Untergrenze, „≥“); Kosten mit unbekannten
+Bestandteilen, etwa der Bedienung neuer Haltestellen, gelten als unvollständig, nie als 0 €. Keine Nachfrage- oder Einnahmenprognose. Details:
 [docs/simulation_engine.md](docs/simulation_engine.md).
 
 | | |

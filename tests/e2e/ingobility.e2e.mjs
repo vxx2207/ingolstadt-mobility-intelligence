@@ -108,10 +108,12 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: simulator case study 1 (Sunday, Neuburg-Schrobenhausen) computes real effects`, async () => {
     await simOpen();
     await page.selectOption('#simCase', 'nd_sonntag');
-    await page.waitForFunction(() => /34,7 %/.test(document.getElementById('simKpis').innerText), null, { timeout: 20000 });
+    await page.waitForFunction(() => /35,4 %/.test(document.getElementById('simKpis').innerText), null, { timeout: 20000 });
     const k = await kpiText();
-    assert(/19,7 %\s*→\s*34,7 %/.test(k), 'Sunday coverage 19.7 → 34.7 % expected');
-    assert(/14\.597/.test(k), 'newly covered residents 14,597 expected');
+    assert(/19,7 %\s*→\s*35,4 %/.test(k), 'Sunday coverage 19.7 → 35.4 % expected');
+    assert(/15\.275/.test(k), 'newly covered residents 15,275 expected');
+    assert(/≥ [\d.]+ km/.test(k), 'kilometres must be marked as a lower bound');
+    assert(/Bezugsraum/.test(await page.locator('#simNotes').innerText()), 'reference area of costs vs. effects not explained');
     assert(/83,2 %\s*→\s*83,2 %/.test(k), 'a Sunday measure must not change the weekday service level');
     assert(await page.locator('#simTabs [data-tab="case"][aria-selected="true"]').count() === 1, 'case study tab not opened');
     for (const h of ['Ausgangslage', 'Fragestellung', 'Annahmen', 'Modellierte Auswirkungen', 'Methodische Einschränkungen']) assert((await page.locator('#simTab').innerText()).toUpperCase().includes(h.toUpperCase()), `section ${h} missing`);
@@ -127,14 +129,55 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(/Kilometerbasiert/.test(await page.locator('#simTab').innerText()), 'cost model table missing');
   });
 
+  await check(`${B}: simulator counts an identical (duplicated) measure only once`, async () => {
+    await simOpen();
+    await page.selectOption('#simCase', 'gem_takt');
+    await page.waitForFunction(() => /61,2 %/.test(document.getElementById('simKpis').innerText), null, { timeout: 20000 });
+    const trips = async () => (await page.locator('#simKpis .kpi').nth(5).locator('.kpi-value').innerText()).trim();
+    const before = await trips();
+    await page.locator('.sim-m [data-act="dup"]').first().click();
+    await page.waitForFunction(() => /identisch/.test(document.getElementById('simNotes').innerText), null, { timeout: 15000 });
+    assert(await trips() === before, `vehicle trips changed by an identical copy: ${before} -> ${await trips()}`);
+    assert(/Vereinfachte Projektregel/.test(await page.locator('#simTab').innerText()), 'case 2 must state the simplified rule in the case study');
+  });
+
+  await check(`${B}: simulator marks costs of a served hypothetical stop as incomplete`, async () => {
+    await simOpen();
+    await page.locator('.sim-cost summary').click();
+    await page.locator('[data-c="eurPerKm"]').fill('4'); await page.locator('[data-c="eurPerKm"]').dispatchEvent('change');
+    await page.locator('[data-add="stop"]').click();
+    await page.locator('#simEditor [data-f="lat"]').fill('48.70'); await page.locator('#simEditor [data-f="lat"]').dispatchEvent('change');
+    await page.locator('#simEditor [data-f="lon"]').fill('11.18'); await page.locator('#simEditor [data-f="lon"]').dispatchEvent('change');
+    await page.waitForFunction(() => /unbekannt|unvollständig/.test(document.getElementById('simKpis').innerText), null, { timeout: 15000 });
+    assert(!/\b0 €/.test(await kpiText()), 'a served stop must never be shown as 0 EUR');
+  });
+
+  await check(`${B}: simulator rejects invalid imports and never maps a stale scenario to another line`, async () => {
+    await simOpen();
+    await page.locator('#simTabs [data-tab="compare"]').click();
+    const dir = fs.mkdtempSync(path.join(process.env.TEMP || process.env.TMPDIR || '.', 'ingo-'));
+    const bad = path.join(dir, 'bad.json');
+    fs.writeFileSync(bad, JSON.stringify({ format: 'ingobility-scenarios', scenarios: [{ name: 'x', sc: { day: 'montag', minDep: 1, radii: 'nvp', measures: [], cost: { model: 'km', days: {} } } }] }));
+    await page.locator('#simImport').setInputFiles(bad);
+    await page.waitForFunction(() => /kein gültiger/.test(document.getElementById('simToast').innerText), null, { timeout: 10000 });
+    const stale = path.join(dir, 'stale.json');
+    fs.writeFileSync(stale, JSON.stringify({ format: 'ingobility-scenarios', scenarios: [{ name: 'Alt', data_hash: 'old', sc: { name: 'Alt', day: 'werktag', minDep: 1, radii: 'nvp', kreis: '', gem: '',
+      measures: [{ type: 'freq', active: true, day: 'werktag', pattern: 5, patternKey: 'does-not-exist', from: 21600, to: 72000, mode: 'trips', trips: 4 }],
+      cost: { model: 'km', eurPerKm: '', eurPerHour: '', deadheadPct: '', extraAnnual: '', infraOnce: '', infraAnnual: '', budget: '', days: { werktag: 253, samstag: 50, sonntag: 62 } } } }] }));
+    await page.locator('#simImport').setInputFiles(stale);
+    await page.waitForSelector('[data-load]', { timeout: 10000 });
+    await page.locator('[data-load]').first().click();
+    await page.waitForFunction(() => /nicht mehr gibt/.test(document.getElementById('simNotes').innerText), null, { timeout: 15000 });
+    assert(/92,1 %\s*→\s*92,1 %/.test(await kpiText()), 'a measure with an unknown variant must not be applied');
+  });
+
   await check(`${B}: simulator validates input and rejects a reversed time window`, async () => {
     await simOpen();
     await page.locator('[data-add="freq"]').click();
     await page.locator('#simEditor [data-f="from"]').fill('20:00');
     await page.locator('#simEditor [data-f="to"]').fill('06:00');
     await page.locator('#simEditor [data-f="to"]').dispatchEvent('change');
-    await page.waitForSelector('#simNotes .callout', { timeout: 5000 });
-    assert(/Zeitfenster/.test(await page.locator('#simNotes').innerText()), 'no validation message');
+    await page.waitForFunction(() => /Zeitfenster/.test(document.getElementById('simToast').innerText), null, { timeout: 8000 });
   });
 
   await check(`${B}: simulator places a hypothetical stop by map click; without service no new coverage`, async () => {

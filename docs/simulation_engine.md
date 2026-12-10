@@ -78,8 +78,13 @@ dl-de/by-2-0; die Namensnennungen stehen in `meta.licences`.
 - **Vorlagefahrt:** je Variante die Fahrt mit der mittleren Fahrzeit (bei Gleichstand die
   kleinste `trip_id`). Ihre Offsets je Halt werden für neue Fahrten verwendet.
 - **Länge:** Summe der Luftlinien zwischen aufeinanderfolgenden Halten. Der DELFI-Feed enthält
-  weder `shapes.txt` noch `shape_dist_traveled`. 258 Varianten verlassen das Gebiet; dort fehlen
-  Koordinaten, die Länge ist als Untergrenze markiert (`km_complete = false`).
+  weder `shapes.txt` noch `shape_dist_traveled`. Die Länge ist deshalb **immer eine Näherung und
+  Untergrenze** der Fahrweglänge, auch für Varianten ganz im VGI-Gebiet; die Oberfläche zeigt sie mit
+  „≥“. 258 Varianten verlassen das Gebiet; dort fehlen zusätzlich Koordinaten (`km_complete = false`).
+  Haben weniger als zwei Halte Koordinaten (8 Varianten), ist die Länge **unbekannt** (`km = null`)
+  und zählt nie als 0 km.
+- **Stabiler Schlüssel:** Jede Variante trägt `key` = SHA-1 aus Linien-ID, Richtung und
+  Haltestellenfolge (16 Zeichen). Die laufende Nummer `id` gilt nur innerhalb eines Exports.
 - **Betriebstage:** Kalender 2027 mit bayerischen Feiertagen, Feiertage wie Sonntag:
   253 Werktage, 50 Samstage, 62 Sonn- und Feiertage. In der Oberfläche änderbar.
 
@@ -110,9 +115,23 @@ Zelltyp (Stadt/Umland) und von der Haltestelle (Bus/Bahn) ab.
 | Neue Haltestelle | Punkt mit angenommenen Abfahrten je Tag, Abfahrten 6–21 Uhr, Richtungen und optionalem Radius; Einstufung nach derselben Regel |
 
 Jede neue Fahrt erzeugt an jedem Halt der Variante eine Abfahrt zur Zeit Start + Offset.
-Starts liegen auf vollen Minuten und mindestens 60 s neben bestehenden Starts derselben
-Linienrichtung; doppelte Ereignisse (gleiche Linie, Richtung, Halt, Sekunde) werden verworfen und
-gezählt (`dupSkipped`). Fahrzeugfahrten und Haltestellenabfahrten werden getrennt ausgewiesen.
+Fahrzeugfahrten und Haltestellenabfahrten werden getrennt ausgewiesen.
+
+**Kombination auf derselben Linie (seit Engine 1.1.0):** Maßnahmen werden der Reihe nach geplant,
+jeweils gegen den veröffentlichten Fahrplan **und** gegen die bereits im Szenario hinzugefügten Fahrten
+derselben Linienrichtung und desselben Verkehrstags. Eine neue Fahrt darf an keinem gemeinsamen Halt
+innerhalb von 60 s einer anderen Fahrt dieser Linienrichtung liegen, auch nicht einer Fahrt einer
+anderen Variante (Vergleich über die Offsets der Vorlagefahrten). Dadurch:
+
+- erzeugen zwei verschiedene Maßnahmen auf derselben Linie getrennte Fahrten mit eigenen Zeiten;
+- fügt ein zweiter Zieltakt, der schon erreicht ist, keine Fahrten mehr hinzu;
+- gilt eine **identische** Maßnahme (gleicher Typ, gleiche Varianten, gleicher Tag, gleiches
+  Zeitfenster und gleiche Menge) als versehentliches Duplikat: Sie wird nicht gerechnet, die
+  Oberfläche meldet es.
+
+Die Prüfung auf doppelte Abfahrtsereignisse (`dupSkipped`) bleibt als Sicherung bestehen.
+Vor 1.1.0 plante jede Maßnahme nur gegen den Originalfahrplan; identische Maßnahmen zählten Fahrten,
+Kilometer und Stunden doppelt, die Abfahrten aber nur einmal (im Review bestätigt und behoben).
 
 ### Auswertung
 
@@ -139,8 +158,13 @@ mindestens 6 Abfahrten).
   niedrig/mittel/hoch, Betriebstage ±10 %. Jede Variante wird vollständig neu berechnet. Kein
   Konfidenzintervall.
 - Budget: Greedy-Heuristik. In jedem Schritt wird die Maßnahme gewählt, die im bereits kombinierten
-  Szenario den größten Zugewinn je Euro bringt (Zielgröße: neu erschlossen am Tag oder neu
-  ausreichend versorgt). Keine garantiert optimale Lösung.
+  Szenario den größten Zugewinn je zusätzlichem Euro bringt (Zielgröße: neu erschlossen am Tag oder
+  neu ausreichend versorgt). Wirkung **und Kosten** werden für jede Kombination neu berechnet, damit
+  sich überlappende Fahrten und Einzugsbereiche nicht doppelt auswirken. Bewertet werden nur
+  Betriebskosten; szenarioweite Fix- und Infrastrukturkosten werden **einmal** vom Budget abgezogen.
+  Maßnahmen mit unbekannten Kosten (z. B. Bedienung neuer Haltestellen, unbekannte Längen im
+  km-Modell) werden nie ausgewählt und als „Kosten unbekannt“ gekennzeichnet. Die Budgetauslastung
+  stammt aus der kombinierten Auswahl. Keine garantiert optimale Lösung.
 
 ## 5. Räumliche Berechnungen
 
@@ -164,14 +188,29 @@ Alle Sätze sind Benutzerannahmen. Es gibt keine vorbelegten Euro-Werte.
 Jahreskosten = Σ Tageskosten × Betriebstage + sonstige und Infrastrukturkosten p. a.; einmalige
 Kosten getrennt. Fehlt ein benötigter Satz, ist das Ergebnis `null` und die Oberfläche zeigt
 „Kostensatz fehlt“, nie 0 €. Divisionen durch null ergeben „keine neu erschlossenen Einwohner“.
-Hypothetische Haltestellen erzeugen keine Fahrzeug-km, weil sie keine Fahrweggrundlage haben.
+
+**Unvollständige Kosten:** Die Bedienung hypothetischer Haltestellen hat keine Fahrweggrundlage,
+ihre Betriebskosten sind unbekannt (`unknown: stop_service`). Ebenso Fahrten mit unbekannter Länge
+im km-Modell (`km_unknown`). Dann ist der Betrag ein **bekannter Mindestwert** („≥ … unvollständig“)
+oder „unbekannt“, Kennzahlen je Einwohner, Fahrt oder Abfahrt werden nicht berechnet, und die
+Budgetheuristik wählt solche Maßnahmen nicht. Kilometerbasierte Beträge sind wegen der Luftlinie
+immer als Untergrenze gekennzeichnet.
+
+**Bezugsraum:** Fahrten, Abfahrten, Kilometer und Kosten gelten immer für die vollständigen Fahrten
+einer Maßnahme. Ist ein Landkreis oder eine Gemeinde gewählt, beziehen sich Erschließung,
+Versorgungsquote und neu erschlossene Einwohner auf dieses Gebiet; die Oberfläche weist darauf hin.
+Kosten je neu erschlossenem Einwohner werden deshalb immer auf die Wirkung im gesamten VGI-Gebiet
+bezogen.
 Nicht abgebildet: Umläufe, Wende- und Pausenzeiten, Personal, Fahrzeugbeschaffung, Einnahmen.
 
 ## 7. Modellannahmen und bekannte Einschränkungen
 
 - Vereinfachte Umlandregel (Abfahrten je Werktag), keine geprüften Fahrtenpaare.
 - Luftlinienradien ab Zellmittelpunkt.
-- Kilometer und Kosten sind bei Varianten über die Gebietsgrenze eine Untergrenze.
+- Kilometer sind Luftlinie und damit immer eine Näherung und Untergrenze; bei Varianten über die
+  Gebietsgrenze zusätzlich unvollständig.
+- Die Gegenprüfung auf Kollisionen mit anderen Varianten nutzt die Offsets der jeweiligen
+  Vorlagefahrt; einzelne reale Fahrten können abweichende Fahrzeiten haben.
 - Keine Fahrgastzahlen, keine Nachfrage, keine Einnahmen.
 - Neue Haltestellen werden nicht automatisch an Linien angebunden.
 - Keine Prüfung von Straßen, Wendemöglichkeiten, Genehmigungen, Barrierefreiheit.
@@ -181,15 +220,28 @@ Nicht abgebildet: Umläufe, Wende- und Pausenzeiten, Personal, Fahrzeugbeschaffu
 
 - `python -m ingomob.cli transit --gtfs data/external/gtfs_vgi` erzeugt `oepnv.json` und das
   Simulator-Paket gemeinsam. Ein Demo-Lauf schreibt kein Paket.
-- `meta.model_version` (Engine-Modell) und `meta.data_hash` (Hash über Zellen, Haltestellen und
-  Varianten) werden mit jedem gespeicherten Szenario abgelegt. Passt ein gespeichertes Szenario
-  nicht zum aktuellen Paket, weist die Oberfläche darauf hin und rechnet neu.
-- Szenarien lassen sich als JSON exportieren und importieren (`format: ingobility-scenarios`).
+- `meta.model_version` (Paketmodell, aktuell 1.1.0) und `meta.data_hash` (Hash über Zellen,
+  Haltestellen und Varianten) werden mit jedem gespeicherten Szenario abgelegt. Maßnahmen speichern
+  den stabilen Schlüssel ihrer Variante (`patternKey`, bei beiden Richtungen auch `twinKey`). Beim
+  Laden wird über den Schlüssel zugeordnet, nie über die laufende Nummer. Gibt es die Variante in
+  den aktuellen Daten nicht mehr, wird die Maßnahme deaktiviert und gemeldet; sie wird nie auf eine
+  andere Linie übertragen.
+- Szenarien lassen sich als JSON exportieren und importieren (`format: ingobility-scenarios`). Jede
+  importierte oder gespeicherte Datei wird vollständig geprüft (Verkehrstag, Indikator, Radien,
+  Gebiet und Gemeinde passend zueinander, Zeitfenster, Fahrtenzahl, Takt, Abfahrten, Radius,
+  Koordinaten im Raum Ingolstadt, Kostensätze ≥ 0, höchstens 50 Maßnahmen und 100 Szenarien).
+  Ungültige oder widersprüchliche Szenarien werden abgelehnt. Position, Gemeinde und Gebietstyp
+  neuer Haltestellen werden aus den Koordinaten neu bestimmt, nicht aus der Datei übernommen.
 - Die Fallstudien werden beim Export nach festen Regeln aus den Daten bestimmt:
-  1. Sonntag Neuburg-Schrobenhausen: die Werktags-Busvariante mit den meisten Einwohnern im
-     500-m-Umkreis von Halten ohne Sonntagsabfahrt (Linie 430), dazu die Gegenrichtung.
+  1. Sonntag Neuburg-Schrobenhausen: die Werktags-Busvariante, deren Halte ohne Sonntagsabfahrt die
+     meisten Einwohner des Landkreises erreichen, die sonntags noch nicht erschlossen sind. Gezählt
+     wird die Vereinigung der Einzugsbereiche, jede Zelle einmal (vor dem Review: Summe je Halt,
+     also mit Doppelzählungen). Die Gegenrichtung wird nach derselben Regel gewählt. Ergebnis:
+     Linie 430, beide Richtungen.
   2. Gemeinde mit der niedrigsten Werktags-Versorgungsquote (Schweitenkirchen, 20,2 %) und die
-     Busvariante, die dort die meisten Halte unter Grenzwert bedient (Linie 9243).
+     Busvariante, die dort die meisten Halte unter Grenzwert bedient (Linie 9243). Die Steigerung
+     auf 61,2 % gilt unter der vereinfachten Umlandregel (≥ 6 Abfahrten je Werktag); sie ist kein
+     Nachweis einer leitlinienkonformen Bedienung mit Fahrtenpaaren. Die Fallstudie sagt das selbst.
 
 ## 9. Performance
 
@@ -199,7 +251,7 @@ Gemessen am 10.12.2026 auf dem Entwicklungsrechner (Windows 11, 18 logische Kern
 |---|---|---|
 | `prepare` (Indizes, Gitter) | 8 ms | – |
 | Einstufung + Abdeckung Ausgangszustand | 19 ms | – |
-| Fallstudie 1 auswerten | 15 ms | 8–9 ms (erste Anfrage 24 ms) |
+| Fallstudie 1 auswerten | 15–16 ms | 8–9 ms (erste Anfrage 24 ms) |
 | Beiträge (`parts`, 1 Maßnahme) | – | 22 ms |
 | Sensitivität (alle Varianten) | – | 65 ms |
 | Worker starten und Paket laden (aus dem Browser-Cache) | – | 36 ms |
@@ -211,9 +263,9 @@ liefern andere Werte; die Zahlen sind keine Zusage.
 
 | Test | Prüft |
 |---|---|
-| `tests/sim/engine.test.mjs` (29 Tests, Node) | leeres Szenario = Ausgangswerte; null Fahrten = null Wirkung; keine Doppelzählung bei überlappenden Radien; Haltestelle ohne Bedienung ohne Wirkung; mehr Fahrten an versorgten Halten ohne neue Einwohner; Sonntag ändert Werktagsquote nicht; Stadt-/Umland- und Bus-/Bahnradien; Gemeindezuordnung über Grenzen; Fahrten ≠ Abfahrten; doppelte Ereignisse; fehlende Kostensätze ≠ 0; keine Doppelzählung km/h; ungültige Eingaben; Zeiten nach Mitternacht; Kombination; Reproduzierbarkeit; Budget; reale Ausgangswerte und Fallstudien |
-| `tests/test_scenario.py` (pytest) | Betriebstage, Paketversion und Lizenzen, Python-Referenz reproduziert die Ausgangswerte, eine Abfahrt je Fahrt und Halt, Node-Tests, **Abgleich JavaScript gegen Python** für beide Fallstudien |
-| `tests/e2e/ingobility.e2e.mjs` (Playwright) | Simulator lädt, Ausgangswerte, Fallstudie 1, Kosten erst nach Eingabe, Validierung, Haltestelle per Kartenklick ohne Kartendienst, Speichern/Vergleich/JSON-Export/-Import, Sensitivität, Budget, Englisch, Smartphone-Layout |
+| `tests/sim/engine.test.mjs` (38 Tests, Node) | identische Maßnahmen zählen einmal; getrennte Maßnahmen auf derselben Linie ohne gemeinsame Startzeiten; erreichter Zieltakt fügt nichts hinzu; keine Kollision mit Abfahrten anderer Varianten; Haltestellenbedienung macht Kosten unvollständig; unbekannte Länge ≠ 0 km; km-Kosten als Untergrenze; Fixkosten im Budget einmal; Budget wählt keine Maßnahmen mit unbekannten Kosten; leeres Szenario = Ausgangswerte; null Fahrten = null Wirkung; keine Doppelzählung bei überlappenden Radien; Haltestelle ohne Bedienung ohne Wirkung; mehr Fahrten an versorgten Halten ohne neue Einwohner; Sonntag ändert Werktagsquote nicht; Stadt-/Umland- und Bus-/Bahnradien; Gemeindezuordnung über Grenzen; Fahrten ≠ Abfahrten; doppelte Ereignisse; fehlende Kostensätze ≠ 0; keine Doppelzählung km/h; ungültige Eingaben; Zeiten nach Mitternacht; Kombination; Reproduzierbarkeit; Budget; reale Ausgangswerte und Fallstudien |
+| `tests/test_scenario.py` (pytest) | Betriebstage, Paketversion und Lizenzen, Längen nie 0 km, stabile und eindeutige Variantenschlüssel, Fallstudienauswahl mit eindeutig gezählten Einwohnern, Python-Referenz reproduziert die Ausgangswerte, eine Abfahrt je Fahrt und Halt, Node-Tests, **Abgleich JavaScript gegen Python** für beide Fallstudien |
+| `tests/e2e/ingobility.e2e.mjs` (Playwright) | Simulator lädt, Ausgangswerte, Fallstudie 1 mit Bezugsraum-Hinweis und km-Untergrenze, Duplikat zählt einmal, Fallstudie 2 nennt die vereinfachte Regel, Haltestellenkosten unvollständig statt 0 €, ungültiger Import abgelehnt, veraltetes Szenario nicht auf andere Linie übertragen, Kosten erst nach Eingabe, Validierung, Haltestelle per Kartenklick ohne Kartendienst, Speichern/Vergleich/JSON-Export/-Import, Sensitivität, Budget, Englisch, Smartphone-Layout |
 | `tests/test_frontend.py` | Modulregistry (Simulator ist live), Texte DE/EN vollständig und mit gleichen Platzhaltern |
 
 Getestete Browser: Chromium und Microsoft Edge. Firefox und WebKit waren nicht installiert,

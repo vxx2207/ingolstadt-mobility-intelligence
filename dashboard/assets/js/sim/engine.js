@@ -13,7 +13,7 @@
 //   * "Versorgungsquote" (weekday only): halt within radius meets the threshold
 //   * "Erschließung je Verkehrstag": halt within radius has >= minDep departures
 // Every result is computed from cells, never by scaling a published rate.
-export const ENGINE_VERSION = '1.0.0';
+export const ENGINE_VERSION = '1.1.0';
 export const DAYS = ['werktag', 'samstag', 'sonntag'];
 export const KLASSE = ['erfuellt', 'unter_grenzwert', 'nur_bedarf', 'keine_abfahrt'];
 const BUCKET = 250;                       // spatial grid bucket for cells (m)
@@ -52,6 +52,15 @@ export function prepare(pkg) {
   }
   for (const k in ctx.rdStarts) ctx.rdStarts[k].sort((a, b) => a - b);
   ctx.patternById = new Map(pkg.patterns.map(p => [p.id, p]));
+  // offset of each halt within a pattern (template trip), for event-level collision checks
+  ctx.offAt = new Map(pkg.patterns.map(p => [p.id, new Map(p.halts.map((hi, k) => [hi, p.offs[k]]))]));
+  // existing vehicle trips per route-direction and day: [patternId, start]
+  ctx.rdOcc = {};
+  for (const p of pkg.patterns) for (const d of DAYS) {
+    const k = `${d}|${p.route}|${p.dir}`;
+    const a = ctx.rdOcc[k] || (ctx.rdOcc[k] = []);
+    for (const t of p.starts[d]) a.push([p.id, t]);
+  }
   return ctx;
 }
 function bkey(ctx, x, y) { return Math.floor((x - ctx.gx0) / BUCKET) * 100003 + Math.floor((y - ctx.gy0) / BUCKET); }
@@ -139,21 +148,36 @@ export function totals(ctx) {
 }
 
 // ---------------------------------------------------------------- trip generation
-// Start times are whole minutes. A new start keeps >= 60 s distance from every
-// existing start of the same line direction and day, so no departure event can
-// duplicate an existing one (same line, direction, halt and second).
+// Start times are whole minutes. A new trip must not pass any halt within 60 s
+// of another trip of the same line direction and day - neither an existing one
+// (any route variant, compared at their common halts with template offsets)
+// nor one added earlier in the same scenario. So no departure event duplicates
+// an existing or already simulated one, and every added trip is a separate
+// vehicle trip.
 const roundMin = t => Math.round(t / 60) * 60;
-function free(t, taken) { return taken.every(s => Math.abs(s - t) >= 60); }
+function conflicts(ctx, p, t, occ) {
+  const offP = ctx.offAt.get(p.id);
+  for (const [qid, S] of occ) {
+    if (qid === p.id) { if (Math.abs(t - S) < 60) return true; continue; }
+    const offQ = ctx.offAt.get(qid);
+    for (const [hi, op] of offP) { const oq = offQ.get(hi); if (oq !== undefined && Math.abs(t + op - S - oq) < 60) return true; }
+  }
+  return false;
+}
 
-export function planTrips(ctx, m) {
+// occ: vehicle trips already running on this line direction and day
+// ([patternId, start]); defaults to the published timetable.
+export function planTrips(ctx, m, occ) {
   const p = ctx.patternById.get(m.pattern);
   const errors = [];
   if (!p) return { starts: [], errors: ['pattern'] };
   if (!DAYS.includes(m.day)) errors.push('day');
-  const existing = (ctx.rdStarts[`${m.day}|${p.route}|${p.dir}`] || []).slice();
-  const taken = existing.slice();
+  const key = `${m.day}|${p.route}|${p.dir}`;
+  const busy = (occ || ctx.rdOcc[key] || []).slice();
+  const existing = busy.map(x => x[1]).sort((a, b) => a - b);
   const out = [];
-  const add = t => { t = roundMin(t); if (t >= 0 && t + p.dur < MAX_SEC && free(t, taken)) { out.push(t); taken.push(t); return true; } return false; };
+  const add = t => { t = roundMin(t); if (t >= 0 && t + p.dur < MAX_SEC && !conflicts(ctx, p, t, busy)) { out.push(t); busy.push([p.id, t]); return true; } return false; };
+  const addNear = (t, lo, hi) => { for (const d of [0, 60, -60, 120, -120, 180, -180]) { const u = t + d; if (u >= lo && u <= hi && add(u)) return true; } return false; };
   if (m.type === 'hours') {
     const H = (m.headway || 60) * 60;
     if (!(H >= 300)) errors.push('headway');
@@ -190,7 +214,7 @@ export function planTrips(ctx, m) {
     const n = m.trips | 0;
     if (!(n >= 0 && n <= 200)) return { starts: [], errors: ['trips'] };
     if (!inWin.length) {                              // no service in the window: even slots
-      for (let j = 0; j < n; j++) add(from + ((j + 0.5) * (to - from)) / n);
+      for (let j = 0; j < n; j++) addNear(from + ((j + 0.5) * (to - from)) / n, from, to);
     } else {
       // window edges act as fixed points; each new trip goes to the midpoint of
       // the currently largest gap (existing and already added trips)
@@ -200,7 +224,7 @@ export function planTrips(ctx, m) {
         let bi = 0;
         for (let i = 1; i + 1 < s.length; i++) if (s[i + 1] - s[i] > s[bi + 1] - s[bi]) bi = i;
         const t = (s[bi] + s[bi + 1]) / 2;
-        if (!add(t) && !add(t + 60) && !add(t - 60)) break;
+        if (!addNear(t, from, to)) break;
         pts.push(out[out.length - 1]);
       }
     }
@@ -214,32 +238,45 @@ export function applyScenario(ctx, base, measures) {
   const nvz0 = ctx.meta.nvz_sec[0], nvz1 = ctx.meta.nvz_sec[1];
   const res = { trips: [], hourly: { werktag: new Array(30).fill(0), samstag: new Array(30).fill(0), sonntag: new Array(30).fill(0) },
     addDep: { werktag: 0, samstag: 0, sonntag: 0 }, addTrips: { werktag: 0, samstag: 0, sonntag: 0 },
-    km: { werktag: 0, samstag: 0, sonntag: 0 }, kmIncomplete: false, hours: { werktag: 0, samstag: 0, sonntag: 0 },
+    km: { werktag: 0, samstag: 0, sonntag: 0 }, kmIncomplete: false, kmUnknown: 0, stopService: false, hours: { werktag: 0, samstag: 0, sonntag: 0 },
     lines: {}, errors: [], extraIdx: [], dupSkipped: 0 };
   const seen = new Set();
+  const occ = {};                                   // vehicle trips per line direction and day, incl. simulated ones
+  const sigs = new Map();                           // accidental duplicates: identical measure definitions
   for (const [mi, m] of measures.entries()) {
     if (m.active === false) continue;
+    const sig = signature(m);
+    if (sigs.has(sig)) { res.errors.push({ measure: mi, errors: ['duplicate'], of: sigs.get(sig) }); continue; }
+    sigs.set(sig, mi);
     if (m.type === 'stop') {
       const e = validateStop(m);
       if (e.length) { res.errors.push({ measure: mi, errors: e }); continue; }
       const dep = { werktag: m.dep.werktag | 0, samstag: m.dep.samstag | 0, sonntag: m.dep.sonntag | 0 };
       st.extra.push({ x: m.x, y: m.y, rail: m.mode === 'rail', city: !!m.city, dep, nvz: Math.min(m.nvz | 0, dep.werktag), ndir: Math.max(1, Math.min(2, m.ndir | 0)), name: m.name || '', measure: mi, radius: m.radius > 0 ? Number(m.radius) : null });
       res.extraIdx.push(mi);
+      if (DAYS.some(d => dep[d] > 0)) res.stopService = true;   // service without a route basis: cost unknown
       for (const d of DAYS) res.addDep[d] += dep[d];
       continue;
     }
     const pats = Array.isArray(m.patterns) ? m.patterns : [m.pattern];
     for (const pid of pats) {
-      const plan = planTrips(ctx, { ...m, pattern: pid });
+      const p0 = ctx.patternById.get(pid);
+      const ok = p0 ? `${m.day}|${p0.route}|${p0.dir}` : null;
+      if (ok && !occ[ok]) occ[ok] = (ctx.rdOcc[ok] || []).slice();
+      const plan = planTrips(ctx, { ...m, pattern: pid }, ok ? occ[ok] : undefined);
       if (plan.errors.length) { res.errors.push({ measure: mi, pattern: pid, errors: plan.errors }); continue; }
-      const p = ctx.patternById.get(pid);
-      const lk = `${m.day}|${p.route}|${p.dir}`;
+      const p = p0;
+      const lk = ok;
+      for (const T of plan.starts) occ[lk].push([p.id, T]);
       const line = res.lines[lk] || (res.lines[lk] = { day: m.day, route: p.route, dir: p.dir, line: p.line, newSecsRef: [], added: 0 });
       const rd = ctx.routeDirs[lk];
       for (const T of plan.starts) {
         res.trips.push({ measure: mi, pattern: pid, day: m.day, start: T });
         res.addTrips[m.day]++; line.added++;
-        res.km[m.day] += p.km; res.hours[m.day] += p.dur / 3600;
+        // straight-line length between halts: always an approximate lower bound;
+        // unknown (fewer than two located halts) is never counted as 0 km
+        if (p.km == null) res.kmUnknown++; else res.km[m.day] += p.km;
+        res.hours[m.day] += p.dur / 3600;
         if (!p.km_complete) res.kmIncomplete = true;
         for (let k = 0; k < p.halts.length; k++) {
           const hi = p.halts[k], t = T + p.offs[k];
@@ -255,6 +292,12 @@ export function applyScenario(ctx, base, measures) {
     }
   }
   return { state: st, res };
+}
+// canonical definition of a measure (ignores id, name and active flag)
+function signature(m) {
+  if (m.type === 'stop') return JSON.stringify(['stop', m.x, m.y, m.mode, m.dep, m.nvz, m.ndir, m.radius ?? null]);
+  const pats = (Array.isArray(m.patterns) ? m.patterns : [m.pattern]).slice().sort((a, b) => a - b);
+  return JSON.stringify([m.type === 'hours' ? 'hours' : 'trips', pats, m.day, m.from ?? null, m.to ?? null, m.trips ?? null, m.headway ?? null, m.first ?? null, m.last ?? null]);
 }
 function validateStop(m) {
   const e = [];
@@ -353,44 +396,61 @@ export function costs(ctx, res, ev, p) {
   const fixedAnnual = num(p.extraAnnual) + num(p.infraAnnual);
   const once = num(p.infraOnce);
   const annual = opAnnual == null ? null : opAnnual + fixedAnnual;
-  const per = (den) => (annual == null ? { v: null, reason: 'missing' } : den > 0 ? { v: annual / den } : { v: null, reason: 'zero' });
+  // cost components that cannot be computed from the data: the result is a
+  // known minimum, never a complete figure (and never "free")
+  const unknown = [];
+  if (useKm && res.kmUnknown > 0) unknown.push('km_unknown');
+  if (res.stopService) unknown.push('stop_service');
+  const complete = !need.length && !unknown.length;
+  const per = (den) => (annual == null ? { v: null, reason: 'missing' } : unknown.length ? { v: null, reason: 'incomplete' }
+    : den > 0 ? { v: annual / den } : { v: null, reason: 'zero' });
   const tripsYear = need.length ? null : DAYS.reduce((a, d) => a + res.addTrips[d] * Number(days[d] || 0), 0);
   const depYear = need.length ? null : DAYS.reduce((a, d) => a + res.addDep[d] * Number(days[d] || 0), 0);
   const day = p.focusDay || 'werktag';
+  const kmTotal = DAYS.reduce((a, d) => a + res.km[d], 0);
   return {
-    model: p.model, need, kmDay, hDay, perDay, annualOp, annual, once, fixedAnnual, lowerBound: res.kmIncomplete && useKm,
+    model: p.model, need, unknown, complete, kmDay, hDay, perDay, annualOp, annual, once, fixedAnnual,
+    opAnnual,
+    // km from straight lines between halts: an approximate lower bound of the route length
+    lowerBound: useKm && kmTotal > 0,
     budget: p.budget === '' || p.budget == null ? null : Number(p.budget),
     perNewResident: per(ev[day].newly.ew), perNewAdequate: per(ev.adequate.newly.ew),
-    perTrip: tripsYear == null ? { v: null, reason: 'missing' } : tripsYear > 0 ? { v: annual / tripsYear } : { v: null, reason: 'zero' },
-    perDeparture: depYear == null ? { v: null, reason: 'missing' } : depYear > 0 ? { v: annual / depYear } : { v: null, reason: 'zero' },
+    perTrip: tripsYear == null ? { v: null, reason: 'missing' } : unknown.length ? { v: null, reason: 'incomplete' } : tripsYear > 0 ? { v: annual / tripsYear } : { v: null, reason: 'zero' },
+    perDeparture: depYear == null ? { v: null, reason: 'missing' } : unknown.length ? { v: null, reason: 'incomplete' } : depYear > 0 ? { v: annual / depYear } : { v: null, reason: 'zero' },
   };
 }
 
 // ---------------------------------------------------------------- budget heuristic
-// Greedy: repeatedly add the measure with the most newly covered residents per
-// EUR (evaluated on the combined scenario, so overlaps are respected) while the
-// annual budget allows. A heuristic, not a guaranteed optimum.
-export function greedyBudget(ctx, measures, costOf, budget, day, opts = {}) {
-  const chosen = [], log = [];
+// Greedy: repeatedly add the measure with the most additional residents per
+// additional EUR. Gain AND cost are evaluated on the combined scenario (so
+// overlaps of catchments and of trips are respected); costOf(ev) returns the
+// annual operating cost of an evaluated scenario or null if it is unknown -
+// measures with unknown cost are never selected. Scenario-wide fixed costs are
+// handled by the caller (deducted once from the budget). A heuristic, not a
+// guaranteed optimum. key: 'werktag' | 'samstag' | 'sonntag' | 'adequate'.
+export function greedyBudget(ctx, measures, costOf, budget, key, opts = {}) {
+  const chosen = [], log = [], unknown = new Set();
   let spent = 0;
   const remaining = measures.map((m, i) => i);
   let current = evaluate(ctx, { measures: [] }, opts);
   for (;;) {
     let best = null;
     for (const i of remaining) {
-      const c = costOf(i);
-      if (c == null || spent + c > budget) continue;
       const ev = evaluate(ctx, { measures: chosen.map(j => measures[j]).concat([measures[i]]) }, opts);
-      const gain = ev[day].scen.ew - current[day].scen.ew;
-      const score = c > 0 ? gain / c : (gain > 0 ? Infinity : 0);
-      if (gain > 0 && (!best || score > best.score)) best = { i, gain, c, score, ev };
+      const total = costOf(ev);
+      if (total == null) { unknown.add(i); continue; }
+      if (total > budget + 1e-9) continue;
+      const inc = total - spent;
+      const gain = ev[key].scen.ew - current[key].scen.ew;
+      const score = inc > 0 ? gain / inc : (gain > 0 ? Infinity : 0);
+      if (gain > 0 && (!best || score > best.score)) best = { i, gain, total, score, ev };
     }
     if (!best) break;
-    chosen.push(best.i); spent += best.c; current = best.ev;
+    chosen.push(best.i); spent = best.total; current = best.ev;
     remaining.splice(remaining.indexOf(best.i), 1);
-    log.push({ measure: best.i, gain: best.gain, cost: best.c, spent });
+    log.push({ measure: best.i, gain: best.gain, spent });
   }
-  return { chosen, spent, log, result: current };
+  return { chosen, spent, log, result: current, unknown: [...unknown].filter(i => !chosen.includes(i)) };
 }
 
 // Location potential of hypothetical stops: residents in the catchment, of whom

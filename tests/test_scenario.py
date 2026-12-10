@@ -34,7 +34,33 @@ def test_package_is_versioned_and_licensed(pkg):
     assert any("CC BY" in x for x in m["licences"]) and any("dl-de/by-2-0" in x for x in m["licences"])
     assert len(pkg["cells"]["ew"]) == len(pkg["cells"]["x"]) == len(pkg["cells"]["g"])
     assert all(len(p["halts"]) == len(p["offs"]) for p in pkg["patterns"])
-    assert all(p["km"] >= 0 for p in pkg["patterns"])
+    # straight-line length: positive, or None (unknown) - never a silent 0 km
+    assert all(p["km"] is None or p["km"] > 0 for p in pkg["patterns"])
+
+
+def test_pattern_keys_are_stable_and_unique(pkg):
+    """Saved scenarios reference variants by key (route, direction, stop sequence), not by position."""
+    import hashlib
+    keys = [p["key"] for p in pkg["patterns"]]
+    assert len(set(keys)) == len(keys)
+    h = pkg["halts"]["id"]
+    for p in pkg["patterns"][:200]:
+        seq = ">".join(h[i] for i in p["halts"])
+        assert p["key"] == hashlib.sha1(f"{p['route']}|{pkg['dir_keys'][p['dir']]}|{seq}".encode()).hexdigest()[:16]
+
+
+def test_case_study_selection_counts_residents_once(pkg):
+    """The Sunday case is chosen by residents counted once (union of catchments), not a per-stop sum."""
+    case = next(c for c in pkg["cases"] if c["id"] == "nd_sonntag")
+    nd = pkg["kreise"].index("09185")
+    radii = pkg["meta"]["radii"]["nvp"]
+    h = pkg["halts"]
+    ew = np.asarray(pkg["cells"]["ew"])
+    open_cells = (np.asarray(pkg["cells"]["k"]) == nd) & ~ref.coverage(pkg, np.asarray(h["dep_sonntag"]) > 0, radii)
+    p = pkg["patterns"][case["measures"][0]["pattern"]]
+    mask = np.zeros(len(h["id"]), dtype=bool)
+    mask[[i for i in p["halts"] if h["k"][i] == nd and h["dep_sonntag"][i] == 0]] = True
+    assert case["selection_residents"] == int(ew[ref.coverage(pkg, mask, radii) & open_cells].sum())
 
 
 def test_python_reference_reproduces_the_published_baseline(pkg):

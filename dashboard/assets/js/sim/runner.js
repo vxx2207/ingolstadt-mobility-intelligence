@@ -41,7 +41,7 @@ export function run(kind, p, c) {
     for (const f of p.costFactors || [0.8, 1, 1.2]) {
       const q = { ...p.cost, eurPerKm: scale(p.cost.eurPerKm, f), eurPerHour: scale(p.cost.eurPerHour, f) };
       const cost = E.costs(c, base.res, base, { ...q, focusDay: p.day });
-      out.cost.push({ f, annual: cost.annual, perResident: cost.perNewResident.v });
+      out.cost.push({ f, annual: cost.annual, perResident: cost.perNewResident.v, complete: cost.complete, lowerBound: cost.lowerBound });
     }
     for (const f of [0.9, 1, 1.1]) {
       const days = {};
@@ -52,16 +52,24 @@ export function run(kind, p, c) {
     return out;
   }
   if (kind === 'budget') {
+    // indices refer to the active measures in their order
     const ms = (p.scenario.measures || []).filter(m => m.active !== false);
-    const costOf = (i) => {
-      const iso = E.evaluate(c, { measures: [ms[i]] }, opts);
-      return E.costs(c, iso.res, iso, { ...p.cost, focusDay: p.day }).annual;
-    };
-    const costsList = ms.map((_, i) => costOf(i));
+    // operating cost only; scenario-wide fixed and infrastructure costs are counted once below
+    const opParams = { ...p.cost, extraAnnual: '', infraAnnual: '', infraOnce: '', focusDay: p.day };
+    const opCost = ev => { const k = E.costs(c, ev.res, ev, opParams); return k.complete ? k.opAnnual : null; };
+    const iso = ms.map(m => { const ev = E.evaluate(c, { measures: [m] }, opts); const k = E.costs(c, ev.res, ev, opParams);
+      return { cost: k.complete ? k.opAnnual : null, need: k.need, unknown: k.unknown, lowerBound: k.lowerBound }; });
+    const num = v => (v === '' || v == null || !Number.isFinite(Number(v)) ? 0 : Number(v));
+    const fixed = num(p.cost.extraAnnual) + num(p.cost.infraAnnual);
+    const budget = Number(p.budget);
     // objective: newly covered residents on the selected day, or newly adequately served (weekday)
     const obj = p.objective === 'adequate' ? 'adequate' : p.day;
-    const r = E.greedyBudget(c, ms, i => costsList[i], Number(p.budget), obj, opts);
-    return { chosen: r.chosen, spent: r.spent, log: r.log, gain: r.result[obj].newly.ew, objective: obj, costs: costsList, measures: ms.map(m => m.uid) };
+    const r = budget - fixed >= 0 ? E.greedyBudget(c, ms, opCost, budget - fixed, obj, opts) : { chosen: [], spent: 0, log: [], result: E.evaluate(c, { measures: [] }, opts), unknown: [] };
+    const sel = E.evaluate(c, { measures: r.chosen.map(i => ms[i]) }, opts);
+    const selCost = E.costs(c, sel.res, sel, { ...p.cost, focusDay: p.day });
+    return { chosen: r.chosen, opSpent: r.spent, fixed, spent: r.spent + fixed, budget, fixedExceeds: budget - fixed < 0,
+      log: r.log, gain: r.result[obj].newly.ew, objective: obj, iso, unknown: r.unknown,
+      lowerBound: selCost.lowerBound, measures: ms.map(m => m.uid) };
   }
   throw new Error(`unknown request ${kind}`);
 }

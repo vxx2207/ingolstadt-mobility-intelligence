@@ -3,6 +3,7 @@
 // (also executed by tests/test_scenario.py). Exit code 1 on failure.
 import fs from 'node:fs';
 import * as E from '../../dashboard/assets/js/sim/engine.js';
+import { run } from '../../dashboard/assets/js/sim/runner.js';
 
 let fail = 0, pass = 0;
 const t = (name, fn) => { try { fn(); pass++; console.log(`PASS ${name}`); } catch (e) { fail++; console.log(`FAIL ${name}: ${e.message}`); } };
@@ -75,6 +76,83 @@ t('catchments across municipal borders count for the municipality of the cell', 
   const ev = E.evaluate(ctxOf(), { measures: [{ type: 'stop', x: 1950, y: 0, inside: true, city: false, mode: 'bus', dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 }] });
   eq(ev.werktag.newly.g[0], 50, 'G0 cells x=1500..1900'); eq(ev.werktag.newly.g[1], 50, 'G1 cells x=2000..2400');
   eq(ev.werktag.newly.ew, 100, 'total = sum over municipalities, no double count');
+});
+// ---- 2.2 review: combined measures must not double count vehicle trips ----
+const tm = (o = {}) => ({ type: 'trips', pattern: 0, day: 'werktag', from: 6 * 3600, to: 20 * 3600, trips: 3, ...o });
+t('identical measures are flagged as duplicate and counted once', () => {
+  const ctx = ctxOf();
+  const one = E.evaluate(ctx, { measures: [tm()] }), two = E.evaluate(ctx, { measures: [tm(), tm()] });
+  eq(two.res.addTrips.werktag, one.res.addTrips.werktag, 'vehicle trips');
+  eq(two.res.km.werktag, one.res.km.werktag, 'km'); eq(two.res.hours.werktag, one.res.hours.werktag, 'hours');
+  eq(two.res.addDep.werktag, one.res.addDep.werktag, 'departures');
+  ok(two.res.errors.some(e => e.measure === 1 && e.errors.includes('duplicate')), 'second measure flagged as duplicate');
+});
+t('separate measures on the same line plan distinct trips (no shared start times)', () => {
+  const ctx = ctxOf();
+  const ev = E.evaluate(ctx, { measures: [tm({ trips: 3 }), tm({ trips: 2, from: 8 * 3600, to: 12 * 3600 })] });
+  eq(ev.res.addTrips.werktag, 5, 'trips of both measures');
+  const st = ev.res.trips.map(x => x.start).sort((a, b) => a - b);
+  for (let i = 1; i < st.length; i++) ok(st[i] - st[i - 1] >= 60, `starts too close: ${st[i - 1]} ${st[i]}`);
+  eq(ev.res.dupSkipped, 0, 'no departure event dropped');
+  eq(ev.res.addDep.werktag, 5 * 3, 'departures = trips x halts');
+  eq(Math.round(ev.res.km.werktag * 10) / 10, 5 * 3.1, 'km = trips x length');
+});
+t('a target headway already reached by an earlier measure adds no further trips', () => {
+  const ctx = ctxOf();
+  const h = { trips: undefined, headway: 30 };
+  const one = E.evaluate(ctx, { measures: [tm(h)] });
+  const two = E.evaluate(ctx, { measures: [tm(h), tm({ ...h, from: 7 * 3600, to: 19 * 3600 })] });
+  eq(two.res.addTrips.werktag, one.res.addTrips.werktag, 'second headway measure is already fulfilled');
+});
+t('new trips do not collide with existing departures of another variant of the same line', () => {
+  const p = synth();
+  // variant 2 of line R1, direction 0, starts at halt B; the existing 07:00 trip passes B at 07:05
+  p.patterns.push({ id: 2, route: 'R1', line: '1', dir: 0, rail: false, halts: [1, 2], offs: [0, 600], dur: 600, km: 2, km_complete: true, starts: { werktag: [], samstag: [], sonntag: [] } });
+  const ctx = E.prepare(p);
+  const plan = E.planTrips(ctx, { type: 'trips', pattern: 2, day: 'werktag', from: 25440, to: 25560, trips: 1 });
+  ok(!plan.starts.includes(25500), 'a trip at 07:05 on variant 2 would duplicate the existing event at B');
+  for (const T of plan.starts) ok(Math.abs(T - 25500) >= 60, `collision at ${T}`);
+});
+// ---- 2.2 review: costs, budget, route lengths ----
+const COST = { model: 'km', eurPerKm: 5, eurPerHour: '', deadheadPct: '', extraAnnual: '', infraOnce: '', infraAnnual: '', budget: '', days: { werktag: 250, samstag: 50, sonntag: 65 } };
+t('service at a hypothetical stop makes the cost incomplete, never free', () => {
+  const ctx = ctxOf();
+  const ev = E.evaluate(ctx, { measures: [{ type: 'stop', x: 2000, y: 0, inside: true, dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 }] });
+  const k = E.costs(ctx, ev.res, ev, COST);
+  ok(!k.complete && k.unknown.includes('stop_service'), 'stop service flagged as unknown cost');
+  eq(k.perNewResident.v, null); eq(k.perNewResident.reason, 'incomplete');
+});
+t('an unknown route length is not counted as 0 km', () => {
+  const p = synth(); p.patterns[0].km = null;
+  const ctx = E.prepare(p);
+  const ev = E.evaluate(ctx, { measures: [tm({ trips: 2 })] });
+  eq(ev.res.km.werktag, 0, 'no km summed'); eq(ev.res.kmUnknown, 2, 'two trips with unknown length');
+  const k = E.costs(ctx, ev.res, ev, COST);
+  ok(!k.complete && k.unknown.includes('km_unknown'), 'km-based cost incomplete');
+  const kh = E.costs(ctx, ev.res, ev, { ...COST, model: 'hour', eurPerHour: 80 });
+  ok(kh.complete, 'hour-based cost does not need the length');
+});
+t('km-based costs are flagged as an approximate lower bound', () => {
+  const ctx = ctxOf(); const ev = E.evaluate(ctx, { measures: [tm({ trips: 1 })] });
+  ok(E.costs(ctx, ev.res, ev, COST).lowerBound, 'straight-line km must be marked as lower bound');
+  ok(!E.costs(ctx, ev.res, ev, { ...COST, model: 'hour', eurPerHour: 80 }).lowerBound, 'hour model is not a km bound');
+});
+t('budget: fixed costs counted once, spent from the combined scenario', () => {
+  const ctx = ctxOf();
+  const ms = [tm({ trips: 2 }), tm({ trips: 2, from: 14 * 3600, to: 18 * 3600 })];
+  const base = { scenario: { measures: ms }, day: 'werktag', minDep: 1, radii: 'nvp', scope: { k: -1, g: -1 } };
+  const op = 2 * 3.1 * 5 * 250;                                    // per measure and year
+  const r = run('budget', { ...base, cost: { ...COST, infraAnnual: 1000 }, budget: 2 * op + 1000, objective: 'adequate' }, ctx);
+  eq(r.fixed, 1000, 'fixed'); ok(Math.abs(r.spent - (r.opSpent + 1000)) < 1e-6, 'fixed added once');
+  ok(r.spent <= 2 * op + 1000 + 1e-6, 'within budget');
+  const tight = run('budget', { ...base, cost: { ...COST, infraAnnual: 1000 }, budget: 2 * op + 500, objective: 'adequate' }, ctx);
+  ok(tight.chosen.length <= 1, 'fixed costs reduce the money available for measures');
+});
+t('budget never selects measures with unknown cost', () => {
+  const ctx = ctxOf();
+  const ms = [{ type: 'stop', x: 2000, y: 0, inside: true, dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 }];
+  const r = run('budget', { scenario: { measures: ms }, day: 'werktag', minDep: 1, radii: 'nvp', scope: { k: -1, g: -1 }, cost: COST, budget: 1e9, objective: 'day' }, ctx);
+  eq(r.chosen.length, 0, 'not chosen'); ok(r.unknown.includes(0), 'reported as unknown cost'); eq(r.iso[0].cost, null);
 });
 t('sunday measures do not change the weekday coverage rate', () => {
   const ev = E.evaluate(ctxOf(), { measures: [{ type: 'trips', pattern: 0, day: 'sonntag', from: 8 * 3600, to: 18 * 3600, trips: 3 }] });
@@ -164,7 +242,7 @@ t('greedy budget respects the budget and overlaps', () => {
   const ms = [{ type: 'stop', x: 2000, y: 0, dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 },
     { type: 'stop', x: 2100, y: 0, dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 },
     { type: 'stop', x: 3500, y: 0, dep: { werktag: 10, samstag: 0, sonntag: 0 }, nvz: 10, ndir: 1 }];
-  const r = E.greedyBudget(ctx, ms, () => 100, 200, 'werktag');
+  const r = E.greedyBudget(ctx, ms, ev => ev.res.extraIdx.length * 100, 200, 'werktag');
   eq(r.chosen.length, 2); ok(r.spent <= 200, 'budget');
   ok(!(r.chosen.includes(0) && r.chosen.includes(1)), 'overlapping stops are not both chosen first');
 });

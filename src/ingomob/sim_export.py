@@ -38,7 +38,7 @@ from .warehouse import query_df, table_exists
 
 log = get_logger(__name__)
 
-SIM_MODEL_VERSION = "1.0.0"
+SIM_MODEL_VERSION = "1.1.0"
 SIM_FILE = "ingobility_sim.json"
 DAYS = ("werktag", "samstag", "sonntag")
 NVZ = (21600, 75600)            # 06:00 <= dep < 21:00, as in mart_t_halt_day
@@ -104,12 +104,15 @@ def _template(group: pd.DataFrame) -> pd.Series:
     return g.iloc[(len(g) - 1) // 2]
 
 
-def _length_km(stops: pd.DataFrame) -> tuple[float, bool]:
-    """Straight-line length through consecutive stops (lower bound of the route length)."""
+def _length_km(stops: pd.DataFrame) -> tuple[float | None, bool]:
+    """Straight-line length through consecutive stops (approximate lower bound of the route length).
+
+    Fewer than two located stops: the length is unknown (None), never 0 km.
+    """
     known = stops.dropna(subset=["lat", "lon"])
     complete = len(known) == len(stops)
     if len(known) < 2:
-        return 0.0, False
+        return None, False
     xy = halts_to_utm(known)[["x", "y"]].to_numpy()
     return float(np.hypot(*np.diff(xy, axis=0).T).sum() / 1000.0), complete
 
@@ -156,12 +159,15 @@ def build_sim_package(s: Settings, payload: dict) -> dict:
         halt_ids = tpl.seq.split(">")
         rid, dkey = tpl.route_id, tpl.direction_key
         starts = {d: sorted(int(x) for x in g.loc[g.day_type == d, "start_sec"]) for d in DAYS}
+        # stable key across data exports (route, direction and stop sequence);
+        # numeric ids are positions and may change with a new export
+        pkey = hashlib.sha1(f"{rid}|{dkey}|{tpl.seq}".encode()).hexdigest()[:16]
         pats.append({
-            "id": len(pats), "route": rid, "line": str(rinfo.get(rid, {}).get("line", rid)),
+            "id": len(pats), "key": pkey, "route": rid, "line": str(rinfo.get(rid, {}).get("line", rid)),
             "agency": rinfo.get(rid, {}).get("agency_name"), "dir": kidx[dkey],
             "headsign": head.get((rid, dkey)), "rail": bool(g["is_rail"].any()),
             "halts": [hidx[h] for h in halt_ids], "offs": [int(o) for o in tpl.offs],
-            "dur": int(tpl.end_sec - tpl.start_sec), "km": round(km, 3), "km_complete": complete,
+            "dur": int(tpl.end_sec - tpl.start_sec), "km": None if km is None else round(km, 3), "km_complete": complete,
             "tpl_trip": str(tpl.trip_id), "starts": starts,
         })
 
@@ -239,27 +245,34 @@ def case_studies(pkg: dict, payload: dict) -> list[dict]:
     h = pkg["halts"]
     cases = []
     # 1) Sunday service in Neuburg-Schrobenhausen: the weekday bus pattern whose
-    #    halts in the district have the most residents and no Sunday departure.
+    #    district halts without a Sunday departure would reach the most residents
+    #    of the district that are not yet covered on Sundays. Every cell counts
+    #    once, even where catchments of several halts overlap.
     nd = pkg["kreise"].index("09185")
-    resid = _residents_near_halts(pkg)
+    reach = _sunday_reach(pkg, nd)
     best = None
     for p in pkg["patterns"]:
         if p["rail"] or not p["starts"]["werktag"] or p["starts"]["sonntag"]:
             continue
-        gain = sum(resid[i] for i in set(p["halts"]) if h["k"][i] == nd and h["dep_sonntag"][i] == 0)
+        gain = reach(sorted({i for i in p["halts"] if h["k"][i] == nd and h["dep_sonntag"][i] == 0}))
         if gain and (best is None or gain > best[0]):
             best = (gain, p)
     if best:
         p = best[1]
+        # opposite direction of the same line: the variant reaching the most not yet
+        # covered residents of the district by the same rule (ties: more weekday trips)
         twin = [q for q in pkg["patterns"] if q["route"] == p["route"] and q["dir"] != p["dir"]
-                and q["starts"]["werktag"] and not q["rail"]]
-        twin = max(twin, key=lambda q: len(q["starts"]["werktag"]), default=None)
+                and q["starts"]["werktag"] and not q["rail"] and not q["starts"]["sonntag"]]
+        twin = max(twin, key=lambda q: (reach(sorted({i for i in q["halts"] if h["k"][i] == nd
+                                                       and h["dep_sonntag"][i] == 0})),
+                                        len(q["starts"]["werktag"]), -q["id"]), default=None)
         cases.append({"id": "nd_sonntag", "kreis": "09185", "day": "sonntag", "line": p["line"],
                       "measures": [{"type": "weekend", "day": "sonntag", "pattern": x["id"], "from": 8 * 3600,
                                     "to": 20 * 3600, "trips": 7} for x in [p] + ([twin] if twin else [])],
-                      "rule": "Werktags-Busvariante mit den meisten Einwohnern im 500-m-Umkreis ihrer "
-                              "Haltestellen im Lkr. Neuburg-Schrobenhausen, die sonntags keine Abfahrt haben; "
-                              "Gegenrichtung mit den meisten Werktagsfahrten derselben Linie"})
+                      "selection_residents": int(best[0]),
+                      "rule": "Werktags-Busvariante, deren Haltestellen ohne Sonntagsabfahrt im Lkr. "
+                              "Neuburg-Schrobenhausen die meisten dort sonntags noch nicht erschlossenen Einwohner "
+                              "erreichen (jede Zelle einmal gezählt); Gegenrichtung derselben Linie nach derselben Regel"})
     # 2) Municipality with the lowest weekday coverage: densify the weekday bus
     #    pattern that serves most of its halts below the threshold.
     gems = sorted(payload.get("gemeinden") or [], key=lambda g: g["anteil_ausreichend_pct_nvp"])
@@ -279,14 +292,29 @@ def case_studies(pkg: dict, payload: dict) -> list[dict]:
     return cases
 
 
-def _residents_near_halts(pkg: dict) -> list[int]:
-    """Residents within the Umland bus radius (500 m) of each halt (case-study selection only)."""
-    from scipy.spatial import cKDTree
+def _sunday_reach(pkg: dict, kreis: int):
+    """Residents of a district not covered on Sundays that a set of halts would reach.
+
+    Uses the project radii and the baseline Sunday coverage of the Python
+    reference; the union of cells is counted, so overlapping catchments of
+    several halts never add the same residents twice (case-study selection only).
+    """
+    from ingomob import scenario as ref
+
     c, h = pkg["cells"], pkg["halts"]
-    tree = cKDTree(np.column_stack([c["x"], c["y"]]))
-    ew = np.asarray(c["ew"])
-    hits = tree.query_ball_point(np.column_stack([h["x"], h["y"]]), r=RADII["nvp"]["umland_bus"])
-    return [int(ew[i].sum()) for i in hits]
+    radii = pkg["meta"]["radii"]["nvp"]
+    ew = np.asarray(c["ew"], dtype=np.int64)
+    in_k = np.asarray(c["k"]) == kreis
+    covered = ref.coverage(pkg, np.asarray(h["dep_sonntag"]) > 0, radii)
+    open_cells = in_k & ~covered
+
+    def reach(halts: list[int]) -> int:
+        if not halts:
+            return 0
+        mask = np.zeros(len(h["id"]), dtype=bool)
+        mask[halts] = True
+        return int(ew[ref.coverage(pkg, mask, radii) & open_cells].sum())
+    return reach
 
 
 def write_sim_package(s: Settings, payload: dict) -> Path | None:

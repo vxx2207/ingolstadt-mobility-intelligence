@@ -4,7 +4,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, locale, date } from '../core/i18n.js';
-import { D, loadGeo, kreisShort, kreisName, kreisTiny } from '../core/data.js';
+import { D, loadGeo, kreisShort, kreisName } from '../core/data.js';
 import { card, pageHeader, dtype, chart, callout, tip, badge, openModal } from '../core/ui.js';
 import { plot, ax, C, DAYC } from '../core/plot.js';
 import { createSimClient } from '../sim/client.js';
@@ -59,7 +59,7 @@ function newScenario(meta) {
 function toEngine(m) {
   if (m.type === 'stop') return { type: 'stop', active: m.active, x: m.x, y: m.y, inside: m.inside, city: m.city, mode: m.mode, name: m.name,
     dep: { werktag: +m.dep.werktag || 0, samstag: +m.dep.samstag || 0, sonntag: +m.dep.sonntag || 0 }, nvz: +m.nvz || 0, ndir: +m.ndir || 1, radius: m.radius === '' ? null : +m.radius, uid: m.uid };
-  const base = { type: m.type, active: m.active, day: m.day, uid: m.uid };
+  const base = { type: m.type, active: m.active && !m.invalid, day: m.day, uid: m.uid };
   const pats = m.type === 'weekend' && m.both && m.twin != null ? [m.pattern, m.twin] : [m.pattern];
   if (m.type === 'hours') return { ...base, patterns: pats, first: m.first, last: m.last, headway: +m.headway || 60 };
   return { ...base, patterns: pats, from: m.from, to: m.to, ...(m.mode === 'headway' ? { headway: +m.headway } : { trips: +m.trips }) };
@@ -94,8 +94,89 @@ function twinOf(p) {
   return c.sort((a, b) => b.starts.werktag.length - a.starts.werktag.length || a.id - b.id)[0] || null;
 }
 
+// ------------------------------------------------------------------ stable references
+// Measures reference route variants by a stable key (route, direction, stop
+// sequence). Numeric ids are positions in one export and may change with new
+// timetable data, so a saved scenario is never applied to another line.
+function setPattern(m, id) { const p = S.pkg.patterns[id]; m.pattern = p ? p.id : null; m.patternKey = p ? p.key : null; if (p) m.route = p.route; delete m.invalid; }
+function setTwin(m, p) { m.twin = p ? p.id : null; m.twinKey = p ? p.key : null; if (!p) m.both = false; }
+function resolveScenario(sc, sameData) {
+  for (const m of sc.measures) {
+    if (m.type === 'stop') continue;
+    delete m.invalid;
+    for (const [idF, keyF] of [['pattern', 'patternKey'], ['twin', 'twinKey']]) {
+      if (idF === 'twin' && !(m.type === 'weekend' && m.both)) continue;
+      let p = m[keyF] ? S.byKey.get(m[keyF]) : null;
+      if (!p && !m[keyF] && sameData && Number.isInteger(m[idF])) p = S.pkg.patterns[m[idF]] || null;   // legacy entry, same data
+      if (p) { m[idF] = p.id; m[keyF] = p.key; if (idF === 'pattern') m.route = p.route; }
+      else { m.invalid = 'pattern_missing'; m.active = false; }
+    }
+  }
+  return sc;
+}
+const isNum = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+const MAXT = 30 * 3600 - 1;
+function sanitizeCost(c) {
+  if (!c || typeof c !== 'object' || !['km', 'hour', 'combined'].includes(c.model)) return null;
+  const n = v => (v === '' || v == null ? '' : Number.isFinite(Number(v)) && Number(v) >= 0 ? Number(v) : undefined);
+  const out = { model: c.model, days: {}, lowPct: isNum(Number(c.lowPct), 0, 99) ? Number(c.lowPct) : 20, highPct: isNum(Number(c.highPct), 0, 500) ? Number(c.highPct) : 20 };
+  for (const f of ['eurPerKm', 'eurPerHour', 'deadheadPct', 'extraAnnual', 'infraOnce', 'infraAnnual', 'budget']) { const v = n(c[f]); if (v === undefined) return null; out[f] = v; }
+  for (const d of DAYS) { const v = n(c.days?.[d]); if (v === undefined || (v !== '' && v > 366)) return null; out.days[d] = v; }
+  return out;
+}
+function sanitizeMeasure(m) {
+  if (!m || typeof m !== 'object') return null;
+  const base = { uid: uid(), active: m.active !== false };
+  if (m.type === 'stop') {
+    if (!isNum(m.lat, 47, 50) || !isNum(m.lon, 10, 13) || !['bus', 'rail'].includes(m.mode) || ![1, 2].includes(Number(m.ndir))) return null;
+    const dep = {};
+    for (const d of DAYS) { if (!Number.isInteger(m.dep?.[d]) || m.dep[d] < 0 || m.dep[d] > 2000) return null; dep[d] = m.dep[d]; }
+    if (!Number.isInteger(m.nvz) || m.nvz < 0 || m.nvz > dep.werktag) return null;
+    if (!(m.radius === '' || m.radius == null || isNum(Number(m.radius), 50, 3000))) return null;
+    const x = { ...base, type: 'stop', name: String(m.name || '').slice(0, 60), mode: m.mode, radius: m.radius == null || m.radius === '' ? '' : Number(m.radius), dep, nvz: m.nvz, ndir: Number(m.ndir) };
+    setStopPos(x, m.lat, m.lon);          // position, municipality and area type are recomputed, never taken from the file
+    return x;
+  }
+  if (!['freq', 'weekend', 'hours'].includes(m.type)) return null;
+  if (!(m.type === 'weekend' ? ['samstag', 'sonntag'] : DAYS).includes(m.day)) return null;
+  const x = { ...base, type: m.type, day: m.day, patternKey: typeof m.patternKey === 'string' ? m.patternKey : null,
+    pattern: Number.isInteger(m.pattern) ? m.pattern : null, route: typeof m.route === 'string' ? m.route : null };
+  if (!x.patternKey && x.pattern == null) return null;
+  if (m.type === 'hours') {
+    const tt = v => (v == null || v === '' ? null : isNum(v, 0, MAXT) ? v : undefined);
+    const first = tt(m.first), last = tt(m.last);
+    if (first === undefined || last === undefined || (first == null && last == null) || !isNum(Number(m.headway), 5, 240)) return null;
+    return { ...x, first, last, headway: Number(m.headway) };
+  }
+  if (!isNum(m.from, 0, MAXT) || !isNum(m.to, 0, MAXT) || m.to <= m.from) return null;
+  const mode = m.mode === 'headway' ? 'headway' : 'trips';
+  const trips = Number(m.trips ?? 0), headway = Number(m.headway ?? 30);
+  if (mode === 'headway' ? !isNum(headway, 5, 240) : !(Number.isInteger(trips) && trips >= 0 && trips <= 200)) return null;
+  const out = { ...x, from: m.from, to: m.to, mode, trips: Number.isInteger(trips) ? trips : 0, headway: isNum(headway, 5, 240) ? headway : 30 };
+  if (m.type === 'weekend') { out.both = !!m.both; out.twinKey = typeof m.twinKey === 'string' ? m.twinKey : null; out.twin = Number.isInteger(m.twin) ? m.twin : null; }
+  return out;
+}
+// imported or stored scenario -> clean copy, or null if anything is invalid or contradictory
+function sanitizeEntry(e) {
+  if (!e || typeof e !== 'object' || typeof e.name !== 'string' || !e.sc || typeof e.sc !== 'object') return null;
+  const s = e.sc, pkg = S.pkg;
+  if (!DAYS.includes(s.day) || ![1, 3, 6].includes(s.minDep) || !['nvp', 'mild'].includes(s.radii)) return null;
+  if ((s.kreis && !pkg.kreise.includes(s.kreis)) || (s.gem && !pkg.gemeinden.includes(s.gem))) return null;
+  if (s.gem && s.kreis && s.gem.slice(0, 5) !== s.kreis) return null;
+  if (!Array.isArray(s.measures) || s.measures.length > 50) return null;
+  const measures = [];
+  for (const m of s.measures) { const x = sanitizeMeasure(m); if (!x) return null; measures.push(x); }
+  const cost = sanitizeCost(s.cost);
+  if (!cost) return null;
+  return { name: e.name.slice(0, 120), savedAt: typeof e.savedAt === 'string' ? e.savedAt : new Date().toISOString(),
+    model_version: String(e.model_version || ''), data_hash: String(e.data_hash || ''),
+    sc: { name: String(s.name || e.name).slice(0, 120), day: s.day, minDep: s.minDep, radii: s.radii, kreis: s.kreis || '', gem: s.gem || '',
+      measures, cost, caseId: (pkg.cases || []).some(c => c.id === s.caseId) ? s.caseId : '' } };
+}
+
 // ------------------------------------------------------------------ measure summary / defaults
 function measureSummary(m) {
+  if (m.invalid) return `<span class="neg">${t('sim.m.invalid')}</span>`;
   const p = m.pattern != null ? S.pkg.patterns[m.pattern] : null;
   const line = p ? `${t('col.line')} ${esc(p.line)} → ${esc(p.headsign || '')}` : '';
   if (m.type === 'stop') return `${esc(m.name || t('sim.stop.unnamed'))} · ${t(`sim.mode.${m.mode}`)} · ${t('dayShort.werktag')} ${m.dep.werktag}/${t('dayShort.samstag')} ${m.dep.samstag}/${t('dayShort.sonntag')} ${m.dep.sonntag}`;
@@ -107,9 +188,9 @@ function newMeasure(type) {
   const sc = S.sc;
   const r = routeOptions(sc)[0];
   const p = r ? patternsOf(r.route).sort((a, b) => b.starts.werktag.length - a.starts.werktag.length)[0] : null;
-  const base = { uid: uid(), type, active: true, route: r?.route, pattern: p?.id ?? null };
+  const base = { uid: uid(), type, active: true, route: r?.route, pattern: p?.id ?? null, patternKey: p?.key ?? null };
   if (type === 'freq') return { ...base, day: 'werktag', from: 6 * 3600, to: 20 * 3600, mode: 'headway', headway: 30, trips: 4 };
-  if (type === 'weekend') { const tw = p ? twinOf(p) : null; return { ...base, day: 'sonntag', from: 8 * 3600, to: 20 * 3600, mode: 'trips', trips: 6, headway: 120, both: !!tw, twin: tw?.id ?? null }; }
+  if (type === 'weekend') { const tw = p ? twinOf(p) : null; return { ...base, day: 'sonntag', from: 8 * 3600, to: 20 * 3600, mode: 'trips', trips: 6, headway: 120, both: !!tw, twin: tw?.id ?? null, twinKey: tw?.key ?? null }; }
   if (type === 'hours') return { ...base, day: 'werktag', first: null, last: 23 * 3600, headway: 60 };
   return { uid: uid(), type: 'stop', active: true, name: '', lat: null, lon: null, x: null, y: null, mode: 'bus', radius: '', dep: { werktag: 20, samstag: 0, sonntag: 0 }, nvz: 16, ndir: 2, inside: null, city: false };
 }
@@ -122,6 +203,7 @@ export async function render(root) {
     <div class="sim-layout">
       <aside class="sim-config card" id="simConfig" aria-label="${esc(t('sim.config'))}"><div class="card-b">${'<div class="skel skel-line"></div>'.repeat(8)}</div></aside>
       <div class="sim-main stack">
+        <div id="simToast" aria-live="polite"></div>
         <div id="simNotes"></div>
         <div class="kpis compact sim-kpis" id="simKpis">${'<article class="card kpi"><div class="skel skel-line"></div><div class="skel skel-line"></div></article>'.repeat(6)}</div>
         ${card({ title: t('sim.map.t'), sub: t('sim.map.s'), info: t('sim.map.tip'), fs: true, bodyCls: 'flush', badges: dtype('szen'), acts: `<div class="seg" role="group" id="simInd"></div>`,
@@ -137,10 +219,12 @@ export async function render(root) {
   try {
     const [pkg, geo] = await Promise.all([fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }), loadGeo()]);
     const client = createSimClient(url);
-    S = { pkg, geo, client, sc: null, sel: null, res: null, indicator: 'day', tab: 'impact', parts: null, cmp: {}, busy: false };
+    S = { pkg, geo, client, sc: null, sel: null, res: null, indicator: 'day', tab: 'impact', parts: null, cmp: {}, busy: false,
+      byKey: new Map(pkg.patterns.map(p => [p.key, p])) };
     const draft = store.get(DRAFT, null);
-    S.sc = draft && draft.version === pkg.meta.data_hash ? draft.sc : newScenario(pkg.meta);
-    S.staleDraft = !!(draft && draft.version !== pkg.meta.data_hash);
+    const clean = draft ? sanitizeEntry({ name: 'draft', data_hash: draft.version, sc: draft.sc }) : null;
+    S.sc = clean ? resolveScenario(clean.sc, draft.version === pkg.meta.data_hash) : newScenario(pkg.meta);
+    S.staleDraft = !!(clean && draft.version !== pkg.meta.data_hash);
     S.maps = new SimMaps(document.getElementById('simMapA'), document.getElementById('simMapB'), {
       pkg, geo, fit: fitView, scopeHalt: null,
       onPlace: (lat, lon) => { const m = S.sc.measures.find(x => x.uid === S.sel); if (m && m.type === 'stop') { setStopPos(m, lat, lon); S.placing = false; S.maps.setPlacing(false); renderConfig(); recalc(); } },
@@ -288,7 +372,7 @@ function bindConfig(el) {
     const m = sc.measures.find(x => x.uid === row.dataset.uid);
     row.addEventListener('click', e => {
       const a = e.target.closest('[data-act]')?.dataset.act;
-      if (a === 'toggle') { m.active = e.target.checked; changed(true); }
+      if (a === 'toggle') { if (m.invalid) { notify(t('sim.m.invalid'), 'warn'); renderConfig(); return; } m.active = e.target.checked; changed(true); }
       else if (a === 'edit') { S.sel = S.sel === m.uid ? null : m.uid; renderConfig(); }
       else if (a === 'dup') { const c = JSON.parse(JSON.stringify(m)); c.uid = uid(); sc.measures.splice(sc.measures.indexOf(m) + 1, 0, c); S.sel = c.uid; changed(); }
       else if (a === 'del') { sc.measures.splice(sc.measures.indexOf(m), 1); if (S.sel === m.uid) S.sel = null; changed(); }
@@ -300,8 +384,8 @@ function bindConfig(el) {
     ed.querySelectorAll('[data-f]').forEach(inp => inp.addEventListener('change', () => {
       const f = inp.dataset.f, v = inp.type === 'checkbox' ? inp.checked : inp.value;
       let err = null;
-      if (f === 'route') { m.route = v; const ps = patternsOf(v).sort((a, b) => b.starts.werktag.length - a.starts.werktag.length); m.pattern = ps[0]?.id ?? null; const tw = ps[0] ? twinOf(ps[0]) : null; m.twin = tw?.id ?? null; m.both = m.both && !!tw; }
-      else if (f === 'pattern') { m.pattern = +v; const tw = twinOf(S.pkg.patterns[m.pattern]); m.twin = tw?.id ?? null; if (!tw) m.both = false; }
+      if (f === 'route') { const ps = patternsOf(v).sort((a, b) => b.starts.werktag.length - a.starts.werktag.length); setPattern(m, ps[0]?.id); m.route = v; const tw = ps[0] ? twinOf(ps[0]) : null; const both = m.both; setTwin(m, tw); m.both = both && !!tw; }
+      else if (f === 'pattern') { setPattern(m, +v); const tw = twinOf(S.pkg.patterns[m.pattern]); const both = m.both; setTwin(m, tw); m.both = both && !!tw; }
       else if (f === 'both') m.both = v;
       else if (f === 'day') m.day = v;
       else if (f === 'from' || f === 'to' || f === 'first' || f === 'last') {
@@ -343,7 +427,8 @@ function bindConfig(el) {
 }
 
 function persist() { store.set(DRAFT, { version: S.pkg.meta.data_hash, sc: S.sc }); }
-function notify(msg, kind = '') { const n = document.getElementById('simNotes'); if (n) { n.innerHTML = callout(esc(msg), kind, kind === 'warn' ? 'alert' : 'info'); setTimeout(() => { if (n.textContent.includes(msg)) n.innerHTML = ''; }, 6000); } }
+// short-lived messages (validation, import) have their own area, so a recalculation never hides them
+function notify(msg, kind = '') { const n = document.getElementById('simToast'); if (n) { n.innerHTML = callout(esc(msg), kind, kind === 'warn' ? 'alert' : 'info'); setTimeout(() => { if (n.textContent.includes(msg)) n.innerHTML = ''; }, 6000); } }
 
 function loadCase(id) {
   const c = (S.pkg.cases || []).find(x => x.id === id);
@@ -355,9 +440,10 @@ function loadCase(id) {
   const ms = c.measures;
   if (c.id === 'nd_sonntag' && ms.length) {
     const p = S.pkg.patterns[ms[0].pattern];
-    sc.measures.push({ uid: uid(), type: 'weekend', active: true, route: p.route, pattern: ms[0].pattern, twin: ms[1]?.pattern ?? null, both: ms.length > 1, day: ms[0].day, from: ms[0].from, to: ms[0].to, mode: 'trips', trips: ms[0].trips, headway: 120 });
+    const tw = ms[1] ? S.pkg.patterns[ms[1].pattern] : null;
+    sc.measures.push({ uid: uid(), type: 'weekend', active: true, route: p.route, pattern: p.id, patternKey: p.key, twin: tw?.id ?? null, twinKey: tw?.key ?? null, both: !!tw, day: ms[0].day, from: ms[0].from, to: ms[0].to, mode: 'trips', trips: ms[0].trips, headway: 120 });
   } else {
-    for (const x of ms) { const p = S.pkg.patterns[x.pattern]; sc.measures.push({ uid: uid(), type: 'freq', active: true, route: p.route, pattern: x.pattern, day: x.day, from: x.from, to: x.to, mode: 'trips', trips: x.trips, headway: 30 }); }
+    for (const x of ms) { const p = S.pkg.patterns[x.pattern]; sc.measures.push({ uid: uid(), type: 'freq', active: true, route: p.route, pattern: p.id, patternKey: p.key, day: x.day, from: x.from, to: x.to, mode: 'trips', trips: x.trips, headway: 30 }); }
   }
   S.indicator = c.day === 'werktag' ? 'adequate' : 'day';
   S.sc = sc; S.sel = null; S.maps.view = null; S.tab = 'case'; persist(); renderConfig(); renderTabs(); recalc(true);
@@ -386,24 +472,46 @@ async function run() {
 function renderNotes() {
   const r = S.res, n = [];
   if (S.staleDraft) n.push(callout(t('sim.note.stale'), 'warn', 'alert'));
-  for (const e of r.res.errors) n.push(callout(t('sim.note.invalid', { n: e.measure + 1, err: e.errors.map(x => t(`sim.verr.${x}`)).join(', ') }), 'warn', 'alert'));
+  S.sc.measures.forEach((m, i) => { if (m.invalid) n.push(callout(t('sim.note.patternMissing', { n: i + 1 }), 'warn', 'alert')); });
+  for (const e of r.res.errors) {
+    if (e.errors.includes('duplicate')) n.push(callout(t('sim.note.duplicate', { n: e.measure + 1, of: e.of + 1 }), 'warn', 'alert'));
+    else n.push(callout(t('sim.note.invalid', { n: e.measure + 1, err: e.errors.map(x => t(`sim.verr.${x}`)).join(', ') }), 'warn', 'alert'));
+  }
   const trips = DAYS.reduce((a, d) => a + r.res.addTrips[d], 0);
+  if (S.sc.kreis || S.sc.gem) n.push(callout(t('sim.note.scope', { scope: esc(scopeLabel(S.sc)) }), 'neutral', 'info'));
   if (trips > 0 && r.dayInd.newly === 0) n.push(callout(t('sim.note.noNew', { day: t(`day.${r.day}`) }), 'neutral', 'info'));
+  if (r.res.kmUnknown > 0) n.push(callout(t('sim.note.kmUnknown', { n: r.res.kmUnknown }), 'warn', 'alert'));
   if (r.res.kmIncomplete) n.push(callout(t('sim.note.kmLower'), 'neutral', 'info'));
   if (r.extra.some(e => DAYS.every(d => !e.dep[d]))) n.push(callout(t('sim.note.potentialOnly'), 'neutral', 'info'));
   if (r.extra.some(e => DAYS.some(d => e.dep[d]))) n.push(callout(t('sim.note.stopCost'), 'neutral', 'info'));
   document.getElementById('simNotes').innerHTML = n.join('');
 }
 
+const scopeLabel = sc => (sc.gem ? (D.gemeinden || []).find(g => g.ags === sc.gem)?.gemeinde || sc.gem : sc.kreis ? kreisName(sc.kreis) : t('scope.regionName'));
+// How a modelled cost is shown. Never a bare 0 EUR when inputs or cost
+// components are missing; "≥" when the figure is a known minimum.
+function costView(c, kind = 'annual', d = 0) {
+  if (!S.sc.measures.some(m => m.active && !m.invalid)) return { txt: '–', v: null, note: t('sim.cost.noMeasure') };
+  if (kind === 'annual') {
+    if (c.annual == null) return { txt: '–', v: null, note: t('sim.cost.missing') };
+    if (c.unknown.length && !(c.annual > 0)) return { txt: t('sim.cost.unknownShort'), v: null, note: t('sim.cost.unknownNote') };
+    const pre = c.unknown.length || c.lowerBound ? '≥ ' : '';
+    return { txt: pre + eur(c.annual, d), v: c.annual, note: c.unknown.length ? t('sim.cost.incomplete') : c.lowerBound ? t('sim.kmLowerShort') : '' };
+  }
+  const x = c[kind];
+  if (x.v == null) return { txt: '–', v: null, note: t({ zero: kind === 'perNewAdequate' ? 'sim.cost.noNewAdequate' : 'sim.cost.noNew', incomplete: 'sim.cost.incompleteShort', missing: 'sim.cost.missing' }[x.reason] || 'sim.cost.missing') };
+  return { txt: (c.lowerBound ? '≥ ' : '') + eur(x.v, d), v: x.v, note: c.lowerBound ? t('sim.kmLowerShort') : '' };
+}
+
 // KPI card: baseline -> scenario, pp and relative change shown separately
-function kcard({ ico, label, info, base, scen, kind = 'count', unit = '', dt = 'szen', note = '' }) {
+function kcard({ ico, label, info, base, scen, kind = 'count', unit = '', dt = 'szen', note = '', txt = null }) {
   const f = v => (v == null ? '–' : kind === 'pct' ? pct(v) : kind === 'eur' ? (eur(v) ?? '–') : `${fmt(v, kind === 'km' ? 0 : 0)}${unit}`);
   const delta = base != null && scen != null ? scen - base : null;
   const good = delta != null && delta > 0;
   const dTxt = delta == null ? '' : kind === 'pct' ? `<span class="${good ? 'up' : delta < 0 ? 'down' : 'zero'}">${pp(delta)}</span>` : `<span class="${good ? 'up' : delta < 0 ? 'down' : 'zero'}">${delta > 0 ? '+' : ''}${kind === 'eur' ? eur(delta) : fmt(delta)}</span>`;
   const rel = kind === 'pct' && base ? relPct(base, scen) : null;
   return `<article class="card kpi sim-kpi"><div class="kpi-top"><span class="kpi-ico">${icon(ico, 'sm')}</span><span class="lbl">${label}</span>${tip(info, 'left')}</div>
-    <div class="kpi-value num">${base != null && kind !== 'eur' ? `<small class="from">${f(base)} →</small> ` : ''}${f(scen)}</div>
+    <div class="kpi-value num">${base != null && kind !== 'eur' ? `<small class="from">${f(base)} →</small> ` : ''}${txt ?? f(scen)}</div>
     <div class="kpi-ctx">${dTxt}${rel != null && delta ? ` <span class="rel">(${rel > 0 ? '+' : ''}${fmt(rel, 1)} % ${t('sim.relative')})</span>` : ''}${note ? ` <span class="note">${note}</span>` : ''}</div>
     <div class="kpi-foot"><span class="kpi-dt">${dtype(dt)}</span></div></article>`;
 }
@@ -411,10 +519,9 @@ function renderKpis() {
   const r = S.res, tot = r.total || 1, day = r.day, c = r.costs;
   const sumD = o => DAYS.reduce((a, d) => a + (o[d] || 0), 0);
   const ind = t('sim.minDep', { n: r.minDep });
-  // nothing to cost: no active measure, or only stops (their service has no route basis, so no vehicle km)
-  const noAct = !S.sc.measures.some(m => m.active);
-  const noCostBasis = !noAct && sumD(r.res.addTrips) === 0 && !(c.fixedAnnual > 0) && !(c.once > 0);
-  const costNote = noAct ? t('sim.cost.noMeasure') : noCostBasis ? t('sim.cost.noBasis') : null;
+  const ca = costView(c, 'annual'), cr = costView(c, 'perNewResident', 2);
+  const scoped = !!(S.sc.kreis || S.sc.gem);
+  const kmSum = sumD(r.res.km);
   const cards = [
     kcard({ ico: 'users', label: t('sim.k.ersch', { day: t(`day.${day}`) }), info: t('sim.k.ersch.tip', { ind }), base: (r.dayInd.base * 100) / tot, scen: (r.dayInd.scen * 100) / tot, kind: 'pct', dt: 'mod' }),
     kcard({ ico: 'shield', label: t('sim.k.quote'), info: t('sim.k.quote.tip'), base: (r.adequate.base * 100) / tot, scen: (r.adequate.scen * 100) / tot, kind: 'pct', dt: 'mod' }),
@@ -423,9 +530,11 @@ function renderKpis() {
     kcard({ ico: 'pin', label: t('sim.k.halts', { day: t(`dayShort.${day}`) }), info: t('sim.k.halts.tip'), base: null, scen: r.halts.newServed.length + r.halts.newServedExtra }),
     kcard({ ico: 'bus', label: t('sim.k.trips'), info: t('sim.k.trips.tip'), base: null, scen: sumD(r.res.addTrips), note: DAYS.filter(d => r.res.addTrips[d]).map(d => `${t(`dayShort.${d}`)} ${r.res.addTrips[d]}`).join(' · ') }),
     kcard({ ico: 'activity', label: t('sim.k.dep'), info: t('sim.k.dep.tip'), base: null, scen: sumD(r.res.addDep) }),
-    kcard({ ico: 'route', label: t('sim.k.km'), info: t('sim.k.km.tip'), base: null, scen: Math.round(sumD(r.res.km)), unit: ' km', note: r.res.kmIncomplete ? t('sim.kmLowerShort') : '' }),
-    kcard({ ico: 'coins', label: t('sim.k.cost'), info: t('sim.k.cost.tip'), base: null, scen: costNote ? null : c.annual, kind: 'eur', dt: 'ann', note: costNote || c.annual == null ? t('sim.cost.missing') : c.lowerBound ? t('sim.kmLowerShort') : '' }),
-    kcard({ ico: 'coins', label: t('sim.k.perResident'), info: t('sim.k.perResident.tip'), base: null, scen: costNote ? null : c.perNewResident.v, kind: 'eur', dt: 'ann', note: costNote || c.perNewResident.v == null ? t(c.perNewResident.reason === 'zero' ? 'sim.cost.noNew' : 'sim.cost.missing') : '' }),
+    kcard({ ico: 'route', label: t('sim.k.km'), info: t('sim.k.km.tip'), base: null, scen: Math.round(kmSum), txt: kmSum > 0 ? `≥ ${fmt(Math.round(kmSum))} km` : null, unit: ' km',
+      note: [kmSum > 0 ? t('sim.kmLowerShort') : '', r.res.kmUnknown ? t('sim.kmUnknownShort', { n: r.res.kmUnknown }) : '', scoped ? t('sim.allTrips') : ''].filter(Boolean).join(' · ') }),
+    kcard({ ico: 'coins', label: t('sim.k.cost'), info: t('sim.k.cost.tip'), base: null, scen: ca.v, txt: ca.txt, kind: 'eur', dt: 'ann', note: [ca.note, scoped && ca.v != null ? t('sim.allTrips') : ''].filter(Boolean).join(' · ') }),
+    kcard({ ico: 'coins', label: t('sim.k.perResident'), info: t('sim.k.perResident.tip'), base: null, scen: cr.v, txt: cr.txt, kind: 'eur', dt: 'ann',
+      note: [cr.note, scoped && r.vgi ? t('sim.perVgi', { n: fmt(r.vgi.day) }) : ''].filter(Boolean).join(' · ') }),
   ];
   document.getElementById('simKpis').innerHTML = cards.join('');
 }
@@ -485,7 +594,7 @@ function tabImpact(el) {
   plot(document.getElementById('simHourly'), DAYS.filter(d => r.res.addDep[d] > 0).map(d => ({ type: 'bar', name: t(`day.${d}`), x: hours, y: r.res.hourly[d], marker: { color: DAYC[d] } })),
     { barmode: 'group', margin: { l: 44, r: 8, t: 28, b: 36 }, xaxis: ax({ type: 'category', dtick: 2 }), yaxis: ax({ title: t('sim.ch.depAdded') }),
       annotations: DAYS.some(d => r.res.addDep[d] > 0) ? [] : [{ text: t('sim.ch.noAdded'), showarrow: false, x: 0.5, y: 0.5, xref: 'paper', yref: 'paper', font: { color: C.muted } }] });
-  const kx = kreise.map(k => kreisTiny(k));
+  const kx = kreise.map(k => t(`kreisChart.${k}`));
   const kb = S.indicator === 'adequate' ? r.byKreis.adequate : r.byKreis.day;
   plot(document.getElementById('simChKreis'), [
     { type: 'bar', name: t('sim.base'), x: kx, y: kb.map(v => (v.base * 100) / v.total), marker: { color: '#94A3B8' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('sim.base')}</extra>` },
@@ -533,30 +642,34 @@ function tabCosts(el) {
   const r = S.res, c = r.costs;
   const row = (l, v, extra = '') => `<tr><td>${l}</td><td class="n">${v}</td><td class="muted">${extra}</td></tr>`;
   const missing = c.need.map(x => t(`sim.need.${x.startsWith('days_') ? 'days' : x}`, { day: x.startsWith('days_') ? t(`day.${x.slice(5)}`) : '' }));
+  const ca = costView(c, 'annual');
+  const pv = (k, d = 2) => { const v = costView(c, k, d); return [v.txt, v.note]; };
   el.innerHTML = `<div class="grid sim-tg"><div class="c6 x-c6">
     <h3 class="sim-h3">${t('sim.res.t')}</h3>
     <table class="tbl dense"><thead><tr><th></th>${DAYS.map(d => `<th class="n">${t(`dayShort.${d}`)}</th>`).join('')}</tr></thead><tbody>
       <tr><td>${t('sim.k.trips')}</td>${DAYS.map(d => `<td class="n">${fmt(r.res.addTrips[d])}</td>`).join('')}</tr>
       <tr><td>${t('sim.k.dep')}</td>${DAYS.map(d => `<td class="n">${fmt(r.res.addDep[d])}</td>`).join('')}</tr>
-      <tr><td>${t('sim.res.km')}${r.res.kmIncomplete ? ' *' : ''}</td>${DAYS.map(d => `<td class="n">${fmt(c.kmDay[d], 1)}</td>`).join('')}</tr>
+      <tr><td>${t('sim.res.km')} *</td>${DAYS.map(d => `<td class="n">${c.kmDay[d] > 0 ? '≥ ' : ''}${fmt(c.kmDay[d], 1)}</td>`).join('')}</tr>
       <tr><td>${t('sim.res.hours')}</td>${DAYS.map(d => `<td class="n">${fmt(c.hDay[d], 1)}</td>`).join('')}</tr>
-      <tr><td>${t('sim.res.costDay')}</td>${DAYS.map(d => `<td class="n">${c.perDay[d] == null ? '–' : eur(c.perDay[d])}</td>`).join('')}</tr>
+      <tr><td>${t('sim.res.costDay')}</td>${DAYS.map(d => `<td class="n">${c.perDay[d] == null ? '–' : c.unknown.length && !r.res.addTrips[d] && r.res.addDep[d] > 0 ? t('sim.cost.unknownShort') : (c.perDay[d] > 0 && (c.unknown.length || c.lowerBound) ? '≥ ' : '') + eur(c.perDay[d])}</td>`).join('')}</tr>
     </tbody></table>
-    ${r.res.kmIncomplete ? `<p class="note">* ${t('sim.note.kmLower')}</p>` : ''}
+    <p class="note">* ${t('sim.res.kmNote')}${r.res.kmIncomplete ? ` ${t('sim.note.kmLower')}` : ''}${r.res.kmUnknown ? ` ${t('sim.kmUnknownShort', { n: r.res.kmUnknown })}.` : ''}</p>
+    ${S.sc.kreis || S.sc.gem ? `<p class="note">${t('sim.res.scope', { scope: esc(scopeLabel(S.sc)) })}</p>` : ''}
     <p class="note">${t('sim.res.note')}</p></div>
     <div class="c6 x-c6"><h3 class="sim-h3">${t('sim.costs.t')} ${dtype('ann')}</h3>
     ${missing.length ? callout(t('sim.cost.missingList', { list: missing.join(', ') }), 'warn', 'alert') : ''}
+    ${c.unknown.length ? callout(t('sim.cost.unknownList', { list: c.unknown.map(x => t(`sim.unknown.${x}`)).join(', ') }), 'warn', 'alert') : ''}
     <table class="tbl dense"><tbody>
       ${row(t('sim.costs.model'), t(`sim.cost.model.${c.model}`))}
-      ${row(t('sim.costs.opAnnual'), c.annual == null ? '–' : eur(c.annual - c.fixedAnnual), c.lowerBound ? t('sim.kmLowerShort') : '')}
+      ${row(t('sim.costs.opAnnual'), c.opAnnual == null ? '–' : (c.unknown.length || c.lowerBound ? '≥ ' : '') + eur(c.opAnnual), c.unknown.length ? t('sim.cost.incomplete') : c.lowerBound ? t('sim.kmLowerShort') : '')}
       ${row(t('sim.costs.fixedAnnual'), eur(c.fixedAnnual))}
-      ${row(`<b>${t('sim.costs.annual')}</b>`, c.annual == null ? '–' : `<b>${eur(c.annual)}</b>`)}
+      ${row(`<b>${t('sim.costs.annual')}</b>`, `<b>${ca.txt}</b>`, ca.note)}
       ${row(t('sim.costs.once'), eur(c.once))}
-      ${row(t('sim.costs.perResident', { day: t(`dayShort.${r.day}`) }), c.perNewResident.v == null ? '–' : eur(c.perNewResident.v, 2), c.perNewResident.v == null ? t(c.perNewResident.reason === 'zero' ? 'sim.cost.noNew' : 'sim.cost.missing') : '')}
-      ${row(t('sim.costs.perAdequate'), c.perNewAdequate.v == null ? '–' : eur(c.perNewAdequate.v, 2), c.perNewAdequate.v == null ? t(c.perNewAdequate.reason === 'zero' ? 'sim.cost.noNewAdequate' : 'sim.cost.missing') : '')}
-      ${row(t('sim.costs.perTrip'), c.perTrip.v == null ? '–' : eur(c.perTrip.v, 2))}
-      ${row(t('sim.costs.perDep'), c.perDeparture.v == null ? '–' : eur(c.perDeparture.v, 2))}
-      ${c.budget != null ? row(t('sim.costs.budget'), eur(c.budget), c.annual == null ? '' : `${t('sim.costs.budgetDiff')}: ${eur(c.budget - c.annual)}`) : ''}
+      ${row(t('sim.costs.perResident', { day: t(`dayShort.${r.day}`) }), ...pv('perNewResident'))}
+      ${row(t('sim.costs.perAdequate'), ...pv('perNewAdequate'))}
+      ${row(t('sim.costs.perTrip'), ...pv('perTrip'))}
+      ${row(t('sim.costs.perDep'), ...pv('perDeparture'))}
+      ${c.budget != null ? row(t('sim.costs.budget'), eur(c.budget), c.annual == null || c.unknown.length ? t('sim.cost.budgetOpen') : `${t('sim.costs.budgetDiff')}: ${(c.lowerBound ? '≤ ' : '') + eur(c.budget - c.annual)}`) : ''}
     </tbody></table>
     <p class="note">${t('sim.costs.note')}</p></div></div>`;
 }
@@ -576,9 +689,6 @@ function exportJson(entries) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ingobility_szenarien.json'; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
 }
-function validEntry(e) {
-  return e && typeof e.name === 'string' && e.sc && Array.isArray(e.sc.measures) && DAYS.includes(e.sc.day) && e.sc.cost && e.sc.measures.every(m => ['freq', 'weekend', 'hours', 'stop'].includes(m.type));
-}
 async function tabCompare(el) {
   const list = savedList();
   el.innerHTML = `<div class="sim-cmp-tools">
@@ -597,17 +707,22 @@ async function tabCompare(el) {
     const f = e.target.files[0]; if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      const entries = (data.format === 'ingobility-scenarios' ? data.scenarios : [data]).filter(validEntry);
+      const raw = data && data.format === 'ingobility-scenarios' && Array.isArray(data.scenarios) ? data.scenarios : [data];
+      if (raw.length > 100) throw new Error('size');
+      const entries = raw.map(sanitizeEntry).filter(Boolean);
       if (!entries.length) throw new Error('format');
       const cur = savedList();
       for (const x of entries) cur.push({ ...x, id: uid() });
-      store.set(SAVED, cur); notify(t('sim.imported', { n: entries.length })); renderTab();
+      if (!store.set(SAVED, cur)) { notify(t('sim.err.storage'), 'warn'); return; }
+      notify(t(raw.length > entries.length ? 'sim.importedPartly' : 'sim.imported', { n: entries.length, x: raw.length - entries.length })); renderTab();
     } catch (err) { notify(t('sim.err.import'), 'warn'); }
   });
   el.querySelectorAll('[data-load]').forEach(b => b.addEventListener('click', () => {
-    const e = list.find(x => x.id === b.dataset.load);
-    S.sc = JSON.parse(JSON.stringify(e.sc)); S.sel = null; S.maps.view = null;
-    S.staleDraft = e.data_hash !== S.pkg.meta.data_hash;
+    const e = sanitizeEntry(list.find(x => x.id === b.dataset.load));
+    if (!e) { notify(t('sim.err.import'), 'warn'); return; }
+    const same = e.data_hash === S.pkg.meta.data_hash;
+    S.sc = resolveScenario(e.sc, same); S.sel = null; S.maps.view = null;
+    S.staleDraft = !same;
     persist(); renderConfig(); renderTabs(); recalc(true);
   }));
   el.querySelectorAll('[data-delsaved]').forEach(b => b.addEventListener('click', () => { store.set(SAVED, list.filter(x => x.id !== b.dataset.delsaved)); renderTab(); }));
@@ -623,18 +738,21 @@ async function compare(entries) {
   if (entries.length < 2) { out.innerHTML = `<p class="note">${t('sim.cmp.pick2')}</p>`; return; }
   out.innerHTML = '<div class="skel skel-line"></div>';
   const res = [];
-  for (const e of entries) {
-    const prev = S.sc; S.sc = e.sc;
-    const p = payload(e.sc); S.sc = prev;
-    const r = await S.client.request(`cmp_${e.id}`, p) || null;
+  const invalid = [];
+  for (const e0 of entries) {
+    const e = sanitizeEntry(e0);
+    if (!e) { res.push(null); invalid.push(e0.name); continue; }
+    resolveScenario(e.sc, e.data_hash === S.pkg.meta.data_hash);
+    if (e.sc.measures.some(m => m.invalid)) invalid.push(e.name);
     // the worker handles "cmp_*" like evaluate
-    res.push(r);
+    res.push(await S.client.request(`cmp_${e0.id}`, payload(e.sc)) || null);
   }
   const sameDay = new Set(entries.map(e => `${e.sc.day}|${e.sc.minDep}|${e.sc.radii}`)).size === 1;
   const sameScope = new Set(entries.map(e => `${e.sc.kreis}|${e.sc.gem}`)).size === 1;
   const cell = (fn) => res.map((r, i) => `<td class="n">${r ? fn(r, entries[i]) : '–'}</td>`).join('');
   const scopeName = e => (e.sc.gem ? (D.gemeinden || []).find(g => g.ags === e.sc.gem)?.gemeinde : e.sc.kreis ? kreisShort(e.sc.kreis) : t('scope.regionName'));
   out.innerHTML = `<h3 class="sim-h3" style="margin-top:14px">${t('sim.cmp.t')}</h3>
+    ${invalid.length ? callout(t('sim.cmp.invalid', { list: invalid.map(esc).join(', ') }), 'warn', 'alert') : ''}
     ${!sameDay ? callout(t('sim.cmp.diffDay'), 'warn', 'alert') : ''}${!sameScope ? callout(t('sim.cmp.diffScope'), 'neutral', 'info') : ''}
     <div class="tbl-scroll auto"><table class="tbl dense"><thead><tr><th></th>${entries.map(e => `<th class="n">${esc(e.name)}</th>`).join('')}</tr></thead><tbody>
     <tr><td>${t('sim.scope')}</td>${entries.map(e => `<td class="n">${esc(scopeName(e))}</td>`).join('')}</tr>
@@ -645,10 +763,20 @@ async function compare(entries) {
     <tr><td>${t('sim.cmp.ersch')}</td>${cell((r, e) => `${pct((r.dayInd.base * 100) / r.total)} → <b>${pct((r.dayInd.scen * 100) / r.total)}</b> <span class="muted">(${t(`dayShort.${e.sc.day}`)})</span>`)}</tr>
     <tr><td>${t('sim.cmp.newlyDay')}</td>${cell((r, e) => `${fmt(r.dayInd.newly)} <span class="muted">(${t(`dayShort.${e.sc.day}`)})</span>`)}</tr>
     <tr><td>${t('sim.cmp.kmYear')}</td>${cell((r, e) => { const d = e.sc.cost.days; const v = DAYS.reduce((a, x) => a + r.costs.kmDay[x] * (Number(d[x]) || 0), 0); return `${fmt(v)}${r.res.kmIncomplete ? ' *' : ''}`; })}</tr>
-    <tr><td>${t('sim.costs.annual')}</td>${cell(r => (r.costs.annual == null ? t('sim.cost.missing') : eur(r.costs.annual)))}</tr>
-    <tr><td>${t('sim.costs.budgetDiff')}</td>${cell(r => (r.costs.budget == null || r.costs.annual == null ? '–' : eur(r.costs.budget - r.costs.annual)))}</tr>
-    <tr><td>${t('sim.costs.perResident', { day: '' })}</td>${cell(r => (r.costs.perNewResident.v == null ? '–' : eur(r.costs.perNewResident.v, 2)))}</tr>
+    <tr><td>${t('sim.costs.annual')}</td>${cell(r => cmpCost(r.costs, 'annual'))}</tr>
+    <tr><td>${t('sim.costs.budgetDiff')}</td>${cell(r => (r.costs.budget == null || r.costs.annual == null || r.costs.unknown.length ? '–' : (r.costs.lowerBound ? '≤ ' : '') + eur(r.costs.budget - r.costs.annual)))}</tr>
+    <tr><td>${t('sim.costs.perResident', { day: '' })} ${t('sim.vgiShort')}</td>${cell(r => cmpCost(r.costs, 'perNewResident'))}</tr>
     </tbody></table></div><p class="note">${t('sim.cmp.note')}</p>`;
+}
+
+function cmpCost(c, k) {
+  if (k === 'annual') {
+    if (c.annual == null) return t('sim.cost.missing');
+    if (c.unknown.length && !(c.annual > 0)) return t('sim.cost.unknownShort');
+    return (c.unknown.length || c.lowerBound ? '≥ ' : '') + eur(c.annual) + (c.unknown.length ? ` <span class="muted">(${t('sim.cost.incompleteShort')})</span>` : '');
+  }
+  const x = c[k];
+  return x.v == null ? `– <span class="muted">${t({ zero: 'sim.cost.noNew', incomplete: 'sim.cost.incompleteShort' }[x.reason] || 'sim.cost.missing')}</span>` : (c.lowerBound ? '≥ ' : '') + eur(x.v, 2);
 }
 
 // ------------------------------------------------------------------ sensitivity
@@ -669,7 +797,7 @@ async function tabSensitivity(el) {
       <div class="c6 x-c6"><h3 class="sim-h3">${t('sim.sens.trips')} ${tip(t('sim.sens.trips.tip'))}</h3>${chart('simSensT', 'h260')}</div>
       <div class="c6 x-c6"><h3 class="sim-h3">${t('sim.sens.cost')}</h3>${r.cost[1].annual == null ? `<p class="note">${t('sim.cost.missing')}</p>` : chart('simSensC', 'h260')}</div>
       <div class="c6 x-c6"><h3 class="sim-h3">${t('sim.sens.days')}</h3>${r.days[1].annual == null ? `<p class="note">${t('sim.cost.missing')}</p>` : chart('simSensD', 'h260')}</div></div>
-      <p class="note">${t('sim.sens.note')}</p>`;
+      <p class="note">${t('sim.sens.note')}${r.cost[1].complete === false ? ` ${t('sim.sens.incomplete')}` : ''}</p>`;
     const day = S.sc.day;
     plot(document.getElementById('simSensR'), [
       { type: 'bar', name: t('sim.k.newly', { day: t(`dayShort.${day}`) }), x: [t('sim.radii.nvp'), t('sim.radii.mild')], y: [r.radii.nvp.day, r.radii.mild.day], marker: { color: SIMC.newly } },
@@ -705,15 +833,24 @@ async function tabBudget(el) {
     const objective = el.querySelector('#simBudObj').value;
     const r = await S.client.request('budget', payload(S.sc, { budget: b, objective }));
     if (!r) return;
-    if (r.costs.some(x => x == null)) { out.innerHTML = callout(t('sim.bud.missing'), 'warn', 'alert'); return; }
+    if (r.iso.length && r.iso.every(x => x.need.length)) { out.innerHTML = callout(t('sim.bud.missing'), 'warn', 'alert'); return; }
     const parts = await S.client.request('parts', payload(S.sc));
     const day = S.sc.day;
-    out.innerHTML = `<div class="tbl-scroll auto"><table class="tbl dense"><thead><tr><th>${t('sim.parts.m')}</th><th class="n">${t('sim.costs.annual')}</th><th class="n">${t('sim.bud.isoObj')}</th><th class="n">${t('sim.bud.perEw')}</th><th>${t('sim.bud.sel')}</th></tr></thead><tbody>
-      ${act.map((m, i) => { const x = parts?.rows.find(q => q.i === S.sc.measures.indexOf(m)); const iso = x ? (objective === 'adequate' ? x.isoAdequate : x.iso) : null; return `<tr><td>${S.sc.measures.indexOf(m) + 1}. ${t(`sim.type.${m.type}`)} <span class="muted">${measureSummary(m)}</span></td><td class="n">${eur(r.costs[i])}</td><td class="n">${iso == null ? '–' : fmt(iso)}</td><td class="n">${iso > 0 ? eur(r.costs[i] / iso, 2) : '–'}</td><td>${r.chosen.includes(i) ? badge('ok', `${t('sim.bud.step')} ${r.chosen.indexOf(i) + 1}`) : badge('neutral', t('sim.bud.not'))}</td></tr>`; }).join('')}
+    const eng = S.sc.measures.filter(m => m.active && !m.invalid);      // same order as the engine's active measures
+    const pre = r.lowerBound ? '≥ ' : '';
+    const costCell = x => (x.cost != null ? pre + eur(x.cost) : x.need.length ? t('sim.cost.missing') : t('sim.cost.unknownShort'));
+    out.innerHTML = `${r.fixedExceeds ? callout(t('sim.bud.fixedExceeds', { fixed: eur(r.fixed) }), 'warn', 'alert') : ''}
+    <div class="tbl-scroll auto"><table class="tbl dense"><thead><tr><th>${t('sim.parts.m')}</th><th class="n">${t('sim.bud.opIso')}</th><th class="n">${t('sim.bud.isoObj')}</th><th class="n">${t('sim.bud.perEw')}</th><th>${t('sim.bud.sel')}</th></tr></thead><tbody>
+      ${eng.map((m, i) => { const mi = S.sc.measures.indexOf(m); const x = parts?.rows.find(q => q.i === mi); const iso = x ? (objective === 'adequate' ? x.isoAdequate : x.iso) : null; const ci = r.iso[i] || { cost: null, need: [] };
+        const sel = r.chosen.includes(i) ? badge('ok', `${t('sim.bud.step')} ${r.chosen.indexOf(i) + 1}`) : ci.cost == null ? badge('warn', t('sim.bud.unknown')) : badge('neutral', t('sim.bud.not'));
+        return `<tr><td>${mi + 1}. ${t(`sim.type.${m.type}`)} <span class="muted">${measureSummary(m)}</span></td><td class="n">${costCell(ci)}</td><td class="n">${iso == null ? '–' : fmt(iso)}</td><td class="n">${iso > 0 && ci.cost != null ? pre + eur(ci.cost / iso, 2) : '–'}</td><td>${sel}</td></tr>`; }).join('')}
     </tbody></table></div>
-    <div class="minis" style="margin-top:10px"><div class="mini"><div class="v">${eur(r.spent)}</div><div class="l">${t('sim.bud.spent')}</div></div><div class="mini"><div class="v">${eur(b - r.spent)}</div><div class="l">${t('sim.bud.left')}</div></div>
-      <div class="mini"><div class="v">${fmt(r.gain)}</div><div class="l">${objective === 'adequate' ? t('sim.k.newlyAdequate') : t('sim.k.newly', { day: t(`dayShort.${day}`) })}</div></div></div>
-    <p class="note">${t('sim.bud.note')}</p>`;
+    <div class="minis" style="margin-top:10px">
+      <div class="mini"><div class="v">${pre}${eur(r.opSpent)}</div><div class="l">${t('sim.bud.opSpent')}</div></div>
+      <div class="mini"><div class="v">${eur(r.fixed)}</div><div class="l">${t('sim.bud.fixed')}</div></div>
+      <div class="mini"><div class="v">${r.lowerBound ? '≤ ' : ''}${eur(r.budget - r.spent)}</div><div class="l">${t('sim.bud.left')}</div></div>
+      <div class="mini"><div class="v">${fmt(r.gain)}</div><div class="l">${objective === 'adequate' ? t('sim.k.newlyAdequate') : t('sim.k.newly', { day: t(`dayShort.${day}`) })} ${t('sim.vgiShort')}</div></div></div>
+    <p class="note">${t('sim.bud.note')} ${t('sim.bud.combined')}</p>`;
   });
 }
 
@@ -728,8 +865,9 @@ function tabCase(el) {
     qb: pct((r.adequate.base * 100) / r.total), qs: pct((r.adequate.scen * 100) / r.total), addTrips: fmt(DAYS.reduce((a, d) => a + r.res.addTrips[d], 0)),
     addDep: fmt(DAYS.reduce((a, d) => a + r.res.addDep[d], 0)), km: fmt(DAYS.reduce((a, d) => a + r.res.km[d], 0), 1), up: r.halts.classUp.length,
     newHalts: r.halts.newServed.length, share: pct(((D.kreise.find(x => x.kreis === k)?.dep_sonntag || 0) * 100) / (D.kreise.find(x => x.kreis === k)?.dep_werktag || 1), 0) };
+  const caveat = c.id === 'gem_takt' ? callout(t('sim.case.gem_takt.caveat'), 'warn', 'alert') : '';
   const sec = (h, body) => `<div class="sim-case-sec"><div class="lab">${t(h)}</div><p>${body}</p></div>`;
-  el.innerHTML = `<div class="sim-case"><h3 class="sim-h3">${t(`sim.case.${c.id}.t`, { gemeinde: c.gemeinde || '' })}</h3>
+  el.innerHTML = `<div class="sim-case"><h3 class="sim-h3">${t(`sim.case.${c.id}.t`, { gemeinde: c.gemeinde || '' })}</h3>${caveat}
     ${sec('sim.case.h.situation', t(`sim.case.${c.id}.situation`, v))}
     ${sec('sim.case.h.question', t(`sim.case.${c.id}.question`, v))}
     ${sec('sim.case.h.why', t(`sim.case.${c.id}.why`, v))}
