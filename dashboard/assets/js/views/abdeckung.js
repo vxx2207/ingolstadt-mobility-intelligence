@@ -36,16 +36,16 @@ export async function render(root) {
   map.render({ day: S.day, kreis: S.kreis });
   const ks = D.kreise;
   const DAYS = ['werktag', 'samstag', 'sonntag'];
-  const kx = [t('scope.regionName'), ...ks.map(x => t(`kreisTiny.${x.kreis}`))];
+  const kx = [t('kreisChart.vgi'), ...ks.map(x => t(`kreisChart.${x.kreis}`))];
   plot(document.getElementById('abDay'), DAYS.map(d => ({ type: 'bar', name: t(`day.${d}`), x: kx,
     y: [e[`anteil_bedient_pct_${d}`], ...ks.map(x => x[`bev_anteil_bedient_pct_${d}`])],
     marker: { color: DAYC[d], opacity: [1, ...ks.map(x => (!S.kreis || S.kreis === x.kreis ? 1 : 0.3))] },
     hovertemplate: `%{x}: %{y:.1f} %<extra>${t(`day.${d}`)}</extra>` })),
   { barmode: 'group', margin: { l: 44, r: 8, t: 30, b: 36 }, yaxis: ax({ range: [0, 100], ticksuffix: ' %' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });
   plot(document.getElementById('abSens'), [
-    { type: 'bar', name: t('ab.sens.ersch'), x: ks.map(x => t(`kreisTiny.${x.kreis}`)), y: ks.map(x => x.bev_anteil_erschlossen_pct_nvp), marker: { color: '#9CC9E6' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.ersch')}</extra>` },
-    { type: 'bar', name: t('ab.sens.nvp'), x: ks.map(x => t(`kreisTiny.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_nvp), marker: { color: C.navy }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.nvp')}</extra>` },
-    { type: 'bar', name: t('ab.sens.mild'), x: ks.map(x => t(`kreisTiny.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_mild), marker: { color: C.blue }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.mild')}</extra>` },
+    { type: 'bar', name: t('ab.sens.ersch'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_erschlossen_pct_nvp), marker: { color: '#9CC9E6' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.ersch')}</extra>` },
+    { type: 'bar', name: t('ab.sens.nvp'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_nvp), marker: { color: C.navy }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.nvp')}</extra>` },
+    { type: 'bar', name: t('ab.sens.mild'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_mild), marker: { color: C.blue }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.mild')}</extra>` },
   ], { barmode: 'group', margin: { l: 44, r: 8, t: 30, b: 36 }, yaxis: ax({ range: [0, 100], ticksuffix: ' %' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });
   new DataTable(document.getElementById('abTable'), [
     { key: 'kreis', label: t('col.kreis'), cls: 'strong', render: x => esc(kreisShort(x.kreis)), value: x => kreisShort(x.kreis) },

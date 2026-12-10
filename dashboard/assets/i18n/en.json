@@ -1228,5 +1228,10 @@
  "me.scen.check": "Results do not replace operational checks (vehicle schedules, staff, connections, infrastructure).",
  "me.scen.open": "Open simulator",
  "me.scen.doc": "Technical documentation",
- "qu.note3": "Simulator data package (sim/ingobility_sim.json): derived from DELFI GTFS (CC BY), the 2022 census grid (dl-de/by-2-0) and VG250 (© BKG, dl-de/by-2-0). It contains only inhabited 100 m cells of the VGI area with population, plus stops and route patterns in the area, no nationwide raw data. Attributions are included in the package itself."
+ "qu.note3": "Simulator data package (sim/ingobility_sim.json): derived from DELFI GTFS (CC BY), the 2022 census grid (dl-de/by-2-0) and VG250 (© BKG, dl-de/by-2-0). It contains only inhabited 100 m cells of the VGI area with population, plus stops and route patterns in the area, no nationwide raw data. Attributions are included in the package itself.",
+ "kreisChart.09161": "Ingolstadt",
+ "kreisChart.09176": "Eichstätt",
+ "kreisChart.09185": "Neuburg-<br>Schrobenhausen",
+ "kreisChart.09186": "Pfaffenhofen",
+ "kreisChart.vgi": "VGI area<br>total"
 }

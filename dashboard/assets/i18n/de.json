@@ -1228,5 +1228,10 @@
  "me.scen.check": "Ergebnisse ersetzen keine betriebliche Prüfung (Umläufe, Personal, Anschlüsse, Infrastruktur).",
  "me.scen.open": "Simulator öffnen",
  "me.scen.doc": "Technische Dokumentation",
- "qu.note3": "Simulator-Datenpaket (sim/ingobility_sim.json): abgeleitet aus DELFI-GTFS (CC BY), Zensus-2022-Gitter (dl-de/by-2-0) und VG250 (© BKG, dl-de/by-2-0). Es enthält nur bewohnte 100-m-Zellen des VGI-Gebiets mit Einwohnerzahl sowie Haltestellen und Fahrwegvarianten im Gebiet, keine bundesweiten Rohdaten. Die Namensnennungen stehen im Paket selbst."
+ "qu.note3": "Simulator-Datenpaket (sim/ingobility_sim.json): abgeleitet aus DELFI-GTFS (CC BY), Zensus-2022-Gitter (dl-de/by-2-0) und VG250 (© BKG, dl-de/by-2-0). Es enthält nur bewohnte 100-m-Zellen des VGI-Gebiets mit Einwohnerzahl sowie Haltestellen und Fahrwegvarianten im Gebiet, keine bundesweiten Rohdaten. Die Namensnennungen stehen im Paket selbst.",
+ "kreisChart.09161": "Ingolstadt",
+ "kreisChart.09176": "Eichstätt",
+ "kreisChart.09185": "Neuburg-<br>Schrobenhausen",
+ "kreisChart.09186": "Pfaffenhofen",
+ "kreisChart.vgi": "VGI-Gebiet<br>gesamt"
 }
