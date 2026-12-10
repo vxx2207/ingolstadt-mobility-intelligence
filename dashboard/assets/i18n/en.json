@@ -865,5 +865,6 @@
  "me.kpi.bedient": "Catchment per day type",
  "me.kpi.bedient.d": "Own measure: share of residents with a stop within the NVP radius that has at least one departure on the respective reference day (weekday, Saturday, Sunday). Lower bound of catchment, not a rating of service quality.",
  "me.kpi.mapcls": "Map classes",
- "me.kpi.mapcls.d": "The map classes (below 50%, 50–70%, 70–80%, 80–90%, 90% and above) and the stop departure classes (1–10, 11–50, above 50) are own definitions for readability, not official categories. 80% serves as an orientation value based on the guideline's 80% catchment."
+ "me.kpi.mapcls.d": "The map classes (below 50%, 50–70%, 70–80%, 80–90%, 90% and above) and the stop departure classes (1–10, 11–50, above 50) are own definitions for readability, not official categories. 80% serves as an orientation value based on the guideline's 80% catchment.",
+ "dq.area.test_e2e_browser": "Browser tests of the interface (Playwright)"
 }

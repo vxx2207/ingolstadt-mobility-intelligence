@@ -158,3 +158,10 @@ def test_legacy_link_redirect_and_module_entry():
     assert 'type="module" src="assets/js/main.js"' in html
     state = _src(JS / "core" / "state.js")
     assert "translateLegacy" in state     # old #tag=..&kreis=.. links keep working
+
+
+def test_every_test_file_has_a_quality_center_label():
+    de = json.loads((I18N / "de.json").read_text(encoding="utf-8"))
+    files = sorted(p.stem for p in (DASH.parent / "tests").glob("test_*.py"))
+    missing = [f for f in files if f"dq.area.{f}" not in de]
+    assert not missing, missing

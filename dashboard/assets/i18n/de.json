@@ -865,5 +865,6 @@
  "me.kpi.bedient": "Erschließung je Verkehrstag",
  "me.kpi.bedient.d": "Eigene Kennzahl: Anteil der Einwohner mit einer Haltestelle im NVP-Radius, an der am jeweiligen Stichtag (Werktag, Samstag, Sonntag) mindestens eine Abfahrt stattfindet. Untergrenze der Erschließung, keine Bewertung der Bedienqualität.",
  "me.kpi.mapcls": "Kartenklassen",
- "me.kpi.mapcls.d": "Die Klassen der Karte (unter 50 %, 50–70 %, 70–80 %, 80–90 %, ab 90 %) und die Abfahrtsklassen der Haltestellen (1–10, 11–50, über 50) sind eigene Festlegungen zur Lesbarkeit, keine amtlichen Kategorien. 80 % dient als Orientierungswert in Anlehnung an die 80-%-Erschließung der Leitlinie."
+ "me.kpi.mapcls.d": "Die Klassen der Karte (unter 50 %, 50–70 %, 70–80 %, 80–90 %, ab 90 %) und die Abfahrtsklassen der Haltestellen (1–10, 11–50, über 50) sind eigene Festlegungen zur Lesbarkeit, keine amtlichen Kategorien. 80 % dient als Orientierungswert in Anlehnung an die 80-%-Erschließung der Leitlinie.",
+ "dq.area.test_e2e_browser": "Browser-Tests der Oberfläche (Playwright)"
 }
