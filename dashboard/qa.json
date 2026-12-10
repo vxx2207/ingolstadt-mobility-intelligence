@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T00:13:16",
- "commit": "5b86a42",
+ "generated": "2026-12-10T10:20:52",
+ "commit": "551244e",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 110,
- "passed": 109,
+ "total": 112,
+ "passed": 111,
  "failed": 0,
  "skipped": 1,
- "duration_s": 42.0,
+ "duration_s": 98.0,
  "files": [
   {
    "file": "test_analytics.py",
@@ -41,6 +41,13 @@
    "file": "test_determinism.py",
    "tests": 3,
    "passed": 3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_e2e_browser.py",
+   "tests": 1,
+   "passed": 1,
    "failed": 0,
    "skipped": 0
   },
@@ -81,8 +88,8 @@
   },
   {
    "file": "test_population.py",
-   "tests": 3,
-   "passed": 3,
+   "tests": 4,
+   "passed": 4,
    "failed": 0,
    "skipped": 0
   },
