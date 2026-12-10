@@ -231,10 +231,12 @@ def test_html_reads_only_keys_the_export_writes():
     import re
 
     from ingomob.config import PROJECT_ROOT
-    html = (PROJECT_ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
-    used = set(re.findall(r"\bD\.(\w+)", html))
+    src = "".join(f.read_text(encoding="utf-8")
+                  for f in (PROJECT_ROOT / "dashboard" / "assets" / "js").rglob("*.js"))
+    used = set(re.findall(r"\bD\.(\w+)", src))
+    assert used, "frontend does not read the export"
     assert used <= {"meta", "kpis", "kreise", "linien", "haltestellen", "datenlage",
-                    "einwohner", "gemeinden", "zellen_ohne", "profile", "abgleich"}, used
+                    "einwohner", "gemeinden", "zellen_ohne", "profile", "abgleich", "stunden"}, used
 
 
 def test_export_carries_daily_line_metrics_and_profiles(mini_gtfs):
@@ -248,6 +250,10 @@ def test_export_carries_daily_line_metrics_and_profiles(mini_gtfs):
     assert line["tage"]["werktag"]["takt"] == 15.0
     prof = p["profile"][line["id"]]["werktag"]
     assert len(prof) == 30 and prof[6] == 4          # 06:00, 06:15, 06:30, 06:45 at halt A
+    # hourly departures per district add up to the departure KPI of each day type
+    for day in ("werktag", "samstag", "sonntag"):
+        total = sum(sum(v.get(day, [])) for v in p["stunden"].values())
+        assert total == p["kpis"][f"dep_{day}"], day
     assert prof[24] >= 1, "the 24:10 departure belongs to hour 24 of the service day"
     halt = next(h for h in p["haltestellen"] if h["halt_id"] == "de:09161:100")
     assert line["id"] in halt["linien"] and halt["klasse_key"] in {"erfuellt", "unter_grenzwert"}

@@ -1,0 +1,132 @@
+{
+ "generated": "2026-12-10T10:23:03",
+ "commit": "daf0a15",
+ "python": "3.12.10",
+ "platform": "Windows",
+ "total": 113,
+ "passed": 112,
+ "failed": 0,
+ "skipped": 1,
+ "duration_s": 99.3,
+ "files": [
+  {
+   "file": "test_analytics.py",
+   "tests": 4,
+   "passed": 4,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_cli.py",
+   "tests": 6,
+   "passed": 6,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_config.py",
+   "tests": 7,
+   "passed": 7,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_dashboard_contract.py",
+   "tests": 5,
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_determinism.py",
+   "tests": 3,
+   "passed": 3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_e2e_browser.py",
+   "tests": 1,
+   "passed": 1,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_forecast.py",
+   "tests": 7,
+   "passed": 6,
+   "failed": 0,
+   "skipped": 1
+  },
+  {
+   "file": "test_frontend.py",
+   "tests": 13,
+   "passed": 13,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_ingest_failures.py",
+   "tests": 5,
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_live_source.py",
+   "tests": 12,
+   "passed": 12,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_packaging.py",
+   "tests": 2,
+   "passed": 2,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_population.py",
+   "tests": 4,
+   "passed": 4,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_quality_failures.py",
+   "tests": 10,
+   "passed": 10,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_schemas.py",
+   "tests": 3,
+   "passed": 3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_sql_splitter.py",
+   "tests": 5,
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_transit.py",
+   "tests": 18,
+   "passed": 18,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_warehouse.py",
+   "tests": 8,
+   "passed": 8,
+   "failed": 0,
+   "skipped": 0
+  }
+ ]
+}

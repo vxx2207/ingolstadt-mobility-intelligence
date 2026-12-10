@@ -1,0 +1,224 @@
+// Map component on Plotly mapbox (no API key): municipality choropleth,
+// stops (shown from a zoom level on, or when an area is filtered),
+// rail stations, residential cells without adequate service, OSM basemap.
+import { esc } from './dom.js';
+import { icon } from './icons.js';
+import { t, fmt, pct } from './i18n.js';
+import { D, loadGeo, gem as getGem, kreisShort } from './data.js';
+import { loadPlotly, baseLayout, CONFIG, KLASSEC, C } from './plot.js';
+
+const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
+const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CC9E6', h => h > 0 && h <= 10], ['mid', '#0078BE', h => h > 10 && h <= 50], ['hi', '#003B70', h => h > 50]];
+// Coverage classes for the choropleth: a self-defined classification (not an
+// official standard). Orange below 80 %, blue from 80 % (orientation value).
+export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CC9E6'], [90, 100.01, '#1D5F9E']];
+const CHORO = QCLASSES.flatMap(([a, b, c]) => [[a / 100, c], [Math.min(b, 100) / 100, c]]);
+const GAPC = '#111827';
+let uid = 0;
+
+// Web-mercator zoom at which a bounding box fits into w x h pixels (512 px tiles).
+function fitZoom(b, w, h) {
+  const y = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const dx = Math.max(b.e - b.w, 0.004) / 360;
+  const dy = Math.max(y(b.n) - y(b.s), 0.004) / (2 * Math.PI);
+  const z = Math.log2(Math.min((w * 0.88) / (512 * dx), (h * 0.86) / (512 * dy)));
+  return Math.max(6.5, Math.min(14.5, z));
+}
+
+export class MapPanel {
+  constructor(host, opts = {}) {
+    this.o = { height: '', layers: { gem: true, cells: false, halts: true, rail: true, osm: true }, available: ['gem', 'cells', 'halts', 'rail', 'osm'], minStopZoom: 10.3, ...opts };
+    this.layers = { ...this.o.layers };
+    this.zoom = 8.6;
+    this.id = `map${++uid}`;
+    host.innerHTML = `<div class="map-wrap">
+      <div class="map ${this.o.height}" id="${this.id}" role="img" aria-label="${esc(t('map.aria'))}"><div class="skel"></div></div>
+      <div class="map-ov map-layers" ${this.o.layerControl === false ? 'hidden' : ''}>
+        <button type="button" class="h" aria-expanded="true">${t('map.layers')}${icon('chevDown', 'sm')}</button>
+        <div class="body">${this.o.available.map(k => `<label class="check"><input type="checkbox" data-layer="${k}" ${this.layers[k] ? 'checked' : ''}>${t(`map.ly.${k}`)}</label>`).join('')}</div>
+      </div>
+      <div class="map-ov map-legend"></div>
+      <div class="map-ov map-hint" hidden></div>
+      <div class="map-attr">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · ${t('map.attrBkg')}</div>
+    </div>`;
+    this.el = host.querySelector('.map');
+    this.wrap = host.querySelector('.map-wrap');
+    const lc = host.querySelector('.map-layers');
+    lc.querySelector('.h').addEventListener('click', () => {
+      lc.classList.toggle('closed');
+      lc.querySelector('.h').setAttribute('aria-expanded', String(!lc.classList.contains('closed')));
+    });
+    lc.querySelectorAll('input[data-layer]').forEach(i => i.addEventListener('change', () => {
+      this.layers[i.dataset.layer] = i.checked;
+      this.o.onLayers && this.o.onLayers(this.layers);
+      this.render(this.state, { keepView: true });
+    }));
+    if (window.innerWidth < 720 || this.o.layersOpen === false) { lc.classList.add('closed'); lc.querySelector('.h').setAttribute('aria-expanded', 'false'); }
+    // keep the map canvas in sync with its container (flex layouts, fullscreen)
+    if ('ResizeObserver' in window) {
+      let tm = null;
+      this.ro = new ResizeObserver(() => {
+        clearTimeout(tm);
+        tm = setTimeout(() => {
+          if (!this.el.isConnected) { this.ro.disconnect(); return; }
+          if (window.Plotly && this.el.classList.contains('js-plotly-plot') && this.el.offsetParent) window.Plotly.Plots.resize(this.el);
+        }, 120);
+      });
+      this.ro.observe(this.el);
+    }
+  }
+
+  stopsVisible() {
+    const st = this.state || {};
+    return this.layers.halts && (this.zoom >= this.o.minStopZoom || !!st.gem || !!st.forceStops);
+  }
+
+  async render(state, { keepView = false } = {}) {
+    this.state = state;
+    const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+    this.geoMissing = !geo;
+    const st = state;
+    const tr = [];
+    this.stopTraces = [];
+    const kreisSel = st.kreis || '';
+    // 1 municipality choropleth
+    if (geo && this.layers.gem && (D.gemeinden || []).length) {
+      const gs = D.gemeinden.filter(g => !kreisSel || g.kreis === kreisSel);
+      tr.push({
+        type: 'choroplethmapbox', geojson: geo, featureidkey: 'properties.ags',
+        locations: gs.map(g => g.ags), z: gs.map(g => g.anteil_ausreichend_pct_nvp), zmin: 0, zmax: 100, colorscale: CHORO, showscale: false,
+        marker: { opacity: this.layers.cells ? 0.4 : 0.72, line: { width: gs.map(g => (g.ags === st.gem ? 3 : 0.6)), color: gs.map(g => (g.ags === st.gem ? C.navy : '#FFFFFF')) } },
+        customdata: gs.map(g => [g.ags, g.gemeinde, kreisShort(g.kreis), fmt(g.einwohner_zensus), pct(g.anteil_ausreichend_pct_nvp), fmt(g.ohne_ausreichende_haltestelle_nvp)]),
+        hovertemplate: `<b>%{customdata[1]}</b> · %{customdata[2]}<br>${t('map.hv.quote')}: %{customdata[4]}<br>${t('map.hv.ew')}: %{customdata[3]}<br>${t('map.hv.ohne')}: %{customdata[5]}<extra></extra>`,
+        name: 'gem',
+      });
+    } else if (geo) {
+      // outline only, keeps orientation when the choropleth is off
+      tr.push({ type: 'choroplethmapbox', geojson: geo, featureidkey: 'properties.ags', locations: (D.gemeinden || []).filter(g => !kreisSel || g.kreis === kreisSel).map(g => g.ags),
+        z: (D.gemeinden || []).filter(g => !kreisSel || g.kreis === kreisSel).map(() => 0), colorscale: [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']], showscale: false,
+        marker: { line: { width: 0.6, color: '#94A3B8' } }, hoverinfo: 'skip', name: 'outline' });
+    }
+    // 2 residential cells without adequate stop
+    if (this.layers.cells && (D.zellen_ohne || []).length) {
+      const z = D.zellen_ohne.filter(c => (!st.gem || c[3] === st.gem) && (!kreisSel || String(c[3]).startsWith(kreisSel)));
+      tr.push({ type: 'scattermapbox', mode: 'markers', lat: z.map(c => c[0]), lon: z.map(c => c[1]),
+        marker: { size: z.map(c => Math.max(4, Math.min(11, 2.5 + Math.sqrt(c[2])))), color: GAPC, opacity: 0.72 },
+        customdata: z.map(c => [fmt(c[2]), (getGem(c[3]) || {}).gemeinde || '']),
+        hovertemplate: `<b>${t('map.hv.cell')}</b><br>%{customdata[1]}<br>${t('map.hv.ew')}: %{customdata[0]}<extra></extra>`, name: 'cells' });
+    }
+    // 3 stops
+    const hs = st.halts || D.haltestellen.filter(h => (!kreisSel || h.kreis === kreisSel) && (!st.gem || h.ags === st.gem));
+    const dk = `dep_${st.day || 'werktag'}`;
+    const vis = this.stopsVisible();
+    if (this.layers.halts) {
+      if (this.layers.rail) {
+        const rail = hs.filter(h => h.has_rail);
+        // rail stations as a ring (dark outer, white inner) so they never look like gap cells
+        this.stopTraces.push(tr.length, tr.length + 1);
+        tr.push({ type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
+          marker: { size: 19, color: C.navy, opacity: 0.95 }, hoverinfo: 'skip', name: 'rail' },
+        { type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
+          marker: { size: 13, color: '#FFFFFF', opacity: 1 }, hoverinfo: 'skip', name: 'rail2' });
+      }
+      const groups = (st.day || 'werktag') === 'werktag'
+        ? Object.keys(KLASSEC).map(k => [k, KLASSEC[k], hs.filter(h => h.klasse_key === k)])
+        : DAYBINS.map(([k, col, f]) => [k, col, hs.filter(h => f(h[dk]))]);
+      groups.forEach(([k, col, arr]) => {
+        if (!arr.length) return;
+        this.stopTraces.push(tr.length);
+        tr.push({ type: 'scattermapbox', mode: 'markers', lat: arr.map(h => h.lat), lon: arr.map(h => h.lon), visible: vis,
+          marker: { size: arr.map(h => Math.max(6, Math.min(15, 4 + Math.sqrt(h[dk] || 1)))), color: col, opacity: 0.92 },
+          customdata: arr.map(h => [h.halt_id, h.halt_name, kreisShort(h.kreis), fmt(h.dep_werktag), fmt(h.dep_samstag), fmt(h.dep_sonntag), t(`klasse.${h.klasse_key}`)]),
+          hovertemplate: `<b>%{customdata[1]}</b> · %{customdata[2]}<br>${t('day.werktag')} %{customdata[3]} · ${t('day.samstag')} %{customdata[4]} · ${t('day.sonntag')} %{customdata[5]}<br>%{customdata[6]}<extra></extra>`,
+          name: `halt-${k}` });
+      });
+      if (st.halt) {
+        const h = D.haltestellen.find(x => x.halt_id === st.halt);
+        if (h) tr.push({ type: 'scattermapbox', mode: 'markers', lat: [h.lat], lon: [h.lon], marker: { size: 26, color: 'rgba(0,120,190,.18)' }, hoverinfo: 'skip', name: 'sel' },
+          { type: 'scattermapbox', mode: 'markers', lat: [h.lat], lon: [h.lon], marker: { size: 11, color: C.navy }, hoverinfo: 'skip', name: 'sel2' });
+      }
+    }
+    // camera
+    let mapbox = { style: 'white-bg', layers: this.layers.osm ? [{ sourcetype: 'raster', source: OSM, below: 'traces', opacity: 0.38 }] : [] };
+    let uirev = this.uirev || 'init';
+    if (!keepView) {
+      const pts = st.focus || (st.halt ? D.haltestellen.filter(h => h.halt_id === st.halt) : null) || (st.gem || kreisSel ? hs : null);
+      // fit the bounding box of the relevant stops (default: the whole area) into the actual map size
+      const box = (pts && pts.length ? pts : D.haltestellen);
+      const la = box.map(p => p.lat), lo = box.map(p => p.lon);
+      const b = { s: Math.min(...la), n: Math.max(...la), w: Math.min(...lo), e: Math.max(...lo) };
+      const center = { lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 };
+      let zoom = fitZoom(b, this.el.clientWidth || 800, this.el.clientHeight || 500);
+      if (st.halt && !st.gem) zoom = Math.max(zoom, 13.2);
+      mapbox = { ...mapbox, center, zoom };
+      this.zoom = zoom;
+      uirev = `${Date.now()}`;
+      this.uirev = uirev;
+      // visibility depends on the target zoom
+      const v2 = this.stopsVisible();
+      this.stopTraces.forEach(i => { tr[i].visible = v2; });
+    }
+    const layout = baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, uirevision: uirev, mapbox,
+      hoverlabel: { bgcolor: '#0B192C', bordercolor: '#0B192C', font: { color: '#F1F5F9', size: 12 } } });
+    this.el.querySelector('.skel')?.remove();
+    const drawn = Plotly.react(this.el, tr, layout, { ...CONFIG, scrollZoom: true, displayModeBar: 'hover', modeBarButtonsToRemove: [...CONFIG.modeBarButtonsToRemove, 'toImage'] });
+    // Bind events and draw the legend right away: if the tile server is unreachable the
+    // map library may never report "loaded", but the data layers still work.
+    this.traces = tr;
+    this.bind(Plotly);
+    this.legend();
+    await Promise.race([drawn, new Promise(r => setTimeout(r, 8000))]);
+  }
+
+  bind(Plotly) {
+    if (this.bound) return;
+    this.bound = true;
+    this.el.on('plotly_click', ev => {
+      const p = ev.points && ev.points[0];
+      if (!p) return;
+      if (p.data.type === 'choroplethmapbox' && p.data.name === 'gem') this.o.onGemeinde && this.o.onGemeinde(p.customdata ? p.customdata[0] : p.location);
+      else if (p.customdata && String(p.data.name).startsWith('halt-')) this.o.onHalt && this.o.onHalt(p.customdata[0]);
+      else if (p.data.name === 'outline') this.o.onGemeinde && this.o.onGemeinde(p.location);
+    });
+    this.el.on('plotly_relayout', ev => {
+      const z = ev['mapbox.zoom'];
+      if (z === undefined) return;
+      const before = this.stopsVisible();
+      this.zoom = z;
+      const after = this.stopsVisible();
+      if (before !== after && this.stopTraces.length) Plotly.restyle(this.el, { visible: after }, this.stopTraces);
+      this.hint();
+    });
+  }
+
+  hint() {
+    const h = this.wrap.querySelector('.map-hint');
+    const show = this.layers.halts && !this.stopsVisible();
+    h.hidden = !show;
+    if (show) h.innerHTML = `${icon('search', 'sm')} ${t('map.zoomHint')}`;
+  }
+
+  legend() {
+    const st = this.state || {};
+    const day = st.day || 'werktag';
+    let h = '';
+    if (this.layers.gem && this.geoMissing) {
+      h += `<div class="h">${t('map.lg.quote')}</div><div class="src">${t('map.geoMissing')}</div>`;
+    } else if (this.layers.gem) {
+      h += `<div class="h">${t('map.lg.quote')}</div>${[...QCLASSES].reverse().map(([a, b, c]) => `<div class="cls"><i style="background:${c}"></i><span>${b > 100 ? `≥ ${a} %` : a === 0 ? `< ${b} %` : `${a} – < ${b} %`}</span></div>`).join('')}<div class="src">${t('map.lg.quoteSrc')}</div>`;
+    }
+    if (this.layers.halts) {
+      h += `<div class="h" style="margin-top:${this.layers.gem ? 8 : 0}px">${day === 'werktag' ? t('map.lg.klasse') : t('map.lg.dep', { day: t(`day.${day}`) })}</div>`;
+      h += day === 'werktag'
+        ? Object.keys(KLASSEC).filter(k => k !== 'nur_bedarf').map(k => `<div class="li"><span class="sw" style="background:${KLASSEC[k]}"></span>${t(`klasse.${k}`)}</div>`).join('')
+        : DAYBINS.map(([k, col]) => `<div class="li"><span class="sw" style="background:${col}"></span>${t(`map.bin.${k}`)}</div>`).join('');
+      if (this.layers.rail) h += `<div class="li"><span class="sw" style="background:#fff;border:3px solid ${C.navy}"></span>${t('map.ly.rail')}</div>`;
+    }
+    if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${GAPC}"></span>${t('map.lg.cells')}</div>`;
+    const lg = this.wrap.querySelector('.map-legend');
+    lg.innerHTML = h;
+    lg.hidden = !h;
+    this.wrap.querySelector('.map-attr').style.display = this.layers.osm ? '' : 'none';
+    this.hint();
+  }
+}

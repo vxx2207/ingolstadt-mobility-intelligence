@@ -1,6 +1,6 @@
 # ÖPNV im VGI-Gebiet: Fahrplanangebot an drei Stichtagen
 
-*Automatisch erzeugt von `ingomob transit` am 2026-12-09. Alle Zahlen in diesem
+*Automatisch erzeugt von `ingomob transit` am 2026-12-10. Alle Zahlen in diesem
 Bericht sind **Planwerte** (Soll-Fahrplan aus GTFS), keine Messwerte: Sie sagen nichts über
 Fahrgastzahlen, Auslastung oder Pünktlichkeit.*
 
@@ -100,6 +100,13 @@ Erreichbarkeit.
 Grundlage: Zensus 2022, Bevölkerungszahlen in 100-m-Gitterzellen (Statistische Ämter des Bundes und der Länder, dl-de/by-2-0); Gemeindegrenzen VG250 Stand 15.05.2022; Stichtag 2022-05-15 (**Messwert**). Jede bewohnte
 100-m-Zelle zählt mit ihrem Mittelpunkt. „Ausreichend bedient" = Haltestelle erfüllt den
 Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Luftlinie.
+Die Anteile sind **Modellwerte** (Einwohner gezählt, Bewertung nach festen Regeln) und beziehen
+sich auf den **Werktag**: Die Leitlinie nennt Grenzwerte nur für Werktage.
+
+**Erschließung je Verkehrstag** (eigene Kennzahl: Haltestelle mit mindestens einer Abfahrt am
+Stichtag im NVP-Radius; Untergrenze, keine Bewertung der Bedienqualität): Werktag
+92,1 %, Samstag 76,7 %,
+Sonntag 59,4 %.
 
 | Radien | Stadt Bus / Bahn | Umland Bus / Bahn | Einwohner mit ausreichend bedienter Haltestelle | ohne |
 |---|---|---|---|---|
@@ -108,12 +115,12 @@ Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Lu
 
 Quellen der Radien: Nahverkehrsplan Ingolstadt 2017, Bericht S. 57 (Bus 300 m Stadt / 500 m Umland); Bahn: Leitlinie zur Nahverkehrsplanung in Bayern, Anhang C, Tab. 1, S. C2; Leitlinie zur Nahverkehrsplanung in Bayern, Anhang C, Tab. 1, S. C2: mildeste Grenzwerte.
 
-| Gebiet | Einwohner (Zensus 2022) | erschlossen (NVP-Radien, %) | ausreichend bedient (NVP-Radien, %) | ohne ausreichend bediente Haltestelle | ausreichend bedient (milde Radien, %) |
-|---|---|---|---|---|---|
-| Ingolstadt (kreisfreie Stadt) | 136.447 | 94,2 | 89 | 14.960 | 99,6 |
-| Landkreis Eichstätt | 133.160 | 93,8 | 89,6 | 13.882 | 96,9 |
-| Landkreis Neuburg-Schrobenhausen | 96.826 | 90 | 83,2 | 16.264 | 92,5 |
-| Landkreis Pfaffenhofen a.d.Ilm | 127.553 | 89,8 | 83,3 | 21.320 | 92,1 |
+| Gebiet | Einwohner (Zensus 2022) | erschlossen (NVP-Radien, %) | ausreichend bedient (NVP-Radien, %) | ohne ausreichend bediente Haltestelle | ausreichend bedient (milde Radien, %) | erschlossen Samstag (%) | erschlossen Sonntag (%) |
+|---|---|---|---|---|---|---|---|
+| Ingolstadt (kreisfreie Stadt) | 136.447 | 94,2 | 89 | 14.960 | 99,6 | 90,3 | 89,8 |
+| Landkreis Eichstätt | 133.160 | 93,8 | 89,6 | 13.882 | 96,9 | 75,1 | 58,6 |
+| Landkreis Neuburg-Schrobenhausen | 96.826 | 90 | 83,2 | 16.264 | 92,5 | 67,5 | 19,7 |
+| Landkreis Pfaffenhofen a.d.Ilm | 127.553 | 89,8 | 83,3 | 21.320 | 92,1 | 70,9 | 57,9 |
 
 **Räumliche Erschließung je Gemeinde** (Leitlinie, Anhang C, Tab. 1: mindestens 80 % der
 Einwohner im Einzugsbereich): 10 von 68
@@ -168,4 +175,4 @@ Schwellen und Quellen:
 - Einwohner aus dem Zensus 2022 (15.05.2022), Fahrplan Dezember 2026: dreieinhalb Jahre Abstand. Haltestellen außerhalb des VGI-Gebiets (z. B. MVV) zählen nicht mit, Randgemeinden können dadurch schlechter erscheinen. Luftlinie statt Fußweg.
 - Rufbusse/Flexi-Verkehre sind nur teilweise im Feed und werden getrennt gezählt.
 
-Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG; Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), © CARTO. Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).
+Quellen: Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet; Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022); Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C; Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG; Kartenhintergrund: © OpenStreetMap-Mitwirkende (ODbL), Kacheln von tile.openstreetmap.org. Vollständige Liste: [`docs/quellen.md`](../docs/quellen.md).

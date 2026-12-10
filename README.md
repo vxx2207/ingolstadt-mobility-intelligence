@@ -1,31 +1,68 @@
-# Ingobility: Wie gut fährt der Bus in der Region Ingolstadt?
+# Ingobility · Mobility Intelligence & Decision Support
 
 [![CI](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml)
 
-**[Live ansehen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md)
+**[Anwendung öffnen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md) · [Grenzen](docs/limitations.md)
 
-[![Ingobility: Startseite mit den wichtigsten Kennzahlen](docs/img/ingobility_start.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
+[![Ingobility: Executive Dashboard](docs/img/ingobility_executive.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
 
-Ich wollte wissen, ob man in der Region Ingolstadt ohne Auto auskommt. Also habe ich 71 Millionen
-Fahrplaneinträge durchsucht, statt einfach an der Haltestelle zu warten. Das Gebiet: Stadt
-Ingolstadt und die Landkreise Eichstätt, Neuburg-Schrobenhausen und Pfaffenhofen (Verkehrsverbund
-Großraum Ingolstadt, VGI). Die Zutaten: offene Fahrplandaten (DELFI-GTFS), der Zensus 2022 und die
-Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung. Kurze Antwort: werktags meistens ja,
-sonntags auf dem Land lieber das Fahrrad aufpumpen.
+Ingobility ist ein Prototyp für Verkehrscontrolling und Angebotsplanung im öffentlichen
+Personennahverkehr. Die Anwendung bewertet das geplante ÖPNV-Angebot im Gebiet des
+Verkehrsverbunds Großraum Ingolstadt (VGI): Stadt Ingolstadt und die Landkreise Eichstätt,
+Neuburg-Schrobenhausen und Pfaffenhofen a.d.Ilm. Grundlage sind die bundesweiten
+Sollfahrplandaten (DELFI-GTFS), der Zensus 2022 und die Grenzwerte der Leitlinie zur
+Nahverkehrsplanung in Bayern. Jede Kennzahl ist als Soll-, Mess- oder abgeleiteter Wert
+gekennzeichnet; Simulationen sind getrennt und markiert.
 
-## Was dieses Projekt zeigt
+> Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des VGI.
+
+## Funktionsumfang
+
+| Bereich | Module | Status |
+|---|---|---|
+| Übersicht | Executive Dashboard mit KPI-Leiste, Karte, Angebot nach Verkehrstag, Gemeinderanking, Erkenntnissen und Prüfempfehlungen | umgesetzt |
+| Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
+| Strategische Planung | Versorgungslücken | umgesetzt |
+| Datenmanagement | Data Quality Center, Datenpipeline | umgesetzt |
+| Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
+| Folgephasen | Szenario-Simulator (2), Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
+
+Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
+sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
+verlinkbare Ansichten (Zustand in der URL), Deutsch und Englisch, Desktop bis Smartphone.
+
+## Zentrale Ergebnisse
+
+| Kennzahl | Wert | Datenart |
+|---|---|---|
+| Versorgungsquote, Werktag (Einwohner mit ausreichend bedienter Haltestelle in Gehweite) | 86,6 % von 493.986 | Modellwert |
+| Einwohner ohne ausreichende Versorgung, Werktag | 66.426 (mit maximalen Radien der Leitlinie: 22.108) | Modellwert |
+| Erschließung je Verkehrstag (Haltestelle mit mindestens einer Abfahrt am Stichtag in Gehweite) | Werktag 92,1 %, Samstag 76,7 %, Sonntag 59,4 % | Modellwert (eigene Kennzahl) |
+| Sonntagsangebot in % des Werktags | Ingolstadt 33 %, Landkreise 3–17 % | Soll |
+| Buslinien-Richtungen in Ingolstadt im 15-Minuten-Takt | 6 von 52 | Soll |
+| Gemeinden unter 80 % Erschließung | 10 von 68 | Modellwert |
+
+**Werktagsbezug:** Die Versorgungsquote ist nur für Werktage definiert, weil die Leitlinie nur
+Werktags-Grenzwerte nennt. Für Samstag und Sonntag zeigt Ingobility deshalb keine
+„Wochenend-Versorgungsquote“, sondern die einfachere Erschließung je Verkehrstag.
+
+Datenqualität: automatisierte Python-Tests (CI auf Linux, Windows, macOS), Browser-Tests der Oberfläche, Datenprüfungen mit Regel
+und Ergebnis im Data Quality Center, Stichprobe gegen VGI-Fahrpläne, eine Lücke im bundesweiten
+Fahrplanexport erkannt und bei der Stichtagswahl umgangen.
+
+## Architektur
+
+Python (PyArrow, pandas, Shapely, pyproj) und DuckDB/SQL berechnen alle Kennzahlen reproduzierbar
+und exportieren sie als JSON und CSV. Die Oberfläche ist eine statische Anwendung aus ES-Modulen
+ohne Build-Schritt und ohne Backend (GitHub Pages): Application Shell, Modulregistry
+(`dashboard/assets/modules.json`), Komponenten für Tabelle, Karte und Diagramme, eine Datei je
+Ansicht, Texte in `dashboard/assets/i18n/`. Details in der Anwendung unter *Systemarchitektur*.
 
 | | |
 |---|---|
-| **Fragestellung** | Wie viele Menschen haben eine ausreichend bediente Haltestelle in Gehweite, und wo nicht? |
-| **Ergebnis** | 86,6 % der 493.986 Einwohner; sonntags bleiben im Umland 3–17 % des Werktagsangebots; in Ingolstadt fahren 6 von 52 Buslinien-Richtungen im 15-Minuten-Takt |
-| **Daten** | 71 Mio. Haltereignisse (DELFI, 4,4 GB) auf das Gebiet zugeschnitten; Zensus-Gitter mit 22.649 bewohnten 100-m-Zellen; amtliche Grenzwerte mit Seitenangabe |
-| **Methode** | Python, DuckDB/SQL, PyArrow-Streaming, Geodaten (Shapely, pyproj, KD-Baum), Plotly |
-| **Qualität** | 97 automatische Tests, CI, Stichprobe gegen VGI-Fahrpläne, jede Zahl als Mess-, Plan- oder Prognosewert gekennzeichnet; eine Datenlücke im Feed gefunden und umgangen |
-| **Oberfläche** | Story mit vier Erkenntnissen und Explorer mit Karte, Ebenen, Tag-Schalter, Filtern, Gemeinde-Steckbrief, Tagesprofil je Linie und CSV-Download; Deutsch und Englisch |
-| **Grenzen** | Soll-Fahrplan statt Ist-Daten, Luftlinie statt Fußweg: [`docs/limitations.md`](docs/limitations.md) |
-
-[![Explorer: Karte mit Ebenen und Gemeinde-Steckbrief](docs/img/ingobility_explorer.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#explorer)
+| ![Liniencontrolling](docs/img/ingobility_liniencontrolling.png) | ![Gemeindevergleich](docs/img/ingobility_gemeinden.png) |
+| ![Versorgungslücken](docs/img/ingobility_versorgungsluecken.png) | ![Data Quality Center](docs/img/ingobility_datenqualitaet.png) |
+| ![Netzabdeckung](docs/img/ingobility_netzabdeckung.png) | ![Roadmap](docs/img/ingobility_roadmap.png) |
 
 ## Schnellstart
 
@@ -76,8 +113,16 @@ veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 
 ## Entwicklung
 
-`pytest` (Python), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests`.
+`pytest` (Python, inkl. statischer Frontend-Prüfungen in `tests/test_frontend.py`), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests scripts`.
+`python scripts/qa_snapshot.py` führt die Tests aus und schreibt das Testprotokoll `dashboard/qa.json` für das Data Quality Center.
+
+Browser-Tests (Navigation, Sprachwechsel, Deep Links, Filter, Karte, Tabellen, CSV-Export, fehlende
+Daten und Kartendienste, Smartphone-Layout): `node tests/e2e/ingobility.e2e.mjs`. Voraussetzung ist
+das npm-Paket `playwright` mit Chromium (`NODE_PATH` oder `PLAYWRIGHT_MODULE` zeigt auf die
+Installation); `pytest` führt sie mit aus, sobald Playwright gefunden wird, sonst werden sie
+übersprungen. Getestet wurden Chromium und Microsoft Edge. Firefox und WebKit waren auf dem
+Entwicklungsrechner nicht installiert, Safari lässt sich unter Windows nicht testen.
 Konfiguration: [`docs/configuration.md`](docs/configuration.md). Änderungen gegenüber der
 Demo-Fassung: [`docs/aenderungen.md`](docs/aenderungen.md).
 
-Gebaut von Velat Isik, an vielen Freitag- und Samstagabenden. Wenn es dir gefällt, freue ich mich über einen ★. MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).
+Autor: Velat Isik. MIT-Lizenz für den Code. Daten Dritter unterliegen ihren eigenen Lizenzen (siehe `docs/quellen.md`).

@@ -195,18 +195,23 @@ def halts_to_utm(halts: pd.DataFrame) -> pd.DataFrame:
     return halts.assign(x=x, y=y)
 
 
-def coverage(cells: pd.DataFrame, halts: pd.DataFrame, radii: dict) -> pd.DataFrame:
+def coverage(cells: pd.DataFrame, halts: pd.DataFrame, radii: dict,
+             dep_col: str = "dep_werktag") -> pd.DataFrame:
     """Flag per cell: any served halt / a well-served halt within walking distance.
 
     ``cells``: x, y (metres), kreis. ``halts``: x, y, kreis, has_rail,
     dep_werktag, klasse. The radius depends on where the *resident* lives
     (city/Umland) and on whether the halt is served by rail.
+
+    "erschlossen" = a halt with at least one departure in ``dep_col`` (default:
+    the weekday reference day). "ausreichend" additionally requires the halt to
+    meet the guideline threshold, which is defined for weekdays only.
     """
     from scipy.spatial import cKDTree
     out = cells.copy()
     is_city = out["kreis"].eq(CITY_KREIS).to_numpy()
     pts = out[["x", "y"]].to_numpy()
-    served = halts[halts["dep_werktag"] > 0]
+    served = halts[halts[dep_col] > 0]
     good = served[served["klasse"] == "erfüllt"]
     for label, hs in (("erschlossen", served), ("ausreichend", good)):
         hit = np.zeros(len(out), dtype=bool)

@@ -100,3 +100,13 @@ def test_mild_radii_cover_at_least_as_many_people():
                           "dep_werktag": [10], "klasse": ["erfüllt"]})
     assert not coverage(cells, halts, RADII["nvp"])["ausreichend"].item()
     assert coverage(cells, halts, RADII["mild"])["ausreichend"].item()
+
+
+def test_day_specific_catchment_uses_the_departures_of_that_day():
+    """A halt served only on weekdays counts for the weekday catchment, not for Sunday."""
+    cells = pd.DataFrame({"x": [0.0], "y": [0.0], "kreis": ["09176"], "einwohner": [10]})
+    halts = pd.DataFrame({"x": [100.0], "y": [0.0], "kreis": ["09176"], "has_rail": [False],
+                          "dep_werktag": [20], "dep_sonntag": [0], "klasse": ["erfüllt"]})
+    radii = {"stadt_bus": 300, "stadt_bahn": 600, "umland_bus": 500, "umland_bahn": 800}
+    assert coverage(cells, halts, radii)["erschlossen"].iloc[0]
+    assert not coverage(cells, halts, radii, dep_col="dep_sonntag")["erschlossen"].iloc[0]

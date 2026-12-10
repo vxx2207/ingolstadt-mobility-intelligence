@@ -127,6 +127,17 @@ def population_block(s: Settings, halts: pd.DataFrame):
                        for by, cols in (("kreis", ["kreis"]), ("gemeinde", ["kreis", "ags", "gemeinde"]),
                                         ("gesamt", ["gesamt"]))}
 
+    # Catchment per day type: residents with a halt that has at least one
+    # departure on that reference day within the NVP radius. No guideline
+    # threshold exists for weekends, so this is the only day-specific measure.
+    day_tables = {}
+    for day in ("werktag", "samstag", "sonntag"):
+        cov_d = coverage(cells, h, RADII["nvp"], dep_col=f"dep_{day}")
+        day_tables[day] = {by: summarise(cov_d.assign(gesamt="VGI"), cols)
+                           .rename(columns={"anteil_erschlossen_pct": f"anteil_bedient_pct_{day}"})
+                           [cols + [f"anteil_bedient_pct_{day}"]]
+                           for by, cols in (("kreis", ["kreis"]), ("gemeinde", ["ags"]), ("gesamt", ["gesamt"]))}
+
     def pick(level, key, cols):
         return tables[key][level][cols].rename(columns={c: f"{c}_{key}" for c in cols
                                                         if c not in ("kreis", "ags", "gemeinde", "gesamt")})
@@ -136,6 +147,8 @@ def population_block(s: Settings, halts: pd.DataFrame):
         .merge(pick("gemeinde", "nvp", ["ags"] + vals), on="ags") \
         .merge(pick("gemeinde", "mild", ["ags"] + vals), on="ags")
     gem["erschliessung_80pct_nvp"] = gem["anteil_erschlossen_pct_nvp"] >= 80
+    for day in day_tables:
+        gem = gem.merge(day_tables[day]["gemeinde"], on="ags", how="left")
     # halts per municipality (point in polygon), for the Gemeinde profile
     halt_ags = pd.Series([None] * len(halts), index=halts.index, dtype=object)
     gj = path.parent / GEMEINDEN_GEOJSON
@@ -158,6 +171,8 @@ def population_block(s: Settings, halts: pd.DataFrame):
     kreis = tables["nvp"]["kreis"][["kreis", "einwohner_zensus"]] \
         .merge(pick("kreis", "nvp", ["kreis"] + vals), on="kreis") \
         .merge(pick("kreis", "mild", ["kreis"] + vals), on="kreis")
+    for day in day_tables:
+        kreis = kreis.merge(day_tables[day]["kreis"], on="kreis", how="left")
     tot = {k: tables[k]["gesamt"].iloc[0] for k in RADII}
     manifest_path = path.with_suffix(".json")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
@@ -170,6 +185,8 @@ def population_block(s: Settings, halts: pd.DataFrame):
         "einwohner_zensus": int(tot["nvp"]["einwohner_zensus"]),
         **{f"{c}_{k}": (float(tot[k][c]) if "pct" in c else int(tot[k][c]))
            for k in RADII for c in vals},
+        **{f"anteil_bedient_pct_{d}": float(day_tables[d]["gesamt"].iloc[0][f"anteil_bedient_pct_{d}"])
+           for d in day_tables},
         "gemeinden": int(len(gem)),
         "gemeinden_unter_80pct_erschlossen_nvp": int((~gem["erschliessung_80pct_nvp"]).sum()),
         "gemeinden_unter_80pct_erschlossen_mild": int((gem["anteil_erschlossen_pct_mild"] < 80).sum()),
