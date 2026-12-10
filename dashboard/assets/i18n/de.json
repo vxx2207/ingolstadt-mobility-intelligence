@@ -1035,7 +1035,7 @@
  "sim.k.dep": "Zusätzliche Haltestellenabfahrten",
  "sim.k.dep.tip": "Abfahrtsereignisse an Haltestellen je Betriebstag (ohne Endhaltestelle, ohne Halte ohne Einstieg). Doppelte Ereignisse werden nicht gezählt.",
  "sim.k.km": "Zusätzliche Fahrzeug-km / Tag",
- "sim.k.km.tip": "Summe der Fahrweglängen der neuen Fahrten je Betriebstag. Der Feed enthält keine Linienverläufe; gerechnet wird die Luftlinie zwischen aufeinanderfolgenden Haltestellen. Das ist immer eine Näherung und eine Untergrenze der tatsächlichen Strecke. Fahrten mit unbekannter Länge zählen nicht als 0 km.",
+ "sim.k.km.tip": "Summe der Fahrweglängen der neuen Fahrten je Betriebstag. Der regionale Auszug übernimmt die Linienverläufe (im Originalarchiv vorhanden) bisher nicht; gerechnet wird die Luftlinie zwischen aufeinanderfolgenden Haltestellen. Das ist immer eine Näherung und eine Untergrenze der tatsächlichen Strecke. Fahrten mit unbekannter Länge zählen nicht als 0 km.",
  "sim.k.cost": "Modellierte Zusatzkosten p. a.",
  "sim.k.cost.tip": "Ergebnis deiner Kostenannahmen für die vollständigen Fahrten: Betriebskosten × Betriebstage plus jährliche Fixkosten. „≥“ heißt: bekannter Mindestwert, weil Kilometer eine Untergrenze sind oder Kostenbestandteile (z. B. Bedienung neuer Haltestellen) unbekannt sind. Keine nachgewiesenen VGI-Kosten.",
  "sim.k.perResident": "Kosten je neu erschlossenem Einwohner (VGI-Gebiet)",
@@ -1195,7 +1195,7 @@
  "sim.method.a.start": "Bei Fahrtenzahl: neue Starts in die jeweils größte Lücke im Zeitfenster; bei Zieltakt: Raster im Zeitfenster, soweit noch keine Fahrt nahe liegt.",
  "sim.method.a.ref": "Takt wird an der Referenzhaltestelle der Linienrichtung gemessen, wie im Liniencontrolling.",
  "sim.method.a.days": "Betriebstage {year}: {w} Werktage, {sa} Samstage, {so} Sonn- und Feiertage (Feiertage in Bayern wie Sonntag).",
- "sim.method.a.km": "Fahrweglänge: Luftlinie zwischen aufeinanderfolgenden Haltestellen, weil der Feed keine Linienverläufe (shapes) enthält. Das ist immer eine Näherung und Untergrenze; bei weniger als zwei Haltestellen mit Koordinaten ist die Länge unbekannt und zählt nicht als 0 km.",
+ "sim.method.a.km": "Fahrweglänge: Luftlinie zwischen aufeinanderfolgenden Haltestellen, weil der regionale Auszug die Linienverläufe (shapes.txt, im Originalarchiv vorhanden) bisher nicht übernimmt. Das ist immer eine Näherung und Untergrenze; bei weniger als zwei Haltestellen mit Koordinaten ist die Länge unbekannt und zählt nicht als 0 km.",
  "sim.method.a.hours": "Betriebsstunden: Fahrzeit der Vorlagefahrt ohne Wende- und Pausenzeiten.",
  "sim.method.limits": "Einschränkungen",
  "sim.method.x.demand": "Keine Fahrgastzahlen, keine Nachfrageprognose, keine Einnahmen.",
@@ -1261,5 +1261,6 @@
  "sim.bud.unknown": "Kosten unbekannt – nicht bewertet",
  "sim.bud.fixedExceeds": "Die jährlichen Fix- und Infrastrukturkosten ({fixed}) übersteigen bereits das Budget.",
  "sim.bud.combined": "Kosten und Wirkung werden für jede Kombination neu berechnet (überlappende Fahrten und Einzugsbereiche zählen einmal). Szenarioweite Fix- und Infrastrukturkosten werden einmal vom Budget abgezogen. Maßnahmen mit unbekannten Kosten werden nicht ausgewählt.",
- "sim.case.gem_takt.caveat": "Vereinfachte Projektregel: Im Umland gilt eine Haltestelle hier als ausreichend bedient, wenn sie werktags mindestens 6 Abfahrten hat. Das ist kein Nachweis einer leitlinienkonformen Bedienung mit 3 Fahrtenpaaren in beiden Richtungen und zu passenden Zeiten. Die Steigerung der Versorgungsquote ist eine modellierte Veränderung unter dieser Regel."
+ "sim.case.gem_takt.caveat": "Vereinfachte Projektregel: Im Umland gilt eine Haltestelle hier als ausreichend bedient, wenn sie werktags mindestens 6 Abfahrten hat. Das ist kein Nachweis einer leitlinienkonformen Bedienung mit 3 Fahrtenpaaren in beiden Richtungen und zu passenden Zeiten. Die Steigerung der Versorgungsquote ist eine modellierte Veränderung unter dieser Regel.",
+ "dq.area.test_dq": "Data Quality Center (Prüfregeln, Engine)"
 }

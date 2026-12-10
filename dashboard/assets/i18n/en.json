@@ -1035,7 +1035,7 @@
  "sim.k.dep": "Additional stop departures",
  "sim.k.dep.tip": "Departure events at stops per operating day (excluding the last stop and stops without boarding). Duplicate events are not counted.",
  "sim.k.km": "Additional vehicle km / day",
- "sim.k.km.tip": "Sum of route lengths of the new trips per operating day. The feed contains no shapes; the straight line between consecutive stops is used. This is always an approximation and a lower bound of the actual distance. Trips with unknown length do not count as 0 km.",
+ "sim.k.km.tip": "Sum of route lengths of the new trips per operating day. The regional extract does not yet take over the shapes (present in the original archive); the straight line between consecutive stops is used. This is always an approximation and a lower bound of the actual distance. Trips with unknown length do not count as 0 km.",
  "sim.k.cost": "Modelled additional cost p.a.",
  "sim.k.cost.tip": "Result of your cost assumptions for the complete trips: operating cost × operating days plus annual fixed costs. '≥' means a known minimum, because kilometres are a lower bound or cost components (e.g. service at new stops) are unknown. Not verified VGI costs.",
  "sim.k.perResident": "Cost per newly covered resident (VGI area)",
@@ -1195,7 +1195,7 @@
  "sim.method.a.start": "With a number of trips: new starts in the largest gap in the window each time; with a target headway: a grid in the window wherever no trip is close.",
  "sim.method.a.ref": "Headway is measured at the reference stop of the line direction, as in line controlling.",
  "sim.method.a.days": "Operating days {year}: {w} weekdays, {sa} Saturdays, {so} Sundays and holidays (Bavarian holidays treated as Sunday).",
- "sim.method.a.km": "Route length: straight line between consecutive stops, because the feed contains no shapes. This is always an approximation and a lower bound; with fewer than two located stops the length is unknown and does not count as 0 km.",
+ "sim.method.a.km": "Route length: straight line between consecutive stops, because the regional extract does not yet take over the shapes (shapes.txt, present in the original archive). This is always an approximation and a lower bound; with fewer than two located stops the length is unknown and does not count as 0 km.",
  "sim.method.a.hours": "Operating hours: running time of the template trip without layover and break time.",
  "sim.method.limits": "Limitations",
  "sim.method.x.demand": "No ridership, no demand forecast, no revenue.",
@@ -1261,5 +1261,6 @@
  "sim.bud.unknown": "cost unknown – not assessed",
  "sim.bud.fixedExceeds": "The annual fixed and infrastructure costs ({fixed}) already exceed the budget.",
  "sim.bud.combined": "Cost and effect are recalculated for every combination (overlapping trips and catchments count once). Scenario-wide fixed and infrastructure costs are deducted from the budget once. Measures with unknown costs are never selected.",
- "sim.case.gem_takt.caveat": "Simplified project rule: in rural areas a stop counts as adequately served here if it has at least 6 departures on weekdays. This does not prove service in line with the guideline (3 trip pairs in both directions at suitable times). The increase in the service level is a modelled change under this rule."
+ "sim.case.gem_takt.caveat": "Simplified project rule: in rural areas a stop counts as adequately served here if it has at least 6 departures on weekdays. This does not prove service in line with the guideline (3 trip pairs in both directions at suitable times). The increase in the service level is a modelled change under this rule.",
+ "dq.area.test_dq": "Data Quality Center (rules, engine)"
 }
