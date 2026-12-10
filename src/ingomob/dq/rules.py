@@ -703,6 +703,129 @@ def v02_below_threshold(ctx):
     return len(hs), out
 
 
+# ------------------------------------------------------------------ realtime (aggregates in dashboard/rt/rt.json)
+def _rt_sources(ctx):
+    return [x for x in (ctx.rt or {}).get("sources", []) if (x.get("polls") or {}).get("total")]
+
+
+def _ts(v):
+    try:
+        return datetime.fromisoformat(str(v))
+    except ValueError:
+        return None
+
+
+def r01_timeliness(ctx):
+    limit = (ctx.rt.get("meta") or {}).get("max_age_seconds") or 90
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        for p in src.get("poll_log", []):
+            if p.get("is_replay") or p.get("outcome") != "ok":
+                continue
+            n += 1
+            if p.get("age_s") is not None and p["age_s"] > limit:
+                out.append(finding("poll", f"{src['id']}|{p['at']}", src.get("label"), source=src["id"], age=round(p["age_s"]),
+                                   limit=limit, issue_code="rt_header_age", value=round(p["age_s"])))
+        last = _ts((src.get("last_ok") or {}).get("at"))
+        if last:
+            now = ctx.now if ctx.now.tzinfo else ctx.now.astimezone()
+            hours = (now - last).total_seconds() / 3600
+            ctx.facts.setdefault("rt_last_poll", {})[src["id"]] = last.isoformat()
+            if hours > 24:
+                out.append(finding("source", src["id"], src.get("label"), source=src["id"], hours=round(hours, 1),
+                                   at=last.isoformat(timespec="minutes"), issue_code="rt_last_poll", value=round(hours, 1)))
+    return n, out
+
+
+def r02_matching(ctx):
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        for p in src.get("poll_log", []):
+            cand, exact = p.get("regional_candidates"), p.get("regional_exact")
+            if p.get("outcome") != "ok" or not cand:
+                continue
+            n += 1
+            share = exact / cand
+            if share < 0.95:
+                out.append(finding("poll", f"{src['id']}|{p['at']}", src.get("label"), source=src["id"], exact=exact,
+                                   candidates=cand, share=round(100 * share, 1), issue_code="rt_match", value=round(100 * share, 1)))
+    return n, out
+
+
+def r03_coverage(ctx):
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        for sn in src.get("snapshots", []):
+            if not sn.get("running"):
+                continue
+            n += 1
+            share = sn["observed_running"] / sn["running"]
+            if share < 0.8:
+                out.append(finding("snapshot", f"{src['id']}|{sn['feed_at']}|{sn['mode']}", src.get("label"), source=src["id"],
+                                   mode=sn["mode"], observed=sn["observed_running"], running=sn["running"],
+                                   share=round(100 * share, 1), issue_code="rt_coverage", value=round(100 * share, 1)))
+    if not n:
+        raise NotExecutable("Kein Abruf mit verknüpftem Sollfahrplan vorhanden.", "No poll with a linked schedule available.")
+    return n, out
+
+
+def r04_predictions(ctx):
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        n += sum(d.get("snapshots", 0) for d in src.get("days", []))
+        if src.get("conflicts"):
+            out.append(finding("source", f"{src['id']}|conflicts", src.get("label"), source=src["id"], n=src["conflicts"],
+                               issue_code="rt_conflict", value=src["conflicts"]))
+        for j in src.get("jumps", []):
+            out.append(finding("trip", f"{src['id']}|{j['service_day']}|{j['trip_id']}", j.get("line"), line=j.get("line"),
+                               source=src["id"], minutes=round(j["max_change_s"] / 60), events=j["events"],
+                               issue_code="rt_jump", value=round(j["max_change_s"] / 60)))
+    return n, out
+
+
+def r05_cancellations(ctx):
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        n += sum(m.get("observed", 0) for d in src.get("days", []) for m in (d.get("modes") or {}).values())
+        for c in src.get("cancellations", []):
+            status = "CANCELED" if c.get("canceled") else "DELETED"
+            out.append(finding("trip", f"{src['id']}|{c['service_day']}|{c['trip_id']}", c.get("line"), line=c.get("line"),
+                               agency=c.get("agency_name"), source=src["id"], status=status, day=c["service_day"],
+                               issue_code="rt_canceled", value=1))
+    return n, out
+
+
+def r06_outages(ctx):
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        for p in src.get("poll_log", []):
+            if p.get("is_replay"):
+                continue
+            n += 1
+            if p.get("outcome") != "ok" or p.get("http_status") != 200 or p.get("freshness") != "fresh":
+                out.append(finding("poll", f"{src['id']}|{p['at']}", src.get("label"), source=src["id"], at=str(p["at"])[:16],
+                                   outcome=p.get("outcome"), http=p.get("http_status"), freshness=p.get("freshness"),
+                                   issue_code="rt_outage", value=1))
+    return n, out
+
+
+def r07_interruptions(ctx):
+    if (ctx.rt.get("meta") or {}).get("collector") != "scheduled":
+        raise NotExecutable("Erfassung auf Anforderung: ohne planmäßigen Takt sind Abrufunterbrechungen nicht definiert.",
+                            "Collection on demand: without a scheduled interval, fetch interruptions are not defined.")
+    n, out = 0, []
+    for src in _rt_sources(ctx):
+        live = [p for p in src.get("poll_log", []) if not p.get("is_replay")]
+        for a, b in zip(live, live[1:], strict=False):
+            n += 1
+            ta, tb, iv = _ts(a["at"]), _ts(b["at"]), b.get("interval_seconds") or src.get("configured_interval_s")
+            if ta and tb and iv and (tb - ta).total_seconds() > 2 * iv:
+                out.append(finding("poll", f"{src['id']}|{b['at']}", src.get("label"), source=src["id"],
+                                   minutes=round((tb - ta).total_seconds() / 60), at=str(b["at"])[:16], interval=round(iv / 60),
+                                   issue_code="rt_gap", value=round((tb - ta).total_seconds() / 60)))
+    return n, out
+
+
 FUNCS = {
     "DQ-S01": s01_duplicates, "DQ-S02": s02_foreign_keys, "DQ-S03": s03_outside_stops, "DQ-S04": s04_orphans,
     "DQ-S05": s05_stop_names, "DQ-S06": s06_coordinates, "DQ-S07": s07_dhid, "DQ-S08": s08_duplicate_stops,
@@ -712,4 +835,6 @@ FUNCS = {
     "DQ-P01": p01_timeliness, "DQ-P02": p02_completeness, "DQ-P03": p03_schema, "DQ-P04": p04_steps,
     "DQ-P05": p05_lineage, "DQ-P06": p06_reproducibility, "DQ-P07": p07_checksums,
     "DQ-V01": v01_no_departure, "DQ-V02": v02_below_threshold,
+    "DQ-R01": r01_timeliness, "DQ-R02": r02_matching, "DQ-R03": r03_coverage, "DQ-R04": r04_predictions,
+    "DQ-R05": r05_cancellations, "DQ-R06": r06_outages, "DQ-R07": r07_interruptions,
 }

@@ -198,6 +198,28 @@ der Neuberechnung überschrieben. Modellversion des Pakets 1.1.0, Engine 1.1.0.
 - **Korrektur:** Das DELFI-Originalarchiv enthält `shapes.txt`; nur der regionale Auszug übernimmt die
   Datei nicht. Die Simulator-Dokumentation sagte bisher, der Feed habe keine Linienverläufe.
 
+## Ingobility 2.3: Echtzeit-Monitoring
+
+Auf Basis des Data Quality Centers (2.4) und der von Codex vorbereiteten Echtzeiterfassung.
+App-Version 2.5.0, weil 2.4.0 bereits vergeben war.
+
+- **Erfassung auf Anforderung:** `ingomob rt-collect` startet genau einen Abruf im separaten
+  Collector (`INGOMOB_RT_HOME`); kein Server, kein Scheduler, keine Hintergrunderfassung.
+  Zugangsdaten, Zertifikate und Rohfeeds bleiben dort.
+- **Export:** `ingomob rt-export` aggregiert die lokale Historie nur lesend nach `dashboard/rt/`
+  (Anzahlen, Anteile, Quantile, Lizenzhinweis CC BY-SA 4.0), keine Rohmeldungen.
+- **Oberfläche:** neues Modul *Echtzeit-Monitoring* mit Übersicht, Verspätungsprognosen nach Linie,
+  Unternehmen und Tageszeit, Ausfallmeldungen, Quellenvergleich GTFS.de/DELFI, Verlauf und Muster
+  (Leerzustand bei zu wenigen Betriebstagen), Karte und Prüfregeln; CSV- und JSON-Export; DE und EN.
+- **Datenarten:** neue Kennzeichen *Prognose* und *Statusmeldung*. Fehlende Meldungen sind keine
+  Ausfälle; es gibt keine bestätigten Ist-Zeiten und keinen Live-Indikator.
+- **Prüfregeln DQ-R01 bis R07** sind jetzt ausführbar (Katalog 1.1.0). R07 bleibt bei Erfassung auf
+  Anforderung bewusst „nicht ausführbar“.
+- **Kleine Stichproben:** Stunden mit weniger als 10 Fahrten und Halte mit weniger als 3 Fahrten
+  werden nicht gezeichnet und ausgewiesen; sie bleiben im JSON.
+- **Tests:** `tests/test_realtime.py` (synthetische Erfassungsdatenbanken), Browser-Tests für alle
+  Reiter, Englisch, fehlende Exportdatei und Smartphone.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

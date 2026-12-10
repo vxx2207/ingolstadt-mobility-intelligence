@@ -1,0 +1,15 @@
+Ingobility Echtzeit-Aggregate (dashboard/rt/)
+
+Lizenz der abgeleiteten Daten: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+
+Quellen:
+- GTFS.de Realtime, CC BY-SA 4.0, https://www.gtfs.de/de/realtime/
+- GTFS.de Sollfahrplan, CC BY 4.0, Daten bereitgestellt von DELFI e.V.
+- DELFI Trip Updates über Mobilithek, CC BY-SA (nur Einzelnachweis im Quellenvergleich)
+
+Änderungen: regional auf das VGI-Gebiet gefiltert, mit dem Sollfahrplan verknüpft und zu
+Anzahlen, Anteilen und Quantilen aggregiert. Enthält keine Rohmeldungen, keine
+Fahrzeugpositionen und keine Zugangsdaten.
+
+Alle Zeitangaben aus GTFS-Realtime sind Prognosen, keine bestätigten Ist-Zeiten.
+Eine fehlende Echtzeitmeldung ist kein Fahrtausfall.

@@ -25,9 +25,10 @@ Ressourcen sie mindestens binden.
 | Übersicht | Executive Dashboard mit KPI-Leiste, Karte, Angebot nach Verkehrstag, Gemeinderanking, Erkenntnissen und Prüfempfehlungen | umgesetzt |
 | Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
 | Strategische Planung | Szenario-Simulator (Taktverdichtung, Wochenendverkehr, Betriebszeiten, neue Haltestellen, Kostenmodell, Szenarienvergleich, Sensitivität, Budgetheuristik, zwei Fallstudien), Versorgungslücken | umgesetzt |
+| Verkehrsanalyse | Echtzeit-Monitoring (GTFS-Realtime auf Anforderung: Prognosen, Ausfallmeldungen, Abdeckung, Quellenvergleich, Karte, Prüfregeln) | umgesetzt |
 | Datenmanagement | Data Quality Center (36 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
-| Folgephasen | Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
+| Folgephasen | Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
 Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
 sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
@@ -65,8 +66,8 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
 
 - **Strikt getrennt:** Datenfehler, statistische Auffälligkeiten, fachliche Prüfhinweise und
   Versorgungsdefizite. Kein aggregierter Qualitätsscore.
-- **Nicht ausführbar ist nicht bestanden:** Die sieben vorbereiteten Echtzeitregeln (GTFS-Realtime)
-  laufen erst mit angebundenen Echtzeitdaten.
+- **Nicht ausführbar ist nicht bestanden:** Regeln ohne Daten oder ohne definierte Prüfung erscheinen
+  als „nicht ausführbar“, etwa die Abrufunterbrechungen (DQ-R07) bei Erfassung auf Anforderung.
 - **Ergebnisse des letzten Laufs:** 29 von 36 Regeln ausgeführt, 18 ohne Befund. Unter anderem erkannt:
   - Verdacht auf Lieferlücke: Beim Unternehmen „Landkreis Neuburg-Schrobenhausen“ liegen 93 auffällige
     Verkehrstage innerhalb von 108 Kalendertagen (14.12.2026 bis 31.03.2027) mit 0 Fahrten je Tag,
@@ -82,6 +83,27 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   eindeutig verorteten Befunden, Regelkatalog, Entwicklung über Prüfläufe (bei nur einer Datenversion
   ein Leerzustand statt erfundener Trends) und lokales Maßnahmenmanagement mit JSON-Export. Das
   Maßnahmenmanagement speichert nur im Browser und ist kein Mehrbenutzersystem.
+
+## Echtzeit-Monitoring (2.3)
+
+[![Echtzeit-Monitoring](docs/img/ingobility_echtzeit.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/echtzeit)
+
+Das Modul liest aufgezeichnete GTFS-Realtime-Abrufe und verknüpft sie mit dem Soll-Fahrplan.
+Erfasst wird nur auf Anforderung (`python -m ingomob.cli rt-collect`, dann `rt-export`); es läuft
+kein Server und keine Hintergrunderfassung. Zugangsdaten und Rohfeeds bleiben im separaten Collector,
+veröffentlicht werden nur Aggregate unter CC BY-SA 4.0.
+
+- **Prognosen, keine Ist-Zeiten:** Verspätungen sind Prognosen der Quelle. Fehlende Echtzeitmeldungen
+  gelten nicht als Ausfall; gezählt werden nur ausdrückliche `CANCELED`/`DELETED`-Meldungen.
+- **Aktueller Bestand:** ein GTFS.de-Abruf vom 10.12.2026, 15:32 Uhr: 583 Fahrten mit Meldung,
+  77 von 108 laufenden Busfahrten und 6 von 6 Bahnfahrten gemeldet, prognostizierte Busverspätung
+  Median 0 min, P90 5,3 min, keine Ausfallmeldung. Dazu ein authentifizierter DELFI-Einzelabruf
+  (311 Bus- und 15 Bahnfahrten, 2 Ausfallmeldungen) für den Quellenvergleich.
+- **Leerzustände statt Trends:** Verlauf ab 2, wiederkehrende Muster ab 3 aufgezeichneten Betriebstagen.
+- **Prüfregeln DQ-R01 bis R07** laufen im Data Quality Center auf den Aggregaten; R03 meldet die
+  Busabdeckung von 71,3 % (Schwelle 80 %).
+
+Details: [docs/echtzeit.md](docs/echtzeit.md).
 
 ## Szenario-Simulator (2.2)
 

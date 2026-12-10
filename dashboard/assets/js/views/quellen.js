@@ -14,6 +14,8 @@ const SRC = [
   { id: 'leitlinie', dt: 'soll', pub: 'Bayerisches Staatsministerium für Wirtschaft, Verkehr und Technologie', ver: 'Juli 1998, Anhang C', lic: t('qu.licOfficial'), url: 'https://www.bay-landkreistag.de/media/106196/vwi-10062025-weiterentwicklung-der-leitlinie-zur-nahverkehrs.pdf' },
   { id: 'nvp', dt: 'soll', pub: 'gevas humberg & partner im Auftrag der INVG', ver: 'Juni 2017 (Anlage zu V0444/17)', lic: '© gevas humberg & partner', url: 'https://www.ingolstadt.de/sessionnet/getfile.php?id=115337&type=do' },
   { id: 'vgipdf', dt: 'soll', pub: 'Verkehrsverbund Großraum Ingolstadt (VGI)', ver: t('qu.verVgi'), lic: t('qu.licNone'), url: null },
+  { id: 'gtfsrt', dt: 'prog', pub: 'GTFS.de (Daten u. a. DELFI e.V.)', ver: t('qu.verGtfsrt'), lic: 'CC BY-SA 4.0', url: 'https://www.gtfs.de/de/realtime/' },
+  { id: 'delfirt', dt: 'prog', pub: 'DELFI e.V. über Mobilithek', ver: t('qu.verDelfirt'), lic: 'CC BY-SA', url: 'https://mobilithek.info/offers/858688352316981248' },
   { id: 'osm', dt: 'abg', pub: 'OpenStreetMap-Mitwirkende', ver: t('qu.verOsm'), lic: 'ODbL', url: 'https://www.openstreetmap.org/copyright' },
 ];
 

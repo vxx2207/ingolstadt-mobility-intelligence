@@ -1,0 +1,120 @@
+quelle;betriebstag;linie;unternehmen;verkehrsmittel;sollfahrten;fahrten_mit_meldung;fahrten_mit_prognose;prognose_p50_s;prognose_p90_s;gemeldete_ausfaelle
+gtfsde;2026-12-10;1;Ingolstadt;bus;75;13;13;0.0;49.3;0
+gtfsde;2026-12-10;10;Ingolstadt;bus;125;26;26;50.5;249.5;0
+gtfsde;2026-12-10;102;Ingolstadt;bus;13;2;2;-116.5;-65.7;0
+gtfsde;2026-12-10;11;Ingolstadt;bus;125;26;26;0.0;152.0;0
+gtfsde;2026-12-10;15;Ingolstadt;bus;70;4;4;93.0;299.25;0
+gtfsde;2026-12-10;16;Ingolstadt;bus;70;16;16;0.0;362.0;0
+gtfsde;2026-12-10;17;Ingolstadt;bus;24;3;3;0.0;0.0;0
+gtfsde;2026-12-10;2;Ingolstadt;bus;80;14;14;0.0;147.4;0
+gtfsde;2026-12-10;20;Ingolstadt;bus;64;14;14;71.0;214.25;0
+gtfsde;2026-12-10;201;Ingolstadt;bus;49;7;7;281.0;418.6;0
+gtfsde;2026-12-10;202;Ingolstadt;bus;23;3;3;0.0;77.6;0
+gtfsde;2026-12-10;203;Ingolstadt;bus;34;4;4;54.5;475.1;0
+gtfsde;2026-12-10;21;Ingolstadt;bus;65;12;12;223.5;423.1;0
+gtfsde;2026-12-10;220;Ingolstadt;bus;19;1;1;23.0;23.0;0
+gtfsde;2026-12-10;25;Ingolstadt;bus;21;6;6;33.5;153.0;0
+gtfsde;2026-12-10;26;Ingolstadt;bus;25;8;8;0.0;454.0;0
+gtfsde;2026-12-10;280;Ingolstadt;bus;11;1;1;0.0;0.0;0
+gtfsde;2026-12-10;3;Ingolstadt;bus;82;12;12;0.0;77.3;0
+gtfsde;2026-12-10;30;Ingolstadt;bus;69;20;20;0.0;300.75;0
+gtfsde;2026-12-10;310;Ingolstadt;bus;9;1;1;60.0;60.0;0
+gtfsde;2026-12-10;315;Ingolstadt;bus;62;8;8;47.75;193.1;0
+gtfsde;2026-12-10;317;Ingolstadt;bus;3;2;2;0.0;0.0;0
+gtfsde;2026-12-10;350;Ingolstadt;bus;18;4;4;144.5;1201.1;0
+gtfsde;2026-12-10;370_VGI;Ingolstadt;bus;13;2;2;0.0;0.0;0
+gtfsde;2026-12-10;4;Ingolstadt;bus;72;11;11;3.0;196.0;0
+gtfsde;2026-12-10;40;Ingolstadt;bus;64;11;11;75.0;261.0;0
+gtfsde;2026-12-10;400;Ingolstadt;bus;48;1;1;0.0;0.0;0
+gtfsde;2026-12-10;401;Ingolstadt;bus;37;2;2;154.25;224.05;0
+gtfsde;2026-12-10;402;Ingolstadt;bus;33;3;3;27.0;122.6;0
+gtfsde;2026-12-10;403;Ingolstadt;bus;31;3;3;43.0;45.4;0
+gtfsde;2026-12-10;41;Ingolstadt;bus;9;1;1;0.0;0.0;0
+gtfsde;2026-12-10;410;Landkreis Neuburg-Schrobenhausen;bus;12;1;1;0.0;0.0;0
+gtfsde;2026-12-10;410;Ingolstadt;bus;18;4;4;77.5;4335.4;0
+gtfsde;2026-12-10;420;Ingolstadt;bus;15;3;3;245.5;3660.3;0
+gtfsde;2026-12-10;425;Landkreis Neuburg-Schrobenhausen;bus;3;1;1;0.0;0.0;0
+gtfsde;2026-12-10;430;Landkreis Neuburg-Schrobenhausen;bus;6;1;1;4514.0;4514.0;0
+gtfsde;2026-12-10;430;Ingolstadt;bus;6;2;2;2917.0;5250.6;0
+gtfsde;2026-12-10;435;Ingolstadt;bus;7;2;2;0.0;0.0;0
+gtfsde;2026-12-10;450;Landkreis Neuburg-Schrobenhausen;bus;4;1;1;132.0;132.0;0
+gtfsde;2026-12-10;455;Ingolstadt;bus;2;1;1;213.5;213.5;0
+gtfsde;2026-12-10;460;Ingolstadt;bus;5;1;1;2300.0;2300.0;0
+gtfsde;2026-12-10;480;Ingolstadt;bus;4;1;1;6302.0;6302.0;0
+gtfsde;2026-12-10;490;Ingolstadt;bus;4;2;2;762.75;1372.95;0
+gtfsde;2026-12-10;5;Ingolstadt;bus;12;3;3;0.0;106.8;0
+gtfsde;2026-12-10;50;Ingolstadt;bus;54;8;8;0.0;137.55;0
+gtfsde;2026-12-10;510;Ingolstadt;bus;30;5;5;0.0;133.9;0
+gtfsde;2026-12-10;515;Merz Reisen;bus;33;10;3;130.0;137.2;0
+gtfsde;2026-12-10;517;Merz Reisen;bus;3;1;;;;0
+gtfsde;2026-12-10;520;Ingolstadt;bus;27;4;4;62.0;166.3;0
+gtfsde;2026-12-10;521;Ingolstadt;bus;17;2;2;0.0;0.0;0
+gtfsde;2026-12-10;523;Ingolstadt;bus;5;1;1;0.0;0.0;0
+gtfsde;2026-12-10;524;Omnibusverkehr Franken;bus;13;3;1;2464.0;2464.0;0
+gtfsde;2026-12-10;53;Ingolstadt;bus;14;6;6;0.0;166.0;0
+gtfsde;2026-12-10;531;Ingolstadt;bus;10;6;6;32.5;277.0;0
+gtfsde;2026-12-10;532;Ingolstadt;bus;14;1;1;226.0;226.0;0
+gtfsde;2026-12-10;540;Ingolstadt;bus;40;6;6;14.0;206.5;0
+gtfsde;2026-12-10;541;Ingolstadt;bus;9;3;3;80.0;191.6;0
+gtfsde;2026-12-10;545;Ingolstadt;bus;18;5;5;0.0;54.9;0
+gtfsde;2026-12-10;546;Ingolstadt;bus;14;3;3;0.0;31.2;0
+gtfsde;2026-12-10;55;Ingolstadt;bus;12;1;1;0.0;0.0;0
+gtfsde;2026-12-10;571;Ingolstadt;bus;26;5;5;0.0;0.0;0
+gtfsde;2026-12-10;58;Ingolstadt;bus;70;12;12;89.5;314.0;0
+gtfsde;2026-12-10;580;Ingolstadt;bus;32;8;8;6.25;133.6;0
+gtfsde;2026-12-10;582;Ingolstadt;bus;60;13;13;0.0;75.2;0
+gtfsde;2026-12-10;583;Ingolstadt;bus;6;1;1;0.0;0.0;0
+gtfsde;2026-12-10;584;Ingolstadt;bus;17;6;6;0.0;332.0;0
+gtfsde;2026-12-10;589;Ingolstadt;bus;16;2;2;92.0;165.6;0
+gtfsde;2026-12-10;6001;Regionalbus Ostbayern;bus;3;1;1;0.0;0.0;0
+gtfsde;2026-12-10;61;Ingolstadt;bus;77;14;14;0.0;219.8;0
+gtfsde;2026-12-10;663;Münchner Verkehrs- und Tarifverbund;bus;8;1;;;;0
+gtfsde;2026-12-10;664;Münchner Verkehrs- und Tarifverbund;bus;3;1;1;0.0;0.0;0
+gtfsde;2026-12-10;707;Münchner Verkehrs- und Tarifverbund;bus;36;3;2;22.5;26.1;0
+gtfsde;2026-12-10;710;Landkreis Neuburg-Schrobenhausen;bus;5;3;3;0.0;258.4;0
+gtfsde;2026-12-10;720;Landkreis Neuburg-Schrobenhausen;bus;8;3;3;229.0;254.6;0
+gtfsde;2026-12-10;730;Ingolstadt;bus;5;1;1;5241.0;5241.0;0
+gtfsde;2026-12-10;885;Omnipart;bus;13;2;;;;0
+gtfsde;2026-12-10;9150;Ingolstadt;bus;9;1;1;40.0;40.0;0
+gtfsde;2026-12-10;9151;Ingolstadt;bus;7;1;1;0.0;0.0;0
+gtfsde;2026-12-10;9153;Ingolstadt;bus;15;3;3;0.0;0.0;0
+gtfsde;2026-12-10;9154;Ingolstadt;bus;4;1;1;555.0;555.0;0
+gtfsde;2026-12-10;9157;Ingolstadt;bus;7;1;1;609.0;609.0;0
+gtfsde;2026-12-10;9201;Ingolstadt;bus;4;1;1;59.5;59.5;0
+gtfsde;2026-12-10;9202;Ingolstadt;bus;39;9;8;257.0;382.9;0
+gtfsde;2026-12-10;9223;Ingolstadt;bus;18;2;2;0.0;0.0;0
+gtfsde;2026-12-10;9224;Ingolstadt;bus;22;2;1;0.0;0.0;0
+gtfsde;2026-12-10;9226;Ingolstadt;bus;50;2;2;205.0;369.0;0
+gtfsde;2026-12-10;9231;Ingolstadt;bus;19;3;3;0.0;110.8;0
+gtfsde;2026-12-10;9232;Ingolstadt;bus;22;2;2;54.0;97.2;0
+gtfsde;2026-12-10;9233;Ingolstadt;bus;23;5;5;80.5;873.2;0
+gtfsde;2026-12-10;9234;Ingolstadt;bus;21;1;1;0.0;0.0;0
+gtfsde;2026-12-10;9235;Ingolstadt;bus;27;5;5;0.0;22.2;0
+gtfsde;2026-12-10;9236;Ingolstadt;bus;10;4;4;280.75;889.45;0
+gtfsde;2026-12-10;9237;Ingolstadt;bus;6;2;2;231.0;415.8;0
+gtfsde;2026-12-10;9238;Ingolstadt;bus;16;3;3;0.0;544.4;0
+gtfsde;2026-12-10;9239;Ingolstadt;bus;14;4;4;0.0;42.7;0
+gtfsde;2026-12-10;9241;Ingolstadt;bus;19;3;3;64.0;3898.4;0
+gtfsde;2026-12-10;9242;Ingolstadt;bus;10;1;1;-37.0;-37.0;0
+gtfsde;2026-12-10;9314;Ingolstadt;bus;29;4;4;88.0;143.5;0
+gtfsde;2026-12-10;RE1;8007SV DB Regio AG Bayern;bus;36;4;4;35.0;498.1;0
+gtfsde;2026-12-10;S1;Ingolstadt;bus;5;2;2;0.0;0.0;0
+gtfsde;2026-12-10;X109;Ingolstadt;bus;40;6;5;55.5;328.4;0
+gtfsde;2026-12-10;X12;Ingolstadt;bus;20;5;5;43.0;90.2;0
+gtfsde;2026-12-10;X13;Ingolstadt;bus;21;5;5;0.0;0.0;0
+gtfsde;2026-12-10;X14;Ingolstadt;bus;26;6;6;0.0;86.0;0
+gtfsde;2026-12-10;X19;Ingolstadt;bus;13;3;3;0.0;91.6;0
+gtfsde;2026-12-10;X30;Ingolstadt;bus;4;2;2;186.75;188.55;0
+gtfsde;2026-12-10;X425;Ingolstadt;bus;5;3;3;1028.5;4872.9;0
+gtfsde;2026-12-10;X44;Ingolstadt;bus;15;2;2;259.75;467.55;0
+gtfsde;2026-12-10;X441;Ingolstadt;bus;21;5;5;90.0;522.0;0
+gtfsde;2026-12-10;X80;Ingolstadt;bus;31;7;7;0.0;314.2;0
+gtfsde;2026-12-10;Z60;Ingolstadt;bus;11;3;3;0.0;49.6;0
+gtfsde;2026-12-10;ICE 29;DB Fernverkehr AG;rail;32;6;6;780.0;1530.0;0
+gtfsde;2026-12-10;ICE 41;DB Fernverkehr AG;rail;4;1;1;480.0;480.0;0
+gtfsde;2026-12-10;RB13;Bayerische Regiobahn;rail;40;8;7;0.0;36.0;0
+gtfsde;2026-12-10;RB14;Bayerische Regiobahn;rail;52;11;11;0.0;300.0;0
+gtfsde;2026-12-10;RB15;agilis;rail;50;13;11;0.0;240.0;0
+gtfsde;2026-12-10;RB16;800765 DB Regio AG Bayern;rail;51;9;5;450.0;1152.0;0
+gtfsde;2026-12-10;RB17;agilis;rail;52;10;8;0.0;828.0;0
+gtfsde;2026-12-10;RE1;800765 DB Regio AG Bayern;rail;36;7;2;840.0;1128.0;0

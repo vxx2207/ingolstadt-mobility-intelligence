@@ -77,12 +77,17 @@ class Context:
                 "SELECT count(*) FROM duckdb_tables() WHERE database_name = 'wh' AND table_name = 't_stop_events'").fetchone()[0])
         pj = self.dashboard_dir / "oepnv.json"
         self.payload = json.loads(pj.read_text(encoding="utf-8")) if pj.exists() else None
+        rj = self.dashboard_dir / "rt" / "rt.json"
+        self.rt = json.loads(rj.read_text(encoding="utf-8")) if rj.exists() else None
+        if self.rt and not any((x.get("polls") or {}).get("total") for x in self.rt.get("sources", [])):
+            self.rt = None
         mf = self.raw_dir / "region_manifest.json"
         self.manifest = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else None
         self._meta()
 
     def available(self) -> set:
-        return {x for x, ok in (("raw", self.has_raw), ("warehouse", self.has_wh), ("payload", self.payload is not None)) if ok}
+        return {x for x, ok in (("raw", self.has_raw), ("warehouse", self.has_wh), ("payload", self.payload is not None),
+                                         ("realtime", self.rt is not None)) if ok}
 
     def _meta(self):
         """Lookup tables used to attach names, places and lines to findings."""
@@ -220,7 +225,7 @@ def write_rule_doc(doc: dict, path: Path) -> Path:
     """Markdown documentation of every rule with the result of the given run (German)."""
     res = {r["id"]: r for r in doc["results"]}
     cat_names = {"master": "Stammdaten", "timetable": "Fahrplandaten", "pipeline": "Datenpipeline",
-                 "supply": "Versorgung (keine Datenfehler)", "realtime": "Echtzeit (vorbereitet, nicht ausführbar)"}
+                 "supply": "Versorgung (keine Datenfehler)", "realtime": "Echtzeit (Aggregate aus dashboard/rt)"}
     kind = {"error": "Datenfehler", "anomaly": "Statistische Auffälligkeit", "review": "Fachlicher Prüfhinweis", "deficit": "Versorgungsdefizit"}
     sev = {"critical": "kritisch", "warning": "Warnung", "info": "Hinweis"}
     st = {"passed": "ohne Befund", "findings": "mit Befund", "not_executable": "nicht ausführbar", "error": "Ausführungsfehler"}

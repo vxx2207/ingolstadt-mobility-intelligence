@@ -112,6 +112,28 @@ def cmd_dq(args):
           + f"; {len(doc['findings'])} Befunde gespeichert, {doc['meta']['duration_s']} s")
 
 
+def cmd_rt_collect(args):
+    """One on-demand realtime poll in the external collector (no scheduler, no background process)."""
+    from .realtime.aggregate import SOURCES
+    from .realtime.collect import collect_once
+    codes = {src: collect_once(src) for src in (SOURCES if args.rt_source == "all" else [args.rt_source])}
+    for src, code in codes.items():
+        print(f"{src}: Abruf beendet, Exitcode {code}")
+    return max(codes.values())
+
+
+def cmd_rt_export(args):
+    """Aggregate the local realtime history into dashboard/rt/ (no raw data, no credentials)."""
+    from .realtime.aggregate import build, write
+    s = _settings()
+    doc = build()
+    files = write(doc, s.dashboard_dir / "rt")
+    for src in doc["sources"]:
+        print(f"{src['id']}: {src.get('status')}, Betriebstage {len(src.get('days', []))}, "
+              f"Abrufe {(src.get('polls') or {}).get('total', 0)}")
+    print("geschrieben:", ", ".join(sorted(files)))
+
+
 def cmd_forecast(args):
     from .forecast import train_and_evaluate
     r = train_and_evaluate(_settings())
@@ -227,6 +249,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--grenzen", required=True, help="Shapefile_Zensus2022.zip (Destatis, VG250)")
     sp.add_argument("--out", help="output CSV (default: data/external/einwohner_gitter_vgi.csv)")
     sp.set_defaults(func=cmd_einwohner)
+    sp = sub.add_parser("rt-collect", help="one on-demand realtime poll via the external collector (INGOMOB_RT_HOME)")
+    sp.add_argument("--source", dest="rt_source", choices=["gtfsde", "delfi-tu", "all"], default="gtfsde")
+    sp.set_defaults(func=cmd_rt_collect)
+    sp = sub.add_parser("rt-export", help="aggregate the local realtime history into dashboard/rt/")
+    sp.set_defaults(func=cmd_rt_export)
     sp = sub.add_parser("serve", help="serve the dashboard over HTTP")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(func=cmd_serve)
