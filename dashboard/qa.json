@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T10:20:52",
- "commit": "551244e",
+ "generated": "2026-12-10T10:23:03",
+ "commit": "daf0a15",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 112,
- "passed": 111,
+ "total": 113,
+ "passed": 112,
  "failed": 0,
  "skipped": 1,
- "duration_s": 98.0,
+ "duration_s": 99.3,
  "files": [
   {
    "file": "test_analytics.py",
@@ -60,8 +60,8 @@
   },
   {
    "file": "test_frontend.py",
-   "tests": 12,
-   "passed": 12,
+   "tests": 13,
+   "passed": 13,
    "failed": 0,
    "skipped": 0
   },
