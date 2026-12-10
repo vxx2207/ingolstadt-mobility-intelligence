@@ -35,8 +35,8 @@ export async function render(root) {
   map.render({ day: 'werktag', kreis: S.kreis });
   const ks = D.kreise;
   plot(document.getElementById('luKr'), [
-    { type: 'bar', name: t('lu.nvp'), x: ks.map(k => t(`kreisTiny.${k.kreis}`)), y: ks.map(k => k.bev_ohne_ausreichende_haltestelle_nvp), marker: { color: '#111827', opacity: ks.map(k => (!S.kreis || S.kreis === k.kreis ? 1 : 0.3)) }, hovertemplate: `%{x}: %{y:,}<extra>${t('lu.nvp')}</extra>` },
-    { type: 'bar', name: t('lu.mild'), x: ks.map(k => t(`kreisTiny.${k.kreis}`)), y: ks.map(k => k.bev_ohne_ausreichende_haltestelle_mild), marker: { color: '#94A3B8', opacity: ks.map(k => (!S.kreis || S.kreis === k.kreis ? 1 : 0.3)) }, hovertemplate: `%{x}: %{y:,}<extra>${t('lu.mild')}</extra>` },
+    { type: 'bar', name: t('lu.nvp'), x: ks.map(k => t(`kreisChart.${k.kreis}`)), y: ks.map(k => k.bev_ohne_ausreichende_haltestelle_nvp), marker: { color: '#111827', opacity: ks.map(k => (!S.kreis || S.kreis === k.kreis ? 1 : 0.3)) }, hovertemplate: `%{x}: %{y:,}<extra>${t('lu.nvp')}</extra>` },
+    { type: 'bar', name: t('lu.mild'), x: ks.map(k => t(`kreisChart.${k.kreis}`)), y: ks.map(k => k.bev_ohne_ausreichende_haltestelle_mild), marker: { color: '#94A3B8', opacity: ks.map(k => (!S.kreis || S.kreis === k.kreis ? 1 : 0.3)) }, hovertemplate: `%{x}: %{y:,}<extra>${t('lu.mild')}</extra>` },
   ], { barmode: 'group', margin: { l: 52, r: 8, t: 30, b: 36 }, yaxis: ax({ title: t('lu.y'), tickformat: ',d' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });
   const max = Math.max(...gs.map(g => g.ohne_ausreichende_haltestelle_nvp), 1);
   new DataTable(document.getElementById('luTable'), [
