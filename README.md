@@ -68,7 +68,7 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   Versorgungsdefizite. Kein aggregierter Qualitätsscore.
 - **Nicht ausführbar ist nicht bestanden:** Regeln ohne Daten oder ohne definierte Prüfung erscheinen
   als „nicht ausführbar“, etwa die Abrufunterbrechungen (DQ-R07) bei Erfassung auf Anforderung.
-- **Ergebnisse des letzten Laufs:** 29 von 36 Regeln ausgeführt, 18 ohne Befund. Unter anderem erkannt:
+- **Ergebnisse des letzten Laufs:** 34 von 36 Regeln ausgeführt (darunter 5 Echtzeitregeln seit 2.3), 22 ohne Befund. Unter anderem erkannt:
   - Verdacht auf Lieferlücke: Beim Unternehmen „Landkreis Neuburg-Schrobenhausen“ liegen 93 auffällige
     Verkehrstage innerhalb von 108 Kalendertagen (14.12.2026 bis 31.03.2027) mit 0 Fahrten je Tag,
     bei sonst 24 bis 155 (90-%-Quantil gleicher Wochentage); ähnlich DB Fernverkehr ab 19.03.2027.
@@ -101,7 +101,11 @@ veröffentlicht werden nur Aggregate unter CC BY-SA 4.0.
   (311 Bus- und 15 Bahnfahrten, 2 Ausfallmeldungen) für den Quellenvergleich.
 - **Leerzustände statt Trends:** Verlauf ab 2, wiederkehrende Muster ab 3 aufgezeichneten Betriebstagen.
 - **Prüfregeln DQ-R01 bis R07** laufen im Data Quality Center auf den Aggregaten; R03 meldet die
-  Busabdeckung von 71,3 % (Schwelle 80 %).
+  Busabdeckung von 71,3 % (Schwelle 80 %). Ohne Prüfgrundlage gilt eine Regel als nicht ausführbar,
+  nie als bestanden: R04 (Prognosesprünge) braucht zwei vergleichbare Feed-Stände, R07 einen Abruftakt.
+- **Versionen, Wiedergaben, Aktualität:** Soll-Verknüpfungen nur bei passender Fahrplanversion;
+  Wiedergaben gespeicherter Feeds zählen nicht als Abruf; ältere Momentaufnahmen sind als historisch
+  gekennzeichnet.
 
 Details: [docs/echtzeit.md](docs/echtzeit.md).
 

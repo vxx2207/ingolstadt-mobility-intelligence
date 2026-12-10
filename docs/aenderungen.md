@@ -220,6 +220,19 @@ App-Version 2.5.0, weil 2.4.0 bereits vergeben war.
 - **Tests:** `tests/test_realtime.py` (synthetische Erfassungsdatenbanken), Browser-Tests für alle
   Reiter, Englisch, fehlende Exportdatei und Smartphone.
 
+### 2.3: Review vor dem Merge (PR #14)
+
+- **Fahrplanversionen:** Verknüpfungen mit Soll-Fahrten, Stop-Times und Haltestellen nur noch für
+  Beobachtungen der archivierten Version; Prognosesprünge und Linien je Version. Ohne passenden
+  Sollstand keine Abdeckungsquote (DQ-R03 nicht ausführbar).
+- **Wiedergaben:** zählen nicht mehr als Abruf, Beobachtung, Betriebstag oder letzte Momentaufnahme.
+- **Nicht ausführbar statt bestanden:** jede Echtzeitregel ohne Prüfgrundlage, insbesondere DQ-R04
+  ohne zwei vergleichbare Feed-Stände; zusätzlich im Data Quality Center erzwungen (Katalog 1.1.1).
+- **Aktualität:** Alter beim Abruf und heutiges Alter der Momentaufnahme getrennt; Hinweis
+  „Historische Momentaufnahme“ ab einer Stunde.
+- **Lizenz:** Bedingungen beider Angebote am 10.12.2026 geprüft und in `docs/echtzeit.md` belegt.
+- **Tests:** acht synthetische Regressionstests in `tests/test_realtime.py`.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

@@ -708,6 +708,16 @@ def _rt_sources(ctx):
     return [x for x in (ctx.rt or {}).get("sources", []) if (x.get("polls") or {}).get("total")]
 
 
+def _rt_live(src):
+    """Live polls only: replays of stored feeds are never checked as recorded polls."""
+    return [p for p in src.get("poll_log", []) if not p.get("is_replay")]
+
+
+def _rt_none(de, en):
+    """No basis for the check: the rule is not executable and must not count as passed."""
+    raise NotExecutable(de, en)
+
+
 def _ts(v):
     try:
         return datetime.fromisoformat(str(v))
@@ -719,8 +729,8 @@ def r01_timeliness(ctx):
     limit = (ctx.rt.get("meta") or {}).get("max_age_seconds") or 90
     n, out = 0, []
     for src in _rt_sources(ctx):
-        for p in src.get("poll_log", []):
-            if p.get("is_replay") or p.get("outcome") != "ok":
+        for p in _rt_live(src):
+            if p.get("outcome") != "ok":
                 continue
             n += 1
             if p.get("age_s") is not None and p["age_s"] > limit:
@@ -734,13 +744,15 @@ def r01_timeliness(ctx):
             if hours > 24:
                 out.append(finding("source", src["id"], src.get("label"), source=src["id"], hours=round(hours, 1),
                                    at=last.isoformat(timespec="minutes"), issue_code="rt_last_poll", value=round(hours, 1)))
+    if not n:
+        _rt_none("Kein erfolgreicher Live-Abruf vorhanden.", "No successful live poll available.")
     return n, out
 
 
 def r02_matching(ctx):
     n, out = 0, []
     for src in _rt_sources(ctx):
-        for p in src.get("poll_log", []):
+        for p in _rt_live(src):
             cand, exact = p.get("regional_candidates"), p.get("regional_exact")
             if p.get("outcome") != "ok" or not cand:
                 continue
@@ -749,6 +761,8 @@ def r02_matching(ctx):
             if share < 0.95:
                 out.append(finding("poll", f"{src['id']}|{p['at']}", src.get("label"), source=src["id"], exact=exact,
                                    candidates=cand, share=round(100 * share, 1), issue_code="rt_match", value=round(100 * share, 1)))
+    if not n:
+        _rt_none("Kein Live-Abruf mit Meldungen mit VGI-Bezug vorhanden.", "No live poll with messages referring to the VGI area.")
     return n, out
 
 
@@ -765,14 +779,17 @@ def r03_coverage(ctx):
                                    mode=sn["mode"], observed=sn["observed_running"], running=sn["running"],
                                    share=round(100 * share, 1), issue_code="rt_coverage", value=round(100 * share, 1)))
     if not n:
-        raise NotExecutable("Kein Abruf mit verknüpftem Sollfahrplan vorhanden.", "No poll with a linked schedule available.")
+        _rt_none("Kein Live-Abruf mit passender Fahrplanversion des Sollstands vorhanden; ohne passenden Sollstand keine Abdeckungsquote.",
+                 "No live poll matching the schedule version; without a matching schedule there is no coverage rate.")
     return n, out
 
 
 def r04_predictions(ctx):
+    # checked = comparable pairs of feed states for the same stop event (same schedule version);
+    # contradictions within one feed state are reported whenever they occur
     n, out = 0, []
     for src in _rt_sources(ctx):
-        n += sum(d.get("snapshots", 0) for d in src.get("days", []))
+        n += src.get("jump_pairs") or 0
         if src.get("conflicts"):
             out.append(finding("source", f"{src['id']}|conflicts", src.get("label"), source=src["id"], n=src["conflicts"],
                                issue_code="rt_conflict", value=src["conflicts"]))
@@ -780,6 +797,11 @@ def r04_predictions(ctx):
             out.append(finding("trip", f"{src['id']}|{j['service_day']}|{j['trip_id']}", j.get("line"), line=j.get("line"),
                                source=src["id"], minutes=round(j["max_change_s"] / 60), events=j["events"],
                                issue_code="rt_jump", value=round(j["max_change_s"] / 60)))
+    if not n and not out:
+        _rt_none("Prognosesprünge brauchen mindestens zwei vergleichbare Feed-Stände derselben Fahrt; keine vorhanden. "
+                 "Widersprüche innerhalb eines Feed-Stands: keine.",
+                 "Prediction jumps need at least two comparable feed states of the same trip; none available. "
+                 "Contradictions within one feed state: none.")
     return n, out
 
 
@@ -792,20 +814,22 @@ def r05_cancellations(ctx):
             out.append(finding("trip", f"{src['id']}|{c['service_day']}|{c['trip_id']}", c.get("line"), line=c.get("line"),
                                agency=c.get("agency_name"), source=src["id"], status=status, day=c["service_day"],
                                issue_code="rt_canceled", value=1))
+    if not n:
+        _rt_none("Keine Fahrt mit Echtzeitmeldung in Live-Abrufen.", "No trip with a realtime message in live polls.")
     return n, out
 
 
 def r06_outages(ctx):
     n, out = 0, []
     for src in _rt_sources(ctx):
-        for p in src.get("poll_log", []):
-            if p.get("is_replay"):
-                continue
+        for p in _rt_live(src):
             n += 1
             if p.get("outcome") != "ok" or p.get("http_status") != 200 or p.get("freshness") != "fresh":
                 out.append(finding("poll", f"{src['id']}|{p['at']}", src.get("label"), source=src["id"], at=str(p["at"])[:16],
                                    outcome=p.get("outcome"), http=p.get("http_status"), freshness=p.get("freshness"),
                                    issue_code="rt_outage", value=1))
+    if not n:
+        _rt_none("Kein Live-Abruf protokolliert.", "No live poll logged.")
     return n, out
 
 
@@ -815,7 +839,7 @@ def r07_interruptions(ctx):
                             "Collection on demand: without a scheduled interval, fetch interruptions are not defined.")
     n, out = 0, []
     for src in _rt_sources(ctx):
-        live = [p for p in src.get("poll_log", []) if not p.get("is_replay")]
+        live = _rt_live(src)
         for a, b in zip(live, live[1:], strict=False):
             n += 1
             ta, tb, iv = _ts(a["at"]), _ts(b["at"]), b.get("interval_seconds") or src.get("configured_interval_s")
@@ -823,6 +847,8 @@ def r07_interruptions(ctx):
                 out.append(finding("poll", f"{src['id']}|{b['at']}", src.get("label"), source=src["id"],
                                    minutes=round((tb - ta).total_seconds() / 60), at=str(b["at"])[:16], interval=round(iv / 60),
                                    issue_code="rt_gap", value=round((tb - ta).total_seconds() / 60)))
+    if not n:
+        _rt_none("Weniger als zwei Live-Abrufe: kein Abstand prüfbar.", "Fewer than two live polls: no interval to check.")
     return n, out
 
 

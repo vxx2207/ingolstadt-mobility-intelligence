@@ -420,6 +420,11 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const txt = await rp.locator('#rtTab').innerText();
     for (const w of ['keine bestätigten Ist-Zeiten', 'nicht, dass eine Fahrt ausgefallen ist', 'rt-collect']) assert(txt.includes(w), `missing: ${w}`);
     assert(!/\blive\b/i.test(await rp.locator('.ph, .rt-bar').allInnerTexts().then(x => x.join(' '))), 'no live claim allowed');
+    // a past snapshot is marked as historical; the feed age at retrieval is labelled as such
+    const rt0 = await rp.evaluate(() => fetch('rt/rt.json').then(r => r.json()));
+    const last = rt0.sources.find(s => (s.polls || {}).total).last_ok;
+    if (Date.now() - new Date(last.feed_at).getTime() > 3.6e6) assert(await rp.locator('.rt-stale').count() === 1, 'historical snapshot banner missing');
+    assert(/beim Abruf/.test(txt), 'feed age must be labelled as age at retrieval');
   });
   await check(`${B}: realtime tabs render delays, cancellations, sources, history, map and rules`, async () => {
     const rt = await rp.evaluate(() => fetch('rt/rt.json').then(r => r.json()));

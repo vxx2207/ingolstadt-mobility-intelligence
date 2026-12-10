@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T22:12:09",
- "commit": "0b64bfe+",
+ "generated": "2026-12-10T22:34:05",
+ "commit": "2bf0433+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 144,
- "passed": 143,
+ "total": 152,
+ "passed": 151,
  "failed": 0,
  "skipped": 1,
- "duration_s": 145.6,
+ "duration_s": 111.3,
  "files": [
   {
    "file": "test_analytics.py",
@@ -109,8 +109,8 @@
   },
   {
    "file": "test_realtime.py",
-   "tests": 11,
-   "passed": 11,
+   "tests": 19,
+   "passed": 19,
    "failed": 0,
    "skipped": 0
   },

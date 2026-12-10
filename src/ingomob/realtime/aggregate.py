@@ -100,17 +100,22 @@ def _clean(o):
 def source_stats(con, src: str, sched: Path | None) -> dict:
     """All aggregates of one attached source (schema ``s``) and its schedule archive."""
     out = {"id": src, **SOURCES.get(src, {"label": src})}
+    # live polls only: replays of stored feeds are listed in the log but never count as recorded polls,
+    # observations or the latest state
     out["polls"] = _rows(con, """
-        SELECT count(*) AS total, count(*) FILTER (WHERE outcome = 'ok') AS ok,
-               count(*) FILTER (WHERE outcome = 'ok' AND freshness = 'fresh') AS ok_fresh,
-               count(*) FILTER (WHERE NOT is_replay) AS live, count(*) FILTER (WHERE is_replay) AS replay,
-               count(DISTINCT feed_timestamp) FILTER (WHERE outcome = 'ok') AS distinct_snapshots,
-               min(started_at) AS first_at, max(started_at) AS last_at,
-               median(feed_age_seconds) FILTER (WHERE outcome = 'ok') AS median_age_s,
-               max(feed_age_seconds) FILTER (WHERE outcome = 'ok') AS max_age_s
+        SELECT count(*) FILTER (WHERE NOT is_replay) AS total,
+               count(*) FILTER (WHERE NOT is_replay AND outcome = 'ok') AS ok,
+               count(*) FILTER (WHERE NOT is_replay AND outcome = 'ok' AND freshness = 'fresh') AS ok_fresh,
+               count(*) FILTER (WHERE is_replay) AS replay,
+               count(DISTINCT feed_timestamp) FILTER (WHERE NOT is_replay AND outcome = 'ok') AS distinct_snapshots,
+               min(started_at) FILTER (WHERE NOT is_replay) AS first_at, max(started_at) FILTER (WHERE NOT is_replay) AS last_at,
+               median(feed_age_seconds) FILTER (WHERE NOT is_replay AND outcome = 'ok') AS median_age_s,
+               max(feed_age_seconds) FILTER (WHERE NOT is_replay AND outcome = 'ok') AS max_age_s
         FROM s.polls""")[0]
+    # age_s is the age of the feed at retrieval time, not today's age of the snapshot (the UI computes that)
     out["last_ok"] = (_rows(con, """SELECT started_at AS at, to_timestamp(feed_timestamp) AS feed_at, feed_age_seconds AS age_s,
-                                          freshness, http_status FROM s.polls WHERE outcome = 'ok' ORDER BY started_at DESC LIMIT 1""") or [None])[0]
+                                          freshness, http_status FROM s.polls WHERE outcome = 'ok' AND NOT is_replay
+                                   ORDER BY started_at DESC LIMIT 1""") or [None])[0]
     out["poll_log"] = _rows(con, """SELECT started_at AS at, outcome, http_status, freshness, feed_age_seconds AS age_s,
                                           new_rows, is_replay, interval_seconds,
                                           try_cast(detail ->> 'regional_exact' AS BIGINT) AS regional_exact,
@@ -120,7 +125,7 @@ def source_stats(con, src: str, sched: Path | None) -> dict:
     con.execute("""CREATE OR REPLACE TEMP VIEW jo AS
         SELECT o.*, strptime(o.service_date, '%Y%m%d')::DATE AS service_day, p.is_replay
         FROM s.observations o JOIN s.polls p USING (poll_id)
-        WHERE o.kind = 'trip_update' AND p.outcome = 'ok' AND p.freshness = 'fresh'""")
+        WHERE o.kind = 'trip_update' AND p.outcome = 'ok' AND p.freshness = 'fresh' AND NOT p.is_replay""")
     con.execute("""CREATE OR REPLACE TEMP VIEW js AS
         SELECT static_version, service_day, trip_id, any_value(route_id) AS route_id, any_value(line) AS line,
                any_value(agency_id) AS agency_id, any_value(agency_name) AS agency_name, any_value(mode) AS mode,
@@ -140,11 +145,15 @@ def source_stats(con, src: str, sched: Path | None) -> dict:
         SELECT * FROM ev_all QUALIFY count(DISTINCT delay_s) OVER (PARTITION BY static_version, service_day, trip_id, seq, feed_timestamp) = 1""")
     conflicts = con.execute("SELECT count(*) - (SELECT count(*) FROM ev) FROM ev_all").fetchone()[0]
     # forecast jumps: the same stop event changes by >= JUMP_S between two consecutive snapshots
+    # (only between feed states of the same schedule version; trip_ids can be reused across versions)
+    con.execute("""CREATE OR REPLACE TEMP TABLE evd AS
+        WITH x AS (SELECT DISTINCT static_version, service_day, trip_id, line, mode, seq, feed_timestamp, delay_s FROM ev)
+        SELECT *, delay_s - lag(delay_s) OVER (PARTITION BY static_version, service_day, trip_id, seq ORDER BY feed_timestamp) AS change_s
+        FROM x""")
+    out["jump_pairs"] = con.execute("SELECT count(change_s) FROM evd").fetchone()[0]
     out["jumps"] = _rows(con, f"""
-        WITH x AS (SELECT DISTINCT service_day, trip_id, line, mode, seq, feed_timestamp, delay_s FROM ev),
-        d AS (SELECT *, delay_s - lag(delay_s) OVER (PARTITION BY service_day, trip_id, seq ORDER BY feed_timestamp) AS change_s FROM x)
         SELECT service_day, trip_id, line, mode, count(*) AS events, max(abs(change_s)) AS max_change_s
-        FROM d WHERE abs(change_s) >= {JUMP_S} GROUP BY ALL ORDER BY max_change_s DESC LIMIT 500""")
+        FROM evd WHERE abs(change_s) >= {JUMP_S} GROUP BY ALL ORDER BY max_change_s DESC LIMIT 500""")
     con.execute("""CREATE OR REPLACE TEMP TABLE ev_last AS
         SELECT DISTINCT * EXCLUDE (feed_timestamp) FROM ev
         QUALIFY feed_timestamp = max(feed_timestamp) OVER (PARTITION BY static_version, service_day, trip_id, seq)""")
@@ -163,18 +172,24 @@ def source_stats(con, src: str, sched: Path | None) -> dict:
         out["schedule"] = json.loads((sched / "archive.json").read_text(encoding="utf-8")) if (sched / "archive.json").exists() else {}
         out["schedule"] = {k: out["schedule"].get(k) for k in ("namespace", "static_version", "source", "license", "published_at",
                                                                 "planned_window", "archive_sha256")}
-    # service days with fresh snapshots
+    # service days with fresh live snapshots
     days = _rows(con, """SELECT service_day, count(DISTINCT feed_timestamp) AS snapshots, min(to_timestamp(feed_timestamp)) AS first_at,
-                                max(to_timestamp(feed_timestamp)) AS last_at, any_value(static_version) AS static_version
+                                max(to_timestamp(feed_timestamp)) AS last_at, list(DISTINCT static_version ORDER BY static_version) AS static_versions
                          FROM jo GROUP BY 1 ORDER BY 1""")
     sv = (out.get("schedule") or {}).get("static_version")
+    # archive joins (planned trips, stop times, stops) only for observations of the archived version
+    con.execute("CREATE OR REPLACE TEMP TABLE ev_v AS SELECT * FROM ev_last WHERE static_version = ?", [sv])
+    out["schedule_version_mismatch"] = con.execute(
+        "SELECT count(DISTINCT (static_version, service_day, trip_id)) FROM jo WHERE static_version IS DISTINCT FROM ?", [sv]).fetchone()[0]
     for d in days:
         sd = d["service_day"]
         obs = _rows(con, """SELECT mode, count(*) AS observed, count(*) FILTER (WHERE canceled) AS canceled,
                                    count(*) FILTER (WHERE deleted) AS deleted FROM js WHERE service_day = ? GROUP BY 1""", [sd])
         fc = _rows(con, "SELECT mode, count(*) AS with_forecast, median(jdelay) AS p50, quantile_cont(jdelay, 0.9) AS p90 FROM jd WHERE service_day = ? GROUP BY 1", [sd])
+        d["version_match"] = bool(sv) and have_sched and d["static_versions"] == [sv]
+        # without a matching schedule version there is no reliable planned base (no planned count, no coverage)
         planned = (_rows(con, "SELECT mode, count(*) AS planned FROM pj WHERE service_day = ? AND static_version = ? GROUP BY 1", [sd, sv])
-                   if have_sched else [])
+                   if d["version_match"] else [])
         skipped = con.execute("""SELECT count(*) FROM (SELECT DISTINCT trip_id, u.u.stop_sequence FROM jo o, UNNEST(o.stop_updates) u(u)
                                  WHERE o.service_day = ? AND u.u.relationship = 'SKIPPED')""", [sd]).fetchone()[0]
         modes = {}
@@ -182,19 +197,19 @@ def source_stats(con, src: str, sched: Path | None) -> dict:
             modes.setdefault(r["mode"] or "?", {}).update({k: v for k, v in r.items() if k != "mode"})
         d["modes"] = modes
         d["skipped_stops"] = skipped
-        d["version_match"] = (d["static_version"] == sv) if sv else None
     out["days"] = days
     out["conflicts"] = int(conflicts)
     # lines and operators per day (observed lines only; planned counts give the base)
     out["lines"] = _rows(con, f"""
-        WITH o AS (SELECT service_day, route_id, any_value(line) AS line, any_value(agency_name) AS agency_name, any_value(mode) AS mode,
-                          count(*) AS observed, count(*) FILTER (WHERE canceled OR deleted) AS reported_canceled
-                   FROM js GROUP BY 1, 2),
-        f AS (SELECT service_day, route_id, count(*) AS with_forecast, median(jdelay) AS p50, quantile_cont(jdelay, 0.9) AS p90,
-                     max(jdelay) AS max_journey_delay FROM jd GROUP BY 1, 2)
-        {", p AS (SELECT service_day, route_id, count(*) AS planned FROM pj WHERE static_version = '" + str(sv) + "' GROUP BY 1, 2)" if have_sched else ""}
+        WITH o AS (SELECT service_day, static_version, route_id, any_value(line) AS line, any_value(agency_name) AS agency_name,
+                          any_value(mode) AS mode, count(*) AS observed, count(*) FILTER (WHERE canceled OR deleted) AS reported_canceled
+                   FROM js GROUP BY 1, 2, 3),
+        f AS (SELECT service_day, static_version, route_id, count(*) AS with_forecast, median(jdelay) AS p50,
+                     quantile_cont(jdelay, 0.9) AS p90, max(jdelay) AS max_journey_delay FROM jd GROUP BY 1, 2, 3)
+        {", p AS (SELECT service_day, static_version, route_id, count(*) AS planned FROM pj GROUP BY 1, 2, 3)" if have_sched else ""}
         SELECT o.*, f.with_forecast, f.p50, f.p90, f.max_journey_delay {", p.planned" if have_sched else ", NULL AS planned"}
-        FROM o LEFT JOIN f USING (service_day, route_id) {"LEFT JOIN p USING (service_day, route_id)" if have_sched else ""}
+        FROM o LEFT JOIN f USING (service_day, static_version, route_id)
+        {"LEFT JOIN p USING (service_day, static_version, route_id)" if have_sched else ""}
         ORDER BY o.service_day, o.mode, o.line""")
     out["agencies"] = _rows(con, """
         SELECT j.service_day, j.agency_name, j.mode, count(*) AS observed, count(*) FILTER (WHERE j.canceled OR j.deleted) AS reported_canceled,
@@ -213,28 +228,28 @@ def source_stats(con, src: str, sched: Path | None) -> dict:
         out["hours"] = _rows(con, """
             SELECT e.service_day, e.mode, (t.h % 24) AS hour, count(DISTINCT e.trip_id) AS journeys, count(*) AS stop_values,
                    median(e.delay_s) AS p50, quantile_cont(e.delay_s, 0.9) AS p90
-            FROM ev_last e JOIN stt t ON t.trip_id = e.trip_id AND t.seq = e.seq WHERE t.h IS NOT NULL GROUP BY ALL ORDER BY 1, 2, 3""")
+            FROM ev_v e JOIN stt t ON t.trip_id = e.trip_id AND t.seq = e.seq WHERE t.h IS NOT NULL GROUP BY ALL ORDER BY 1, 2, 3""")
         out["stops"] = _rows(con, """
             SELECT e.stop_id, any_value(s.stop_name) AS name, any_value(s.stop_lat) AS lat, any_value(s.stop_lon) AS lon,
                    any_value(s.kreis) AS kreis, count(DISTINCT e.trip_id || e.service_day::VARCHAR) AS journeys,
                    median(e.delay_s) AS p50, quantile_cont(e.delay_s, 0.9) AS p90
-            FROM ev_last e JOIN st s ON s.stop_id = e.stop_id WHERE s.stop_lat IS NOT NULL GROUP BY 1 ORDER BY journeys DESC""")
+            FROM ev_v e JOIN st s ON s.stop_id = e.stop_id WHERE s.stop_lat IS NOT NULL GROUP BY 1 ORDER BY journeys DESC""")
         # coverage of trips running at the snapshot time (regional window of the planned trip contains the
         # header time); trips of the previous service day after midnight are not counted
         out["snapshots"] = _rows(con, """
             WITH sn AS (SELECT DISTINCT service_day, feed_timestamp,
                                epoch(to_timestamp(feed_timestamp)) - epoch(timezone('Europe/Berlin', service_day::TIMESTAMP)) AS sec
-                        FROM jo),
-            ob AS (SELECT DISTINCT service_day, feed_timestamp, trip_id FROM jo)
+                        FROM jo WHERE static_version = $sv),
+            ob AS (SELECT DISTINCT service_day, feed_timestamp, trip_id FROM jo WHERE static_version = $sv)
             SELECT sn.service_day, to_timestamp(sn.feed_timestamp) AS feed_at, p.mode,
                    count(*) AS running, count(ob.trip_id) AS observed_running
-            FROM sn JOIN pj p ON p.service_day = sn.service_day AND p.static_version = ?
+            FROM sn JOIN pj p ON p.service_day = sn.service_day AND p.static_version = $sv
                  AND p.regional_first_seconds <= sn.sec AND p.regional_last_seconds >= sn.sec
             LEFT JOIN ob ON ob.service_day = sn.service_day AND ob.feed_timestamp = sn.feed_timestamp AND ob.trip_id = p.trip_id
-            GROUP BY ALL ORDER BY 2, 3""", [sv])
+            GROUP BY ALL ORDER BY 2, 3""", {"sv": sv})
         out["line_hours"] = _rows(con, """
             SELECT e.line, e.mode, (t.h % 24) AS hour, e.service_day, median(e.delay_s) AS p50, count(DISTINCT e.trip_id) AS journeys
-            FROM ev_last e JOIN stt t ON t.trip_id = e.trip_id AND t.seq = e.seq WHERE t.h IS NOT NULL GROUP BY ALL""")
+            FROM ev_v e JOIN stt t ON t.trip_id = e.trip_id AND t.seq = e.seq WHERE t.h IS NOT NULL GROUP BY ALL""")
     else:
         out["hours"], out["stops"], out["line_hours"], out["snapshots"] = [], [], [], []
     return out

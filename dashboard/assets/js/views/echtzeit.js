@@ -29,6 +29,16 @@ const time = s => (s ? new Date(s).toLocaleString(lang() === 'en' ? 'en-GB' : 'd
 const modeName = m => t(`rt.mode.${m}`);
 const sum = (xs, f) => xs.reduce((a, x) => a + (f(x) || 0), 0);
 const progBadge = () => dtype('prog');
+const STALE_H = 1;     // a snapshot older than this is shown as historical, never as current
+// age of a past time relative to now (today's age of a snapshot, not the feed age at retrieval)
+function ago(iso) {
+  if (!iso) return '–';
+  const m = Math.max(0, (Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 90) return t('rt.ago.min', { n: fmt(m) });
+  if (m < 48 * 60) return t('rt.ago.h', { n: fmt(m / 60) });
+  return t('rt.ago.d', { n: fmt(m / 1440) });
+}
+const ageHours = iso => (iso ? (Date.now() - new Date(iso).getTime()) / 3.6e6 : null);
 
 // ------------------------------------------------------------------ render
 export async function render(root) {
@@ -50,6 +60,7 @@ export async function render(root) {
       <label class="grp"><span>${t('rt.day')}</span><select class="input sm" id="rtDay" ${days.length ? '' : 'disabled'}>${days.map(d => `<option value="${d}" ${d === day ? 'selected' : ''}>${date(d)}</option>`).join('') || '<option>–</option>'}</select></label>
       <span class="grp">${badge('neutral', `${icon('clock', 'sm')}${t('rt.recorded')}`)}${progBadge()}${dtype('stat')}${dtype('soll')}</span>
     </div>` : ''}
+    ${src && src.last_ok && ageHours(src.last_ok.feed_at) > STALE_H ? `<div class="rt-stale" role="status">${callout(t('rt.stale', { time: time(src.last_ok.feed_at), ago: ago(src.last_ok.feed_at) }), 'warn', 'clock')}</div>` : ''}
     <div class="card"><div class="tabs-bar" role="tablist" id="rtTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`rt.tab.${x}`)}</button>`).join('')}</div>
     <div id="rtTab" class="card-b"></div></div>`;
   document.getElementById('rtTabs').addEventListener('click', e => {
@@ -85,24 +96,26 @@ const ofDay = xs => (xs || []).filter(x => !x.service_day || x.service_day === R
 function overview(el) {
   const s = R.src, d = dayRec() || { modes: {}, snapshots: 0 }, m = d.modes || {};
   const snaps = ofDay(s.snapshots);
-  const lastAt = (s.last_ok || {}).at;
-  const ageH = lastAt ? (Date.now() - new Date(lastAt).getTime()) / 3.6e6 : null;
+  const lastAt = (s.last_ok || {}).at, feedAt = (s.last_ok || {}).feed_at;
+  const ageH = ageHours(feedAt);
+  const noPlan = !d.version_match;
   const run = sum(snaps, x => x.running), obsRun = sum(snaps, x => x.observed_running);
   const obs = sum(MODES, k => m[k]?.observed), planned = sum(MODES, k => m[k]?.planned);
   const canc = sum(MODES, k => (m[k]?.canceled || 0) + (m[k]?.deleted || 0));
   const bus = m.bus || {};
   el.innerHTML = `
     <div class="kpis">
-      ${kpi({ ico: 'clock', tone: ageH != null && ageH > 24 ? 'warn' : '', label: t('rt.k.last'), value: lastAt ? date(lastAt) : '–',
-    ctx: t('rt.k.lastX', { time: time(lastAt), age: fmt((s.last_ok || {}).age_s || 0), fr: t(`rt.fresh.${(s.last_ok || {}).freshness || 'none'}`) }), info: t('rt.k.last.tip'), dt: dtype('stat') })}
+      ${kpi({ ico: 'clock', tone: ageH != null && ageH > STALE_H ? 'warn' : '', label: t('rt.k.last'), value: feedAt ? ago(feedAt) : '–',
+    ctx: t('rt.k.lastX', { time: time(feedAt), age: fmt((s.last_ok || {}).age_s || 0), fr: t(`rt.fresh.${(s.last_ok || {}).freshness || 'none'}`) }), info: t('rt.k.last.tip'), dt: dtype('stat') })}
       ${kpi({ ico: 'database', label: t('rt.k.polls'), value: fmt(s.polls.ok), unit: `/ ${fmt(s.polls.total)}`,
-    ctx: t('rt.k.pollsX', { days: fmt((s.days || []).length), snaps: fmt(s.polls.distinct_snapshots) }), info: t('rt.k.polls.tip') })}
-      ${kpi({ ico: 'route', label: t('rt.k.trips'), value: fmt(obs), ctx: t('rt.k.tripsX', { bus: fmt(m.bus?.observed || 0), rail: fmt(m.rail?.observed || 0), planned: fmt(planned) }), info: t('rt.k.trips.tip'), dt: dtype('stat') })}
-      ${kpi({ ico: 'target', label: t('rt.k.cov'), value: run ? pct(100 * obsRun / run) : '–', ctx: t('rt.k.covX', { o: fmt(obsRun), r: fmt(run) }), info: t('rt.k.cov.tip'), dt: dtype('abg') })}
+    ctx: t('rt.k.pollsX', { days: fmt((s.days || []).length), snaps: fmt(s.polls.distinct_snapshots) }) + (s.polls.replay ? ` · ${t('rt.k.replays', { n: fmt(s.polls.replay) })}` : ''), info: t('rt.k.polls.tip') })}
+      ${kpi({ ico: 'route', label: t('rt.k.trips'), value: fmt(obs), ctx: t('rt.k.tripsX', { bus: fmt(m.bus?.observed || 0), rail: fmt(m.rail?.observed || 0), planned: noPlan ? '–' : fmt(planned) }), info: t('rt.k.trips.tip'), dt: dtype('stat') })}
+      ${kpi({ ico: 'target', label: t('rt.k.cov'), value: run ? pct(100 * obsRun / run) : '–', ctx: run ? t('rt.k.covX', { o: fmt(obsRun), r: fmt(run) }) : t('rt.k.covNone'), info: t('rt.k.cov.tip'), dt: dtype('abg') })}
       ${kpi({ ico: 'activity', label: t('rt.k.delay'), value: mins(bus.p50), ctx: t('rt.k.delayX', { p90: mins(bus.p90), n: fmt(bus.with_forecast || 0) }), info: t('rt.k.delay.tip'), dt: progBadge() })}
       ${kpi({ ico: 'xCircle', label: t('rt.k.cancel'), value: fmt(canc), ctx: t('rt.k.cancelX', { sk: fmt(d.skipped_stops || 0) }), info: t('rt.k.cancel.tip'), dt: dtype('stat') })}
     </div>
     ${callout(t('rt.disclaimer'), 'neutral', 'info')}
+    ${noPlan ? `<div style="margin-top:8px">${callout(t('rt.versionMismatch', { v: esc((d.static_versions || []).map(v => String(v).slice(0, 12)).join(', ')) }), 'warn', 'alert')}</div>` : ''}
     <div class="grid" style="margin-top:12px">
       <div class="c7 x-c7 stack">
         ${card({ title: t('rt.kinds.t'), sub: t('rt.kinds.s'), body: `<div class="rt-kinds">
@@ -113,12 +126,12 @@ function overview(el) {
         ${card({ title: t('rt.modes.t'), sub: t('rt.modes.s', { d: date(R.day) }), bodyCls: 'flush', body: `<div class="tbl-scroll auto"><table class="tbl dense"><thead><tr>
           <th>${t('rt.col.mode')}</th><th class="n">${t('rt.col.planned')}</th><th class="n">${t('rt.col.observed')}</th><th class="n">${t('rt.col.running')}</th><th class="n">${t('rt.col.forecast')}</th><th class="n">P50</th><th class="n">P90</th><th class="n">${t('rt.col.cancel')}</th></tr></thead><tbody>
           ${MODES.filter(k => m[k]).map(k => { const sn = snaps.filter(x => x.mode === k); const r = sum(sn, x => x.running), o = sum(sn, x => x.observed_running);
-    return `<tr><td>${modeName(k)}</td><td class="n">${fmt(m[k].planned || 0)}</td><td class="n">${fmt(m[k].observed || 0)}</td><td class="n">${r ? `${fmt(o)} / ${fmt(r)}` : '–'}</td>
+    return `<tr><td>${modeName(k)}</td><td class="n">${m[k].planned == null ? '–' : fmt(m[k].planned)}</td><td class="n">${fmt(m[k].observed || 0)}</td><td class="n">${r ? `${fmt(o)} / ${fmt(r)}` : '–'}</td>
             <td class="n">${fmt(m[k].with_forecast || 0)}</td><td class="n">${mins(m[k].p50)}</td><td class="n">${mins(m[k].p90)}</td><td class="n">${fmt((m[k].canceled || 0) + (m[k].deleted || 0))}</td></tr>`; }).join('')}
           </tbody></table></div>`, foot: `<span>${t('rt.modes.f')}</span>` })}
       </div>
       <div class="c5 x-c5 stack">
-        ${card({ title: t('rt.log.t'), sub: t('rt.log.s'), bodyCls: 'flush', body: `<div class="tbl-scroll auto h360"><table class="tbl dense"><thead><tr><th>${t('rt.col.at')}</th><th>${t('rt.col.outcome')}</th><th class="n">HTTP</th><th class="n">${t('rt.col.age')}</th><th class="n">${t('rt.col.match')}</th></tr></thead><tbody>
+        ${card({ title: t('rt.log.t'), sub: t('rt.log.s'), bodyCls: 'flush', body: `<div class="tbl-scroll auto h360"><table class="tbl dense"><thead><tr><th>${t('rt.col.at')}</th><th>${t('rt.col.outcome')}</th><th class="n">HTTP</th><th class="n">${t('rt.col.age')}${tip(t('rt.col.age.tip'))}</th><th class="n">${t('rt.col.match')}</th></tr></thead><tbody>
           ${(s.poll_log || []).slice().reverse().map(p => `<tr><td class="nw">${time(p.at)}${p.is_replay ? ` ${badge('neutral', t('rt.replay'))}` : ''}</td><td>${badge(p.outcome === 'ok' && p.freshness === 'fresh' ? 'ok' : 'warn', esc(p.outcome || '–'))}</td>
             <td class="n">${p.http_status ?? '–'}</td><td class="n">${p.age_s != null ? `${fmt(p.age_s)} s` : '–'}</td><td class="n">${p.regional_candidates ? `${fmt(p.regional_exact)} / ${fmt(p.regional_candidates)}` : '–'}</td></tr>`).join('')}
           </tbody></table></div>` })}
@@ -218,6 +231,7 @@ function sources(el) {
         ${row(t('rt.cmp.kind'), c => esc(c.note))}
         ${row(t('rt.cmp.at'), c => time(c.at))}
         ${row(t('rt.cmp.age'), c => (c.age != null ? `${fmt(c.age)} s` : '–'), t('rt.cmp.age.tip'))}
+        ${row(t('rt.cmp.ageNow'), c => ago(c.at), t('rt.cmp.ageNow.tip'))}
         ${MODES.map(k => row(t('rt.cmp.obs', { m: modeName(k) }), c => `<b>${fmt(c.modes[k]?.observed || 0)}</b>`)).join('')}
         ${MODES.map(k => row(t('rt.cmp.planned', { m: modeName(k) }), c => fmt(c.modes[k]?.planned || 0), t('rt.cmp.planned.tip'))).join('')}
         ${MODES.map(k => row(t('rt.cmp.share', { m: modeName(k) }), c => share(c, k), t('rt.cmp.share.tip'))).join('')}

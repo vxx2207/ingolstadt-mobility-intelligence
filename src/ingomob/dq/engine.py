@@ -135,6 +135,8 @@ def run_rules(ctx: Context, only: list[str] | None = None) -> tuple[list[dict], 
         else:
             try:
                 checked, out = R.FUNCS[rule["id"]](ctx)
+                if not checked and not out and rule["category"] == "realtime":
+                    raise R.NotExecutable("Keine Prüfgrundlage: null geprüfte Datensätze.", "No basis for the check: zero records checked.")
                 out.sort(key=lambda f: -(f.get("val") if isinstance(f.get("val"), (int, float)) else 0))
                 res.update(status="passed" if not out else "findings", checked=int(checked or 0), findings=len(out))
                 if len(out) > MAX_FINDINGS_PER_RULE:

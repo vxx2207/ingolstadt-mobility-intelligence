@@ -30,12 +30,12 @@ gtfsde;2026-12-10;401;Ingolstadt;bus;37;2;2;154.25;224.05;0
 gtfsde;2026-12-10;402;Ingolstadt;bus;33;3;3;27.0;122.6;0
 gtfsde;2026-12-10;403;Ingolstadt;bus;31;3;3;43.0;45.4;0
 gtfsde;2026-12-10;41;Ingolstadt;bus;9;1;1;0.0;0.0;0
-gtfsde;2026-12-10;410;Landkreis Neuburg-Schrobenhausen;bus;12;1;1;0.0;0.0;0
 gtfsde;2026-12-10;410;Ingolstadt;bus;18;4;4;77.5;4335.4;0
+gtfsde;2026-12-10;410;Landkreis Neuburg-Schrobenhausen;bus;12;1;1;0.0;0.0;0
 gtfsde;2026-12-10;420;Ingolstadt;bus;15;3;3;245.5;3660.3;0
 gtfsde;2026-12-10;425;Landkreis Neuburg-Schrobenhausen;bus;3;1;1;0.0;0.0;0
-gtfsde;2026-12-10;430;Landkreis Neuburg-Schrobenhausen;bus;6;1;1;4514.0;4514.0;0
 gtfsde;2026-12-10;430;Ingolstadt;bus;6;2;2;2917.0;5250.6;0
+gtfsde;2026-12-10;430;Landkreis Neuburg-Schrobenhausen;bus;6;1;1;4514.0;4514.0;0
 gtfsde;2026-12-10;435;Ingolstadt;bus;7;2;2;0.0;0.0;0
 gtfsde;2026-12-10;450;Landkreis Neuburg-Schrobenhausen;bus;4;1;1;132.0;132.0;0
 gtfsde;2026-12-10;455;Ingolstadt;bus;2;1;1;213.5;213.5;0

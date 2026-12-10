@@ -17,7 +17,7 @@ supply (Versorgung), realtime (prepared, not executable yet).
 """
 from __future__ import annotations
 
-CATALOG_VERSION = "1.1.0"
+CATALOG_VERSION = "1.1.1"
 GTFS_REF = "https://gtfs.org/documentation/schedule/reference/"
 MD_REF = "https://gtfs-validator.mobilitydata.org/rules.html"
 
@@ -482,9 +482,9 @@ RULES = [
 
 # ------------------------------------------------------------------ realtime (2.3, on the aggregated history in dashboard/rt/)
 RTSRC = "GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3)"
-_RT_LIMIT = ("Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Abrufe. "
+_RT_LIMIT = ("Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. "
              "Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle.",
-             "Collection on demand (no continuous operation); results only cover the recorded polls. "
+             "Collection on demand (no continuous operation); results only cover the recorded live polls, replays of stored feeds do not count. Without a basis a rule is not executable. "
              "Time values are predictions, not confirmed actual times. Missing messages are not cancellations.")
 RULES += [
     R("DQ-R01", "realtime", "anomaly", "warning", RTSRC, ["realtime"], ref="GTFS-Realtime: FeedHeader.timestamp",
@@ -519,26 +519,26 @@ RULES += [
            "Je Abruf und Verkehrsmittel: Fahrten mit Meldung geteilt durch laufende Soll-Fahrten (regionales Zeitfenster enthält den Feed-Zeitstempel).",
            "< 80 % (eigene Festlegung)",
            "Abdeckung mit dem Datenlieferanten klären; Linien ohne Meldungen im Echtzeit-Monitor prüfen.",
-           _RT_LIMIT[0] + " Fahrten des Vortags nach Mitternacht werden nicht gezählt.", "{issue}"),
+           _RT_LIMIT[0] + " Nur Abrufe, deren Fahrplanversion dem archivierten Sollstand entspricht; sonst nicht ausführbar. Fahrten des Vortags nach Mitternacht werden nicht gezählt.", "{issue}"),
       en=T("Missing realtime coverage",
            "Scheduled trips running in the VGI area at poll time without a realtime message. Missing messages are not cancellations.",
            "Per poll and mode: trips with a message divided by running scheduled trips (regional time window contains the feed timestamp).",
            "< 80 % (own threshold)",
            "Clarify coverage with the data provider; review lines without messages in the realtime monitor.",
-           _RT_LIMIT[1] + " Trips of the previous service day after midnight are not counted.", "{issue}")),
+           _RT_LIMIT[1] + " Only polls whose schedule version matches the archived schedule; otherwise not executable. Trips of the previous service day after midnight are not counted.", "{issue}")),
     R("DQ-R04", "realtime", "anomaly", "warning", RTSRC, ["realtime"],
       de=T("Inkonsistente Prognosen",
            "Widersprüchliche Prognosen für dasselbe Haltereignis in einem Feed-Stand und große Sprünge zwischen zwei Feed-Ständen. Prognosen sind keine Ist-Zeiten.",
            "(a) Mehrere unterschiedliche Verspätungswerte für Fahrt, Halt-Sequenz und Feed-Stand; (b) Änderung desselben Haltereignisses zwischen zwei aufeinanderfolgenden Feed-Ständen.",
            "(a) jeder Widerspruch; (b) ≥ 10 min (eigene Festlegung)",
            "Betroffene Fahrten mit der Quelle abgleichen; widersprüchliche Werte fließen nicht in die Verspätungskennzahlen ein.",
-           _RT_LIMIT[0] + " (b) braucht mindestens zwei Feed-Stände derselben Fahrt.", "{issue}"),
+           _RT_LIMIT[0] + " (b) braucht mindestens zwei vergleichbare Feed-Stände derselben Fahrt und Fahrplanversion; ohne solche Paare und ohne Widerspruch ist die Regel nicht ausführbar.", "{issue}"),
       en=T("Inconsistent predictions",
            "Contradicting predictions for the same stop event within one feed state and large jumps between two feed states. Predictions are not actual times.",
            "(a) Several different delay values for trip, stop sequence and feed state; (b) change of the same stop event between two consecutive feed states.",
            "(a) every contradiction; (b) ≥ 10 min (own threshold)",
            "Compare affected trips with the source; contradicting values are excluded from the delay figures.",
-           _RT_LIMIT[1] + " (b) needs at least two feed states of the same trip.", "{issue}")),
+           _RT_LIMIT[1] + " (b) needs at least two comparable feed states of the same trip and schedule version; without such pairs and without contradictions the rule is not executable.", "{issue}")),
     R("DQ-R05", "realtime", "review", "info", RTSRC, ["realtime"], ref="GTFS-Realtime: TripDescriptor.ScheduleRelationship",
       de=T("Gemeldete Fahrtentfälle",
            "Fahrten, die die Quelle ausdrücklich als CANCELED oder DELETED meldet. Fahrten ohne Meldung zählen nicht.",

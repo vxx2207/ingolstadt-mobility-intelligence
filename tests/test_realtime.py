@@ -27,7 +27,7 @@ def su(seq, delay, rel="SCHEDULED", stop=None):
 
 def make_home(tmp_path, polls, obs, with_schedule=True):
     """polls: [(poll_id, started_at, outcome, http, freshness, age_s, is_replay, exact, cand)]
-    obs: [(poll_id, feed_dt, trip_id, relationship, [stop updates])]"""
+    obs: [(poll_id, trip_id, relationship, [stop updates][, static_version])]"""
     home = tmp_path / "rt"
     store = home / ".local" / "continuous" / "gtfsde"
     store.mkdir(parents=True)
@@ -54,10 +54,10 @@ def make_home(tmp_path, polls, obs, with_schedule=True):
         con.execute("INSERT INTO polls VALUES (?, 'gtfsde', 'V1', ?, ?, ?, ?, ?, ?, ?, 300, NULL, 0, ?, ?)",
                     [pid, at, at, ts, age, fresh, outcome, http, replay,
                      json.dumps({"regional_exact": exact, "regional_candidates": cand, "static_version": "V1"})])
-    for i, (pid, trip, rel, ups) in enumerate(obs):
-        con.execute("INSERT INTO observations VALUES (?, 'gtfsde', 'x', 'CC BY-SA 4.0', 'V1', 'h', now(), ?, ?, 'trip_update', ?, 'bus', ?, "
+    for i, (pid, trip, rel, ups, *ver) in enumerate(obs):
+        con.execute("INSERT INTO observations VALUES (?, 'gtfsde', 'x', 'CC BY-SA 4.0', ?, 'h', now(), ?, ?, 'trip_update', ?, 'bus', ?, "
                     "'20261210', 'R1', '10', 'A1', 'Testbus', ?, NULL, NULL, ?, NULL, ?)",
-                    [f"o{i}", feed_ts[pid], DAY, f"e{i}", trip, rel, ups, pid])
+                    [f"o{i}", ver[0] if ver else "V1", feed_ts[pid], DAY, f"e{i}", trip, rel, ups, pid])
     con.close()
     if with_schedule:
         sched = home / ".local" / "schedules" / "gtfsde-test"
@@ -173,7 +173,7 @@ def test_realtime_rules_on_synthetic_history(base):
     # first snapshot: 3 of 3 running trips reported; second: T2 missing -> 2 of 3 < 80 %
     assert n == 2 and [(f["v"]["observed"], f["v"]["running"]) for f in out] == [(2, 3)]
     n, out = R.r02_matching(ctx)
-    assert n == 4 and out == []
+    assert n == 3 and out == []                            # live polls with VGI messages only (no replay, no error)
     with pytest.raises(R.NotExecutable):
         R.r07_interruptions(ctx)                           # on-demand collection has no interval
 
@@ -204,3 +204,90 @@ def test_realtime_rules_are_catalogued_and_executable():
     assert all(r["id"] in R.FUNCS for r in rt)
     for code in ("rt_header_age", "rt_last_poll", "rt_match", "rt_coverage", "rt_conflict", "rt_jump", "rt_canceled", "rt_outage", "rt_gap"):
         assert code in catalog.ISSUES
+
+
+# ---------------------------------------------------------------- review of PR #14: regression tests
+
+def test_other_schedule_version_is_not_joined_with_the_archive(tmp_path):
+    """trip_ids are reused across schedule versions: observations of V2 must not be matched with the
+    archived V1 (planned trips, stop times, stops), and give no coverage rate."""
+    polls = [ok_poll("p1", T0), ok_poll("p2", T0 + timedelta(minutes=5))]
+    obs = [("p1", "T1", "SCHEDULED", [su(1, 0)], "V2"), ("p2", "T1", "SCHEDULED", [su(1, 900)], "V2"),
+           ("p1", "T2", "SCHEDULED", [su(1, 60)], "V1"), ("p2", "T2", "SCHEDULED", [su(1, 60)], "V1")]
+    s = source(A.build(make_home(tmp_path, polls, obs)))
+    day = s["days"][0]
+    assert day["static_versions"] == ["V1", "V2"] and day["version_match"] is False
+    assert "planned" not in day["modes"]["bus"]                       # no planned base for a mixed day
+    assert s["schedule_version_mismatch"] == 1
+    # coverage and stop/hour joins only from V1 observations
+    assert all(x["observed_running"] <= 1 for x in s["snapshots"])
+    assert {st["journeys"] for st in s["stops"]} == {1}
+    v2 = next(x for x in s["lines"] if x["static_version"] == "V2")
+    assert v2["planned"] is None                                      # V2 route not counted against V1 plan
+    # the jump of T1 (V2) is detected within V2 only
+    assert [(j["trip_id"], j["max_change_s"]) for j in s["jumps"]] == [("T1", 900)]
+
+
+def test_only_foreign_version_gives_no_coverage_rate(tmp_path):
+    home = make_home(tmp_path, [ok_poll("p1", T0)], [("p1", "T1", "SCHEDULED", [su(1, 0)], "V9")])
+    doc = json.loads(json.dumps(A.build(home)))
+    s = source(doc)
+    assert s["snapshots"] == [] and s["stops"] == [] and s["hours"] == []
+    with pytest.raises(R.NotExecutable):
+        R.r03_coverage(ctx_for(doc))
+
+
+def test_replays_create_no_observations_and_no_latest_state(tmp_path):
+    """A replay of a stored feed (later than the live poll) must not count as a poll, observation or latest state."""
+    polls = [ok_poll("p1", T0), ok_poll("pr", T0 + timedelta(hours=3), replay=True)]
+    obs = [("p1", "T1", "SCHEDULED", [su(1, 0)]),
+           ("pr", "T2", "SCHEDULED", [su(1, 0)]), ("pr", "T3", "CANCELED", [])]
+    s = source(A.build(make_home(tmp_path, polls, obs)))
+    assert (s["polls"]["total"], s["polls"]["ok"], s["polls"]["replay"]) == (1, 1, 1)
+    assert s["last_ok"]["at"].startswith("2026-12-10T14:00")          # not the later replay
+    assert s["days"][0]["modes"]["bus"]["observed"] == 1               # T2/T3 from the replay are ignored
+    assert s["cancellations"] == [] and s["days"][0]["snapshots"] == 1
+
+
+def test_replay_only_source_is_treated_as_without_data(tmp_path):
+    home = make_home(tmp_path, [ok_poll("pr", T0, replay=True)], [("pr", "T1", "SCHEDULED", [su(1, 0)])])
+    doc = json.loads(json.dumps(A.build(home)))
+    assert source(doc)["polls"]["total"] == 0 and R._rt_sources(ctx_for(doc)) == []
+
+
+def test_jumps_without_two_comparable_feed_states_are_not_executable(tmp_path):
+    home = make_home(tmp_path, [ok_poll("p1", T0)], [("p1", "T1", "SCHEDULED", [su(1, 0), su(2, 60)])])
+    doc = json.loads(json.dumps(A.build(home)))
+    assert source(doc)["jump_pairs"] == 0
+    with pytest.raises(R.NotExecutable):
+        R.r04_predictions(ctx_for(doc))                                # one feed state: never "passed"
+
+
+def test_rules_without_basis_are_not_executable(tmp_path):
+    # a failed live poll only: nothing to check for timeliness, matching, coverage, cancellations
+    home = make_home(tmp_path, [("p1", T0, "http_error", 503, None, None, False, None, None)], [])
+    doc = json.loads(json.dumps(A.build(home)))
+    ctx = ctx_for(doc)
+    for fn in (R.r01_timeliness, R.r02_matching, R.r03_coverage, R.r04_predictions, R.r05_cancellations):
+        with pytest.raises(R.NotExecutable):
+            fn(ctx)
+    n, out = R.r06_outages(ctx)                                        # the failed poll itself is checkable
+    assert n == 1 and len(out) == 1
+    doc["meta"]["collector"] = "scheduled"
+    with pytest.raises(R.NotExecutable):
+        R.r07_interruptions(ctx_for(doc))                              # one poll: no interval
+
+
+def test_engine_never_marks_a_realtime_rule_without_checks_as_passed(monkeypatch):
+    from ingomob.dq import engine
+    monkeypatch.setitem(R.FUNCS, "DQ-R02", lambda ctx: (0, []))
+    ctx = SimpleNamespace(available=lambda: {"realtime"}, rt={}, now=T0, facts={})
+    res, _ = engine.run_rules(ctx, only=["DQ-R02"])
+    assert res[0]["status"] == "not_executable"
+
+
+def test_age_at_retrieval_is_kept_apart_from_the_snapshot_time(base):
+    s = source(A.build(base))
+    last = s["last_ok"]
+    # age_s is the feed age at retrieval; the snapshot time is exported so the UI can show today's age
+    assert last["age_s"] == 200 and last["at"] and last["feed_at"]

@@ -675,4 +675,5 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .rt-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2); margin-top: 8px; }
 .rt-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
 .rt-cmp td.n b { font-variant-numeric: tabular-nums; }
+.rt-stale { margin: 0 0 12px; }
 @media (max-width: 900px) { .rt-kinds { grid-template-columns: 1fr; } }

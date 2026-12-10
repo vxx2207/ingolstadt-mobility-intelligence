@@ -70,19 +70,45 @@ zeigt deshalb Unterschiede im Lieferumfang, aber keine Rangfolge der Datenqualit
 | Wiederkehrendes Muster | Linie und Soll-Stunde mit Median ≥ 3 min an mindestens 3 Betriebstagen | Prognose |
 
 Widersprüchliche Werte für dasselbe Haltereignis innerhalb eines Feed-Stands werden ausgeschlossen
-und gezählt (DQ-R04). Wiedergaben gespeicherter Feeds (`is_replay`) zählen nicht als Live-Abruf.
+und gezählt (DQ-R04).
+
+### Fahrplanversionen
+
+Jede Beobachtung trägt die `static_version` des Sollstands, gegen den der Collector sie verknüpft hat.
+Fahrt-IDs können sich zwischen Versionen wiederholen. Deshalb gilt:
+
+- Soll-Fahrten, Abdeckung laufender Fahrten, Halte (Koordinaten) und Soll-Stunden werden nur für
+  Beobachtungen berechnet, deren Version dem archivierten Sollstand entspricht.
+- Enthält ein Betriebstag Meldungen anderer Versionen, gibt es für ihn keine Soll-Fahrten und keine
+  Abdeckungsquote; die Oberfläche weist darauf hin, DQ-R03 ist dann nicht ausführbar.
+- Linien, Fahrten, Ausfallmeldungen und Prognosesprünge werden je Version getrennt geführt;
+  `schedule_version_mismatch` zählt Fahrten fremder Versionen.
+
+### Wiedergaben
+
+Wiedergaben gespeicherter Feeds (`is_replay`) erscheinen im Abrufprotokoll, zählen aber nicht als
+Abruf, nicht als Beobachtung, nicht als Betriebstag und nicht als letzte Momentaufnahme. Eine Quelle
+mit ausschließlich Wiedergaben gilt als ohne Daten.
+
+### Aktualität
+
+Zwei Werte werden getrennt gezeigt: das Alter des Feeds beim Abruf (`age_s`, Abrufzeit minus
+Feed-Zeitstempel) und das heutige Alter der Momentaufnahme, das die Oberfläche beim Öffnen berechnet.
+Ist die letzte Momentaufnahme älter als eine Stunde, erscheint auf allen Reitern der Hinweis
+„Historische Momentaufnahme“. DQ-R01 meldet zusätzlich einen letzten Abruf, der älter als 24 h ist.
 
 ## Prüfregeln DQ-R01 bis DQ-R07
 
-Die Regeln laufen im Data Quality Center auf `dashboard/rt/rt.json`. Ohne diese Datei sind sie
-„nicht ausführbar“ und gelten nicht als bestanden.
+Die Regeln laufen im Data Quality Center auf `dashboard/rt/rt.json`. Ohne diese Datei oder ohne
+Prüfgrundlage (null geprüfte Datensätze) sind sie „nicht ausführbar“ und gelten nie als bestanden.
+Das Data Quality Center erzwingt das zusätzlich für alle Echtzeitregeln.
 
 | Regel | Prüfung | Schwelle | Ergebnis 10.12.2026 |
 |---|---|---|---|
 | DQ-R01 Aktualität | Feed-Alter je Live-Abruf; Alter des letzten Abrufs | > 90 s; > 24 h | ohne Befund (61 s) |
 | DQ-R02 Matching | eindeutig verknüpfte / Meldungen mit VGI-Bezug | < 95 % | ohne Befund (583 / 583) |
 | DQ-R03 Abdeckung | Meldungen / laufende Soll-Fahrten je Verkehrsmittel | < 80 % | 1 Befund: Bus 77 von 108 (71,3 %); Bahn 6 von 6 |
-| DQ-R04 Prognosen | Widersprüche in einem Feed-Stand; Sprünge ≥ 10 min zwischen Feed-Ständen | jeder; ≥ 10 min | ohne Befund (Sprünge brauchen ≥ 2 Feed-Stände) |
+| DQ-R04 Prognosen | Widersprüche in einem Feed-Stand; Sprünge ≥ 10 min zwischen vergleichbaren Feed-Ständen | jeder; ≥ 10 min | nicht ausführbar: kein Paar aus zwei Feed-Ständen derselben Fahrt |
 | DQ-R05 Ausfallmeldungen | ausdrückliche `CANCELED`/`DELETED` | jede | ohne Befund (0 von 583) |
 | DQ-R06 Feed-Ausfälle | Ergebnis ≠ ok, HTTP ≠ 200 oder nicht frisch | jeder Abruf | ohne Befund |
 | DQ-R07 Abrufunterbrechungen | Abstand der Live-Abrufe gegen den Takt | > 2 × Takt | nicht ausführbar: Erfassung auf Anforderung hat keinen Takt |
@@ -91,6 +117,21 @@ Alle Schwellen sind eigene Festlegungen und im Regelkatalog dokumentiert
 ([pruefregeln.md](pruefregeln.md)).
 
 ## Lizenz und Veröffentlichung
+
+Geprüft am 10.12.2026 auf den Angebotsseiten:
+
+- **GTFS.de:** „Der GTFS-RT-Stream wird unter einer Creative Commons 4.0 (CC BY-SA 4.0) Lizenz
+  veröffentlicht“, ohne Gewähr. Die Anbieterliste nennt für Bayern unter anderem „DEFAS Bayern –
+  gesonderte Vereinbarung“ und „SIRI Bayern – CC BY-SA“. Diese Vereinbarungen bestehen zwischen
+  GTFS.de und den Lieferanten; Nutzern gegenüber gilt CC BY-SA 4.0 für den Stream. Von welchem
+  Lieferanten eine einzelne VGI-Meldung stammt, ist im Feed nicht erkennbar.
+- **DELFI Trip Updates (Mobilithek):** Nutzungsbedingungen „Lizenz, freie Nutzung/Open Data“,
+  Standardlizenz „Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen (CC-BY-SA)“
+  ohne Versionsangabe; API-Zugriff erst nach Freigabe des Abonnements.
+
+Weil beide Quellen ShareAlike verlangen, stehen die abgeleiteten Aggregate unter CC BY-SA 4.0. Ältere
+CC-BY-SA-Versionen erlauben die Weitergabe von Bearbeitungen unter einer späteren Version mit
+denselben Lizenzelementen; 4.0 ist daher auch bei der unbestimmten DELFI-Version zulässig.
 
 Veröffentlicht werden nur Aggregate (Anzahlen, Anteile, Quantile) mit Fahrt-, Linien- und
 Haltestellenbezug, keine Rohmeldungen, keine Protobuf-Dateien, keine Fahrzeugpositionen und keine
