@@ -107,6 +107,15 @@ Lizenzen erlauben die Weitergabe abgeleiteter Daten mit Namensnennung (CC BY bzw
 dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in der Anwendung unter
 *Datenquellen*. Kostensätze sind keine Quelle, sondern Eingaben der Benutzer.
 
+### A6 Grundlagen der Prüfregeln (Data Quality Center)
+
+- GTFS Schedule Reference: https://gtfs.org/documentation/schedule/reference/ (Pflichtfelder,
+  Schlüssel, Fremdschlüssel, gültige `route_type`-Werte einschließlich erweiterter Typen).
+- MobilityData GTFS Validator, Regelübersicht: https://gtfs-validator.mobilitydata.org/rules.html
+  (Orientierung für u. a. `duplicate_key`, `foreign_key_violation`, `missing_required_field`,
+  `fast_travel_between_consecutive_stops`). Die Ingobility-Regeln sind eigene Implementierungen mit
+  eigenen Schwellenwerten; sie ersetzen den Validator nicht.
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“

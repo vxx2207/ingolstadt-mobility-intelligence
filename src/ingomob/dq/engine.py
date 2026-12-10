@@ -214,3 +214,42 @@ def run(out_dir: Path | None = None, now: datetime | None = None) -> dict:
                         json.dumps(f.get("v", {}), ensure_ascii=False)])
     log.info("dq run %s: %d rules, %d findings, %.1f s", run_id, len(results), len(findings), dur)
     return doc
+
+
+def write_rule_doc(doc: dict, path: Path) -> Path:
+    """Markdown documentation of every rule with the result of the given run (German)."""
+    res = {r["id"]: r for r in doc["results"]}
+    cat_names = {"master": "Stammdaten", "timetable": "Fahrplandaten", "pipeline": "Datenpipeline",
+                 "supply": "Versorgung (keine Datenfehler)", "realtime": "Echtzeit (vorbereitet, nicht ausführbar)"}
+    kind = {"error": "Datenfehler", "anomaly": "Statistische Auffälligkeit", "review": "Fachlicher Prüfhinweis", "deficit": "Versorgungsdefizit"}
+    sev = {"critical": "kritisch", "warning": "Warnung", "info": "Hinweis"}
+    st = {"passed": "ohne Befund", "findings": "mit Befund", "not_executable": "nicht ausführbar", "error": "Ausführungsfehler"}
+    m = doc["meta"]
+    lines = ["# Prüfregeln des Data Quality Centers", "",
+             f"Automatisch erzeugt aus `src/ingomob/dq/catalog.py` (Katalog {m['catalog_version']}, Engine {m['engine_version']}).",
+             f"Ergebnisse aus dem Prüflauf {m['run_id']} (Datenversion {m['data_version']}, Dauer {m['duration_s']} s, "
+             f"DuckDB {m['duckdb']['memory_limit']} / {m['duckdb']['threads']} Threads).", "",
+             "Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische Auffälligkeit** "
+             "(plausibel, aber ungewöhnlich), **fachlicher Prüfhinweis** (meist durch das Datenmodell erklärbar), "
+             "**Versorgungsdefizit** (Angebot, kein Datenfehler). Nicht ausführbare Regeln gelten nie als bestanden. "
+             "Es gibt bewusst keinen aggregierten Qualitätsscore.", "",
+             "| Regel | Titel | Kategorie | Art | Schwere | Ergebnis | Befunde | geprüft |", "|---|---|---|---|---|---|---:|---:|"]
+    for r in doc["catalog"]:
+        x = res.get(r["id"], {})
+        lines.append(f"| {r['id']} | {r['de']['title']} | {cat_names[r['category']]} | {kind[r['kind']]} | {sev[r['severity']]} | "
+                     f"{st.get(x.get('status'), '–')} | {x.get('findings', 0)} | {x.get('checked') if x.get('checked') is not None else '–'} |")
+    for cat, name in cat_names.items():
+        lines += ["", f"## {name}"]
+        for r in [r for r in doc["catalog"] if r["category"] == cat]:
+            d, x = r["de"], res.get(r["id"], {})
+            lines += ["", f"### {r['id']} {d['title']}", "",
+                      f"- **Art / Schwere:** {kind[r['kind']]}, {sev[r['severity']]}",
+                      f"- **Beschreibung:** {d['description']}", f"- **Berechnung:** {d['logic']}",
+                      f"- **Schwellenwert:** {d['threshold']}", f"- **Datenquelle:** {r['source']}"
+                      + (f" ({r['reference']})" if r["reference"] else ""),
+                      f"- **Empfohlene Korrektur:** {d['action']}", f"- **Methodische Einschränkungen:** {d['limits']}",
+                      f"- **Ergebnis {m['run_id']}:** {st.get(x.get('status'), '–')}, {x.get('findings', 0)} Befunde"
+                      + (f" bei {x['checked']} geprüften Datensätzen" if x.get("checked") is not None else "")
+                      + (f" – {x['reason']['de']}" if x.get("reason") else "")]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return path

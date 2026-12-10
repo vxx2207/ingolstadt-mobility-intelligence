@@ -100,8 +100,10 @@ def cmd_transit(args):
 
 def cmd_dq(args):
     """Data Quality Center: run the rule catalogue on the extract and warehouse."""
-    from .dq.engine import run
+    from .config import PROJECT_ROOT
+    from .dq.engine import run, write_rule_doc
     doc = run()
+    write_rule_doc(doc, PROJECT_ROOT / "docs" / "pruefregeln.md")
     by = {}
     for r in doc["results"]:
         by[r["status"]] = by.get(r["status"], 0) + 1

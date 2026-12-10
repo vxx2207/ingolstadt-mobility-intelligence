@@ -25,7 +25,7 @@ Ressourcen sie mindestens binden.
 | Übersicht | Executive Dashboard mit KPI-Leiste, Karte, Angebot nach Verkehrstag, Gemeinderanking, Erkenntnissen und Prüfempfehlungen | umgesetzt |
 | Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
 | Strategische Planung | Szenario-Simulator (Taktverdichtung, Wochenendverkehr, Betriebszeiten, neue Haltestellen, Kostenmodell, Szenarienvergleich, Sensitivität, Budgetheuristik, zwei Fallstudien), Versorgungslücken | umgesetzt |
-| Datenmanagement | Data Quality Center, Datenpipeline | umgesetzt |
+| Datenmanagement | Data Quality Center (36 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
 | Folgephasen | Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
@@ -51,6 +51,35 @@ Werktags-Grenzwerte nennt. Für Samstag und Sonntag zeigt Ingobility deshalb kei
 Datenqualität: automatisierte Python-Tests (CI auf Linux, Windows, macOS), Browser-Tests der Oberfläche, Datenprüfungen mit Regel
 und Ergebnis im Data Quality Center, Stichprobe gegen VGI-Fahrpläne, eine Lücke im bundesweiten
 Fahrplanexport erkannt und bei der Stichtagswahl umgangen.
+
+## Data Quality Center (2.4)
+
+[![Data Quality Center](docs/img/ingobility_dq_uebersicht.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/datenqualitaet)
+
+Eine Quality Engine in Python und DuckDB (`python -m ingomob.cli dq`, etwa 10 s, DuckDB auf 3 GB und
+2 Threads begrenzt) prüft den GTFS-Auszug, das Warehouse und die Pipeline-Artefakte nach einem
+versionierten Regelkatalog. Die Regeln orientieren sich an der GTFS-Spezifikation und den Hinweisen
+des MobilityData-Validators. Jede Regel hat ID, Kategorie, Art, Schwere, Berechnung, Schwellenwert,
+Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem letzten Ergebnis steht in
+[docs/pruefregeln.md](docs/pruefregeln.md).
+
+- **Strikt getrennt:** Datenfehler, statistische Auffälligkeiten, fachliche Prüfhinweise und
+  Versorgungsdefizite. Kein aggregierter Qualitätsscore.
+- **Nicht ausführbar ist nicht bestanden:** Die sieben vorbereiteten Echtzeitregeln (GTFS-Realtime)
+  laufen erst mit angebundenen Echtzeitdaten.
+- **Ergebnisse des letzten Laufs:** 29 von 36 Regeln ausgeführt, 18 ohne Befund. Unter anderem erkannt:
+  - Lieferlücke: Für das Unternehmen „Landkreis Neuburg-Schrobenhausen“ sind vom 14.12.2026 bis
+    31.03.2027 keine Fahrten hinterlegt (üblich bis 155 je Tag); DB Fernverkehr ab 19.03.2027.
+  - 177 Abschnitte mit unplausiblen Geschwindigkeiten, z. B. Linie 420 Brunnen → Grasheim,
+    6,4 km in 1 Minute.
+  - 15 Linien mit gleicher Haltestellenfolge in beiden Richtungsangaben, 13 doppelte DHID-Zusätze
+    „_G_G“, 8 Haltestellen ohne DHID, 12 mögliche Doppelhalte.
+  - Der regionale Auszug übernimmt `shapes.txt`, `transfers.txt` und `pathways.txt` aus dem
+    Originalarchiv nicht.
+- **Oberfläche:** Qualitätsübersicht, Fehler-Explorer mit Filtern und CSV-Export, Karte nur mit
+  eindeutig verorteten Befunden, Regelkatalog, Entwicklung über Prüfläufe (bei nur einer Datenversion
+  ein Leerzustand statt erfundener Trends) und lokales Maßnahmenmanagement mit JSON-Export. Das
+  Maßnahmenmanagement speichert nur im Browser und ist kein Mehrbenutzersystem.
 
 ## Szenario-Simulator (2.2)
 
@@ -143,7 +172,7 @@ veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 
 `pytest` (Python, inkl. statischer Frontend-Prüfungen in `tests/test_frontend.py` und der
 Simulation Engine: Node-Tests in `tests/sim/engine.test.mjs`, Abgleich mit der Python-Referenz in `tests/test_scenario.py`), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests scripts`.
-`python scripts/qa_snapshot.py` führt die Tests aus und schreibt das Testprotokoll `dashboard/qa.json` für das Data Quality Center.
+`python scripts/qa_snapshot.py` führt die Tests aus und schreibt das Testprotokoll `dashboard/qa.json` für das Data Quality Center. `python -m ingomob.cli dq` führt die Prüfregeln aus und schreibt `dashboard/dq/` sowie `docs/pruefregeln.md`. DuckDB ist über `INGOMOB_DUCKDB_MEMORY` (Standard 3GB) und `INGOMOB_DUCKDB_THREADS` (Standard 2) begrenzt.
 
 Browser-Tests (Navigation, Sprachwechsel, Deep Links, Filter, Karte, Tabellen, CSV-Export, fehlende
 Daten und Kartendienste, Smartphone-Layout, Szenario-Simulator): `node tests/e2e/ingobility.e2e.mjs`. Voraussetzung ist

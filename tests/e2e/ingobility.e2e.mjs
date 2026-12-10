@@ -341,11 +341,70 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const c = await browser.newContext();
     await c.route('**/qa.json*', r => r.fulfill({ status: 404, body: '' }));
     const p = await c.newPage();
-    await p.goto(`${base}/index.html#/datenqualitaet`);
+    await p.goto(`${base}/index.html#/datenqualitaet?tab=tests`);
     await p.waitForSelector('#dqChecks tbody tr', { timeout: 20000 });
     assert(await p.locator('#dqTests').count() === 0, 'test table should be absent');
     await c.close();
   });
+
+  await check(`${B}: missing quality run shows an empty state, not invented results`, async () => {
+    const c = await browser.newContext();
+    await c.route('**/dq/*.json*', r => r.fulfill({ status: 404, body: '' }));
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/datenqualitaet`);
+    await p.waitForSelector('#dqTab .empty', { timeout: 20000 });
+    assert(/ingomob.cli dq/.test(await p.locator('#dqTab').innerText()), 'hint to run the quality engine missing');
+    await c.close();
+  });
+
+  // ---------------------------------------------------------------- 2.4 Data Quality Center
+  const dctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
+  await dctx.route('**/tile.openstreetmap.org/**', r => r.abort());
+  const dp = await dctx.newPage();
+  await check(`${B}: data quality overview separates errors, anomalies, hints and deficits`, async () => {
+    await dp.goto(`${base}/index.html#/datenqualitaet`); await dp.waitForSelector('.dq-kpis .kpi', { timeout: 20000 });
+    assert(await dp.locator('.dq-kpis .kpi').count() === 8, 'expected 8 KPI cards');
+    const txt = await dp.locator('#dqTab').innerText();
+    for (const w of ['Versorgungsdefizite', 'Nicht ausführbare Prüfungen', 'Bewusst kein Gesamtwert']) assert(txt.includes(w), `missing: ${w}`);
+    assert(/Echtzeit \(vorbereitet\)\s+0\s+0\s+7/.test(txt), 'realtime rules must be not executable, not passed');
+  });
+
+  await check(`${B}: data quality explorer filters, explains and stores a local action`, async () => {
+    await dp.locator('tr[data-rule="DQ-F07"]').click();
+    await dp.waitForSelector('#dqTable tbody tr', { timeout: 15000 });
+    assert(/DQ-F07/.test(await dp.locator('[data-flt="rule"]').inputValue()), 'rule filter not applied');
+    await dp.locator('#dqTable tbody tr').first().click();
+    await dp.waitForSelector('#dqDetail .dq-d', { timeout: 5000 });
+    assert(/Empfehlung/.test(await dp.locator('#dqDetail').innerText()), 'recommendation missing');
+    await dp.selectOption('#dqDetail [data-a="status"]', 'review');
+    await dp.locator('#dqDetail [data-a="note"]').fill('Koordinaten prüfen');
+    await dp.locator('#dqDetail [data-save]').click();
+    await dp.locator('#dqTabs [data-tab="actions"]').click();
+    await dp.waitForSelector('#dqActs tbody tr', { timeout: 5000 });
+    assert(/in Prüfung/.test(await dp.locator('#dqActs').innerText()), 'action not listed');
+    const [dl] = await Promise.all([dp.waitForEvent('download'), dp.locator('#dqExp').click()]);
+    const data = JSON.parse(fs.readFileSync(await dl.path(), 'utf-8'));
+    assert(data.format === 'ingobility-dq-actions' && Object.keys(data.actions).length === 1, 'action export invalid');
+  });
+
+  await check(`${B}: data quality map shows located findings only, also without map tiles`, async () => {
+    await dp.locator('#dqTabs [data-tab="map"]').click();
+    await dp.waitForSelector('#dqMap.js-plotly-plot', { state: 'attached', timeout: 30000 });
+    const n = await dp.evaluate(() => document.getElementById('dqMap').data.reduce((a, d) => a + d.lat.length, 0));
+    assert(n > 0, 'no findings on the map');
+    assert(/keine Ersatzkoordinaten/.test(await dp.locator('#dqTab').innerText()), 'non-geographic findings not explained');
+  });
+
+  await check(`${B}: data quality catalogue, development and tests tabs`, async () => {
+    await dp.locator('#dqTabs [data-tab="catalog"]').click();
+    await dp.waitForSelector('#dqCat tbody tr', { timeout: 5000 });
+    assert(/36 von 36/.test(await dp.locator('#dqCat').innerText()), 'catalogue incomplete');
+    await dp.locator('#dqTabs [data-tab="trend"]').click();
+    assert(await dp.locator('#dqTab').innerText().then(x => /Prüflauf-Protokoll/.test(x)), 'run log missing');
+    await dp.locator('#dqTabs [data-tab="tests"]').click();
+    await dp.waitForSelector('#dqChecks tbody tr', { timeout: 10000 });
+  });
+  await dctx.close();
 
   await check(`${B}: missing data file shows an error state`, async () => {
     const c = await browser.newContext();
@@ -359,7 +418,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
-    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'roadmap', 'szenario']) {
+    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario']) {
       await p.goto(`${base}/index.html#/${r}`);
       await p.waitForSelector('.ph h1', { timeout: 15000 });
       await p.waitForTimeout(400);

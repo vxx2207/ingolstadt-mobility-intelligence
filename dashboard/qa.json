@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T15:46:32",
- "commit": "d2b30b3+",
+ "generated": "2026-12-10T18:34:48",
+ "commit": "b045f96+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 121,
- "passed": 120,
+ "total": 131,
+ "passed": 130,
  "failed": 0,
  "skipped": 1,
- "duration_s": 377.3,
+ "duration_s": 95.1,
  "files": [
   {
    "file": "test_analytics.py",
@@ -41,6 +41,13 @@
    "file": "test_determinism.py",
    "tests": 3,
    "passed": 3,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_dq.py",
+   "tests": 10,
+   "passed": 10,
    "failed": 0,
    "skipped": 0
   },

@@ -1,0 +1,451 @@
+# Prüfregeln des Data Quality Centers
+
+Automatisch erzeugt aus `src/ingomob/dq/catalog.py` (Katalog 1.0.0, Engine 1.0.0).
+Ergebnisse aus dem Prüflauf 20261210T183601 (Datenversion c16e0e1ced92839c, Dauer 4.06 s, DuckDB 3GB / 2 Threads).
+
+Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische Auffälligkeit** (plausibel, aber ungewöhnlich), **fachlicher Prüfhinweis** (meist durch das Datenmodell erklärbar), **Versorgungsdefizit** (Angebot, kein Datenfehler). Nicht ausführbare Regeln gelten nie als bestanden. Es gibt bewusst keinen aggregierten Qualitätsscore.
+
+| Regel | Titel | Kategorie | Art | Schwere | Ergebnis | Befunde | geprüft |
+|---|---|---|---|---|---|---:|---:|
+| DQ-S01 | Doppelte Identifikatoren | Stammdaten | Datenfehler | kritisch | ohne Befund | 0 | 28262 |
+| DQ-S02 | Fehlende Fremdschlüssel | Stammdaten | Datenfehler | kritisch | ohne Befund | 0 | 370227 |
+| DQ-S03 | Haltestellen außerhalb des Auszugs | Stammdaten | Fachlicher Prüfhinweis | Hinweis | mit Befund | 850 | 4349 |
+| DQ-S04 | Verwaiste Datensätze | Stammdaten | Fachlicher Prüfhinweis | Warnung | mit Befund | 1 | 4242 |
+| DQ-S05 | Fehlende Haltestellennamen | Stammdaten | Datenfehler | kritisch | ohne Befund | 0 | 3511 |
+| DQ-S06 | Ungültige Koordinaten | Stammdaten | Datenfehler | kritisch | ohne Befund | 0 | 3511 |
+| DQ-S07 | Inkonsistente DHID-Kennungen | Stammdaten | Fachlicher Prüfhinweis | Warnung | mit Befund | 26 | 5146 |
+| DQ-S08 | Potenziell doppelte Haltestellen | Stammdaten | Fachlicher Prüfhinweis | Hinweis | mit Befund | 12 | 1635 |
+| DQ-F01 | Unplausible Fahrzeiten | Fahrplandaten | Datenfehler | kritisch | ohne Befund | 0 | 335959 |
+| DQ-F02 | Fehlerhafte Haltestellenreihenfolge | Fahrplandaten | Datenfehler | kritisch | ohne Befund | 0 | 17021 |
+| DQ-F03 | Inkonsistente Betriebskalender | Fahrplandaten | Datenfehler | Warnung | ohne Befund | 0 | 528 |
+| DQ-F04 | Fehlende Pflichtfelder | Fahrplandaten | Datenfehler | kritisch | ohne Befund | 0 | 723242 |
+| DQ-F05 | Ungewöhnliche Taktlücken | Fahrplandaten | Statistische Auffälligkeit | Warnung | mit Befund | 49 | 192 |
+| DQ-F06 | Auffällige Betriebszeiten | Fahrplandaten | Statistische Auffälligkeit | Hinweis | ohne Befund | 0 | 17021 |
+| DQ-F07 | Unplausible Geschwindigkeiten zwischen Haltestellen | Fahrplandaten | Statistische Auffälligkeit | Warnung | mit Befund | 177 | 335959 |
+| DQ-F08 | Widersprüchliche Linien- und Richtungsangaben | Fahrplandaten | Fachlicher Prüfhinweis | Warnung | mit Befund | 15 | 17021 |
+| DQ-F09 | Ungültige oder fragliche Verkehrsmittel | Fahrplandaten | Datenfehler | Warnung | ohne Befund | 0 | 214 |
+| DQ-F10 | Doppelte Fahrten | Fahrplandaten | Statistische Auffälligkeit | Warnung | ohne Befund | 0 | 17021 |
+| DQ-F11 | Lücken in der Fahrplanabdeckung | Fahrplandaten | Statistische Auffälligkeit | kritisch | mit Befund | 24 | 131 |
+| DQ-F12 | Fahrten ohne Einstiegsmöglichkeit | Fahrplandaten | Fachlicher Prüfhinweis | Hinweis | ohne Befund | 0 | 17021 |
+| DQ-P01 | Datenaktualität | Datenpipeline | Statistische Auffälligkeit | Warnung | ohne Befund | 0 | 2 |
+| DQ-P02 | Vollständigkeit des Auszugs | Datenpipeline | Fachlicher Prüfhinweis | Hinweis | mit Befund | 5 | 25 |
+| DQ-P03 | Schemaänderungen | Datenpipeline | Datenfehler | Warnung | ohne Befund | 0 | 8 |
+| DQ-P04 | Verarbeitungsschritte | Datenpipeline | Datenfehler | kritisch | ohne Befund | 0 | 6 |
+| DQ-P05 | Datenherkunft | Datenpipeline | Datenfehler | kritisch | ohne Befund | 0 | 5 |
+| DQ-P06 | Reproduzierbarkeit | Datenpipeline | Datenfehler | kritisch | ohne Befund | 0 | 6 |
+| DQ-P07 | Prüfsummen und Datenversion | Datenpipeline | Fachlicher Prüfhinweis | Hinweis | ohne Befund | 0 | 8 |
+| DQ-V01 | Haltestellen ohne Abfahrt am Werktag-Stichtag | Versorgung (keine Datenfehler) | Fachlicher Prüfhinweis | Hinweis | mit Befund | 17 | 1635 |
+| DQ-V02 | Haltestellen unter dem Bedienungsgrenzwert | Versorgung (keine Datenfehler) | Versorgungsdefizit | Hinweis | mit Befund | 312 | 1635 |
+| DQ-R01 | Aktualität des GTFS-Realtime-Feeds | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R02 | Matching-Qualität Soll/Echtzeit | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R03 | Fehlende Echtzeitabdeckung | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R04 | Inkonsistente Prognosen | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R05 | Gemeldete Fahrtentfälle | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R06 | Feed-Ausfälle | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+| DQ-R07 | Abrufunterbrechungen | Echtzeit (vorbereitet, nicht ausführbar) | Statistische Auffälligkeit | Warnung | nicht ausführbar | 0 | – |
+
+## Stammdaten
+
+### DQ-S01 Doppelte Identifikatoren
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Primärschlüssel müssen innerhalb ihrer Datei eindeutig sein: agency_id, stop_id, route_id, trip_id, service_id (calendar) und (service_id, date) in calendar_dates.
+- **Berechnung:** Gruppierung je Datei nach dem Schlüssel; Treffer bei mehr als einem Datensatz je Schlüssel.
+- **Schwellenwert:** > 1 Datensatz je Schlüssel
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (https://gtfs.org/documentation/schedule/reference/ · MobilityData: duplicate_key)
+- **Empfohlene Korrektur:** Doppelte Datensätze beim Datenlieferanten melden; bis zur Korrektur bleibt unklar, welcher Datensatz gilt.
+- **Methodische Einschränkungen:** Geprüft wird der regionale Auszug, nicht der bundesweite Feed.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 28262 geprüften Datensätzen
+
+### DQ-S02 Fehlende Fremdschlüssel
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Verweise zwischen den Dateien müssen auflösbar sein: trips → routes, trips → Betriebskalender, routes → agency, stop_times → trips, stops.parent_station → stops.
+- **Berechnung:** Anti-Join je Verweis; jeder nicht auflösbare Wert ist ein Treffer.
+- **Schwellenwert:** jeder nicht auflösbare Verweis
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: foreign_key_violation)
+- **Empfohlene Korrektur:** Fehlende Datensätze ergänzen oder Verweis korrigieren lassen.
+- **Methodische Einschränkungen:** Verweise von stop_times auf Haltestellen außerhalb des VGI-Gebiets prüft DQ-S03 getrennt, weil der Auszug sie bewusst nicht enthält.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 370227 geprüften Datensätzen
+
+### DQ-S03 Haltestellen außerhalb des Auszugs
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Fahrten, die das VGI-Gebiet verlassen, enthalten Halte, deren Stammdaten der regionale Auszug bewusst nicht übernimmt.
+- **Berechnung:** stop_times.stop_id ohne Eintrag in stops.txt des Auszugs, je Haltestelle gezählt.
+- **Schwellenwert:** keine Schwelle (Kontext)
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Keine Korrektur nötig. Für Kilometer und Fahrzeiten außerhalb des Gebiets den bundesweiten Feed verwenden.
+- **Methodische Einschränkungen:** Kein Datenfehler des Lieferanten, sondern eine Folge des Zuschnitts.
+- **Ergebnis 20261210T183601:** mit Befund, 850 Befunde bei 4349 geprüften Datensätzen
+
+### DQ-S04 Verwaiste Datensätze
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Warnung
+- **Beschreibung:** Datensätze, auf die nichts verweist: Haltepositionen ohne Halt in stop_times, Linien ohne Fahrten, Betriebskalender ohne Fahrten.
+- **Berechnung:** Anti-Join von stops (location_type 0), routes und calendar gegen die verweisenden Dateien.
+- **Schwellenwert:** jeder unbenutzte Datensatz
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: unused_station, unusable_trip)
+- **Empfohlene Korrektur:** Prüfen, ob die Datensätze veraltet sind oder Fahrten fehlen.
+- **Methodische Einschränkungen:** Im Auszug sind nur Fahrten mit Halt im VGI-Gebiet enthalten; ein im Auszug unbenutzter Halt kann bundesweit genutzt sein.
+- **Ergebnis 20261210T183601:** mit Befund, 1 Befunde bei 4242 geprüften Datensätzen
+
+### DQ-S05 Fehlende Haltestellennamen
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Haltepositionen, Stationen und Eingänge brauchen einen Namen (GTFS: stop_name für location_type 0–2 Pflicht).
+- **Berechnung:** stop_name leer oder nur Leerzeichen.
+- **Schwellenwert:** jeder fehlende Name
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (GTFS stops.txt: stop_name conditionally required)
+- **Empfohlene Korrektur:** Namen im Haltestellenverzeichnis (zHV) ergänzen lassen.
+- **Methodische Einschränkungen:** Prüft nur das Vorhandensein, nicht die Schreibweise.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
+
+### DQ-S06 Ungültige Koordinaten
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Koordinaten müssen vorhanden, numerisch und plausibel sein.
+- **Berechnung:** stop_lat/stop_lon fehlend, nicht numerisch, (0, 0) oder außerhalb Deutschlands (47–56° N, 5–16° O).
+- **Schwellenwert:** jede ungültige Koordinate
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: point_near_origin, point_near_pole)
+- **Empfohlene Korrektur:** Koordinate im Haltestellenverzeichnis korrigieren lassen.
+- **Methodische Einschränkungen:** Erkennt grobe Fehler; eine um wenige hundert Meter falsche Lage fällt nicht auf (dafür DQ-S07).
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
+
+### DQ-S07 Inkonsistente DHID-Kennungen
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Warnung
+- **Beschreibung:** Die bundesweite Haltestellen-ID (DHID, de:Kreis:Halt:Bereich:Position) muss zum Aufbau, zur übergeordneten Station und zur Lage passen.
+- **Berechnung:** Format-Prüfung per Muster (der im Feed häufige Zusatz „_G“ wird gezählt, aber nicht gemeldet); Präfix der Halteposition gegen parent_station; Kreisschlüssel der DHID gegen den Kreis der Gemeinde, in der die Koordinate liegt (Punkt-in-Polygon, VG250).
+- **Schwellenwert:** jede Abweichung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI); VG250
+- **Empfohlene Korrektur:** Bei Formatabweichungen Schreibweise klären; bei Kreisabweichungen Koordinate oder DHID prüfen lassen.
+- **Methodische Einschränkungen:** Die Bedeutung des Zusatzes „_G“ ist im Feed nicht dokumentiert. Haltestellen nahe der Kreisgrenze können korrekt im Nachbarkreis liegen.
+- **Ergebnis 20261210T183601:** mit Befund, 26 Befunde bei 5146 geprüften Datensätzen
+
+### DQ-S08 Potenziell doppelte Haltestellen
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Zwei getrennt geführte Haltestellen (verschiedene DHID-Halte) liegen sehr nah beieinander oder tragen bei geringem Abstand denselben Namen.
+- **Berechnung:** Paare von Haltestellen mit Abstand ≤ 25 m, oder gleichem normalisiertem Namen und Abstand ≤ 150 m (Luftlinie, UTM 32N).
+- **Schwellenwert:** ≤ 25 m, bzw. gleicher Name ≤ 150 m
+- **Datenquelle:** DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Prüfen, ob die Haltestellen zusammengehören; doppelte Halte verfälschen Haltestellenzahlen und Einzugsbereiche nicht, aber Angebotszahlen je Halt.
+- **Methodische Einschränkungen:** Gegenüberliegende Steige sind oft eigene Halteplätze, aber derselbe Halt; Treffer sind Hinweise, keine Fehler.
+- **Ergebnis 20261210T183601:** mit Befund, 12 Befunde bei 1635 geprüften Datensätzen
+
+## Fahrplandaten
+
+### DQ-F01 Unplausible Fahrzeiten
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Zeiten einer Fahrt müssen lesbar sein und dürfen nicht rückwärts laufen.
+- **Berechnung:** Zeit nicht im Format H:MM:SS; Abfahrt vor Ankunft am selben Halt; Ankunft vor der Abfahrt am vorherigen Halt; Zeit ab 48:00.
+- **Schwellenwert:** jede Verletzung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: stop_time_with_arrival_before_previous_departure_time)
+- **Empfohlene Korrektur:** Fahrt beim Datenlieferanten prüfen lassen.
+- **Methodische Einschränkungen:** Zeiten über 24:00 sind in GTFS erlaubt (Betriebstag). Halte außerhalb des Gebiets werden mitgeprüft.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 335959 geprüften Datensätzen
+
+### DQ-F02 Fehlerhafte Haltestellenreihenfolge
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Jede Fahrt braucht mindestens zwei Halte mit eindeutiger, aufsteigender stop_sequence.
+- **Berechnung:** Doppelte stop_sequence je Fahrt; Fahrten mit weniger als zwei Halten.
+- **Schwellenwert:** jede Verletzung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: duplicate_key, unusable_trip)
+- **Empfohlene Korrektur:** Fahrt korrigieren lassen.
+- **Methodische Einschränkungen:** Lücken in der Nummerierung sind in GTFS erlaubt und werden nicht gemeldet.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+
+### DQ-F03 Inkonsistente Betriebskalender
+
+- **Art / Schwere:** Datenfehler, Warnung
+- **Beschreibung:** Betriebskalender müssen widerspruchsfrei sein und im Gültigkeitszeitraum des Feeds mindestens einen Verkehrstag haben.
+- **Berechnung:** start_date nach end_date; exception_type nicht 1 oder 2; ungültiges Datum; Kalender ohne einen einzigen Verkehrstag innerhalb von feed_start_date bis feed_end_date.
+- **Schwellenwert:** jede Verletzung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: start_and_end_range_out_of_order)
+- **Empfohlene Korrektur:** Kalender beim Lieferanten prüfen lassen.
+- **Methodische Einschränkungen:** Ein Kalender ohne Verkehrstag kann gewollt sein (z. B. vorbereitete Sonderfahrten).
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 528 geprüften Datensätzen
+
+### DQ-F04 Fehlende Pflichtfelder
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Pflichtfelder der GTFS-Spezifikation müssen befüllt sein.
+- **Berechnung:** agency_name, agency_url, agency_timezone; route_type; route_short_name oder route_long_name; trip_id, route_id, service_id; stop_sequence; Ankunfts- und Abfahrtszeit an erstem und letztem Halt; feed_publisher_name, feed_lang.
+- **Schwellenwert:** jedes leere Pflichtfeld
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: missing_required_field)
+- **Empfohlene Korrektur:** Felder beim Lieferanten ergänzen lassen.
+- **Methodische Einschränkungen:** Bedingte Pflichtfelder, die von anderen Dateien abhängen (z. B. shapes), werden nicht geprüft.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 723242 geprüften Datensätzen
+
+### DQ-F05 Ungewöhnliche Taktlücken
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Linienrichtungen, deren größte Lücke zwischen 6 und 21 Uhr am Werktag weit über dem üblichen Abstand liegt.
+- **Berechnung:** mart_t_route_dir (Werktag, ohne Rufbus, mindestens 6 Abfahrten 6–21 Uhr): größte Lücke > 60 min und > 3 × Median-Abstand, an der Referenzhaltestelle.
+- **Schwellenwert:** > 60 min und > 3 × Median
+- **Datenquelle:** DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Fahrplan auf fehlende Fahrten prüfen; oft gewollt (Schulverkehr, Mittagspause).
+- **Methodische Einschränkungen:** Statistische Auffälligkeit, kein Fehler. Gemessen an einem Stichtag.
+- **Ergebnis 20261210T183601:** mit Befund, 49 Befunde bei 192 geprüften Datensätzen
+
+### DQ-F06 Auffällige Betriebszeiten
+
+- **Art / Schwere:** Statistische Auffälligkeit, Hinweis
+- **Beschreibung:** Fahrten mit ungewöhnlich langer Dauer oder sehr später Lage im Betriebstag.
+- **Berechnung:** Regionale Bus- und Straßenbahnfahrten mit mehr als 4 h Fahrzeit oder mit Zeiten ab 30:00 (6 Uhr des Folgetags). Fernzüge und Fernbusse sind ausgenommen, bei ihnen ist beides üblich.
+- **Schwellenwert:** > 4 h bzw. ≥ 30:00 (Bus, Straßenbahn)
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Fahrt prüfen: Zusammenlegung mehrerer Umläufe oder Fehler in der Zeitangabe?
+- **Methodische Einschränkungen:** Lange Überlandlinien können korrekt sein.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+
+### DQ-F07 Unplausible Geschwindigkeiten zwischen Haltestellen
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Die rechnerische Geschwindigkeit zwischen zwei aufeinanderfolgenden Halten einer Fahrt ist für das Verkehrsmittel unrealistisch.
+- **Berechnung:** Luftlinie zwischen den Halten geteilt durch die Fahrzeit (mindestens 1 min, weil Zeiten minutengenau sind). Je Linie und Abschnitt zusammengefasst.
+- **Schwellenwert:** Bus > 120 km/h, Straßenbahn > 100 km/h, Bahn > 250 km/h
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: fast_travel_between_consecutive_stops)
+- **Empfohlene Korrektur:** Koordinaten der beiden Halte und die Zeiten prüfen; oft liegt ein Halt falsch.
+- **Methodische Einschränkungen:** Nur Abschnitte, deren beide Halte im Gebiet liegen. Luftlinie unterschätzt die Strecke, die Geschwindigkeit ist also eher zu niedrig.
+- **Ergebnis 20261210T183601:** mit Befund, 177 Befunde bei 335959 geprüften Datensätzen
+
+### DQ-F08 Widersprüchliche Linien- und Richtungsangaben
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Warnung
+- **Beschreibung:** Gleiche Haltestellenfolge einer Linie mit unterschiedlicher direction_id, oder dieselbe Liniennummer eines Unternehmens mit verschiedenen Verkehrsmitteln.
+- **Berechnung:** Gruppierung der Fahrten nach Linie und vollständiger Haltestellenfolge; Gruppierung der Linien nach Unternehmen und route_short_name.
+- **Schwellenwert:** jede Abweichung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Richtungs- bzw. Linienkennzeichnung beim Lieferanten klären.
+- **Methodische Einschränkungen:** Ingobility bildet Richtungen zusätzlich aus dem Fahrtziel; Abweichungen verfälschen den Takt einer Richtung.
+- **Ergebnis 20261210T183601:** mit Befund, 15 Befunde bei 17021 geprüften Datensätzen
+
+### DQ-F09 Ungültige oder fragliche Verkehrsmittel
+
+- **Art / Schwere:** Datenfehler, Warnung
+- **Beschreibung:** route_type muss ein gültiger GTFS-Wert sein (Basis- oder erweiterte Typen). Zusätzlich: Bahn-Typ bei einem Busunternehmen.
+- **Berechnung:** Abgleich mit der Liste gültiger Typen; Bahn-Typen (100–117) bei Unternehmen mit „Bus“ im Namen.
+- **Schwellenwert:** ungültiger Wert bzw. Widerspruch
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: invalid_route_type)
+- **Empfohlene Korrektur:** Verkehrsmittel beim Lieferanten korrigieren lassen.
+- **Methodische Einschränkungen:** Der Widerspruch zum Unternehmensnamen ist eine Heuristik.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 214 geprüften Datensätzen
+
+### DQ-F10 Doppelte Fahrten
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Fahrten derselben Linie und Richtung mit identischem Kalender, identischer Haltestellenfolge und identischen Zeiten.
+- **Berechnung:** Gruppierung nach Linie, direction_id, service_id und der vollständigen Folge (Halt, Ankunft, Abfahrt).
+- **Schwellenwert:** > 1 Fahrt je Gruppe
+- **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: duplicate trips (validator: overlapping frequency / block))
+- **Empfohlene Korrektur:** Doppelte Fahrt entfernen lassen; Ingobility zählt Abfahrten je Halt nur einmal.
+- **Methodische Einschränkungen:** Verschiedene Kalender mit überlappenden Tagen werden nicht erkannt.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+
+### DQ-F11 Lücken in der Fahrplanabdeckung
+
+- **Art / Schwere:** Statistische Auffälligkeit, kritisch
+- **Beschreibung:** Verkehrstage im Gültigkeitszeitraum, an denen deutlich weniger Fahrten hinterlegt sind als an vergleichbaren Tagen – insgesamt und je Verkehrsunternehmen.
+- **Berechnung:** Fahrten je Datum gegen den Median gleicher Wochentage (insgesamt); je Unternehmen zusammenhängende Zeiträume ab 3 Tagen unter 60 % seines üblichen Niveaus (90-%-Quantil gleicher Wochentage; robust auch bei langen Lücken; nur Unternehmen mit mindestens 20 Fahrten je Tag).
+- **Schwellenwert:** < 60 % des Medians gleicher Wochentage
+- **Datenquelle:** DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Lieferstand beim Datenlieferanten klären; Stichtage nur aus vollständigen Tagen wählen (so in Ingobility umgesetzt).
+- **Methodische Einschränkungen:** Feiertage und Schulferien liegen ebenfalls darunter; Treffer sind Hinweise, die Ursache klärt der Lieferant.
+- **Ergebnis 20261210T183601:** mit Befund, 24 Befunde bei 131 geprüften Datensätzen
+
+### DQ-F12 Fahrten ohne Einstiegsmöglichkeit
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Fahrten, an deren Halten nirgends eingestiegen werden kann (pickup_type = 1 an allen Halten außer dem letzten).
+- **Berechnung:** Je Fahrt: alle Halte bis auf den letzten mit pickup_type = 1.
+- **Schwellenwert:** jede solche Fahrt
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Prüfen, ob es Betriebs- oder Leerfahrten sind; im Fahrgastfahrplan sind sie entbehrlich.
+- **Methodische Einschränkungen:** Ingobility zählt Halte ohne Einstieg nicht als Abfahrten.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+
+## Datenpipeline
+
+### DQ-P01 Datenaktualität
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Alter des verwendeten Fahrplanexports und verbleibende Gültigkeit des Feeds am Prüftag.
+- **Berechnung:** Exportdatum (feed_version) bis Prüftag; Prüftag bis feed_end_date.
+- **Schwellenwert:** Export älter als 14 Tage; Restgültigkeit unter 30 Tagen
+- **Datenquelle:** feed_info.txt
+- **Empfohlene Korrektur:** Neuen DELFI-Export laden und die Pipeline neu ausführen.
+- **Methodische Einschränkungen:** Hängt vom Prüftag ab; ein später erneuter Prüflauf kann ohne Datenänderung anders ausfallen.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 2 geprüften Datensätzen
+
+### DQ-P02 Vollständigkeit des Auszugs
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Datensatzzahlen von Auszug, Manifest und Warehouse stimmen überein; Dateien des Originalarchivs, die der Auszug nicht übernimmt, werden ausgewiesen.
+- **Berechnung:** Zeilenzahlen je Datei gegen region_manifest.json und die Warehouse-Tabellen; Dateiliste des Originalarchivs (ohne Entpacken) gegen den Auszug.
+- **Schwellenwert:** jede Abweichung bzw. nicht übernommene Datei
+- **Datenquelle:** GTFS-Auszug VGI (DELFI); Originalarchiv; DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Abweichungen klären; nicht übernommene Dateien bei Bedarf in den Auszug aufnehmen (z. B. shapes.txt für echte Linienlängen).
+- **Methodische Einschränkungen:** Das Originalarchiv muss lokal vorliegen, sonst entfällt der Dateiabgleich.
+- **Ergebnis 20261210T183601:** mit Befund, 5 Befunde bei 25 geprüften Datensätzen
+
+### DQ-P03 Schemaänderungen
+
+- **Art / Schwere:** Datenfehler, Warnung
+- **Beschreibung:** Spalten der GTFS-Dateien gegen die Pflichtspalten der Spezifikation und gegen das Schema des letzten Prüflaufs.
+- **Berechnung:** Kopfzeile je Datei; fehlende Pflichtspalten; hinzugekommene oder entfallene Spalten gegenüber dem vorherigen Lauf.
+- **Schwellenwert:** jede fehlende Pflichtspalte oder Änderung
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Pipeline auf die neue Struktur prüfen, bevor Ergebnisse veröffentlicht werden.
+- **Methodische Einschränkungen:** Beim ersten Lauf wird das Schema nur als Ausgangsstand erfasst.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
+
+### DQ-P04 Verarbeitungsschritte
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Jeder Schritt der Pipeline hat ein Ergebnis hinterlassen: Auszug, Warehouse, Bevölkerungsmodell, Export, Simulator-Paket.
+- **Berechnung:** Vorhandensein und Inhalt der Artefakte (Manifest, Tabellen mit Zeilen, Gitterdatei, oepnv.json, Simulator-Paket) mit Zeitstempel.
+- **Schwellenwert:** jeder fehlende oder leere Schritt
+- **Datenquelle:** Pipeline-Artefakte
+- **Empfohlene Korrektur:** Fehlenden Schritt erneut ausführen (siehe Datenpipeline).
+- **Methodische Einschränkungen:** Prüft Ergebnisse, nicht die Protokolle der Läufe.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
+
+### DQ-P05 Datenherkunft
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Herkunft der Daten ist dokumentiert: Quellarchiv, Herausgeber und Version des Feeds, Lizenzangaben im Export.
+- **Berechnung:** Pflichtangaben in Manifest, feed_info.txt und den Quellenangaben des Exports.
+- **Schwellenwert:** jede fehlende Angabe
+- **Datenquelle:** region_manifest.json; feed_info.txt; oepnv.json
+- **Empfohlene Korrektur:** Herkunftsangaben ergänzen; ohne sie ist die Weitergabe nach CC BY bzw. dl-de/by nicht zulässig.
+- **Methodische Einschränkungen:** Prüft Vorhandensein, nicht die inhaltliche Richtigkeit der Angaben.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 5 geprüften Datensätzen
+
+### DQ-P06 Reproduzierbarkeit
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Die veröffentlichten Kennzahlen lassen sich aus dem Warehouse exakt neu berechnen; das Simulator-Paket passt zu seiner Prüfsumme.
+- **Berechnung:** Abfahrten je Verkehrstag, Haltestellen, Linien und Einwohner aus den Tabellen gegen oepnv.json; data_hash des Simulator-Pakets neu berechnet.
+- **Schwellenwert:** jede Abweichung
+- **Datenquelle:** DuckDB-Warehouse (Ingobility); oepnv.json; Simulator-Paket
+- **Empfohlene Korrektur:** Export neu erzeugen; bei bleibender Abweichung die Berechnung prüfen.
+- **Methodische Einschränkungen:** Prüft die wichtigsten Kennzahlen, nicht jede Zahl der Anwendung.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
+
+### DQ-P07 Prüfsummen und Datenversion
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** SHA-256 je Rohdatei bilden die Datenversion; Änderungen gegenüber dem letzten Prüflauf werden ausgewiesen.
+- **Berechnung:** SHA-256 der Dateien des Auszugs; Vergleich mit dem vorherigen Lauf.
+- **Schwellenwert:** jede geänderte Datei
+- **Datenquelle:** GTFS-Auszug VGI (DELFI)
+- **Empfohlene Korrektur:** Bei unerwarteter Änderung die Herkunft klären.
+- **Methodische Einschränkungen:** Beim ersten Lauf wird nur der Ausgangsstand erfasst.
+- **Ergebnis 20261210T183601:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
+
+## Versorgung (keine Datenfehler)
+
+### DQ-V01 Haltestellen ohne Abfahrt am Werktag-Stichtag
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Haltestellen im Datenbestand, an denen am Werktag-Stichtag keine reguläre Abfahrt stattfindet.
+- **Berechnung:** mart_t_halt: keine reguläre Werktagsabfahrt (Rufbus-Abfahrten separat ausgewiesen).
+- **Schwellenwert:** keine Abfahrt am Stichtag
+- **Datenquelle:** DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Prüfen, ob die Haltestelle nur an anderen Tagen, nur als Ausstieg oder nur im Bedarfsverkehr bedient wird.
+- **Methodische Einschränkungen:** Kann ein Datenproblem oder ein echtes Angebot sein; deshalb Prüfhinweis.
+- **Ergebnis 20261210T183601:** mit Befund, 17 Befunde bei 1635 geprüften Datensätzen
+
+### DQ-V02 Haltestellen unter dem Bedienungsgrenzwert
+
+- **Art / Schwere:** Versorgungsdefizit, Hinweis
+- **Beschreibung:** Versorgungsdefizit des geplanten Angebots: Haltestellen unter dem Werktags-Grenzwert der Projektmethodik. Kein Datenfehler.
+- **Berechnung:** Einstufung aus 2.1: Stadt Kursintervall > 40 min (6–21 Uhr), Umland < 6 Abfahrten je Werktag.
+- **Schwellenwert:** Grenzwert der Projektmethodik
+- **Datenquelle:** DuckDB-Warehouse (Ingobility)
+- **Empfohlene Korrektur:** Verkehrsplanerisch prüfen (siehe Versorgungslücken und Szenario-Simulator).
+- **Methodische Einschränkungen:** Vereinfachte Projektregel, keine Prüfung amtlicher Fahrtenpaare.
+- **Ergebnis 20261210T183601:** mit Befund, 312 Befunde bei 1635 geprüften Datensätzen
+
+## Echtzeit (vorbereitet, nicht ausführbar)
+
+### DQ-R01 Aktualität des GTFS-Realtime-Feeds
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Zeitstempel des Feeds gegen Abrufzeitpunkt.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R02 Matching-Qualität Soll/Echtzeit
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Anteil der Echtzeitmeldungen, die einer Soll-Fahrt zugeordnet werden können.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R03 Fehlende Echtzeitabdeckung
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Soll-Fahrten ohne Echtzeitmeldung. Fehlende Meldungen sind keine Fahrtausfälle.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R04 Inkonsistente Prognosen
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Prognosen, die rückwärts laufen oder zwischen Abrufen springen. Prognosen sind keine Ist-Zeiten.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R05 Gemeldete Fahrtentfälle
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Nur ausdrücklich als CANCELED gemeldete Fahrten.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R06 Feed-Ausfälle
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Zeiträume ohne gültige Antwort des Feeds.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+
+### DQ-R07 Abrufunterbrechungen
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Lücken in der eigenen Abrufprotokollierung.
+- **Berechnung:** Vorbereitet; Umsetzung mit der Echtzeiterfassung.
+- **Schwellenwert:** wird mit den Daten festgelegt
+- **Datenquelle:** GTFS-Realtime (geplant)
+- **Empfohlene Korrektur:** –
+- **Methodische Einschränkungen:** Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.
+- **Ergebnis 20261210T183601:** nicht ausführbar, 0 Befunde – Keine GTFS-Realtime-Daten angebunden (Phase 3, separate Infrastruktur). Nicht ausgeführt, nicht bestanden.

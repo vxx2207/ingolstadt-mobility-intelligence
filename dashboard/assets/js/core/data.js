@@ -34,6 +34,17 @@ export function loadGeo() {
   return geoPromise;
 }
 
+// Data Quality Center: last quality run and run history (written by `ingomob dq`).
+let dqPromise = null, dqHistPromise = null;
+export function loadDq() {
+  if (!dqPromise) dqPromise = fetchJson('dq/dq.json', 15000);
+  return dqPromise;
+}
+export function loadDqHistory() {
+  if (!dqHistPromise) dqHistPromise = fetchJson('dq/history.json', 10000);
+  return dqHistPromise;
+}
+
 // Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
 export function loadQa() {
   if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);
