@@ -15,7 +15,7 @@ function diagram() {
     ${box(20, 36, 230, 70, 'DELFI-GTFS', [t('ar.b.delfi1'), t('ar.b.delfi2')])}
     ${box(20, 120, 230, 70, 'Zensus 2022 · VG250', [t('ar.b.zensus1'), t('ar.b.zensus2')])}
     ${box(20, 204, 230, 70, t('ar.b.ref'), [t('ar.b.ref1'), t('ar.b.ref2')])}
-    ${box(300, 36, 240, 92, 'Python · PyArrow', [t('ar.b.py1'), t('ar.b.py2'), t('ar.b.py3')])}
+    ${box(300, 36, 240, 92, 'Python · PyArrow', [t('ar.b.py1'), t('ar.b.py2'), t('ar.b.dq')])}
     ${box(300, 146, 240, 128, 'DuckDB · SQL', [t('ar.b.sql1'), t('ar.b.sql2'), t('ar.b.sql3'), t('ar.b.sql4')], '#F8FAFC')}
     ${box(590, 36, 220, 92, t('ar.b.json'), ['oepnv.json · qa.json', 'gemeinden.geojson', 'sim/ingobility_sim.json'])}
     ${box(590, 146, 220, 128, t('ar.b.files'), ['daten/*.csv', 'reports/oepnv_bericht.md', t('ar.b.files3')])}
@@ -35,7 +35,7 @@ export async function render(root) {
       <div class="c6">${card({ title: t('ar.fe.t'), sub: t('ar.fe.s'), body: `<div class="prose doc"><p>${t('ar.fe.p')}</p></div>
         <table class="tbl dense" style="margin-top:10px"><thead><tr><th>${t('ar.col.mod')}</th><th>${t('ar.col.role')}</th></tr></thead><tbody>
         ${[['index.html', 'shell'], ['assets/css/app.css', 'css'], ['assets/modules.json', 'registry'], ['assets/i18n/*.json', 'i18n'], ['js/main.js', 'main'], ['js/core/state.js', 'state'], ['js/core/data.js', 'data'],
-          ['js/core/table.js', 'table'], ['js/core/map.js', 'map'], ['js/core/plot.js', 'plot'], ['js/core/ui.js', 'ui'], ['js/views/*.js', 'views'], ['js/sim/engine.js', 'engine'], ['js/sim/worker.js · client.js', 'worker'], ['sim/ingobility_sim.json', 'simpkg']].map(([f, r]) => `<tr><td class="mono">${f}</td><td class="muted">${t(`ar.r.${r}`)}</td></tr>`).join('')}
+          ['js/core/table.js', 'table'], ['js/core/map.js', 'map'], ['js/core/plot.js', 'plot'], ['js/core/ui.js', 'ui'], ['js/views/*.js', 'views'], ['js/sim/engine.js', 'engine'], ['js/sim/worker.js · client.js', 'worker'], ['sim/ingobility_sim.json', 'simpkg'], ['dq/dq.json · history.json', 'dqpkg']].map(([f, r]) => `<tr><td class="mono">${f}</td><td class="muted">${t(`ar.r.${r}`)}</td></tr>`).join('')}
         </tbody></table>` })}</div>
       <div class="c6 stack">
         ${card({ title: t('ar.dec.t'), body: `<div class="prose doc"><ul>${['vanilla', 'static', 'lazy', 'url', 'registry', 'worker'].map(k => `<li>${t(`ar.dec.${k}`)}</li>`).join('')}</ul></div>` })}

@@ -167,6 +167,37 @@ Sprachumschaltung, darunter je Modul eine eigene Ansicht. Die Fachlogik (Python,
 Außerdem: Kurzmeldungen (Eingabefehler, Import) haben einen eigenen Bereich und werden nicht mehr von
 der Neuberechnung überschrieben. Modellversion des Pakets 1.1.0, Engine 1.1.0.
 
+## Ingobility 2.4: Enterprise Data Quality Center
+
+- **Quality Engine** (`src/ingomob/dq/`): versionierter Regelkatalog (1.0.0) mit 36 Regeln in fünf
+  Kategorien (Stammdaten, Fahrplandaten, Datenpipeline, Versorgung, Echtzeit), Implementierung in
+  DuckDB-SQL auf dem GTFS-Auszug (alle Spalten als Text gelesen, damit fehlerhafte Werte sichtbar
+  bleiben) und dem schreibgeschützt eingebundenen Warehouse. Export `dashboard/dq/dq.json`,
+  `history.json`, `befunde.csv`; Regeldokumentation `docs/pruefregeln.md` wird mit erzeugt.
+- **Klassifikation:** Datenfehler, statistische Auffälligkeit, Prüfhinweis, Versorgungsdefizit; Status
+  „ohne Befund“, „mit Befund“, „nicht ausführbar“, „Ausführungsfehler“. Nicht ausführbar zählt nie als
+  bestanden. Kein aggregierter Score (Begründung in der Oberfläche).
+- **Kalibriert an den echten Daten:** Der im Feed häufige DHID-Zusatz „_G“ (527 Halte) wird gezählt,
+  aber nicht gemeldet; Fernzüge und Fernbusse sind von der Betriebszeitregel ausgenommen; Lieferlücken
+  je Unternehmen werden gegen das 90-%-Quantil gemessen, weil die Lücke von „Landkreis
+  Neuburg-Schrobenhausen“ länger als die Hälfte des Zeitraums dauert und der Median sonst 0 wäre.
+- **Echtzeit vorbereitet:** sieben Regeln (Aktualität, Matching, Abdeckung, Prognosen, gemeldete
+  Ausfälle, Feed-Ausfälle, Abrufunterbrechungen) im Katalog, nicht ausführbar. Fehlende Meldungen
+  werden ausdrücklich nicht als Ausfälle gewertet.
+- **Oberfläche:** Data Quality Center mit Übersicht, Fehler-Explorer, Karte, Regelkatalog,
+  Entwicklung, Maßnahmen; die bisherige Seite bleibt als Reiter „Tests & Abgleich“.
+- **Review vor dem Merge (DQ-F11):** Je Zeitraum werden jetzt niedrigste und höchste Fahrtenzahl der
+  auffälligen Tage ausgewiesen (vorher nur das Minimum unter dem Wort „höchstens“). Auffällige
+  Verkehrstage und Kalenderspanne stehen getrennt; Treffer heißen „Verdacht“ und nennen Feiertage und
+  Ferien als mögliche Erklärung. Die dokumentierten Schwellenwerte entsprechen der Berechnung (Median
+  gesamt, 90-%-Quantil je Unternehmen und Wochentag, nur Wochentage mit Quantil ≥ 20, ab 3 auffälligen
+  Tagen). Der Regressionstest zur Lieferlücke läuft auf einem synthetischen Warehouse statt auf den
+  Echtdaten, damit eine korrigierte Lieferung keinen Testfehler auslöst.
+- **Ressourcen:** DuckDB in Engine und Warehouse-Zugriff auf 3 GB und 2 Threads begrenzt
+  (konfigurierbar). Prüflauf etwa 10 s, keine neuen Downloads.
+- **Korrektur:** Das DELFI-Originalarchiv enthält `shapes.txt`; nur der regionale Auszug übernimmt die
+  Datei nicht. Die Simulator-Dokumentation sagte bisher, der Feed habe keine Linienverläufe.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

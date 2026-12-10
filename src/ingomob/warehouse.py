@@ -6,6 +6,7 @@ inside a string literal; this one tracks quoting state properly.
 """
 from __future__ import annotations
 
+import os
 from contextlib import contextmanager
 
 import duckdb
@@ -70,7 +71,10 @@ def connect(read_only: bool = False):
     if read_only and not s.db_path.exists():
         raise WarehouseError(f"Warehouse not found at {s.db_path}. Run 'ingomob warehouse' first.")
     try:
-        con = duckdb.connect(str(s.db_path), read_only=read_only)
+        # bounded resources (laptop-friendly): INGOMOB_DUCKDB_MEMORY / INGOMOB_DUCKDB_THREADS
+        con = duckdb.connect(str(s.db_path), read_only=read_only,
+                             config={"memory_limit": os.environ.get("INGOMOB_DUCKDB_MEMORY", "3GB"),
+                                     "threads": int(os.environ.get("INGOMOB_DUCKDB_THREADS", "2"))})
     except duckdb.Error as exc:
         raise WarehouseError(f"Could not open DuckDB at {s.db_path}: {exc}") from exc
     try:

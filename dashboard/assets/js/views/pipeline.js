@@ -23,10 +23,11 @@ export async function render(root) {
       <div class="no">${t('pi.step')} ${i + 1}</div><h4>${t(`pi.${s.id}`)}</h4><p>${t(`pi.${s.id}.x`)}</p>
       <div class="io"><div>${icon('arrowRight', 'sm')} ${s.io[0]}</div><div style="margin-top:4px"><b>${s.io[1]}</b></div><div style="margin-top:6px"><code>${s.code}</code></div></div></div>`).join('')}</div>` })}
     <div class="grid" style="margin-top:16px">
-      <div class="c6">${card({ title: t('pi.qa.t'), body: `<div class="prose doc"><ul>${['tests', 'ci', 'det', 'demo', 'sim'].map(q => `<li>${t(`pi.qa.${q}`)}</li>`).join('')}</ul></div>`, foot: `<a href="${href('datenqualitaet')}">${t('nav.datenqualitaet')} →</a><a href="${REPO}/actions" target="_blank" rel="noopener">GitHub Actions ${icon('external', 'sm')}</a>` })}</div>
+      <div class="c6">${card({ title: t('pi.qa.t'), body: `<div class="prose doc"><ul>${['tests', 'dq', 'ci', 'det', 'demo', 'sim'].map(q => `<li>${t(`pi.qa.${q}`)}</li>`).join('')}</ul></div>`, foot: `<a href="${href('datenqualitaet')}">${t('nav.datenqualitaet')} →</a><a href="${REPO}/actions" target="_blank" rel="noopener">GitHub Actions ${icon('external', 'sm')}</a>` })}</div>
       <div class="c6">${card({ title: t('pi.repro.t'), body: `<div class="code"><span class="c"># ${t('pi.repro.c')}</span>
 python -m ingomob.cli transit --gtfs data/external/gtfs_vgi
 python -m pytest -q
+python -m ingomob.cli dq
 python scripts/qa_snapshot.py
 python -m ingomob.cli serve --port 8000</div><p class="note" style="margin-top:8px">${t('pi.repro.note')}</p>`, foot: `<a href="${href('methodik')}">${t('nav.methodik')} →</a>` })}</div>
     </div>

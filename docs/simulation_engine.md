@@ -77,8 +77,9 @@ dl-de/by-2-0; die Namensnennungen stehen in `meta.licences`.
   Zähllogik von Ingobility 2.1.
 - **Vorlagefahrt:** je Variante die Fahrt mit der mittleren Fahrzeit (bei Gleichstand die
   kleinste `trip_id`). Ihre Offsets je Halt werden für neue Fahrten verwendet.
-- **Länge:** Summe der Luftlinien zwischen aufeinanderfolgenden Halten. Der DELFI-Feed enthält
-  weder `shapes.txt` noch `shape_dist_traveled`. Die Länge ist deshalb **immer eine Näherung und
+- **Länge:** Summe der Luftlinien zwischen aufeinanderfolgenden Halten. Der regionale Auszug übernimmt
+  `shapes.txt` bisher nicht (im DELFI-Originalarchiv vorhanden, 320 MB), und `stop_times.txt` enthält kein
+  `shape_dist_traveled`. Die Länge ist deshalb **immer eine Näherung und
   Untergrenze** der Fahrweglänge, auch für Varianten ganz im VGI-Gebiet; die Oberfläche zeigt sie mit
   „≥“. 258 Varianten verlassen das Gebiet; dort fehlen zusätzlich Koordinaten (`km_complete = false`).
   Haben weniger als zwei Halte Koordinaten (8 Varianten), ist die Länge **unbekannt** (`km = null`)

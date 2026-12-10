@@ -67,6 +67,7 @@ labelled as simulated everywhere. Public transport is a separate layer built fro
 | `siting.py` | Charging heuristic (simulation) |
 | `gtfs_region.py`, `transit_build.py`, `transit_quality.py`, `transit_export.py` | OePNV layer on real GTFS |
 | `holidays.py`, `geo.py` | Computed Bavarian holidays; point-in-polygon area assignment |
+| `dq/catalog.py`, `dq/rules.py`, `dq/engine.py` | Data Quality Center: versioned rule catalogue, DuckDB rule implementations, engine and export (`ingomob dq`) |
 | `sim_export.py`, `scenario.py` | Scenario simulator data package; independent Python reference of the simulation engine |
 | `export_dashboard.py`, `plots.py`, `report.py` | Outputs |
 | `cli.py` | Subcommands, exit codes, `doctor`, `serve` |

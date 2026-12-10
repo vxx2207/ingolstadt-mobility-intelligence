@@ -98,6 +98,20 @@ def cmd_transit(args):
           + ("  (SIMULIERT)" if out["simulated"] else ""))
 
 
+def cmd_dq(args):
+    """Data Quality Center: run the rule catalogue on the extract and warehouse."""
+    from .config import PROJECT_ROOT
+    from .dq.engine import run, write_rule_doc
+    doc = run()
+    write_rule_doc(doc, PROJECT_ROOT / "docs" / "pruefregeln.md")
+    by = {}
+    for r in doc["results"]:
+        by[r["status"]] = by.get(r["status"], 0) + 1
+    print(f"Prüflauf {doc['meta']['run_id']}: {len(doc['results'])} Regeln "
+          + ", ".join(f"{k} {v}" for k, v in sorted(by.items()))
+          + f"; {len(doc['findings'])} Befunde gespeichert, {doc['meta']['duration_s']} s")
+
+
 def cmd_forecast(args):
     from .forecast import train_and_evaluate
     r = train_and_evaluate(_settings())
@@ -194,6 +208,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("report", cmd_report, "render the analysis report"),
         ("run-all", cmd_run_all, "run every stage in order"),
         ("doctor", cmd_doctor, "print the resolved environment and dependencies"),
+        ("dq", cmd_dq, "Data Quality Center: run all quality rules and export dashboard/dq/"),
     ]
     for name, fn, help_ in stages:
         sp = sub.add_parser(name, help=help_)

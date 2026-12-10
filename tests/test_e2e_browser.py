@@ -25,7 +25,17 @@ def _playwright_available() -> bool:
 
 
 @pytest.mark.skipif(not _playwright_available(), reason="Node.js with the playwright package not available")
-def test_browser_end_to_end():
-    proc = subprocess.run([shutil.which("node"), str(SCRIPT)], capture_output=True, text=True, timeout=1800)
-    print(proc.stdout[-4000:])
-    assert proc.returncode == 0, proc.stdout[-4000:] + proc.stderr[-2000:]
+def test_browser_end_to_end(tmp_path):
+    # Output goes to a file, not a pipe: browser helper processes that outlive Node keep inherited
+    # pipe handles open, so reading a pipe could block until the timeout although Node has finished.
+    log = tmp_path / "e2e.log"
+    with log.open("w", encoding="utf-8") as fh:
+        proc = subprocess.Popen([shutil.which("node"), str(SCRIPT)], stdout=fh, stderr=subprocess.STDOUT)
+        try:
+            code = proc.wait(timeout=1800)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            code = -1
+    out = log.read_text(encoding="utf-8", errors="replace")
+    print(out[-4000:])
+    assert code == 0, out[-6000:]
