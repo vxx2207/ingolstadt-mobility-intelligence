@@ -403,6 +403,11 @@ def export(settings: Settings | None = None) -> dict:
         if payload["gemeinden"] and gj.exists():
             (s.dashboard_dir / "gemeinden.geojson").write_bytes(gj.read_bytes())
             payload["meta"]["gemeindegrenzen"] = "gemeinden.geojson"
+    if not simulated:
+        from .sim_export import write_sim_package
+        sim = write_sim_package(s, payload)
+        if sim is not None:
+            payload["meta"]["simulator"] = f"sim/{sim.name}"
     out = s.dashboard_dir / f"oepnv{suffix}.json"
     out.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     report = s.reports_dir / f"oepnv_bericht{suffix}.md"

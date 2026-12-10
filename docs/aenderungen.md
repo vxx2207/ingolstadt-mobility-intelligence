@@ -123,6 +123,50 @@ Sprachumschaltung, darunter je Modul eine eigene Ansicht. Die Fachlogik (Python,
   `tests/test_e2e_browser.py`. Ergebnis: Chromium und Microsoft Edge bestanden; Firefox und WebKit
   nicht installiert, Safari nicht testbar (Windows).
 
+## Ingobility 2.2: Mobility Scenario Simulator
+
+- **Neues Modul *Szenario-Simulator*** (Strategische Planung), aktiv in der Navigation. Maßnahmen:
+  Taktverdichtung (Fahrtenzahl oder Zieltakt 15/20/30/60/120 min oder eigener Wert), Wochenendverkehr
+  (eine oder beide Richtungen), Betriebszeiten (frühere erste, spätere letzte Fahrt, bis 29:59) und
+  neue Haltestellen (Kartenklick, Koordinaten, Bedienung, Radius). Mehrere Maßnahmen lassen sich
+  kombinieren, duplizieren, ein- und ausschalten.
+- **Simulation Engine** (`dashboard/assets/js/sim/`): reine Funktionen im Web Worker; Wirkung je
+  Zelle, ohne Doppelzählung; isolierte und marginale Beiträge; Sensitivität; Greedy-Budgetheuristik.
+- **Datenpaket** `dashboard/sim/ingobility_sim.json` aus `src/ingomob/sim_export.py`
+  (22.649 Zellen, 1.635 Haltestellen, 1.680 Fahrwegvarianten), versioniert über Modellversion und
+  Datenkennung; wird mit `ingomob transit` erzeugt und erst beim Öffnen des Simulators geladen.
+- **Kostenmodell** mit Kilometer-, Stunden- oder kombiniertem Ansatz; alle Sätze sind
+  Benutzerannahmen, fehlende Sätze ergeben keinen Betrag.
+- **Szenarienvergleich** mit lokaler Speicherung, Versionsprüfung und JSON-Export/-Import; der
+  Vergleich warnt, wenn Verkehrstag, Indikator oder Gebiet nicht zusammenpassen.
+- **Zwei Fallstudien**, regelbasiert aus den Daten gewählt (Sonntag im Lkr. Neuburg-Schrobenhausen,
+  Taktverdichtung in Schweitenkirchen); die Ergebnisse entstehen in der Simulation.
+- **Prüfung:** leeres Szenario = Ausgangswerte (86,6 %, 92,1/76,7/59,4 %, 0 abweichende Einstufungen
+  bei 1.635 Haltestellen); 29 Engine-Tests auf synthetischen Daten und echten Daten; unabhängige
+  Python-Referenz (`src/ingomob/scenario.py`) liefert für beide Fallstudien dieselben Werte;
+  Browser-Tests für den Simulator (Chromium, Edge).
+- **Bestehende Kennzahlen unverändert.** Die Ausgangswerte aus 2.1 werden nur gelesen und reproduziert.
+- **Gefunden und behoben:** Zwei Diagramm-IDs kollidierten mit den Auswahlfeldern; der Stopp-Editor
+  lehnte Haltestellen ab, wenn die Werktagsabfahrten unter den Standardwert für 6–21 Uhr gesenkt
+  wurden; mit gesperrten Kartenkacheln reagierte die Karte nicht auf Klicks.
+- Technische Dokumentation: [`docs/simulation_engine.md`](simulation_engine.md).
+
+### 2.2: Abschließendes Review vor dem Merge
+
+| # | Befund | Bestätigt? | Korrektur | Test |
+|---|---|---|---|---|
+| 1 | PR #11 (Achsenbeschriftungen) fehlte im Simulator-Branch | ja | Branch von #11 in den Simulator-Branch gemergt (nicht nach `main`), Konflikt in den Sprachdateien als Vereinigung gelöst; Simulator nutzt die zweizeiligen Kreislabels | Browser-Tests |
+| 2 | Kombinierte Maßnahmen planten nur gegen den Originalfahrplan | ja: zwei identische Maßnahmen ergaben 6 statt 3 Fahrten (km und Stunden doppelt, Abfahrten einfach); ein zweiter Zieltakt fügte 23 weitere Fahrten hinzu; eine andere Variante derselben Linie konnte ein vorhandenes Abfahrtsereignis duplizieren | Planung gegen Fahrplan **und** bereits simulierte Fahrten; Kollisionsprüfung an gemeinsamen Halten auch über Varianten; identische Maßnahmen als Duplikat gemeldet und einmal gezählt | 4 neue Engine-Tests, Browser-Test |
+| 3 | Bedienung neuer Haltestellen erschien als 0 € | ja | Kosten mit unbekannten Bestandteilen sind „≥ … unvollständig“ oder „unbekannt“; keine Werte je Einwohner | Engine- und Browser-Test |
+| 4 | Budget zählte Fixkosten je Maßnahme, Kosten isoliert summiert | ja | Fixkosten einmal vom Budget abgezogen; Kosten und Wirkung je Kombination neu berechnet; Auslastung aus der kombinierten Auswahl; Maßnahmen mit unbekannten Kosten nie gewählt | 2 Engine-Tests |
+| 5 | Bezugsraum bei Kreis/Gemeinde unklar | ja: Kosten der ganzen Fahrten neben Wirkung nur im Gebiet | Hinweis im Simulator; Kosten je Einwohner immer auf die VGI-weite Wirkung bezogen und so beschriftet | Browser-Test |
+| 6 | Luftlinie nur teilweise als Untergrenze gekennzeichnet; 8 Varianten mit 0,0 km | ja | Alle km-Werte mit „≥“ und Hinweis; unbekannte Länge = `null`, nie 0 km, macht km-Kosten unvollständig | Engine- und pytest-Test |
+| 7 | Fallstudie 1: Auswahl summierte Einwohner je Halt (Doppelzählung); Fallstudie 2: Regelvorbehalt nur in der Doku | ja | Auswahl über die Vereinigung der Einzugsbereiche (jede Zelle einmal), Gegenrichtung nach derselben Regel; Fallstudie 2 nennt die vereinfachte Regel direkt. Neue Werte Fallstudie 1: 19,7 % → 35,4 %, +15.275 Einwohner, 602 Abfahrten (vorher 34,7 %, +14.597, 371); Fallstudie 2 unverändert | pytest-Test |
+| 8 | Gespeicherte Szenarien referenzierten Varianten über die laufende Nummer | ja | stabiler Schlüssel je Variante; Zuordnung beim Laden nur über den Schlüssel, sonst Maßnahme deaktiviert; Importe vollständig geprüft, ungültige abgelehnt | pytest- und Browser-Tests |
+
+Außerdem: Kurzmeldungen (Eingabefehler, Import) haben einen eigenen Bereich und werden nicht mehr von
+der Neuberechnung überschrieben. Modellversion des Pakets 1.1.0, Engine 1.1.0.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

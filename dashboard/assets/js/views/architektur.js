@@ -17,9 +17,9 @@ function diagram() {
     ${box(20, 204, 230, 70, t('ar.b.ref'), [t('ar.b.ref1'), t('ar.b.ref2')])}
     ${box(300, 36, 240, 92, 'Python · PyArrow', [t('ar.b.py1'), t('ar.b.py2'), t('ar.b.py3')])}
     ${box(300, 146, 240, 128, 'DuckDB · SQL', [t('ar.b.sql1'), t('ar.b.sql2'), t('ar.b.sql3'), t('ar.b.sql4')], '#F8FAFC')}
-    ${box(590, 36, 220, 92, t('ar.b.json'), ['oepnv.json', 'gemeinden.geojson', 'qa.json'])}
+    ${box(590, 36, 220, 92, t('ar.b.json'), ['oepnv.json · qa.json', 'gemeinden.geojson', 'sim/ingobility_sim.json'])}
     ${box(590, 146, 220, 128, t('ar.b.files'), ['daten/*.csv', 'reports/oepnv_bericht.md', t('ar.b.files3')])}
-    ${box(860, 36, 240, 238, 'Ingobility Web-App', [t('ar.b.app1'), t('ar.b.app2'), t('ar.b.app3'), t('ar.b.app4'), t('ar.b.app5'), t('ar.b.app6'), t('ar.b.app7'), t('ar.b.app8')], '#0B192C', '#0B192C', '#fff')}
+    ${box(860, 36, 240, 238, 'Ingobility Web-App', [t('ar.b.app1'), t('ar.b.app2'), t('ar.b.app3'), t('ar.b.app4'), t('ar.b.app5'), t('ar.b.app6'), t('ar.b.app7'), t('ar.b.app8'), t('ar.b.app9')], '#0B192C', '#0B192C', '#fff')}
     ${arrow(250, 71, 298, 82)}${arrow(250, 155, 298, 112)}${arrow(250, 239, 298, 220)}${arrow(420, 128, 420, 144)}
     ${arrow(540, 82, 588, 82)}${arrow(540, 210, 588, 210)}${arrow(810, 82, 858, 110)}${arrow(810, 210, 858, 200)}
     <text x="20" y="312" font-size="11" fill="#5B6B7F">${t('ar.foot')}</text>
@@ -35,10 +35,10 @@ export async function render(root) {
       <div class="c6">${card({ title: t('ar.fe.t'), sub: t('ar.fe.s'), body: `<div class="prose doc"><p>${t('ar.fe.p')}</p></div>
         <table class="tbl dense" style="margin-top:10px"><thead><tr><th>${t('ar.col.mod')}</th><th>${t('ar.col.role')}</th></tr></thead><tbody>
         ${[['index.html', 'shell'], ['assets/css/app.css', 'css'], ['assets/modules.json', 'registry'], ['assets/i18n/*.json', 'i18n'], ['js/main.js', 'main'], ['js/core/state.js', 'state'], ['js/core/data.js', 'data'],
-          ['js/core/table.js', 'table'], ['js/core/map.js', 'map'], ['js/core/plot.js', 'plot'], ['js/core/ui.js', 'ui'], ['js/views/*.js', 'views']].map(([f, r]) => `<tr><td class="mono">${f}</td><td class="muted">${t(`ar.r.${r}`)}</td></tr>`).join('')}
+          ['js/core/table.js', 'table'], ['js/core/map.js', 'map'], ['js/core/plot.js', 'plot'], ['js/core/ui.js', 'ui'], ['js/views/*.js', 'views'], ['js/sim/engine.js', 'engine'], ['js/sim/worker.js · client.js', 'worker'], ['sim/ingobility_sim.json', 'simpkg']].map(([f, r]) => `<tr><td class="mono">${f}</td><td class="muted">${t(`ar.r.${r}`)}</td></tr>`).join('')}
         </tbody></table>` })}</div>
       <div class="c6 stack">
-        ${card({ title: t('ar.dec.t'), body: `<div class="prose doc"><ul>${['vanilla', 'static', 'lazy', 'url', 'registry'].map(k => `<li>${t(`ar.dec.${k}`)}</li>`).join('')}</ul></div>` })}
+        ${card({ title: t('ar.dec.t'), body: `<div class="prose doc"><ul>${['vanilla', 'static', 'lazy', 'url', 'registry', 'worker'].map(k => `<li>${t(`ar.dec.${k}`)}</li>`).join('')}</ul></div>` })}
         ${card({ title: t('ar.sec.t'), body: `<div class="prose doc"><ul>${['keys', 'cookies', 'ext', 'csp'].map(k => `<li>${t(`ar.sec.${k}`)}</li>`).join('')}</ul></div>` })}
         ${card({ title: t('ar.ext.t'), sub: t('ar.ext.s', { live: mods.filter(m => m.status === 'live').length, planned: mods.filter(m => m.status === 'planned').length }), body: `<div class="prose doc"><p>${t('ar.ext.p')}</p></div>` })}
       </div>

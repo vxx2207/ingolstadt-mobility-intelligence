@@ -63,7 +63,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: main navigation lists only implemented modules`, async () => {
     const tags = await page.locator('.sb-tag').count();
     assert(tags === 0, `found ${tags} "planned" tags in the sidebar`);
-    for (const id of ['szenario', 'echtzeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
+    for (const id of ['echtzeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
+    assert(await page.locator('.sb-link[data-id="szenario"]').count() === 1, 'scenario simulator (live since 2.2) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="roadmap"]').count() === 1, 'roadmap link missing');
   });
 
@@ -78,10 +79,177 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   });
 
   await check(`${B}: planned module deep link shows the roadmap page`, async () => {
-    await open('#/szenario');
+    await open('#/echtzeit');
     assert(await page.locator('.road-status').count() === 1, 'status banner missing');
     assert(await page.locator('.sb-link[data-id="roadmap"][aria-current="page"]').count() === 1, 'roadmap not active');
     assert(await page.locator('.kpis').count() === 0, 'planned page must not show KPIs');
+  });
+
+  // ---------------------------------------------------------------- 2.2 scenario simulator
+  // the simulator loads a 2 MB data package and starts a web worker: allow time on slow or busy machines
+  const simOpen = async () => {
+    await page.goto(`${base}/index.html#/szenario`);
+    await page.waitForSelector('#simKpis .kpi .kpi-value', { timeout: 60000 });
+    await page.evaluate(() => { localStorage.removeItem('ingobility-sim-draft'); localStorage.removeItem('ingobility-sim-saved'); });
+    await page.reload(); await page.waitForSelector('#simKpis .kpi .kpi-value', { timeout: 60000 });
+  };
+  const kpiText = () => page.locator('#simKpis').innerText();
+
+  await check(`${B}: simulator loads and an empty scenario reproduces the baseline`, async () => {
+    await simOpen();
+    assert(await page.locator('.sb-link[data-id="szenario"][aria-current="page"]').count() === 1, 'simulator not active in sidebar');
+    assert((await page.locator('.sim-banner-status').innerText()).includes('SIMULATION'), 'simulation banner missing');
+    const k = await kpiText();
+    assert(/92,1 %\s*→\s*92,1 %/.test(k), `weekday coverage not 92.1 %: ${k.slice(0, 120)}`);
+    assert(/86,6 %\s*→\s*86,6 %/.test(k), 'weekday service level not 86.6 %');
+    assert(!/\d\s*€/.test(k), 'an amount in EUR is shown without any cost input');
+    await page.waitForSelector('#simMapA .js-plotly-plot', { state: 'attached', timeout: 40000 });
+    await page.waitForSelector('#simMapB .js-plotly-plot', { state: 'attached', timeout: 40000 });   // also without map tiles
+  });
+
+  await check(`${B}: simulator case study 1 (Sunday, Neuburg-Schrobenhausen) computes real effects`, async () => {
+    await simOpen();
+    await page.selectOption('#simCase', 'nd_sonntag');
+    await page.waitForFunction(() => /35,4 %/.test(document.getElementById('simKpis').innerText), null, { timeout: 20000 });
+    const k = await kpiText();
+    assert(/19,7 %\s*→\s*35,4 %/.test(k), 'Sunday coverage 19.7 → 35.4 % expected');
+    assert(/15\.275/.test(k), 'newly covered residents 15,275 expected');
+    assert(/≥ [\d.]+ km/.test(k), 'kilometres must be marked as a lower bound');
+    assert(/Bezugsraum/.test(await page.locator('#simNotes').innerText()), 'reference area of costs vs. effects not explained');
+    assert(/83,2 %\s*→\s*83,2 %/.test(k), 'a Sunday measure must not change the weekday service level');
+    assert(await page.locator('#simTabs [data-tab="case"][aria-selected="true"]').count() === 1, 'case study tab not opened');
+    for (const h of ['Ausgangslage', 'Fragestellung', 'Annahmen', 'Modellierte Auswirkungen', 'Methodische Einschränkungen']) assert((await page.locator('#simTab').innerText()).toUpperCase().includes(h.toUpperCase()), `section ${h} missing`);
+  });
+
+  await check(`${B}: simulator costs stay empty until a rate is entered, then are calculated`, async () => {
+    await page.locator('.sim-cost summary').click();
+    assert(/Kostensatz fehlt/.test(await kpiText()), 'missing cost rate not flagged');
+    await page.locator('[data-c="eurPerKm"]').fill('4');
+    await page.locator('[data-c="eurPerKm"]').dispatchEvent('change');
+    await page.waitForFunction(() => /\d\s*€/.test(document.getElementById('simKpis').innerText), null, { timeout: 15000 });
+    await page.locator('#simTabs [data-tab="costs"]').click();
+    assert(/Kilometerbasiert/.test(await page.locator('#simTab').innerText()), 'cost model table missing');
+  });
+
+  await check(`${B}: simulator counts an identical (duplicated) measure only once`, async () => {
+    await simOpen();
+    await page.selectOption('#simCase', 'gem_takt');
+    await page.waitForFunction(() => /61,2 %/.test(document.getElementById('simKpis').innerText), null, { timeout: 20000 });
+    const trips = async () => (await page.locator('#simKpis .kpi').nth(5).locator('.kpi-value').innerText()).trim();
+    const before = await trips();
+    await page.locator('.sim-m [data-act="dup"]').first().click();
+    await page.waitForFunction(() => /identisch/.test(document.getElementById('simNotes').innerText), null, { timeout: 15000 });
+    assert(await trips() === before, `vehicle trips changed by an identical copy: ${before} -> ${await trips()}`);
+    assert(/Vereinfachte Projektregel/.test(await page.locator('#simTab').innerText()), 'case 2 must state the simplified rule in the case study');
+  });
+
+  await check(`${B}: simulator marks costs of a served hypothetical stop as incomplete`, async () => {
+    await simOpen();
+    await page.locator('.sim-cost summary').click();
+    await page.locator('[data-c="eurPerKm"]').fill('4'); await page.locator('[data-c="eurPerKm"]').dispatchEvent('change');
+    await page.locator('[data-add="stop"]').click();
+    await page.locator('#simEditor [data-f="lat"]').fill('48.70'); await page.locator('#simEditor [data-f="lat"]').dispatchEvent('change');
+    await page.locator('#simEditor [data-f="lon"]').fill('11.18'); await page.locator('#simEditor [data-f="lon"]').dispatchEvent('change');
+    await page.waitForFunction(() => /unbekannt|unvollständig/.test(document.getElementById('simKpis').innerText), null, { timeout: 15000 });
+    assert(!/\b0 €/.test(await kpiText()), 'a served stop must never be shown as 0 EUR');
+  });
+
+  await check(`${B}: simulator rejects invalid imports and never maps a stale scenario to another line`, async () => {
+    await simOpen();
+    await page.locator('#simTabs [data-tab="compare"]').click();
+    const dir = fs.mkdtempSync(path.join(process.env.TEMP || process.env.TMPDIR || '.', 'ingo-'));
+    const bad = path.join(dir, 'bad.json');
+    fs.writeFileSync(bad, JSON.stringify({ format: 'ingobility-scenarios', scenarios: [{ name: 'x', sc: { day: 'montag', minDep: 1, radii: 'nvp', measures: [], cost: { model: 'km', days: {} } } }] }));
+    await page.locator('#simImport').setInputFiles(bad);
+    await page.waitForFunction(() => /kein gültiger/.test(document.getElementById('simToast').innerText), null, { timeout: 10000 });
+    const stale = path.join(dir, 'stale.json');
+    fs.writeFileSync(stale, JSON.stringify({ format: 'ingobility-scenarios', scenarios: [{ name: 'Alt', data_hash: 'old', sc: { name: 'Alt', day: 'werktag', minDep: 1, radii: 'nvp', kreis: '', gem: '',
+      measures: [{ type: 'freq', active: true, day: 'werktag', pattern: 5, patternKey: 'does-not-exist', from: 21600, to: 72000, mode: 'trips', trips: 4 }],
+      cost: { model: 'km', eurPerKm: '', eurPerHour: '', deadheadPct: '', extraAnnual: '', infraOnce: '', infraAnnual: '', budget: '', days: { werktag: 253, samstag: 50, sonntag: 62 } } } }] }));
+    await page.locator('#simImport').setInputFiles(stale);
+    await page.waitForSelector('[data-load]', { timeout: 10000 });
+    await page.locator('[data-load]').first().click();
+    await page.waitForFunction(() => /nicht mehr gibt/.test(document.getElementById('simNotes').innerText), null, { timeout: 15000 });
+    assert(/92,1 %\s*→\s*92,1 %/.test(await kpiText()), 'a measure with an unknown variant must not be applied');
+  });
+
+  await check(`${B}: simulator validates input and rejects a reversed time window`, async () => {
+    await simOpen();
+    await page.locator('[data-add="freq"]').click();
+    await page.locator('#simEditor [data-f="from"]').fill('20:00');
+    await page.locator('#simEditor [data-f="to"]').fill('06:00');
+    await page.locator('#simEditor [data-f="to"]').dispatchEvent('change');
+    await page.waitForFunction(() => /Zeitfenster/.test(document.getElementById('simToast').innerText), null, { timeout: 8000 });
+  });
+
+  await check(`${B}: simulator places a hypothetical stop by map click; without service no new coverage`, async () => {
+    await simOpen();
+    await page.locator('[data-add="stop"]').click();
+    for (const d of ['werktag', 'samstag', 'sonntag']) { await page.locator(`#simEditor [data-f="dep.${d}"]`).fill('0'); await page.locator(`#simEditor [data-f="dep.${d}"]`).dispatchEvent('change'); }
+    const box = await page.locator('#simMapB .js-plotly-plot').boundingBox();
+    await page.locator('#simMapB').scrollIntoViewIfNeeded();
+    const b2 = await page.locator('#simMapB .js-plotly-plot').boundingBox();
+    await page.mouse.click(b2.x + b2.width / 2, b2.y + b2.height / 2);
+    await page.waitForFunction(() => document.querySelector('#simEditor [data-f="lat"]')?.value !== '', null, { timeout: 10000 });
+    assert(box, 'map missing');
+    await page.waitForFunction(() => /Standortpotenzial|nur ein Standortpotenzial/.test(document.getElementById('simNotes').innerText + document.getElementById('simTab').innerText), null, { timeout: 15000 });
+    const k = await kpiText();
+    assert(/92,1 %\s*→\s*92,1 %/.test(k), 'a stop without service must not increase coverage');
+    // now assume service: coverage may rise, residents are never counted twice
+    await page.locator('#simEditor [data-f="dep.werktag"]').fill('30');
+    await page.locator('#simEditor [data-f="dep.werktag"]').dispatchEvent('change');
+    await page.waitForTimeout(1200);
+    assert(await page.locator('#simTab').innerText().then(t => /Im Einzugsbereich/.test(t)), 'location potential table missing');
+  });
+
+  await check(`${B}: simulator saves, compares, exports and re-imports scenarios`, async () => {
+    await simOpen();
+    for (const id of ['nd_sonntag', 'gem_takt']) {
+      await page.selectOption('#simCase', id);
+      await page.waitForTimeout(1500);
+      await page.locator('#simSave').click();
+    }
+    await page.locator('#simTabs [data-tab="compare"]').click();
+    assert(await page.locator('[data-pick]').count() === 2, 'two saved scenarios expected');
+    await page.locator('[data-pick]').nth(0).check(); await page.locator('[data-pick]').nth(1).check();
+    await page.waitForSelector('#simCmpOut table', { timeout: 20000 });
+    assert(/unterschiedliche Verkehrstage/.test(await page.locator('#simCmpOut').innerText()), 'incompatible-day warning missing');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#simExport').click()]);
+    const file = await dl.path();
+    const data = JSON.parse(fs.readFileSync(file, 'utf-8'));
+    assert(data.format === 'ingobility-scenarios' && data.scenarios.length === 2 && data.scenarios[0].data_hash, 'export lacks version info');
+    await page.locator('#simImport').setInputFiles(file);
+    await page.waitForFunction(() => document.querySelectorAll('[data-pick]').length === 4, null, { timeout: 10000 });
+  });
+
+  await check(`${B}: simulator sensitivity and budget heuristic run`, async () => {
+    await page.locator('#simTabs [data-tab="sensitivity"]').click();
+    await page.locator('#simSensRun').click();
+    await page.waitForSelector('#simSensOut .js-plotly-plot', { state: 'attached', timeout: 30000 });
+    assert(/kein Konfidenzintervall/.test(await page.locator('#simTab').innerText()), 'sensitivity disclaimer missing');
+    // budget: two measures with a cost rate; the greedy heuristic must stay within the budget
+    await page.locator('.sim-cost summary').click();
+    await page.locator('[data-c="eurPerKm"]').fill('4'); await page.locator('[data-c="eurPerKm"]').dispatchEvent('change');
+    await page.locator('[data-add="weekend"]').click();
+    await page.waitForTimeout(800);
+    await page.locator('#simTabs [data-tab="budget"]').click();
+    assert(/Heuristik/.test(await page.locator('#simTab').innerText()), 'heuristic disclaimer missing');
+    await page.locator('#simBud').fill('200000');
+    await page.selectOption('#simBudObj', 'adequate');
+    await page.locator('#simBudRun').click();
+    await page.waitForSelector('#simBudOut table', { timeout: 30000 });
+    const spent = await page.locator('#simBudOut .mini .v').first().innerText();
+    const eurNum = v => Number(v.replace(/[^\d,]/g, '').replace(',', '.'));
+    assert(eurNum(spent) <= 200000, `budget exceeded: ${spent}`);
+  });
+
+  await check(`${B}: simulator switches to English`, async () => {
+    await simOpen();
+    await page.locator('#fLang button[data-v="en"]').click();
+    await page.waitForFunction(() => document.documentElement.lang === 'en' && /Coverage/.test(document.getElementById('simKpis')?.innerText || ''), null, { timeout: 20000 });
+    assert((await page.locator('.sim-banner-status').innerText()).includes('Modelled effects'), 'banner not English');
+    await page.locator('#fLang button[data-v="de"]').click();
+    await page.waitForFunction(() => document.documentElement.lang === 'de');
   });
 
   await check(`${B}: language switch to English persists`, async () => {
@@ -191,7 +359,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
-    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'roadmap']) {
+    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'roadmap', 'szenario']) {
       await p.goto(`${base}/index.html#/${r}`);
       await p.waitForSelector('.ph h1', { timeout: 15000 });
       await p.waitForTimeout(400);

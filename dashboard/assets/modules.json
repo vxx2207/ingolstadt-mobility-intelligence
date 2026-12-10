@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -94,9 +94,9 @@
         {
           "id": "szenario",
           "icon": "sliders",
-          "status": "planned",
+          "status": "live",
           "phase": 2,
-          "view": "roadmap",
+          "view": "simulator",
           "filters": []
         },
         {

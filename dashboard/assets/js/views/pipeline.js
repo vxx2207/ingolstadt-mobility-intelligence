@@ -15,7 +15,7 @@ export async function render(root) {
     { id: 'days', io: [t('pi.daysIn'), (D.meta.stichtage || []).map(s => `${t(`dayShort.${s.day_type}`)} ${date(s.service_date)}`).join(' · ')], code: 'src/ingomob/transit_build.py' },
     { id: 'marts', io: ['mart_t_route_dir · mart_t_halt · mart_t_kreis · mart_t_route_dir_hour · mart_t_kreis_hour', `${fmt(k.n_halts)} ${t('pi.halts')} · ${fmt(D.linien.length)} ${t('pi.dirs')}`], code: 'sql/transit/20_marts.sql' },
     { id: 'pop', io: [t('pi.popIn'), D.einwohner ? `${fmt(D.einwohner.einwohner_zensus)} ${t('col.ew')} · ${fmt((D.gemeinden || []).length)} ${t('pi.gems')} · ${fmt((D.zellen_ohne || []).length)} ${t('pi.cells')}` : '–'], code: 'src/ingomob/population.py' },
-    { id: 'export', io: ['oepnv.json · gemeinden.geojson · daten/*.csv · reports/oepnv_bericht.md', `${t('pi.built')} ${date(D.meta.erzeugt)}`], code: 'src/ingomob/transit_export.py' },
+    { id: 'export', io: ['oepnv.json · sim/ingobility_sim.json · gemeinden.geojson · daten/*.csv · reports/oepnv_bericht.md', `${t('pi.built')} ${date(D.meta.erzeugt)}`], code: 'src/ingomob/transit_export.py' },
   ];
   root.innerHTML = `
     ${pageHeader({ title: t('nav.pipeline'), sub: t('pi.sub'), right: `${dtype('soll')}${dtype('mess')}${dtype('abg')}` })}

@@ -19,7 +19,7 @@ export async function render(root) {
   root.innerHTML = `
     ${pageHeader({ title: t('nav.methodik'), sub: t('me.sub'), right: `<a class="btn sm" href="${REPO}/blob/main/reports/oepnv_bericht.md" target="_blank" rel="noopener">${icon('file', 'sm')}${t('me.report')}</a>` })}
     <div class="grid">
-      <nav class="c3 toc" aria-label="${esc(t('me.toc'))}">${['kpi', 'thr', 'days', 'radius', 'scope', 'limits', 'repro', 'sim'].map(k => `<a href="#m-${k}" data-anchor>${t(`me.h.${k}`)}</a>`).join('')}</nav>
+      <nav class="c3 toc" aria-label="${esc(t('me.toc'))}">${['kpi', 'thr', 'days', 'radius', 'scope', 'limits', 'repro', 'scen', 'sim'].map(k => `<a href="#m-${k}" data-anchor>${t(`me.h.${k}`)}</a>`).join('')}</nav>
       <div class="c9 stack doc">
         ${sec('kpi', t('me.h.kpi'), `<div class="tbl-scroll auto"><table class="tbl"><thead><tr><th>${t('me.col.kpi')}</th><th>${t('me.col.def')}</th><th>${t('me.col.type')}</th></tr></thead><tbody>
           ${KPIS.map(([k, ...dt]) => `<tr><td class="strong" style="vertical-align:top;white-space:nowrap">${t(`me.kpi.${k}`)}</td><td style="vertical-align:top">${t(`me.kpi.${k}.d`)}</td><td style="vertical-align:top;white-space:nowrap">${dt.map(dtype).join(' ')}</td></tr>`).join('')}
@@ -55,6 +55,8 @@ python -m pytest -q &amp;&amp; python scripts/qa_snapshot.py
 <span class="c"># 5 ${t('me.repro.c5')}</span>
 python -m ingomob.cli serve</div>
           <p class="note" style="margin-top:8px">${t('me.repro.note')} <a href="${href('pipeline')}">${t('nav.pipeline')} →</a></p>`)}
+        ${sec('scen', t('me.h.scen'), `<div class="prose"><p>${t('me.scen.p1')}</p><ul>${['base', 'trips', 'stop', 'cost', 'check'].map(k => `<li>${t(`me.scen.${k}`)}</li>`).join('')}</ul></div>
+          <p style="margin-top:10px"><a class="btn sm" href="${href('szenario')}">${icon('sliders', 'sm')}${t('me.scen.open')}</a> <a class="btn sm" href="${REPO}/blob/main/docs/simulation_engine.md" target="_blank" rel="noopener">${icon('file', 'sm')}${t('me.scen.doc')}</a> ${dtype('szen')}${dtype('ann')}</p>`)}
         ${sec('sim', t('me.h.sim'), `${callout(t('me.sim.text'), 'warn', 'flask')}<p style="margin-top:10px"><a class="btn sm" href="methodik.html">${icon('external', 'sm')}${t('me.sim.open')}</a> ${dtype('sim')}</p>`)}
       </div>
     </div>`;
