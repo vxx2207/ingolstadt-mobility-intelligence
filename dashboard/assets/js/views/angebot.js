@@ -22,7 +22,7 @@ function hourly(day) {
 function chartDays(mode) {
   const ks = [...D.kreise];
   const per = mode === 'per1000';
-  plot(document.getElementById('agDays'), DAYS.map(d => ({ type: 'bar', name: t(`day.${d}`), x: ks.map(k => t(`kreisTiny.${k.kreis}`)),
+  plot(document.getElementById('agDays'), DAYS.map(d => ({ type: 'bar', name: t(`day.${d}`), x: ks.map(k => t(`kreisChart.${k.kreis}`)),
     y: ks.map(k => (per ? (k[`dep_${d}`] * 1000) / k.einwohner : k[`dep_${d}`])),
     marker: { color: DAYC[d], opacity: ks.map(k => (!S.kreis || S.kreis === k.kreis ? 1 : 0.3)) },
     hovertemplate: `<b>%{x}</b> · ${t(`day.${d}`)}<br>%{y:,.${per ? 1 : 0}f} ${per ? t('unit.per1000') : t('unit.dep')}<extra></extra>` })),
