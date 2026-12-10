@@ -80,6 +80,24 @@ def make_home(tmp_path, polls, obs, with_schedule=True):
     return home
 
 
+@pytest.fixture(params=["Europe/Berlin", "UTC", "America/New_York"])
+def session_tz(request, monkeypatch):
+    """Run the aggregation with different DuckDB session time zones (CI runs in UTC). Exported times
+    are ISO strings with offset and must be compared as instants, never as local strings."""
+    orig = A._connect
+
+    def connect():
+        con = orig()
+        con.execute(f"SET TimeZone = '{request.param}'")
+        return con
+    monkeypatch.setattr(A, "_connect", connect)
+    return request.param
+
+
+def at(iso):
+    return datetime.fromisoformat(iso)
+
+
 def ok_poll(pid, at, age=30, replay=False, exact=3, cand=3):
     return (pid, at, "ok", 200, "fresh", age, replay, exact, cand)
 
@@ -116,7 +134,7 @@ def test_cancellations_only_from_explicit_messages(base):
     assert (m["planned"], m["observed"], m["canceled"]) == (4, 3, 1)
 
 
-def test_running_coverage_counts_trips_in_their_regional_window(base):
+def test_running_coverage_counts_trips_in_their_regional_window(base, session_tz):
     s = source(A.build(base))
     # at 14:00 and 14:05 T1-T3 are running (13:00-15:00); T4 (18:00) is not
     first = [x for x in s["snapshots"] if x["mode"] == "bus"][0]
@@ -208,7 +226,7 @@ def test_realtime_rules_are_catalogued_and_executable():
 
 # ---------------------------------------------------------------- review of PR #14: regression tests
 
-def test_other_schedule_version_is_not_joined_with_the_archive(tmp_path):
+def test_other_schedule_version_is_not_joined_with_the_archive(tmp_path, session_tz):
     """trip_ids are reused across schedule versions: observations of V2 must not be matched with the
     archived V1 (planned trips, stop times, stops), and give no coverage rate."""
     polls = [ok_poll("p1", T0), ok_poll("p2", T0 + timedelta(minutes=5))]
@@ -237,14 +255,15 @@ def test_only_foreign_version_gives_no_coverage_rate(tmp_path):
         R.r03_coverage(ctx_for(doc))
 
 
-def test_replays_create_no_observations_and_no_latest_state(tmp_path):
+def test_replays_create_no_observations_and_no_latest_state(tmp_path, session_tz):
     """A replay of a stored feed (later than the live poll) must not count as a poll, observation or latest state."""
     polls = [ok_poll("p1", T0), ok_poll("pr", T0 + timedelta(hours=3), replay=True)]
     obs = [("p1", "T1", "SCHEDULED", [su(1, 0)]),
            ("pr", "T2", "SCHEDULED", [su(1, 0)]), ("pr", "T3", "CANCELED", [])]
     s = source(A.build(make_home(tmp_path, polls, obs)))
     assert (s["polls"]["total"], s["polls"]["ok"], s["polls"]["replay"]) == (1, 1, 1)
-    assert s["last_ok"]["at"].startswith("2026-12-10T14:00")          # not the later replay
+    assert at(s["last_ok"]["at"]) == T0                                # the live poll, not the later replay
+    assert at(s["polls"]["last_at"]) == T0
     assert s["days"][0]["modes"]["bus"]["observed"] == 1               # T2/T3 from the replay are ignored
     assert s["cancellations"] == [] and s["days"][0]["snapshots"] == 1
 
@@ -286,8 +305,10 @@ def test_engine_never_marks_a_realtime_rule_without_checks_as_passed(monkeypatch
     assert res[0]["status"] == "not_executable"
 
 
-def test_age_at_retrieval_is_kept_apart_from_the_snapshot_time(base):
+def test_age_at_retrieval_is_kept_apart_from_the_snapshot_time(base, session_tz):
     s = source(A.build(base))
     last = s["last_ok"]
     # age_s is the feed age at retrieval; the snapshot time is exported so the UI can show today's age
-    assert last["age_s"] == 200 and last["at"] and last["feed_at"]
+    assert last["age_s"] == 200
+    assert at(last["at"]) == T0 + timedelta(minutes=15)
+    assert at(last["feed_at"]) == T0 + timedelta(minutes=15) - timedelta(seconds=200)
