@@ -92,7 +92,7 @@ export async function render(root) {
   const rerender = () => { const f = filtered(); table.setRows(rowsOf(f)); map.render(mapState()); const sub = document.querySelector('#hsMap').closest('.card').querySelector('.sub'); if (sub) sub.textContent = t('hs.map.s', { n: fmt(f.length) }); };
   document.getElementById('hsKl').addEventListener('change', e => { setLocal({ klasse: e.target.value }); e.target.classList.toggle('active', !!e.target.value); rerender(); });
   document.getElementById('hsGem').addEventListener('change', e => { setLocal({ gem: e.target.value, sel: '' }); e.target.classList.toggle('active', !!e.target.value); detail(''); rerender(); });
-  map = new MapPanel(document.getElementById('hsMap'), { height: 'h440', layers: { gem: false, cells: false, halts: true, rail: true, osm: true }, available: ['halts', 'rail', 'gem', 'osm'],
+  map = new MapPanel(document.getElementById('hsMap'), { height: 'h440', layersOpen: false, layers: { gem: false, cells: false, halts: true, rail: true, osm: true }, available: ['halts', 'rail', 'gem', 'osm'],
     onHalt: id => selectHalt(id, true), onGemeinde: () => {} });
   map.render(mapState());
   detail(S.p.sel || '');

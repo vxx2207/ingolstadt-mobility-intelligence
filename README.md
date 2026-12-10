@@ -25,7 +25,7 @@ gekennzeichnet; Simulationen sind getrennt und markiert.
 | Strategische Planung | Versorgungslücken | umgesetzt |
 | Datenmanagement | Data Quality Center, Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
-| Folgephasen | Szenario-Simulator (2), Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | vorbereitet, als „Geplant“ gekennzeichnet |
+| Folgephasen | Szenario-Simulator (2), Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
 Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
 sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
@@ -35,13 +35,18 @@ verlinkbare Ansichten (Zustand in der URL), Deutsch und Englisch, Desktop bis Sm
 
 | Kennzahl | Wert | Datenart |
 |---|---|---|
-| ÖPNV-Versorgungsquote (Einwohner mit ausreichend bedienter Haltestelle in Gehweite) | 86,6 % von 493.986 | Messwert + abgeleitet |
-| Einwohner ohne ausreichende Versorgung | 66.426 (mit maximalen Radien der Leitlinie: 22.108) | Messwert + abgeleitet |
+| Versorgungsquote, Werktag (Einwohner mit ausreichend bedienter Haltestelle in Gehweite) | 86,6 % von 493.986 | Modellwert |
+| Einwohner ohne ausreichende Versorgung, Werktag | 66.426 (mit maximalen Radien der Leitlinie: 22.108) | Modellwert |
+| Erschließung je Verkehrstag (Haltestelle mit mindestens einer Abfahrt am Stichtag in Gehweite) | Werktag 92,1 %, Samstag 76,7 %, Sonntag 59,4 % | Modellwert (eigene Kennzahl) |
 | Sonntagsangebot in % des Werktags | Ingolstadt 33 %, Landkreise 3–17 % | Soll |
 | Buslinien-Richtungen in Ingolstadt im 15-Minuten-Takt | 6 von 52 | Soll |
-| Gemeinden unter 80 % Erschließung | 10 von 68 | Messwert + abgeleitet |
+| Gemeinden unter 80 % Erschließung | 10 von 68 | Modellwert |
 
-Datenqualität: 110 automatisierte Tests (CI auf Linux, Windows, macOS), Datenprüfungen mit Regel
+**Werktagsbezug:** Die Versorgungsquote ist nur für Werktage definiert, weil die Leitlinie nur
+Werktags-Grenzwerte nennt. Für Samstag und Sonntag zeigt Ingobility deshalb keine
+„Wochenend-Versorgungsquote“, sondern die einfachere Erschließung je Verkehrstag.
+
+Datenqualität: automatisierte Python-Tests (CI auf Linux, Windows, macOS), Browser-Tests der Oberfläche, Datenprüfungen mit Regel
 und Ergebnis im Data Quality Center, Stichprobe gegen VGI-Fahrpläne, eine Lücke im bundesweiten
 Fahrplanexport erkannt und bei der Stichtagswahl umgangen.
 
@@ -57,6 +62,7 @@ Ansicht, Texte in `dashboard/assets/i18n/`. Details in der Anwendung unter *Syst
 |---|---|
 | ![Liniencontrolling](docs/img/ingobility_liniencontrolling.png) | ![Gemeindevergleich](docs/img/ingobility_gemeinden.png) |
 | ![Versorgungslücken](docs/img/ingobility_versorgungsluecken.png) | ![Data Quality Center](docs/img/ingobility_datenqualitaet.png) |
+| ![Netzabdeckung](docs/img/ingobility_netzabdeckung.png) | ![Roadmap](docs/img/ingobility_roadmap.png) |
 
 ## Schnellstart
 
@@ -109,6 +115,13 @@ veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 
 `pytest` (Python, inkl. statischer Frontend-Prüfungen in `tests/test_frontend.py`), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests scripts`.
 `python scripts/qa_snapshot.py` führt die Tests aus und schreibt das Testprotokoll `dashboard/qa.json` für das Data Quality Center.
+
+Browser-Tests (Navigation, Sprachwechsel, Deep Links, Filter, Karte, Tabellen, CSV-Export, fehlende
+Daten und Kartendienste, Smartphone-Layout): `node tests/e2e/ingobility.e2e.mjs`. Voraussetzung ist
+das npm-Paket `playwright` mit Chromium (`NODE_PATH` oder `PLAYWRIGHT_MODULE` zeigt auf die
+Installation); `pytest` führt sie mit aus, sobald Playwright gefunden wird, sonst werden sie
+übersprungen. Getestet wurden Chromium und Microsoft Edge. Firefox und WebKit waren auf dem
+Entwicklungsrechner nicht installiert, Safari lässt sich unter Windows nicht testen.
 Konfiguration: [`docs/configuration.md`](docs/configuration.md). Änderungen gegenüber der
 Demo-Fassung: [`docs/aenderungen.md`](docs/aenderungen.md).
 

@@ -1,0 +1,31 @@
+"""Run the browser end-to-end tests (tests/e2e/ingobility.e2e.mjs) when possible.
+
+Needs Node.js and the ``playwright`` npm package with its Chromium browser. Point
+to an existing installation with NODE_PATH or PLAYWRIGHT_MODULE; otherwise the
+test is skipped (e.g. in CI, where no browser is installed).
+"""
+import os
+import shutil
+import subprocess
+
+import pytest
+
+from ingomob.config import PROJECT_ROOT
+
+SCRIPT = PROJECT_ROOT / "tests" / "e2e" / "ingobility.e2e.mjs"
+
+
+def _playwright_available() -> bool:
+    node = shutil.which("node")
+    if not node:
+        return False
+    mod = os.environ.get("PLAYWRIGHT_MODULE", "playwright")
+    probe = subprocess.run([node, "-e", f"require.resolve({mod!r})"], capture_output=True, text=True)
+    return probe.returncode == 0
+
+
+@pytest.mark.skipif(not _playwright_available(), reason="Node.js with the playwright package not available")
+def test_browser_end_to_end():
+    proc = subprocess.run([shutil.which("node"), str(SCRIPT)], capture_output=True, text=True, timeout=900)
+    print(proc.stdout[-4000:])
+    assert proc.returncode == 0, proc.stdout[-4000:] + proc.stderr[-2000:]

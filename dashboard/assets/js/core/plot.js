@@ -75,5 +75,5 @@ export function plot(el, traces, layout = {}, { lazy = true, config = {} } = {})
 
 export function resizeIn(root) {
   if (!window.Plotly) return;
-  root.querySelectorAll('.js-plotly-plot').forEach(el => window.Plotly.Plots.resize(el));
+  root.querySelectorAll('.js-plotly-plot').forEach(el => { if (el.offsetParent) window.Plotly.Plots.resize(el); });
 }

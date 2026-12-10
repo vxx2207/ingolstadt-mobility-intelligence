@@ -6,8 +6,8 @@ import { D, scopeKpis, kreisShort } from '../core/data.js';
 import { card, pageHeader, dtype, chart, callout } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
-import { plot, ax, C } from '../core/plot.js';
-import { scopeChip, dayChip, mini } from './common.js';
+import { plot, ax, C, DAYC } from '../core/plot.js';
+import { scopeChip, mini } from './common.js';
 
 export async function render(root) {
   const k = scopeKpis(S.kreis, S.day);
@@ -15,25 +15,33 @@ export async function render(root) {
   if (!e) { root.innerHTML = callout(t('ab.noPop'), 'warn', 'alert'); return; }
   const r = e.radien, rq = e.radien_quelle;
   root.innerHTML = `
-    ${pageHeader({ title: t('nav.abdeckung'), sub: t('ab.sub'), right: `${scopeChip()}${dayChip()}${dtype('mess')}${dtype('abg')}` })}
+    ${pageHeader({ title: t('nav.abdeckung'), sub: t('ab.sub'), right: `${scopeChip()}${dtype('mod')}` })}
     <div class="minis" style="margin-bottom:16px">
       ${mini(fmt(k.ew), t('ab.k.ew'))}${mini(pct(k.ersch), t('ab.k.ersch'))}${mini(pct(k.quote), t('ab.k.quote'))}${mini(pct(k.quoteMild), t('ab.k.mild'))}
-      ${mini(fmt(k.ohne), t('ab.k.ohne'))}${mini(fmt(k.halts), t('kpi.halts'))}
+      ${mini(fmt(k.ohne), t('ab.k.ohne'))}${mini(pct((k.bedient || {})[S.day]), t('col.bedient', { day: t(`day.${S.day}`) }))}
     </div>
     <div class="grid">
-      <div class="c8 x-c8">${card({ title: t('ab.map.t'), sub: t('ab.map.s'), info: t('ex.map.tip'), fs: true, bodyCls: 'flush', badges: `${dtype('mess')}${dtype('soll')}`, body: '<div id="abMap"></div>', foot: `<span>${t('ab.map.f')}</span>` })}</div>
+      <div class="c8 x-c8">${card({ title: t('ab.map.t'), sub: t('ab.map.s'), info: t('ex.map.tip'), fs: true, bodyCls: 'flush', badges: dtype('mod'), body: '<div id="abMap"></div>', foot: `<span>${t('ab.map.f')}</span>` })}</div>
       <div class="c4 x-c4 stack">
-        ${card({ title: t('ab.sens.t'), sub: t('ab.sens.s'), info: t('ab.sens.tip'), fs: true, body: chart('abSens', 'h300') })}
-        ${card({ title: t('ab.rad.t'), info: t('ab.rad.tip'), bodyCls: 'flush', body: `<table class="tbl dense"><thead><tr><th></th><th class="n">${t('ab.rad.nvp')}</th><th class="n">${t('ab.rad.mild')}</th></tr></thead><tbody>
-          ${[['stadt_bus', t('ab.rad.cityBus')], ['stadt_bahn', t('ab.rad.cityRail')], ['umland_bus', t('ab.rad.ruralBus')], ['umland_bahn', t('ab.rad.ruralRail')]].map(([kk, lab]) => `<tr><td>${lab}</td><td class="n">${fmt(r.nvp[kk])} m</td><td class="n">${fmt(r.mild[kk])} m</td></tr>`).join('')}
-          </tbody></table><div style="padding:10px 16px" class="note">${t('ab.rad.src')}: ${esc(rq.nvp)}; ${esc(rq.mild)}</div>` })}
+        ${card({ title: t('ab.day.t'), sub: t('ab.day.s'), info: t('ab.day.tip'), fs: true, badges: dtype('mod'), body: chart('abDay', 'h260') })}
+        ${card({ title: t('ab.sens.t'), sub: t('ab.sens.s'), info: t('ab.sens.tip'), fs: true, body: chart('abSens', 'h260') })}
       </div>
-      <div class="c12">${card({ title: t('ab.tbl.t'), sub: t('ab.tbl.s'), bodyCls: 'flush', body: '<div id="abTable"></div>' })}</div>
+      <div class="c4 x-c4">${card({ title: t('ab.rad.t'), info: t('ab.rad.tip'), bodyCls: 'flush', body: `<table class="tbl dense"><thead><tr><th></th><th class="n">${t('ab.rad.nvp')}</th><th class="n">${t('ab.rad.mild')}</th></tr></thead><tbody>
+          ${[['stadt_bus', t('ab.rad.cityBus')], ['stadt_bahn', t('ab.rad.cityRail')], ['umland_bus', t('ab.rad.ruralBus')], ['umland_bahn', t('ab.rad.ruralRail')]].map(([kk, lab]) => `<tr><td>${lab}</td><td class="n">${fmt(r.nvp[kk])} m</td><td class="n">${fmt(r.mild[kk])} m</td></tr>`).join('')}
+          </tbody></table><div style="padding:10px 16px" class="note">${t('ab.rad.src')}: ${esc(rq.nvp)}; ${esc(rq.mild)}</div>` })}</div>
+      <div class="c8 x-c8">${card({ title: t('ab.tbl.t'), sub: t('ab.tbl.s'), bodyCls: 'flush', body: '<div id="abTable"></div>' })}</div>
     </div>`;
   const map = new MapPanel(document.getElementById('abMap'), { height: 'h600', layers: { gem: true, cells: false, halts: true, rail: true, osm: true },
     onGemeinde: ags => go('gemeinden', { sel: ags }), onHalt: id => go('haltestellen', { sel: id }) });
   map.render({ day: S.day, kreis: S.kreis });
   const ks = D.kreise;
+  const DAYS = ['werktag', 'samstag', 'sonntag'];
+  const kx = [t('scope.regionName'), ...ks.map(x => t(`kreisTiny.${x.kreis}`))];
+  plot(document.getElementById('abDay'), DAYS.map(d => ({ type: 'bar', name: t(`day.${d}`), x: kx,
+    y: [e[`anteil_bedient_pct_${d}`], ...ks.map(x => x[`bev_anteil_bedient_pct_${d}`])],
+    marker: { color: DAYC[d], opacity: [1, ...ks.map(x => (!S.kreis || S.kreis === x.kreis ? 1 : 0.3))] },
+    hovertemplate: `%{x}: %{y:.1f} %<extra>${t(`day.${d}`)}</extra>` })),
+  { barmode: 'group', margin: { l: 44, r: 8, t: 30, b: 36 }, yaxis: ax({ range: [0, 100], ticksuffix: ' %' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });
   plot(document.getElementById('abSens'), [
     { type: 'bar', name: t('ab.sens.ersch'), x: ks.map(x => t(`kreisTiny.${x.kreis}`)), y: ks.map(x => x.bev_anteil_erschlossen_pct_nvp), marker: { color: '#9CC9E6' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.ersch')}</extra>` },
     { type: 'bar', name: t('ab.sens.nvp'), x: ks.map(x => t(`kreisTiny.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_nvp), marker: { color: C.navy }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.nvp')}</extra>` },

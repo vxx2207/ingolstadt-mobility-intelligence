@@ -27,13 +27,14 @@ export function pageHeader({ title, sub = '', right = '' }) {
   return `<header class="ph"><div><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="ph-right">${right}</div></header>`;
 }
 
-export function kpi({ ico, tone = '', label, value, unit = '', ctx = '', info = '', dt = '', mini = '', foot = '' }) {
+export function kpi({ ico, tone = '', label, value, unit = '', ctx = '', info = '', dt = '', mini = '', foot = '', ref = '', note = '' }) {
   return `<article class="card kpi">
-    <div class="kpi-top"><span class="kpi-ico ${tone}">${icon(ico)}</span><span class="lbl">${label}</span>${tip(info, 'left')}</div>
+    <div class="kpi-top"><span class="kpi-ico ${tone}">${icon(ico, 'sm')}</span><span class="lbl">${label}</span>${tip(info, 'left')}</div>
     <div class="kpi-value num">${value}${unit ? `<small>${unit}</small>` : ''}</div>
     <div class="kpi-ctx">${ctx}</div>
+    ${note ? `<div class="kpi-note">${note}</div>` : ''}
     ${mini ? `<div class="kpi-mini">${mini}</div>` : ''}
-    <div class="kpi-foot"><span>${dt}</span><span class="glob">${foot}</span></div>
+    <div class="kpi-foot"><span class="kpi-dt">${ref ? `<span class="badge neutral kpi-ref">${ref}</span>` : ''}${dt}</span><span class="glob">${foot}</span></div>
   </article>`;
 }
 

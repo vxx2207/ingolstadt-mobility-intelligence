@@ -8,8 +8,8 @@ import { card, pageHeader, dtype, callout } from '../core/ui.js';
 import { REPO } from '../main.js';
 
 const KPIS = [
-  ['quote', 'mess', 'abg'], ['ersch', 'mess', 'abg'], ['ohne', 'mess', 'abg'], ['halts', 'soll'], ['lines', 'soll'], ['dep', 'soll'],
-  ['takt', 'soll', 'abg'], ['iv', 'soll', 'abg'], ['klasse', 'abg'], ['per1000', 'soll', 'mess'], ['sunShare', 'soll'], ['g80', 'mess', 'abg'],
+  ['quote', 'mod'], ['ersch', 'mod'], ['bedient', 'mod'], ['ohne', 'mod'], ['halts', 'soll'], ['lines', 'soll'], ['dep', 'soll'],
+  ['takt', 'soll', 'abg'], ['iv', 'soll', 'abg'], ['klasse', 'abg'], ['per1000', 'soll', 'mess'], ['sunShare', 'soll'], ['g80', 'mod'], ['mapcls', 'abg'],
 ];
 
 export async function render(root) {

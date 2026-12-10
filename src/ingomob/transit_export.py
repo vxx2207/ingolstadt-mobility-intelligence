@@ -252,6 +252,13 @@ def write_report(payload: dict, path: Path) -> None:
 Grundlage: {bev['quelle']}; Stichtag {bev['stichtag']} (**Messwert**). Jede bewohnte
 100-m-Zelle zählt mit ihrem Mittelpunkt. „Ausreichend bedient" = Haltestelle erfüllt den
 Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Luftlinie.
+Die Anteile sind **Modellwerte** (Einwohner gezählt, Bewertung nach festen Regeln) und beziehen
+sich auf den **Werktag**: Die Leitlinie nennt Grenzwerte nur für Werktage.
+
+**Erschließung je Verkehrstag** (eigene Kennzahl: Haltestelle mit mindestens einer Abfahrt am
+Stichtag im NVP-Radius; Untergrenze, keine Bewertung der Bedienqualität): Werktag
+{de(bev.get('anteil_bedient_pct_werktag'), 1)} %, Samstag {de(bev.get('anteil_bedient_pct_samstag'), 1)} %,
+Sonntag {de(bev.get('anteil_bedient_pct_sonntag'), 1)} %.
 
 | Radien | Stadt Bus / Bahn | Umland Bus / Bahn | Einwohner mit ausreichend bedienter Haltestelle | ohne |
 |---|---|---|---|---|
@@ -261,9 +268,11 @@ Grenzwert oben; „erschlossen" = irgendeine Haltestelle mit Werktagsverkehr. Lu
 Quellen der Radien: {bev['radien_quelle']['nvp']}; {bev['radien_quelle']['mild']}.
 
 {tbl(bk, ["name", "bev_einwohner_zensus", "bev_anteil_erschlossen_pct_nvp", "bev_anteil_ausreichend_pct_nvp",
-          "bev_ohne_ausreichende_haltestelle_nvp", "bev_anteil_ausreichend_pct_mild"],
+          "bev_ohne_ausreichende_haltestelle_nvp", "bev_anteil_ausreichend_pct_mild",
+          "bev_anteil_bedient_pct_samstag", "bev_anteil_bedient_pct_sonntag"],
      ["Gebiet", "Einwohner (Zensus 2022)", "erschlossen (NVP-Radien, %)", "ausreichend bedient (NVP-Radien, %)",
-      "ohne ausreichend bediente Haltestelle", "ausreichend bedient (milde Radien, %)"])}
+      "ohne ausreichend bediente Haltestelle", "ausreichend bedient (milde Radien, %)",
+      "erschlossen Samstag (%)", "erschlossen Sonntag (%)"])}
 
 **Räumliche Erschließung je Gemeinde** (Leitlinie, Anhang C, Tab. 1: mindestens 80 % der
 Einwohner im Einzugsbereich): {bev['gemeinden_unter_80pct_erschlossen_nvp']} von {bev['gemeinden']}

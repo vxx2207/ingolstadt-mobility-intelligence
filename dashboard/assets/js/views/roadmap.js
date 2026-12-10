@@ -13,7 +13,7 @@ export async function render(root, { item }) {
   const planned = allModules().filter(m => m.status === 'planned').sort((a, b) => a.phase - b.phase || a.id.localeCompare(b.id));
   root.innerHTML = `
     ${pageHeader({ title: t(`nav.${id}`), sub: t(`mod.${id}`), right: `${badge('planned', t('nav.plannedPhase', { n: item.phase }))}` })}
-    <div class="road-status" role="status">${icon('info', 'lg')}<div><b>${t('rd.status')}</b><div class="note">${t('rd.statusX')}</div></div></div>
+    <div class="road-status" role="status">${icon('info', 'lg')}<div style="flex:1"><b>${t('rd.status')}</b><div class="note">${t('rd.statusX')}</div></div><a class="btn sm" href="${href('roadmap')}">${icon('chevLeft', 'sm')}${t('rd.back')}</a></div>
     <div class="grid">
       <div class="c8 stack">
         ${card({ title: t('rd.goal'), body: `<div class="prose doc"><p>${t(`rd.${id}.goal`)}</p></div>` })}

@@ -4,7 +4,7 @@ import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp } from '../core/i18n.js';
 import { S, setLocal, href } from '../core/state.js';
 import { D, gem, gemeinden, kreis, kreisShort, kreisTiny, regionAvgQuote, linesOn, lineServesGem } from '../core/data.js';
-import { card, pageHeader, dtype, chart, cellbar, badge, callout } from '../core/ui.js';
+import { card, pageHeader, dtype, chart, cellbar, badge, callout, tip } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
 import { plot, ax, C, DAYC } from '../core/plot.js';
@@ -44,6 +44,8 @@ function profile(ags) {
       <dl class="kv" style="margin-top:10px"><dt>${t('col.ew')}</dt><dd>${fmt(g.einwohner_zensus)}</dd><dt>${t('col.ersch')}</dt><dd>${pct(g.anteil_erschlossen_pct_nvp)}</dd>
       <dt>${t('col.ohne')}</dt><dd>${fmt(g.ohne_ausreichende_haltestelle_nvp)} <span class="muted">(${t('gm.mild')}: ${fmt(g.ohne_ausreichende_haltestelle_mild)})</span></dd>
       <dt>${t('col.delta')}</dt><dd><span class="delta ${g.anteil_ausreichend_pct_nvp - avg < 0 ? 'neg' : 'pos'}">${pp(g.anteil_ausreichend_pct_nvp - avg)}</span></dd></dl></section>
+    <section><div class="sec-title">${t('gm.byDay')} ${tip(t('ab.day.tip'))}</div>
+      ${['werktag', 'samstag', 'sonntag'].map(d => bar(t(`day.${d}`), g[`anteil_bedient_pct_${d}`], DAYC[d])).join('')}</section>
     <section><div class="sec-title">${t('gm.supply')}</div>
       <div class="minis">${mini(fmt(g.abfahrten_werktag), t('day.werktag'))}${mini(fmt(g.abfahrten_samstag), t('day.samstag'))}${mini(fmt(g.abfahrten_sonntag), t('day.sonntag'))}${mini(fmt(g.abfahrten_werktag_je_1000_ew, 1), t('gm.per1000'))}</div>
       <dl class="kv" style="margin-top:10px"><dt>${t('col.halts')}</dt><dd>${fmt(g.haltestellen)} · ${t('gm.served')} ${fmt(g.haltestellen_bedient)} · ${t('klasse.unter_grenzwert')} ${fmt(g.haltestellen_unter_grenzwert)}</dd>
@@ -89,7 +91,7 @@ export async function render(root) {
   const ew = gs.reduce((a, g) => a + g.einwohner_zensus, 0);
   const ohne = gs.reduce((a, g) => a + g.ohne_ausreichende_haltestelle_nvp, 0);
   root.innerHTML = `
-    ${pageHeader({ title: t('nav.gemeinden'), sub: t('gm.sub'), right: `${scopeChip()}${dayChip()}${dtype('mess')}${dtype('soll')}${dtype('abg')}` })}
+    ${pageHeader({ title: t('nav.gemeinden'), sub: t('gm.sub'), right: `${scopeChip()}${dayChip()}${dtype('mod')}${dtype('soll')}` })}
     <div class="minis" style="margin-bottom:16px">
       ${mini(fmt(gs.length), t('gm.k.n'))}${mini(fmt(ew), t('col.ew'))}${mini(pct(ew ? 100 - (ohne * 100) / ew : null), t('col.quote'))}${mini(fmt(ohne), t('col.ohne'))}
       ${mini(fmt(gs.filter(g => !g.erschliessung_80pct_nvp).length), t('gm.k.80'))}${mini(fmt(gs.filter(g => !g.abfahrten_sonntag).length), t('gm.k.noSun'))}
@@ -97,7 +99,7 @@ export async function render(root) {
     <div class="grid">
       <div class="c7 x-c7">${card({ title: t('gm.tbl.t'), sub: t('gm.tbl.s', { avg: pct(regionAvgQuote()) }), info: t('ex.rank.tip'), bodyCls: 'flush', body: '<div id="gmTable"></div>' })}</div>
       <div class="c5 x-c5 stack">
-        ${card({ title: t('gm.map.t'), fs: true, bodyCls: 'flush', badges: dtype('mess'), body: '<div id="gmMap"></div>' })}
+        ${card({ title: t('gm.map.t'), fs: true, bodyCls: 'flush', badges: dtype('mod'), body: '<div id="gmMap"></div>' })}
         ${card({ title: t('gm.det.t'), body: '<div id="gmDetail"></div>' })}
       </div>
       <div class="c12">${card({ title: t('gm.cmp.t'), sub: t('gm.cmp.s', { n: MAXCMP }), body: '<div id="gmCmp"></div>' })}</div>
@@ -110,12 +112,13 @@ export async function render(root) {
     { key: 'anteil_ausreichend_pct_nvp', label: t('col.quote'), num: true, render: r => cellbar(r.anteil_ausreichend_pct_nvp, 100, pct(r.anteil_ausreichend_pct_nvp), r.anteil_ausreichend_pct_nvp < 80 ? C.warn : C.blue) },
     { key: 'delta', label: t('col.delta'), num: true, render: r => `<span class="delta ${r.delta < -0.05 ? 'neg' : r.delta > 0.05 ? 'pos' : 'zero'}">${pp(r.delta)}</span>` },
     { key: 'ohne_ausreichende_haltestelle_nvp', label: t('col.ohne'), num: true, render: r => fmt(r.ohne_ausreichende_haltestelle_nvp) },
+    { key: 'bedient', label: t('col.bedient', { day: t(`dayShort.${S.day}`) }), num: true, value: r => r[`anteil_bedient_pct_${S.day}`], render: r => pct(r[`anteil_bedient_pct_${S.day}`]) },
     { key: 'dep', label: t('col.dep', { day: t(`dayShort.${S.day}`) }), num: true, render: r => fmt(r.dep) },
     { key: 'per1000', label: t('gm.per1000'), num: true, render: r => fmt(r.per1000, 1) },
     { key: 'erschliessung_80pct_nvp', label: t('gm.80'), value: r => (r.erschliessung_80pct_nvp ? 1 : 0), render: r => (r.erschliessung_80pct_nvp ? badge('ok', t('gm.yes')) : badge('warn', t('gm.no'))) },
   ], { rows: rows(), rowKey: 'ags', onRow: selectGem, selected: S.p.sel || null, sort: { key: 'anteil_ausreichend_pct_nvp', dir: 1 }, height: 'h640', pageSize: 100,
     q: S.p.q || '', onSearch: q => setLocal({ q }), placeholder: t('ex.rank.search'), csv: 'ingobility_gemeinden.csv', searchKeys: ['gemeinde', r => kreisShort(r.kreis), 'ags'] });
-  map = new MapPanel(document.getElementById('gmMap'), { height: 'h440', layers: { gem: true, cells: false, halts: true, rail: false, osm: true }, onGemeinde: selectGem, onHalt: id => { location.hash = href('haltestellen', { sel: id }); } });
+  map = new MapPanel(document.getElementById('gmMap'), { height: 'h440', layersOpen: false, layers: { gem: true, cells: false, halts: true, rail: false, osm: true }, onGemeinde: selectGem, onHalt: id => { location.hash = href('haltestellen', { sel: id }); } });
   const sel = S.p.sel || '';
   map.render({ day: S.day, kreis: S.kreis, gem: sel, focus: sel ? D.haltestellen.filter(h => h.ags === sel) : null });
   profile(sel);

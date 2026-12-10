@@ -50,21 +50,22 @@ export function insights() {
     const q = um.map(k => k.bev_anteil_ausreichend_pct_nvp), p = um.map(k => k.abfahrten_werktag_je_1000_ew);
     out.push({ ico: 'building', title: t('ins.1.t'), text: t('ins.1.x', {
       city: pct(city.bev_anteil_ausreichend_pct_nvp), umMin: pct(Math.min(...q)), umMax: pct(Math.max(...q)),
-      cityP: fmt(city.abfahrten_werktag_je_1000_ew), umPMin: fmt(Math.min(...p)), umPMax: fmt(Math.max(...p)) }), dt: ['mess', 'soll'] });
+      cityP: fmt(city.abfahrten_werktag_je_1000_ew), umPMin: fmt(Math.min(...p)), umPMax: fmt(Math.max(...p)) }), dt: ['mod', 'soll'] });
   }
   if (city) {
     const umS = um.map(k => ss[k.kreis]);
     const nd = ks.reduce((a, k) => (ss[k.kreis] < ss[a.kreis] ? k : a), ks[0]);
     out.push({ ico: 'calendar', title: t('ins.2.t'), text: t('ins.2.x', {
       city: pct(ss['09161'], 0), umMin: pct(Math.min(...umS), 0), umMax: pct(Math.max(...umS), 0), worst: kreisShort(nd.kreis),
-      noSun: fmt(D.kpis.n_halts_without_sunday_service), total: fmt(D.kpis.n_halts) }), dt: ['soll'] });
+      sunPop: pct(D.einwohner && D.einwohner.anteil_bedient_pct_sonntag), wkPop: pct(D.einwohner && D.einwohner.anteil_bedient_pct_werktag),
+      worstPop: pct(nd.bev_anteil_bedient_pct_sonntag) }), dt: ['soll', 'mod'] });
   }
   if (D.einwohner) {
     const low = gemeinden().filter(g => !g.erschliessung_80pct_nvp);
     const lowK = [...new Set(low.map(g => kreisShort(g.kreis)))];
     out.push({ ico: 'userX', title: t('ins.3.t'), text: t('ins.3.x', {
       ohne: fmt(D.einwohner.ohne_ausreichende_haltestelle_nvp), share: pct(100 - D.einwohner.anteil_ausreichend_pct_nvp),
-      g80: low.length, g: D.einwohner.gemeinden, kreise: lowK.join(t('ui.and')), mild: fmt(D.einwohner.ohne_ausreichende_haltestelle_mild) }), dt: ['mess', 'abg'] });
+      g80: low.length, g: D.einwohner.gemeinden, kreise: lowK.join(t('ui.and')), mild: fmt(D.einwohner.ohne_ausreichende_haltestelle_mild) }), dt: ['mod'] });
   }
   const tk = cityTakt();
   out.push({ ico: 'clock', title: t('ins.4.t'), text: t('ins.4.x', { n15: tk.n15, n: tk.n, n30: tk.n30, lines: tk.lines15.join(', ') }), dt: ['soll', 'abg'] });

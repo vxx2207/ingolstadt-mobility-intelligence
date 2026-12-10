@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -183,6 +183,13 @@
           "icon": "layers",
           "status": "live",
           "view": "architektur",
+          "filters": []
+        },
+        {
+          "id": "roadmap",
+          "icon": "flag",
+          "status": "live",
+          "view": "roadmap_overview",
           "filters": []
         },
         {

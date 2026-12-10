@@ -102,12 +102,14 @@ export function scopeKpis(k = '', day = 'werktag') {
   if (!k && D.einwohner) {
     const e = D.einwohner;
     Object.assign(base, { ew: e.einwohner_zensus, quote: e.anteil_ausreichend_pct_nvp, quoteMild: e.anteil_ausreichend_pct_mild,
-      ersch: e.anteil_erschlossen_pct_nvp, ohne: e.ohne_ausreichende_haltestelle_nvp, ohneMild: e.ohne_ausreichende_haltestelle_mild });
+      ersch: e.anteil_erschlossen_pct_nvp, ohne: e.ohne_ausreichende_haltestelle_nvp, ohneMild: e.ohne_ausreichende_haltestelle_mild,
+      bedient: { werktag: e.anteil_bedient_pct_werktag, samstag: e.anteil_bedient_pct_samstag, sonntag: e.anteil_bedient_pct_sonntag } });
   } else if (k) {
     const r = kreis(k) || {};
     Object.assign(base, { ew: r.bev_einwohner_zensus, quote: r.bev_anteil_ausreichend_pct_nvp, quoteMild: r.bev_anteil_ausreichend_pct_mild,
       ersch: r.bev_anteil_erschlossen_pct_nvp, ohne: r.bev_ohne_ausreichende_haltestelle_nvp, ohneMild: r.bev_ohne_ausreichende_haltestelle_mild,
-      ewAmtlich: r.einwohner });
+      ewAmtlich: r.einwohner,
+      bedient: { werktag: r.bev_anteil_bedient_pct_werktag, samstag: r.bev_anteil_bedient_pct_samstag, sonntag: r.bev_anteil_bedient_pct_sonntag } });
   }
   return base;
 }

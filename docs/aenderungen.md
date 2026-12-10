@@ -88,6 +88,41 @@ Sprachumschaltung, darunter je Modul eine eigene Ansicht. Die Fachlogik (Python,
 - **Entwicklungsserver:** `ingomob serve` nutzt jetzt einen Thread-Server, weil die Anwendung viele
   Module parallel lädt.
 
+## Ingobility 2.1: Feinschliff und Kennzahlen-Integrität
+
+- **Versorgungsquote nur für Werktage:** Die Berechnung in `population.py` nutzt die Einstufung am
+  Werktag, weil die Leitlinie nur Werktags-Grenzwerte kennt. Bisher blieb die Quote beim Wechsel
+  auf Samstag oder Sonntag unverändert stehen, ohne Hinweis. Jetzt tragen Versorgungsquote,
+  Einwohner ohne ausreichende Versorgung und unterversorgte Haltestellen die Kennzeichnung
+  „Werktag“; bei Samstag oder Sonntag erklärt ein Hinweis auf der Kennzahlenkarte, dass es ein
+  Werktagswert ist. Tabellenköpfe und Legenden nennen „(Mo–Fr)“ bzw. „(Werktag)“.
+- **Neue Kennzahl „Erschließung je Verkehrstag“:** Anteil der Einwohner mit einer Haltestelle im
+  NVP-Radius, an der am jeweiligen Stichtag mindestens eine Abfahrt stattfindet (Werktag 92,1 %,
+  Samstag 76,7 %, Sonntag 59,4 %; Lkr. Neuburg-Schrobenhausen sonntags 19,7 %). Bewusst einfach
+  und als eigene Kennzahl gekennzeichnet; eine Wochenend-Versorgungsquote wäre ohne Grenzwerte
+  nicht belastbar. Werktag entspricht exakt der bisherigen Erschließung (Konsistenzprüfung).
+  Umsetzung: Parameter `dep_col` in `coverage()`, Felder `anteil_bedient_pct_{werktag,samstag,sonntag}`
+  auf Gebiets-, Kreis- und Gemeindeebene, Test in `tests/test_population.py`.
+- **Datenart „Modell“:** Versorgungsquote, Erschließung und Lücken heißen nicht mehr
+  „Messwert + abgeleitet“, sondern „Modell“ (aus gezählten Einwohnern und Soll-Fahrplan nach
+  festen Regeln berechnet, keine gemessene Versorgungsqualität).
+- **Navigation:** Nicht implementierte Module stehen nicht mehr in der Sidebar, sondern auf der neuen
+  Seite *Roadmap* (Phase 1 umgesetzt, Phasen 2–7 mit Ziel, Umfang und Datenbedarf). Die
+  Modulregistry und die Einzelseiten bleiben erhalten.
+- **Executive Dashboard:** kompaktere KPI-Karten (sechs nebeneinander ab 1360 px), Karte,
+  Verkehrsangebot und Erkenntnisse in einer Zeile ab 1600 px; bei 1920 × 1080 ohne Scrollen
+  sichtbar. Darunter Gemeindevergleich und Datenbasis.
+- **Karte:** fünf feste Klassen statt Farbverlauf (unter 50 %, 50–70 %, 70–80 %, 80–90 %, ab 90 %),
+  Orange unterhalb, Blau oberhalb von 80 %; in der Legende als eigene Einteilung gekennzeichnet.
+  Versorgungslücken als dunkle Punkte bei abgeschwächten Flächen, Bahnhalte als Ring. Der
+  Kartenausschnitt passt sich der tatsächlichen Kartengröße an.
+- **Fehler behoben:** Waren die OpenStreetMap-Kacheln nicht erreichbar, wartete die Karte auf den
+  Kartendienst, und Legende und Klicks wurden nie eingerichtet. Außerdem löste die Größenanpassung
+  nach einem Seitenwechsel Fehlermeldungen aus. Beides ist behoben und durch Browser-Tests abgedeckt.
+- **Browser-Tests:** `tests/e2e/ingobility.e2e.mjs` (16 Prüfungen je Browser), gestartet auch über
+  `tests/test_e2e_browser.py`. Ergebnis: Chromium und Microsoft Edge bestanden; Firefox und WebKit
+  nicht installiert, Safari nicht testbar (Windows).
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

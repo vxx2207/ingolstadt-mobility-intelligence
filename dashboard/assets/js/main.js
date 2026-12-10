@@ -28,9 +28,9 @@ function renderSidebar() {
   sb.innerHTML = `
     <div class="sb-brand">${LOGO}<div class="wm"><b>INGOBILITY</b><span>${t('app.tagline')}</span></div></div>
     <nav class="sb-nav" aria-label="${esc(t('nav.aria'))}">
-      ${MODS.groups.map(g => `<div class="sb-group" role="group" aria-labelledby="g-${g.id}"><div id="g-${g.id}">${t(`nav.g.${g.id}`)}</div>
-        ${g.items.map(i => `<a class="sb-link ${i.status === 'planned' ? 'planned' : ''}" href="${href(i.id, {})}" data-id="${i.id}" title="${esc(t(`nav.${i.id}`))}">
-          ${icon(i.icon)}<span class="lbl">${t(`nav.${i.id}`)}</span>${i.status === 'planned' ? `<span class="sb-tag">${t('nav.planned')}</span>` : ''}</a>`).join('')}
+      ${MODS.groups.map(g => ({ ...g, live: g.items.filter(i => i.status === 'live') })).filter(g => g.live.length).map(g => `<div class="sb-group" role="group" aria-labelledby="g-${g.id}"><div id="g-${g.id}">${t(`nav.g.${g.id}`)}</div>
+        ${g.live.map(i => `<a class="sb-link" href="${href(i.id, {})}" data-id="${i.id}" title="${esc(t(`nav.${i.id}`))}">
+          ${icon(i.icon)}<span class="lbl">${t(`nav.${i.id}`)}</span></a>`).join('')}
       </div>`).join('')}
     </nav>
     <button type="button" class="sb-toggle" id="sbToggle" aria-label="${esc(t('nav.collapse'))}">${icon('chevLeft', 'sm')}<span>${t('nav.collapse')}</span></button>
@@ -48,11 +48,14 @@ function renderSidebar() {
   sb.addEventListener('click', e => { if (e.target.closest('a.sb-link')) $('#app').classList.remove('nav-open'); });
 }
 
-function updateSidebar() {
+// Planned modules are not in the main navigation; their pages belong to the roadmap.
+const navId = item => (item.status === 'planned' ? 'roadmap' : item.id);
+
+function updateSidebar(item) {
+  const active = navId(item);
   document.querySelectorAll('.sb-link').forEach(a => {
-    const i = moduleById(a.dataset.id);
-    a.href = href(i.id, {});
-    if (a.dataset.id === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    a.href = href(a.dataset.id, {});
+    if (a.dataset.id === active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
 
@@ -64,7 +67,7 @@ function renderTopbar(item) {
   tb.innerHTML = `
     <button type="button" class="btn icon ghost tb-menu" id="tbMenu" aria-label="${esc(t('nav.open'))}">${icon('menu')}</button>
     <nav class="crumbs" aria-label="${esc(t('nav.breadcrumb'))}">
-      <ol><li>Ingobility</li><li>${t(`nav.g.${item.group}`)}</li></ol>
+      <ol><li>Ingobility</li>${item.status === 'planned' ? `<li><a href="${href('roadmap')}">${t('nav.roadmap')}</a></li>` : `<li>${t(`nav.g.${item.group}`)}</li>`}</ol>
       <div class="cur">${t(`nav.${item.id}`)}</div>
     </nav>
     <div class="tb-filters">
@@ -102,7 +105,7 @@ function infoModal() {
   openModal(t('info.title'), `
     <h3>${t('info.purpose.h')}</h3><p>${t('info.purpose')}</p>
     <h3>${t('info.dt.h')}</h3>
-    <dl class="kv">${['soll', 'mess', 'abg', 'sim'].map(k => `<dt>${dtype(k)}</dt><dd>${t(`dt.${k}.long`)}</dd>`).join('')}</dl>
+    <dl class="kv">${['soll', 'mess', 'mod', 'abg', 'sim'].map(k => `<dt>${dtype(k)}</dt><dd>${t(`dt.${k}.long`)}</dd>`).join('')}</dl>
     <h3>${t('info.filters.h')}</h3><p>${t('info.filters')}</p>
     <h3>${t('info.days.h')}</h3>
     <dl class="kv">${s.map(x => `<dt>${t(`day.${x.day_type}`)}</dt><dd>${date(x.service_date)}</dd>`).join('')}</dl>
@@ -117,7 +120,7 @@ async function route(force = false) {
   if (urlLang && urlLang !== lang()) { await setLang(urlLang); renderSidebar(); }
   let item = moduleById(S.view);
   if (!item) { history.replaceState(null, '', href(MODS.default, {})); parseHash(MODS.default); item = moduleById(S.view); }
-  updateSidebar();
+  updateSidebar(item);
   renderTopbar(item);
   document.title = `${t(`nav.${item.id}`)} · Ingobility`;
   const content = $('#content');

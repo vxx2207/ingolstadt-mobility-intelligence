@@ -4,7 +4,7 @@ import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, date } from '../core/i18n.js';
 import { S, href, go, setLocal } from '../core/state.js';
 import { D, scopeKpis, kreisName, kreisShort, kreisTiny, gem, gemeinden, stichtag, loadQa, regionAvgQuote, linesOn, sundayShare } from '../core/data.js';
-import { card, kpi, pageHeader, dtype, chart, seg, bindSeg, cellbar, callout, badge } from '../core/ui.js';
+import { card, kpi, pageHeader, dtype, chart, seg, bindSeg, cellbar, callout } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
 import { plot, ax, DAYC, KLASSEC, C } from '../core/plot.js';
@@ -29,30 +29,36 @@ function kpiRow() {
   const g = S.kreis ? scopeKpis('', S.day) : null;
   const glob = (v) => (g ? `${t('kpi.vgi')}: <b>${v}</b>` : '');
   const dayShort = d => t(`dayShort.${d}`);
-  const lines = ['werktag', 'samstag', 'sonntag'].map(d => new Set(linesOn(d, S.kreis).map(l => l.route_id)).size);
+  const DAYS = ['werktag', 'samstag', 'sonntag'];
+  const lines = DAYS.map(d => new Set(linesOn(d, S.kreis).map(l => l.route_id)).size);
   const cls = k.classes;
   const tot = k.halts || 1;
+  const weekend = S.day !== 'werktag';
+  const wkRef = t('kpi.refWerktag');
   const stack = `<div class="mbar">${['erfuellt', 'unter_grenzwert', 'keine_abfahrt'].map(c => `<i style="width:${(cls[c] / tot) * 100}%;background:${KLASSEC[c]}" title="${esc(t(`klasse.${c}`))}: ${cls[c]}"></i>`).join('')}</div>
-    <div class="mlegend">${['erfuellt', 'unter_grenzwert', 'keine_abfahrt'].map(c => `<span><i style="background:${KLASSEC[c]}"></i>${t(`klasse.${c}`)} ${fmt(cls[c])}</span>`).join('')}</div>`;
+    <div class="mlegend">${['erfuellt', 'unter_grenzwert'].map(c => `<span><i style="background:${KLASSEC[c]}"></i>${t(`klasse.${c}`)} ${fmt(cls[c])}</span>`).join('')}</div>`;
   const deps = [k.depW, k.depSa, k.depSo];
+  const sel = d => (d === S.day ? ' sel' : '');
   const cards = [];
   if (k.quote != null) {
-    cards.push(kpi({ ico: 'users', label: t('kpi.quote'), value: fmt(k.quote, 1), unit: '%', ctx: t('kpi.quote.ctx'),
-      info: t('kpi.quote.tip'), dt: `${dtype('mess')} ${dtype('abg')}`, foot: glob(pct(g && g.quote)),
-      mini: `<div class="prog" title="${esc(t('kpi.quote'))}"><i style="width:${k.quote}%"></i></div><div class="mlegend"><span>${t('kpi.quote.mild')}: <b class="num">${pct(k.quoteMild)}</b></span></div>` }));
+    const bd = k.bedient || {};
+    cards.push(kpi({ ico: 'users', label: t('kpi.quote'), ref: wkRef, value: fmt(k.quote, 1), unit: '%', ctx: t('kpi.quote.ctx'),
+      info: t('kpi.quote.tip'), dt: dtype('mod'), foot: glob(pct(g && g.quote)),
+      note: weekend ? t('kpi.quote.weekend', { day: t(`day.${S.day}`) }) : '',
+      mini: `<div class="mini-cap">${t('kpi.bedient.cap')}</div>${DAYS.map(d => `<div class="mrow${sel(d)}"><span>${dayShort(d)}</span><span class="tr"><i style="width:${bd[d] || 0}%;background:${DAYC[d]}"></i></span><span class="num">${pct(bd[d])}</span></div>`).join('')}` }));
   }
   cards.push(kpi({ ico: 'pin', label: t('kpi.halts'), value: fmt(k.halts), ctx: t('kpi.halts.ctx'), info: t('kpi.halts.tip'), dt: dtype('soll'), foot: glob(fmt(g && g.halts)), mini: stack }));
-  cards.push(kpi({ ico: 'route', label: t('kpi.lines', { day: t(`day.${S.day}`) }), value: fmt(lines[['werktag', 'samstag', 'sonntag'].indexOf(S.day)]), ctx: t('kpi.lines.ctx'), info: t('kpi.lines.tip'), dt: dtype('soll'),
-    foot: glob(fmt(g && g.lines)), mini: miniRows(['werktag', 'samstag', 'sonntag'].map((d, i) => [dayShort(d), lines[i], DAYC[d], fmt(lines[i])]), Math.max(...lines)) }));
+  cards.push(kpi({ ico: 'route', label: t('kpi.lines', { day: t(`day.${S.day}`) }), value: fmt(lines[DAYS.indexOf(S.day)]), ctx: t('kpi.lines.ctx'), info: t('kpi.lines.tip'), dt: dtype('soll'),
+    foot: glob(fmt(g && g.lines)), mini: DAYS.map((d, i) => `<div class="mrow${sel(d)}"><span>${dayShort(d)}</span><span class="tr"><i style="width:${(lines[i] / Math.max(...lines)) * 100}%;background:${DAYC[d]}"></i></span><span class="num">${fmt(lines[i])}</span></div>`).join('') }));
   cards.push(kpi({ ico: 'bus', label: t('kpi.dep', { day: t(`day.${S.day}`) }), value: fmt(k.dep), ctx: t('kpi.dep.ctx', { date: date(stichtag(S.day)) }), info: t('kpi.dep.tip'), dt: dtype('soll'),
-    foot: glob(fmt(g && g.dep)), mini: miniRows(['werktag', 'samstag', 'sonntag'].map((d, i) => [dayShort(d), deps[i], DAYC[d], fmt(deps[i])]), Math.max(...deps)) }));
+    foot: glob(fmt(g && g.dep)), mini: DAYS.map((d, i) => `<div class="mrow${sel(d)}"><span>${dayShort(d)}</span><span class="tr"><i style="width:${(deps[i] / Math.max(...deps)) * 100}%;background:${DAYC[d]}"></i></span><span class="num">${fmt(deps[i])}</span></div>`).join('') }));
   if (k.ohne != null) {
-    cards.push(kpi({ ico: 'userX', tone: 'crit', label: t('kpi.ohne'), value: fmt(k.ohne), ctx: t('kpi.ohne.ctx', { share: pct(100 - k.quote) }), info: t('kpi.ohne.tip'),
-      dt: `${dtype('mess')} ${dtype('abg')}`, foot: glob(fmt(g && g.ohne)), mini: `<div class="mlegend"><span>${t('kpi.ohne.mild')}: <b class="num">${fmt(k.ohneMild)}</b></span></div>` }));
+    cards.push(kpi({ ico: 'userX', tone: 'crit', label: t('kpi.ohne'), ref: wkRef, value: fmt(k.ohne), ctx: t('kpi.ohne.ctx', { share: pct(100 - k.quote) }), info: t('kpi.ohne.tip'),
+      dt: dtype('mod'), foot: glob(fmt(g && g.ohne)), mini: `<div class="mlegend"><span>${t('kpi.ohne.mild')}: <b class="num">${fmt(k.ohneMild)}</b></span></div>` }));
   }
-  cards.push(kpi({ ico: 'alert', tone: 'warn', label: t('kpi.under'), value: fmt(k.under), ctx: t('kpi.under.ctx', { share: pct((k.under * 100) / tot) }), info: t('kpi.under.tip'), dt: dtype('abg'),
+  cards.push(kpi({ ico: 'alert', tone: 'warn', label: t('kpi.under'), ref: wkRef, value: fmt(k.under), ctx: t('kpi.under.ctx', { share: pct((k.under * 100) / tot) }), info: t('kpi.under.tip'), dt: dtype('abg'),
     foot: glob(fmt(g && g.under)), mini: `<div class="mlegend"><span>${t('klasse.unter_grenzwert')}: <b class="num">${fmt(cls.unter_grenzwert)}</b></span><span>${t('klasse.keine_abfahrt')}: <b class="num">${fmt(cls.keine_abfahrt)}</b></span></div>` }));
-  return `<div class="kpis">${cards.join('')}</div>`;
+  return `<div class="kpis compact">${cards.join('')}</div>`;
 }
 
 function serviceChart(mode) {
@@ -119,38 +125,40 @@ export async function render(root) {
   const sel = S.p.sel || '';
   const ins = insights();
   const rec = recommendations();
-  const mods = allModules().filter(m => m.id !== 'uebersicht');
+  const mods = allModules().filter(m => m.id !== 'uebersicht' && m.status === 'live' && m.group !== 'project');
+  const nPlanned = allModules().filter(m => m.status === 'planned').length;
   const svcMode = S.p.svc === 'abs' ? 'abs' : 'per1000';
   root.innerHTML = `
     ${pageHeader({ title: t('ex.title'), sub: t('ex.sub'), right: `${scopeChip()}<a class="btn sm" href="${href('methodik')}">${icon('book', 'sm')}${t('ex.method')}</a>` })}
     ${kpiRow()}
-    <div class="grid">
-      <div class="c8 x-c8">${card({ title: t('ex.map.t'), sub: t('ex.map.s'), info: t('ex.map.tip'), fs: true, bodyCls: 'flush', badges: `${dtype('mess')}${dtype('soll')}`,
+    <div class="ex-row">
+      <div class="ex-map">${card({ title: t('ex.map.t'), sub: t('ex.map.s'), info: t('ex.map.tip'), fs: true, bodyCls: 'flush', badges: dtype('mod'),
         cls: 'fill', body: `<div id="exMap" class="fill-host"></div><div class="map-ov detail" id="exSel" hidden style="left:10px;top:10px;width:270px;padding:12px 14px"></div>`,
         foot: `<span>${t('ex.map.f')}</span><a href="${href('abdeckung')}">${t('ex.map.more')} →</a>` })}</div>
-      <div class="c4 x-c4 stack">
-        ${card({ title: t('ex.svc.t'), sub: t('ex.svc.s', { w: date(stichtag('werktag')), sa: date(stichtag('samstag')), so: date(stichtag('sonntag')) }), info: t('ex.svc.tip'), fs: true, badges: dtype('soll'),
-          acts: seg('svc', [['per1000', t('ex.svc.per')], ['abs', t('ex.svc.abs')]], svcMode, t('ex.svc.t')),
-          body: `${chart('exService', 'h260')}<div class="sec-title" style="margin-top:10px">${t('ex.svc.sunShare')}</div><div id="exSun"></div>` })}
-        ${card({ title: t('ex.dq.t'), info: t('ex.dq.tip'), body: `<div id="exDq" style="font-size:12.5px">${'<div class="skel skel-line"></div>'.repeat(4)}</div>`,
-          foot: `<span>${t('ex.dq.f')}</span><a href="${href('datenqualitaet')}">${t('nav.datenqualitaet')} →</a>` })}
-      </div>
-      <div class="c7 x-c7">${card({ title: t('ex.rank.t'), sub: t('ex.rank.s', { avg: pct(regionAvgQuote()) }), info: t('ex.rank.tip'), bodyCls: 'flush', badges: `${dtype('mess')}${dtype('abg')}`,
+      <div class="ex-svc">${card({ title: t('ex.svc.t'), sub: t('ex.svc.s', { w: date(stichtag('werktag')), sa: date(stichtag('samstag')), so: date(stichtag('sonntag')) }), info: t('ex.svc.tip'), fs: true,
+          cls: 'fill',
+          body: `<div style="display:flex;justify-content:flex-end;margin-bottom:2px">${seg('svc', [['per1000', t('ex.svc.per')], ['abs', t('ex.svc.abs')]], svcMode, t('ex.svc.t'))}</div>${chart('exService', 'h220')}<div class="sec-title" style="margin-top:8px">${t('ex.svc.sunShare')}</div><div id="exSun"></div>` })}</div>
+      <div class="ex-ins">${card({ title: t('ex.ins.t'), sub: t('ex.ins.s'), bodyCls: 'flush', cls: 'fill',
+        body: `<div class="ins compact">${ins.map(i => `<div class="ins-item"><div class="ico">${icon(i.ico, 'sm')}</div><div><h4>${i.title}</h4><p>${i.text}</p><div class="meta">${i.dt.map(dtype).join('')}</div></div></div>`).join('')}</div>` })}</div>
+    </div>
+    <div class="grid">
+      <div class="c7 x-c7">${card({ title: t('ex.rank.t'), sub: t('ex.rank.s', { avg: pct(regionAvgQuote()) }), info: t('ex.rank.tip'), bodyCls: 'flush', badges: dtype('mod'),
         body: '<div id="exRank"></div>', foot: `<span>${t('ex.rank.f')}</span><a href="${href('gemeinden')}">${t('ex.rank.more', { n: gemeinden().length })} →</a>` })}</div>
-      <div class="c5 x-c5">${card({ title: t('ex.ins.t'), sub: t('ex.ins.s'), bodyCls: 'flush',
-        body: `<div class="ins">${ins.map(i => `<div class="ins-item"><div class="ico">${icon(i.ico)}</div><div><h4>${i.title}</h4><p>${i.text}</p><div class="meta">${i.dt.map(dtype).join('')}</div></div></div>`).join('')}</div>` })}</div>
+      <div class="c5 x-c5">${card({ title: t('ex.dq.t'), info: t('ex.dq.tip'), body: `<div id="exDq" style="font-size:12.5px">${'<div class="skel skel-line"></div>'.repeat(4)}</div>`,
+          foot: `<span>${t('ex.dq.f')}</span><a href="${href('datenqualitaet')}">${t('nav.datenqualitaet')} →</a>` })}</div>
       <div class="c12">${card({ title: t('ex.rec.t'), sub: t('ex.rec.s'), info: t('ex.rec.tip'), bodyCls: 'flush',
         body: `<div class="rec">${rec.map((r, i) => `<div class="rec-item"><h4><span class="rec-num">${i + 1}</span>${r.title}</h4>
           <div><div class="lab">${t('ex.rec.fact')}</div><p>${r.fact}</p></div><div><div class="lab">${t('ex.rec.rec')}</div><p>${r.rec}</p></div>
           <div class="need">${icon('database', 'sm')}<span><b>${t('ex.rec.need')}:</b> ${r.need} · <a href="${href(r.link)}">${t(`nav.${r.link}`)} →</a></span></div></div>`).join('')}</div>
           <div style="padding:12px 16px">${callout(t('ex.rec.note'), 'neutral', 'info')}</div>` })}</div>
       <div class="c12">${card({ title: t('ex.mods.t'), sub: t('ex.mods.s'),
-        body: `<div class="mods">${mods.map(m => `<a class="mod ${m.status}" href="${href(m.id)}"><span class="ico">${icon(m.icon)}</span><span><b>${t(`nav.${m.id}`)} ${m.status === 'planned' ? badge('planned', t('nav.plannedPhase', { n: m.phase })) : ''}</b><span>${t(`mod.${m.id}`)}</span></span></a>`).join('')}</div>` })}</div>
+        body: `<div class="mods">${mods.map(m => `<a class="mod" href="${href(m.id)}"><span class="ico">${icon(m.icon)}</span><span><b>${t(`nav.${m.id}`)}</b><span>${t(`mod.${m.id}`)}</span></span></a>`).join('')}
+          <a class="mod planned" href="${href('roadmap')}"><span class="ico">${icon('flag')}</span><span><b>${t('nav.roadmap')}</b><span>${t('ex.mods.road', { n: nPlanned })}</span></span></a></div>` })}</div>
     </div>`;
 
   // Sunday share per district (text table)
   const ss = sundayShare();
-  document.getElementById('exSun').innerHTML = D.kreise.map(k => `<div class="mrow" style="grid-template-columns:150px 1fr 46px;${S.kreis && S.kreis !== k.kreis ? 'opacity:.45' : ''}"><span>${esc(kreisShort(k.kreis))}</span><span class="tr"><i style="width:${ss[k.kreis]}%;background:${DAYC.sonntag}"></i></span><span class="num">${pct(ss[k.kreis], 0)}</span></div>`).join('');
+  document.getElementById('exSun').innerHTML = D.kreise.map(k => `<div class="mrow" style="grid-template-columns:minmax(90px,auto) 1fr 40px;${S.kreis && S.kreis !== k.kreis ? 'opacity:.45' : ''}"><span>${esc(kreisTiny(k.kreis))}</span><span class="tr"><i style="width:${ss[k.kreis]}%;background:${DAYC.sonntag}"></i></span><span class="num">${pct(ss[k.kreis], 0)}</span></div>`).join('');
   serviceChart(svcMode);
   bindSeg(root, 'svc', v => { setLocal({ svc: v === 'abs' ? 'abs' : '' }); serviceChart(v); });
 
@@ -166,7 +174,7 @@ export async function render(root) {
     height: 'h360', pageSize: 100, placeholder: t('ex.rank.search'), csv: 'ingobility_gemeinden_ranking.csv', searchKeys: ['gemeinde', r => kreisShort(r.kreis)] });
 
   // map
-  map = new MapPanel(document.getElementById('exMap'), { height: '', layers: { gem: true, cells: false, halts: true, rail: true, osm: true },
+  map = new MapPanel(document.getElementById('exMap'), { height: '', layersOpen: false, layers: { gem: true, cells: false, halts: true, rail: true, osm: true },
     onGemeinde: ags => selectGem(ags), onHalt: id => go('haltestellen', { sel: id }) });
   map.render({ day: S.day, kreis: S.kreis, gem: sel });
   if (sel) gemDetail(sel);

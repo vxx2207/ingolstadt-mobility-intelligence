@@ -9,8 +9,21 @@ import { loadPlotly, baseLayout, CONFIG, KLASSEC, C } from './plot.js';
 
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
 const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CC9E6', h => h > 0 && h <= 10], ['mid', '#0078BE', h => h > 10 && h <= 50], ['hi', '#003B70', h => h > 50]];
-const CHORO = [[0, '#F3F6F9'], [0.35, '#C9DFEF'], [0.7, '#5E9CCB'], [1, '#0B4F8A']];
+// Coverage classes for the choropleth: a self-defined classification (not an
+// official standard). Orange below 80 %, blue from 80 % (orientation value).
+export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CC9E6'], [90, 100.01, '#1D5F9E']];
+const CHORO = QCLASSES.flatMap(([a, b, c]) => [[a / 100, c], [Math.min(b, 100) / 100, c]]);
+const GAPC = '#111827';
 let uid = 0;
+
+// Web-mercator zoom at which a bounding box fits into w x h pixels (512 px tiles).
+function fitZoom(b, w, h) {
+  const y = lat => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
+  const dx = Math.max(b.e - b.w, 0.004) / 360;
+  const dy = Math.max(y(b.n) - y(b.s), 0.004) / (2 * Math.PI);
+  const z = Math.log2(Math.min((w * 0.88) / (512 * dx), (h * 0.86) / (512 * dy)));
+  return Math.max(6.5, Math.min(14.5, z));
+}
 
 export class MapPanel {
   constructor(host, opts = {}) {
@@ -40,13 +53,16 @@ export class MapPanel {
       this.o.onLayers && this.o.onLayers(this.layers);
       this.render(this.state, { keepView: true });
     }));
-    if (window.innerWidth < 720) lc.classList.add('closed');
+    if (window.innerWidth < 720 || this.o.layersOpen === false) { lc.classList.add('closed'); lc.querySelector('.h').setAttribute('aria-expanded', 'false'); }
     // keep the map canvas in sync with its container (flex layouts, fullscreen)
     if ('ResizeObserver' in window) {
       let tm = null;
       this.ro = new ResizeObserver(() => {
         clearTimeout(tm);
-        tm = setTimeout(() => { if (window.Plotly && this.el.classList.contains('js-plotly-plot')) window.Plotly.Plots.resize(this.el); }, 120);
+        tm = setTimeout(() => {
+          if (!this.el.isConnected) { this.ro.disconnect(); return; }
+          if (window.Plotly && this.el.classList.contains('js-plotly-plot') && this.el.offsetParent) window.Plotly.Plots.resize(this.el);
+        }, 120);
       });
       this.ro.observe(this.el);
     }
@@ -60,6 +76,7 @@ export class MapPanel {
   async render(state, { keepView = false } = {}) {
     this.state = state;
     const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+    this.geoMissing = !geo;
     const st = state;
     const tr = [];
     this.stopTraces = [];
@@ -69,8 +86,8 @@ export class MapPanel {
       const gs = D.gemeinden.filter(g => !kreisSel || g.kreis === kreisSel);
       tr.push({
         type: 'choroplethmapbox', geojson: geo, featureidkey: 'properties.ags',
-        locations: gs.map(g => g.ags), z: gs.map(g => g.anteil_ausreichend_pct_nvp), zmin: 20, zmax: 100, colorscale: CHORO, showscale: false,
-        marker: { opacity: 0.62, line: { width: gs.map(g => (g.ags === st.gem ? 3 : 0.6)), color: gs.map(g => (g.ags === st.gem ? C.navy : '#7C8DA3')) } },
+        locations: gs.map(g => g.ags), z: gs.map(g => g.anteil_ausreichend_pct_nvp), zmin: 0, zmax: 100, colorscale: CHORO, showscale: false,
+        marker: { opacity: this.layers.cells ? 0.4 : 0.72, line: { width: gs.map(g => (g.ags === st.gem ? 3 : 0.6)), color: gs.map(g => (g.ags === st.gem ? C.navy : '#FFFFFF')) } },
         customdata: gs.map(g => [g.ags, g.gemeinde, kreisShort(g.kreis), fmt(g.einwohner_zensus), pct(g.anteil_ausreichend_pct_nvp), fmt(g.ohne_ausreichende_haltestelle_nvp)]),
         hovertemplate: `<b>%{customdata[1]}</b> · %{customdata[2]}<br>${t('map.hv.quote')}: %{customdata[4]}<br>${t('map.hv.ew')}: %{customdata[3]}<br>${t('map.hv.ohne')}: %{customdata[5]}<extra></extra>`,
         name: 'gem',
@@ -85,7 +102,7 @@ export class MapPanel {
     if (this.layers.cells && (D.zellen_ohne || []).length) {
       const z = D.zellen_ohne.filter(c => (!st.gem || c[3] === st.gem) && (!kreisSel || String(c[3]).startsWith(kreisSel)));
       tr.push({ type: 'scattermapbox', mode: 'markers', lat: z.map(c => c[0]), lon: z.map(c => c[1]),
-        marker: { size: z.map(c => Math.max(3, Math.min(10, 2 + Math.sqrt(c[2])))), color: C.crit, opacity: 0.38 },
+        marker: { size: z.map(c => Math.max(4, Math.min(11, 2.5 + Math.sqrt(c[2])))), color: GAPC, opacity: 0.72 },
         customdata: z.map(c => [fmt(c[2]), (getGem(c[3]) || {}).gemeinde || '']),
         hovertemplate: `<b>${t('map.hv.cell')}</b><br>%{customdata[1]}<br>${t('map.hv.ew')}: %{customdata[0]}<extra></extra>`, name: 'cells' });
     }
@@ -96,9 +113,12 @@ export class MapPanel {
     if (this.layers.halts) {
       if (this.layers.rail) {
         const rail = hs.filter(h => h.has_rail);
-        this.stopTraces.push(tr.length);
+        // rail stations as a ring (dark outer, white inner) so they never look like gap cells
+        this.stopTraces.push(tr.length, tr.length + 1);
         tr.push({ type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
-          marker: { size: 15, color: C.dark, opacity: 0.85 }, hoverinfo: 'skip', name: 'rail' });
+          marker: { size: 19, color: C.navy, opacity: 0.95 }, hoverinfo: 'skip', name: 'rail' },
+        { type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
+          marker: { size: 13, color: '#FFFFFF', opacity: 1 }, hoverinfo: 'skip', name: 'rail2' });
       }
       const groups = (st.day || 'werktag') === 'werktag'
         ? Object.keys(KLASSEC).map(k => [k, KLASSEC[k], hs.filter(h => h.klasse_key === k)])
@@ -123,13 +143,13 @@ export class MapPanel {
     let uirev = this.uirev || 'init';
     if (!keepView) {
       const pts = st.focus || (st.halt ? D.haltestellen.filter(h => h.halt_id === st.halt) : null) || (st.gem || kreisSel ? hs : null);
-      let center = { lat: 48.70, lon: 11.38 }, zoom = this.o.zoom || 8.55;
-      if (pts && pts.length) {
-        const la = pts.map(p => p.lat), lo = pts.map(p => p.lon);
-        center = { lat: (Math.min(...la) + Math.max(...la)) / 2, lon: (Math.min(...lo) + Math.max(...lo)) / 2 };
-        const span = Math.max(Math.max(...la) - Math.min(...la), (Math.max(...lo) - Math.min(...lo)) * 0.66);
-        zoom = st.halt && !st.gem ? 13.2 : span < 0.02 ? 13.5 : span < 0.05 ? 12.5 : span < 0.1 ? 11.6 : span < 0.2 ? 10.7 : span < 0.4 ? 9.7 : 9;
-      }
+      // fit the bounding box of the relevant stops (default: the whole area) into the actual map size
+      const box = (pts && pts.length ? pts : D.haltestellen);
+      const la = box.map(p => p.lat), lo = box.map(p => p.lon);
+      const b = { s: Math.min(...la), n: Math.max(...la), w: Math.min(...lo), e: Math.max(...lo) };
+      const center = { lat: (b.s + b.n) / 2, lon: (b.w + b.e) / 2 };
+      let zoom = fitZoom(b, this.el.clientWidth || 800, this.el.clientHeight || 500);
+      if (st.halt && !st.gem) zoom = Math.max(zoom, 13.2);
       mapbox = { ...mapbox, center, zoom };
       this.zoom = zoom;
       uirev = `${Date.now()}`;
@@ -141,10 +161,13 @@ export class MapPanel {
     const layout = baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, uirevision: uirev, mapbox,
       hoverlabel: { bgcolor: '#0B192C', bordercolor: '#0B192C', font: { color: '#F1F5F9', size: 12 } } });
     this.el.querySelector('.skel')?.remove();
-    await Plotly.react(this.el, tr, layout, { ...CONFIG, scrollZoom: true, displayModeBar: 'hover', modeBarButtonsToRemove: [...CONFIG.modeBarButtonsToRemove, 'toImage'] });
+    const drawn = Plotly.react(this.el, tr, layout, { ...CONFIG, scrollZoom: true, displayModeBar: 'hover', modeBarButtonsToRemove: [...CONFIG.modeBarButtonsToRemove, 'toImage'] });
+    // Bind events and draw the legend right away: if the tile server is unreachable the
+    // map library may never report "loaded", but the data layers still work.
     this.traces = tr;
     this.bind(Plotly);
     this.legend();
+    await Promise.race([drawn, new Promise(r => setTimeout(r, 8000))]);
   }
 
   bind(Plotly) {
@@ -179,17 +202,19 @@ export class MapPanel {
     const st = this.state || {};
     const day = st.day || 'werktag';
     let h = '';
-    if (this.layers.gem) {
-      h += `<div class="h">${t('map.lg.quote')}</div><div class="ramp" style="background:linear-gradient(90deg,${CHORO.map(c => c[1]).join(',')})"></div><div class="rl"><span>≤ 20 %</span><span>60 %</span><span>100 %</span></div>`;
+    if (this.layers.gem && this.geoMissing) {
+      h += `<div class="h">${t('map.lg.quote')}</div><div class="src">${t('map.geoMissing')}</div>`;
+    } else if (this.layers.gem) {
+      h += `<div class="h">${t('map.lg.quote')}</div>${[...QCLASSES].reverse().map(([a, b, c]) => `<div class="cls"><i style="background:${c}"></i><span>${b > 100 ? `≥ ${a} %` : a === 0 ? `< ${b} %` : `${a} – < ${b} %`}</span></div>`).join('')}<div class="src">${t('map.lg.quoteSrc')}</div>`;
     }
     if (this.layers.halts) {
       h += `<div class="h" style="margin-top:${this.layers.gem ? 8 : 0}px">${day === 'werktag' ? t('map.lg.klasse') : t('map.lg.dep', { day: t(`day.${day}`) })}</div>`;
       h += day === 'werktag'
         ? Object.keys(KLASSEC).filter(k => k !== 'nur_bedarf').map(k => `<div class="li"><span class="sw" style="background:${KLASSEC[k]}"></span>${t(`klasse.${k}`)}</div>`).join('')
         : DAYBINS.map(([k, col]) => `<div class="li"><span class="sw" style="background:${col}"></span>${t(`map.bin.${k}`)}</div>`).join('');
-      if (this.layers.rail) h += `<div class="li"><span class="sw" style="background:${C.dark}"></span>${t('map.ly.rail')}</div>`;
+      if (this.layers.rail) h += `<div class="li"><span class="sw" style="background:#fff;border:3px solid ${C.navy}"></span>${t('map.ly.rail')}</div>`;
     }
-    if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${C.crit};opacity:.55"></span>${t('map.lg.cells')}</div>`;
+    if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${GAPC}"></span>${t('map.lg.cells')}</div>`;
     const lg = this.wrap.querySelector('.map-legend');
     lg.innerHTML = h;
     lg.hidden = !h;
