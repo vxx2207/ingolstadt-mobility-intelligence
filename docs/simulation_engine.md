@@ -249,14 +249,16 @@ Gemessen am 10.12.2026 auf dem Entwicklungsrechner (Windows 11, 18 logische Kern
 
 | Schritt | Node 24 | Chromium 145 (Worker) |
 |---|---|---|
-| `prepare` (Indizes, Gitter) | 8 ms | – |
-| Einstufung + Abdeckung Ausgangszustand | 19 ms | – |
-| Fallstudie 1 auswerten | 15–16 ms | 8–9 ms (erste Anfrage 24 ms) |
+| `prepare` (Indizes, Gitter) | 8–17 ms | – |
+| Einstufung + Abdeckung Ausgangszustand | 11–19 ms | – |
+| Fallstudie 1 auswerten | 15–16 ms | 8–11 ms (erste Anfrage 24–30 ms) |
 | Beiträge (`parts`, 1 Maßnahme) | – | 22 ms |
-| Sensitivität (alle Varianten) | – | 65 ms |
-| Worker starten und Paket laden (aus dem Browser-Cache) | – | 36 ms |
+| Sensitivität (alle Varianten) | – | 65–68 ms |
+| Budget, 2 Maßnahmen (kombinierte Neuberechnung) | – | 52 ms |
+| Worker starten und Paket laden | – | 36 ms aus dem Browser-Cache, 947 ms ohne Cache (lokaler Server) |
 
-Der erste Abruf des Pakets hängt von der Verbindung ab (0,48 MB komprimiert). Andere Rechner
+Gemessen vor und nach dem Review (Engine 1.0.0 und 1.1.0); die Kollisionsprüfung über Varianten
+ändert die Rechenzeit nicht messbar. Der erste Abruf des Pakets hängt von der Verbindung ab (0,48 MB komprimiert). Andere Rechner
 liefern andere Werte; die Zahlen sind keine Zusage.
 
 ## 10. Testabdeckung

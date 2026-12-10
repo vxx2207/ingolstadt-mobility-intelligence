@@ -26,6 +26,6 @@ def _playwright_available() -> bool:
 
 @pytest.mark.skipif(not _playwright_available(), reason="Node.js with the playwright package not available")
 def test_browser_end_to_end():
-    proc = subprocess.run([shutil.which("node"), str(SCRIPT)], capture_output=True, text=True, timeout=900)
+    proc = subprocess.run([shutil.which("node"), str(SCRIPT)], capture_output=True, text=True, timeout=1800)
     print(proc.stdout[-4000:])
     assert proc.returncode == 0, proc.stdout[-4000:] + proc.stderr[-2000:]

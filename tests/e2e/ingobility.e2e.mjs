@@ -86,10 +86,12 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   });
 
   // ---------------------------------------------------------------- 2.2 scenario simulator
+  // the simulator loads a 2 MB data package and starts a web worker: allow time on slow or busy machines
   const simOpen = async () => {
-    await open('#/szenario', '#simKpis .kpi .kpi-value');
+    await page.goto(`${base}/index.html#/szenario`);
+    await page.waitForSelector('#simKpis .kpi .kpi-value', { timeout: 60000 });
     await page.evaluate(() => { localStorage.removeItem('ingobility-sim-draft'); localStorage.removeItem('ingobility-sim-saved'); });
-    await page.reload(); await page.waitForSelector('#simKpis .kpi .kpi-value', { timeout: 30000 });
+    await page.reload(); await page.waitForSelector('#simKpis .kpi .kpi-value', { timeout: 60000 });
   };
   const kpiText = () => page.locator('#simKpis').innerText();
 
