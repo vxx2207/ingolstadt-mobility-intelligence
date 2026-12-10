@@ -446,7 +446,15 @@ def f10_duplicate_trips(ctx):
 
 
 def f11_coverage(ctx):
-    # (a) all trips per date; (b) per operator: contiguous ranges of days far below the operator's usual level
+    """Suspected delivery gaps (not confirmed service outages).
+
+    (a) all trips per date below 60 % of the median of the same weekday;
+    (b) per operator: days below 60 % of the operator's 90 % quantile of the same
+        weekday (only weekdays whose 90 % quantile is at least 20 trips), grouped into
+        periods (a gap of at most one unremarkable day continues a period); a period
+        is reported from 3 remarkable service days on. Flagged days and the calendar
+        span of the period are reported separately.
+    """
     rows = _q(ctx, """WITH c AS (SELECT service_date, dow, n_trips, median(n_trips) OVER (PARTITION BY dow) AS med FROM wh.t_feed_coverage)
                       SELECT service_date, dow, n_trips, med FROM c WHERE n_trips < 0.6 * med ORDER BY service_date""")
     n = _one(ctx, "SELECT count(*) FROM wh.t_feed_coverage")
@@ -458,20 +466,25 @@ def f11_coverage(ctx):
                 JOIN g_trips t USING (service_id) JOIN g_routes r USING (route_id) GROUP BY 1, 2),
         grid AS (SELECT a.agency_id, d.service_date, dayofweek(d.service_date) AS dow, coalesce(p.n, 0) AS n
                  FROM (SELECT DISTINCT agency_id FROM per) a CROSS JOIN days d LEFT JOIN per p USING (agency_id, service_date)),
-        m AS (SELECT *, quantile_cont(n, 0.9) OVER (PARTITION BY agency_id, dow) AS med FROM grid)
-        SELECT agency_id, service_date, n, med FROM m WHERE med >= 20 AND n < 0.6 * med ORDER BY agency_id, service_date""")
+        m AS (SELECT *, quantile_cont(n, 0.9) OVER (PARTITION BY agency_id, dow) AS p90 FROM grid)
+        SELECT agency_id, service_date, n, p90 FROM m WHERE p90 >= 20 AND n < 0.6 * p90 ORDER BY agency_id, service_date""")
     run = None
-    for a, d, cnt, med in ag + [(None, None, None, None)]:
+    for a, d, cnt, p90 in ag + [(None, None, None, None)]:
         d = d.date() if hasattr(d, "date") else d
         if run and a == run["a"] and d is not None and (d - run["end"]).days <= 2:
-            run["end"], run["days"], run["min"] = d, run["days"] + 1, min(run["min"], cnt)
+            run["end"], run["days"] = d, run["days"] + 1
+            run["lo"], run["hi"] = min(run["lo"], cnt), max(run["hi"], cnt)
+            run["p_lo"], run["p_hi"] = min(run["p_lo"], p90), max(run["p_hi"], p90)
             continue
         if run and run["days"] >= 3:
             name = ctx.agency_name.get(run["a"], run["a"])
+            span = (run["end"] - run["start"]).days + 1
             out.append(finding("agency_range", f"{run['a']}|{run['start']}", name, agency=name, key=f"{run['start']} – {run['end']}",
-                               start=str(run["start"]), end=str(run["end"]), days=run["days"], low=int(run["min"]),
-                               median=round(run["med"]), issue_code="agency_gap", value=run["days"]))
-        run = {"a": a, "start": d, "end": d, "days": 1, "min": cnt, "med": med} if a is not None else None
+                               start=str(run["start"]), end=str(run["end"]), days=run["days"], span=span,
+                               low=int(run["lo"]), high=int(run["hi"]), ref_low=round(run["p_lo"]), ref_high=round(run["p_hi"]),
+                               issue_code="agency_gap", value=run["days"]))
+        run = ({"a": a, "start": d, "end": d, "days": 1, "lo": cnt, "hi": cnt, "p_lo": p90, "p_hi": p90}
+               if a is not None else None)
     return n, out
 
 

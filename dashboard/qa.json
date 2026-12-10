@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T18:34:48",
- "commit": "b045f96+",
+ "generated": "2026-12-10T21:41:24",
+ "commit": "0193e3b+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 131,
- "passed": 130,
+ "total": 133,
+ "passed": 132,
  "failed": 0,
  "skipped": 1,
- "duration_s": 95.1,
+ "duration_s": 208.8,
  "files": [
   {
    "file": "test_analytics.py",
@@ -46,8 +46,8 @@
   },
   {
    "file": "test_dq.py",
-   "tests": 10,
-   "passed": 10,
+   "tests": 12,
+   "passed": 12,
    "failed": 0,
    "skipped": 0
   },

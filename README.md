@@ -68,8 +68,10 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
 - **Nicht ausführbar ist nicht bestanden:** Die sieben vorbereiteten Echtzeitregeln (GTFS-Realtime)
   laufen erst mit angebundenen Echtzeitdaten.
 - **Ergebnisse des letzten Laufs:** 29 von 36 Regeln ausgeführt, 18 ohne Befund. Unter anderem erkannt:
-  - Lieferlücke: Für das Unternehmen „Landkreis Neuburg-Schrobenhausen“ sind vom 14.12.2026 bis
-    31.03.2027 keine Fahrten hinterlegt (üblich bis 155 je Tag); DB Fernverkehr ab 19.03.2027.
+  - Verdacht auf Lieferlücke: Beim Unternehmen „Landkreis Neuburg-Schrobenhausen“ liegen 93 auffällige
+    Verkehrstage innerhalb von 108 Kalendertagen (14.12.2026 bis 31.03.2027) mit 0 Fahrten je Tag,
+    bei sonst 24 bis 155 (90-%-Quantil gleicher Wochentage); ähnlich DB Fernverkehr ab 19.03.2027.
+    Ein Verdachtsfall, kein bestätigter Ausfall; Feiertage und Ferien sind als Erklärung mitzuprüfen.
   - 177 Abschnitte mit unplausiblen Geschwindigkeiten, z. B. Linie 420 Brunnen → Grasheim,
     6,4 km in 1 Minute.
   - 15 Linien mit gleicher Haltestellenfolge in beiden Richtungsangaben, 13 doppelte DHID-Zusätze

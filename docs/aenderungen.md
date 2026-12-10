@@ -186,6 +186,13 @@ der Neuberechnung überschrieben. Modellversion des Pakets 1.1.0, Engine 1.1.0.
   werden ausdrücklich nicht als Ausfälle gewertet.
 - **Oberfläche:** Data Quality Center mit Übersicht, Fehler-Explorer, Karte, Regelkatalog,
   Entwicklung, Maßnahmen; die bisherige Seite bleibt als Reiter „Tests & Abgleich“.
+- **Review vor dem Merge (DQ-F11):** Je Zeitraum werden jetzt niedrigste und höchste Fahrtenzahl der
+  auffälligen Tage ausgewiesen (vorher nur das Minimum unter dem Wort „höchstens“). Auffällige
+  Verkehrstage und Kalenderspanne stehen getrennt; Treffer heißen „Verdacht“ und nennen Feiertage und
+  Ferien als mögliche Erklärung. Die dokumentierten Schwellenwerte entsprechen der Berechnung (Median
+  gesamt, 90-%-Quantil je Unternehmen und Wochentag, nur Wochentage mit Quantil ≥ 20, ab 3 auffälligen
+  Tagen). Der Regressionstest zur Lieferlücke läuft auf einem synthetischen Warehouse statt auf den
+  Echtdaten, damit eine korrigierte Lieferung keinen Testfehler auslöst.
 - **Ressourcen:** DuckDB in Engine und Warehouse-Zugriff auf 3 GB und 2 Threads begrenzt
   (konfigurierbar). Prüflauf etwa 10 s, keine neuen Downloads.
 - **Korrektur:** Das DELFI-Originalarchiv enthält `shapes.txt`; nur der regionale Auszug übernimmt die

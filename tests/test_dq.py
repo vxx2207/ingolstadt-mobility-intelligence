@@ -188,6 +188,59 @@ def test_duckdb_is_resource_limited(tmp_path):
     assert int(threads) <= 2 and ("GiB" in mem or "GB" in mem)
 
 
+# ---------------------------------------------------------------- DQ-F11 on a synthetic warehouse
+def _coverage_case(tmp_path, a2_days):
+    """Two operators over 28 days: A1 runs 30 trips every day, A2 runs 25 trips on the days in a2_days."""
+    import datetime as dt
+
+    import duckdb
+    trips = [f"R1,S1,T1_{i},X,0" for i in range(30)] + [f"R2,S2,T2_{i},Y,0" for i in range(25)]
+    raw = write_feed(tmp_path / "gtfs", extra={"agency.txt": ["A2,Regionalbus Test,https://example.org,Europe/Berlin"],
+                                                 "routes.txt": ["R2,A2,20,,3"], "trips.txt": trips[2:]})   # T1_0/T1_1: T1/T2 of the base feed
+    start = dt.date(2027, 1, 4)                                   # a Monday
+    days = [start + dt.timedelta(days=i) for i in range(28)]
+    db = tmp_path / "wh.duckdb"
+    con = duckdb.connect(str(db))
+    con.execute("CREATE TABLE t_stop_events (trip_id VARCHAR, stop_id VARCHAR, seq INTEGER, dep_sec INTEGER, pickup_type VARCHAR, is_last BOOLEAN)")
+    con.execute("INSERT INTO t_stop_events VALUES ('T1_0', 'de:09161:1:0:1', 1, 0, '0', false)")
+    con.execute("CREATE TABLE t_stops (stop_id VARCHAR, halt_id VARCHAR)")
+    con.execute("CREATE TABLE t_service_days (service_id VARCHAR, service_date DATE)")
+    con.execute("CREATE TABLE t_feed_coverage (service_date DATE, dow INTEGER, n_trips INTEGER, n_routes INTEGER)")
+    for i, d in enumerate(days):
+        con.execute("INSERT INTO t_service_days VALUES ('S1', ?)", [d])
+        on = i in a2_days
+        if on:
+            con.execute("INSERT INTO t_service_days VALUES ('S2', ?)", [d])
+        con.execute("INSERT INTO t_feed_coverage VALUES (?, ?, ?, ?)", [d, (d.isoweekday() % 7), 30 + (25 if on else 0), 2])
+    con.close()
+    ctx = Context(raw, db, tmp_path / "dash", None, tmp_path / "g.csv", None, NOW)
+    try:
+        res, fnd = run_rules(ctx, ["DQ-F11"])
+    finally:
+        ctx.close()
+    return res[0], [f for f in fnd if f["e"] == "agency_range"], [f for f in fnd if f["e"] == "day"]
+
+
+def test_f11_reports_a_suspected_operator_gap_with_days_and_span(tmp_path):
+    # A2 delivers for 14 days and then nothing; one single delivered day inside the gap (day 20)
+    res, ranges, day_hits = _coverage_case(tmp_path, set(range(14)) | {20})
+    assert res["status"] == "findings"
+    assert len(ranges) == 1, ranges
+    v = ranges[0]["v"]
+    assert ranges[0]["n"] == "Regionalbus Test" and v["issue_code"] == "agency_gap"
+    assert v["start"] == "2027-01-18" and v["end"] == "2027-01-31"
+    assert v["span"] == 14 and v["days"] == 13          # remarkable days and calendar span are kept apart
+    assert v["low"] == 0 and v["high"] == 0 and v["ref_low"] >= 20
+    assert all(f["v"]["issue_code"] == "day_low" for f in day_hits)   # single days stay day hints, never a period
+
+
+def test_f11_ignores_short_dips_and_complete_deliveries(tmp_path):
+    res, ranges, _ = _coverage_case(tmp_path, set(range(28)) - {9, 10})      # two missing days: holiday-like
+    assert not ranges and res["status"] in ("passed", "findings")
+    res2, ranges2, _ = _coverage_case(tmp_path / "b", set(range(28)))
+    assert not ranges2 and res2["status"] == "passed"
+
+
 # ---------------------------------------------------------------- real export (when generated)
 DQ = PROJECT_ROOT / "dashboard" / "dq" / "dq.json"
 
@@ -209,6 +262,3 @@ def test_real_export_is_consistent():
         assert f["r"] in res and (("la" in f) == ("lo" in f))
         code = f.get("v", {}).get("issue_code")
         assert code is None or code in d["issues"], code
-    # the known supplier gap after 13 Dec 2026 is detected per operator
-    assert any(f["r"] == "DQ-F11" and f["e"] == "agency_range" and f.get("n") == "Landkreis Neuburg-Schrobenhausen"
-               for f in d["findings"])
