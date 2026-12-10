@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T10:23:03",
- "commit": "daf0a15",
+ "generated": "2026-12-10T11:45:31",
+ "commit": "3f6357e+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 113,
- "passed": 112,
+ "total": 119,
+ "passed": 118,
  "failed": 0,
  "skipped": 1,
- "duration_s": 99.3,
+ "duration_s": 113.9,
  "files": [
   {
    "file": "test_analytics.py",
@@ -97,6 +97,13 @@
    "file": "test_quality_failures.py",
    "tests": 10,
    "passed": 10,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_scenario.py",
+   "tests": 6,
+   "passed": 6,
    "failed": 0,
    "skipped": 0
   },

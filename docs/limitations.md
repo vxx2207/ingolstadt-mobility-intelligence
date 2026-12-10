@@ -33,6 +33,21 @@ Vor jedem Zitat einer Zahl lesen.
    Grenzwert“, weil sie nur zu Schicht- oder Schulzeiten bedient werden. Das ist für ihren Zweck
    ausreichend und kein Versorgungsproblem der Wohnbevölkerung.
 
+## Szenario-Simulator (2.2)
+
+- **Modellierte Wirkung, keine Prognose.** Der Simulator zeigt, was eine Maßnahme unter den
+  Projektregeln an Erschließung bewirkt. Ob Fahrgäste das Angebot nutzen, bleibt offen.
+- **Kosten sind Annahmen.** Es liegen keine Betriebskosten des VGI vor; Sätze gibt der Benutzer ein.
+  Kilometer sind Luftlinie zwischen Halten (keine Linienverläufe im Feed) und bei Varianten über die
+  Gebietsgrenze eine Untergrenze. Umläufe, Wende- und Pausenzeiten, Personal und Depotfahrten sind
+  nicht enthalten.
+- **Neue Haltestellen** sind Punkte mit angenommener Bedienung. Sie werden nicht mit Linien
+  verknüpft; Straßenführung, Genehmigung, Barrierefreiheit und bauliche Eignung werden nicht geprüft.
+- **Gleiche Vereinfachungen wie die Ausgangskennzahlen:** Luftlinienradien, vereinfachte Umlandregel,
+  keine Raumkategorien der Leitlinie, Haltestellen außerhalb des VGI-Gebiets zählen nicht.
+- **Budgetbewertung ist eine Heuristik** und maximiert nur erschlossene Einwohner; soziale Teilhabe,
+  Barrierefreiheit und Anschlussqualität sind ohne Daten nicht abgebildet.
+
 ## Simulation (Verkehr, Prognose, Laden)
 
 9. **Synthetische Daten.** Die Stadt Ingolstadt veröffentlicht keine offenen stündlichen

@@ -67,6 +67,7 @@ labelled as simulated everywhere. Public transport is a separate layer built fro
 | `siting.py` | Charging heuristic (simulation) |
 | `gtfs_region.py`, `transit_build.py`, `transit_quality.py`, `transit_export.py` | OePNV layer on real GTFS |
 | `holidays.py`, `geo.py` | Computed Bavarian holidays; point-in-polygon area assignment |
+| `sim_export.py`, `scenario.py` | Scenario simulator data package; independent Python reference of the simulation engine |
 | `export_dashboard.py`, `plots.py`, `report.py` | Outputs |
 | `cli.py` | Subcommands, exit codes, `doctor`, `serve` |
 
@@ -75,6 +76,9 @@ labelled as simulated everywhere. Public transport is a separate layer built fro
 - **DuckDB** — embedded columnar warehouse: zero ops, standard SQL, single file, trivially
   reviewable in a portfolio context.
 - **Star schema** — keeps marts simple and mirrors how a BI tool would consume the data.
+- **Browser-side scenario simulation** — Python precomputes a compact, versioned package
+  (`dashboard/sim/ingobility_sim.json`); the engine (`dashboard/assets/js/sim/engine.js`) runs in a
+  web worker. No backend, so GitHub Pages stays sufficient. See `docs/simulation_engine.md`.
 - **Static client-side dashboard** — one generated `data.json` plus Plotly, so it deploys to
   GitHub Pages with no backend and no secrets.
 - **Two source modes instead of faking one** — synthetic data keeps CI hermetic and

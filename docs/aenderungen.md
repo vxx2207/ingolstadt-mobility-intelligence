@@ -123,6 +123,34 @@ Sprachumschaltung, darunter je Modul eine eigene Ansicht. Die Fachlogik (Python,
   `tests/test_e2e_browser.py`. Ergebnis: Chromium und Microsoft Edge bestanden; Firefox und WebKit
   nicht installiert, Safari nicht testbar (Windows).
 
+## Ingobility 2.2: Mobility Scenario Simulator
+
+- **Neues Modul *Szenario-Simulator*** (Strategische Planung), aktiv in der Navigation. Maßnahmen:
+  Taktverdichtung (Fahrtenzahl oder Zieltakt 15/20/30/60/120 min oder eigener Wert), Wochenendverkehr
+  (eine oder beide Richtungen), Betriebszeiten (frühere erste, spätere letzte Fahrt, bis 29:59) und
+  neue Haltestellen (Kartenklick, Koordinaten, Bedienung, Radius). Mehrere Maßnahmen lassen sich
+  kombinieren, duplizieren, ein- und ausschalten.
+- **Simulation Engine** (`dashboard/assets/js/sim/`): reine Funktionen im Web Worker; Wirkung je
+  Zelle, ohne Doppelzählung; isolierte und marginale Beiträge; Sensitivität; Greedy-Budgetheuristik.
+- **Datenpaket** `dashboard/sim/ingobility_sim.json` aus `src/ingomob/sim_export.py`
+  (22.649 Zellen, 1.635 Haltestellen, 1.680 Fahrwegvarianten), versioniert über Modellversion und
+  Datenkennung; wird mit `ingomob transit` erzeugt und erst beim Öffnen des Simulators geladen.
+- **Kostenmodell** mit Kilometer-, Stunden- oder kombiniertem Ansatz; alle Sätze sind
+  Benutzerannahmen, fehlende Sätze ergeben keinen Betrag.
+- **Szenarienvergleich** mit lokaler Speicherung, Versionsprüfung und JSON-Export/-Import; der
+  Vergleich warnt, wenn Verkehrstag, Indikator oder Gebiet nicht zusammenpassen.
+- **Zwei Fallstudien**, regelbasiert aus den Daten gewählt (Sonntag im Lkr. Neuburg-Schrobenhausen,
+  Taktverdichtung in Schweitenkirchen); die Ergebnisse entstehen in der Simulation.
+- **Prüfung:** leeres Szenario = Ausgangswerte (86,6 %, 92,1/76,7/59,4 %, 0 abweichende Einstufungen
+  bei 1.635 Haltestellen); 29 Engine-Tests auf synthetischen Daten und echten Daten; unabhängige
+  Python-Referenz (`src/ingomob/scenario.py`) liefert für beide Fallstudien dieselben Werte;
+  Browser-Tests für den Simulator (Chromium, Edge).
+- **Bestehende Kennzahlen unverändert.** Die Ausgangswerte aus 2.1 werden nur gelesen und reproduziert.
+- **Gefunden und behoben:** Zwei Diagramm-IDs kollidierten mit den Auswahlfeldern; der Stopp-Editor
+  lehnte Haltestellen ab, wenn die Werktagsabfahrten unter den Standardwert für 6–21 Uhr gesenkt
+  wurden; mit gesperrten Kartenkacheln reagierte die Karte nicht auf Klicks.
+- Technische Dokumentation: [`docs/simulation_engine.md`](simulation_engine.md).
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

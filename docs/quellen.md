@@ -98,6 +98,15 @@ Bereich 500/800; sonstige Räume ländlicher Raum 1.000/1.800 m; Richtwert Kernb
 Räumliche Erschließung: „Mindestens 80 % der Einwohner … sollen im Einzugsbereich von Haltestellen
 liegen“ (**Planwert**).
 
+### A5 Abgeleitete Daten im Simulator-Datenpaket (Ingobility 2.2)
+
+`dashboard/sim/ingobility_sim.json` enthält keine Rohdaten Dritter, sondern daraus abgeleitete Werte
+für das VGI-Gebiet: bewohnte 100-m-Zellen mit Einwohnerzahl (aus A4), Haltestellen,
+Fahrwegvarianten und Abfahrtszeiten (aus A1) sowie die Gemeindezuordnung (VG250, A4). Die
+Lizenzen erlauben die Weitergabe abgeleiteter Daten mit Namensnennung (CC BY bzw.
+dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in der Anwendung unter
+*Datenquellen*. Kostensätze sind keine Quelle, sondern Eingaben der Benutzer.
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“

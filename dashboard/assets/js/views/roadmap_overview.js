@@ -8,7 +8,8 @@ import { allModules } from '../main.js';
 
 export async function render(root) {
   const mods = allModules();
-  const live = mods.filter(m => m.status === 'live' && m.id !== 'roadmap');
+  const live = mods.filter(m => m.status === 'live' && m.id !== 'roadmap' && !(m.phase > 1));
+  const liveLater = mods.filter(m => m.status === 'live' && m.phase > 1).sort((a, b) => a.phase - b.phase);
   const planned = mods.filter(m => m.status === 'planned').sort((a, b) => a.phase - b.phase || a.id.localeCompare(b.id));
   const phases = [...new Set(planned.map(m => m.phase))];
   const list = (id, k) => t(`rd.${id}.${k}`).split('|').map(s => s.trim()).filter(Boolean);
@@ -19,6 +20,9 @@ export async function render(root) {
       <div class="c4 x-c4">${card({ title: `${t('pr.phase', { n: 1 })} · ${t('ro.p1')}`, sub: t('ro.p1s'), badges: badge('ok', t('pr.done')), bodyCls: 'flush',
         body: `<div class="road-live">${live.map(m => `<a class="road-mod" href="${href(m.id)}">${icon(m.icon, 'sm')}<span><b>${t(`nav.${m.id}`)}</b><span>${t(`mod.${m.id}`)}</span></span></a>`).join('')}</div>` })}</div>
       <div class="c8 x-c8 stack">
+        ${liveLater.map(m => card({ title: `${t('pr.phase', { n: m.phase })} · ${t(`ro.ph.${m.phase}`)}`, badges: badge('ok', t('pr.done')), bodyCls: 'flush',
+          body: `<div class="road-item"><div class="road-h"><span class="ico" style="color:var(--navy)">${icon(m.icon)}</span><div><b>${t(`nav.${m.id}`)}</b><p>${t(`mod.${m.id}`)}</p></div>
+            <a class="btn sm" href="${href(m.id)}">${t('ro.open')} ${icon('arrowRight', 'sm')}</a></div></div>` })).join('')}
         ${phases.map(p => card({ title: `${t('pr.phase', { n: p })} · ${t(`ro.ph.${p}`)}`, badges: badge('planned', t('nav.planned')), bodyCls: 'flush',
           body: planned.filter(m => m.phase === p).map(m => `<div class="road-item">
             <div class="road-h"><span class="ico">${icon(m.icon)}</span><div><b>${t(`nav.${m.id}`)}</b><p>${t(`rd.${m.id}.goal`)}</p></div>

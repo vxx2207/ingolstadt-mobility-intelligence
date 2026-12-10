@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml)
 
-**[Anwendung öffnen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md) · [Grenzen](docs/limitations.md)
+**[Anwendung öffnen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Szenario-Simulator](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/szenario) · [Simulation Engine](docs/simulation_engine.md) · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md) · [Grenzen](docs/limitations.md)
 
 [![Ingobility: Executive Dashboard](docs/img/ingobility_executive.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
 
@@ -12,7 +12,9 @@ Verkehrsverbunds Großraum Ingolstadt (VGI): Stadt Ingolstadt und die Landkreise
 Neuburg-Schrobenhausen und Pfaffenhofen a.d.Ilm. Grundlage sind die bundesweiten
 Sollfahrplandaten (DELFI-GTFS), der Zensus 2022 und die Grenzwerte der Leitlinie zur
 Nahverkehrsplanung in Bayern. Jede Kennzahl ist als Soll-, Mess- oder abgeleiteter Wert
-gekennzeichnet; Simulationen sind getrennt und markiert.
+gekennzeichnet; Simulationen sind getrennt und markiert. Seit Version 2.2 berechnet ein
+Szenario-Simulator, was konkrete Angebotsmaßnahmen an der Erschließung ändern würden und welche
+Ressourcen sie mindestens binden.
 
 > Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des VGI.
 
@@ -22,10 +24,10 @@ gekennzeichnet; Simulationen sind getrennt und markiert.
 |---|---|---|
 | Übersicht | Executive Dashboard mit KPI-Leiste, Karte, Angebot nach Verkehrstag, Gemeinderanking, Erkenntnissen und Prüfempfehlungen | umgesetzt |
 | Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
-| Strategische Planung | Versorgungslücken | umgesetzt |
+| Strategische Planung | Szenario-Simulator (Taktverdichtung, Wochenendverkehr, Betriebszeiten, neue Haltestellen, Kostenmodell, Szenarienvergleich, Sensitivität, Budgetheuristik, zwei Fallstudien), Versorgungslücken | umgesetzt |
 | Datenmanagement | Data Quality Center, Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
-| Folgephasen | Szenario-Simulator (2), Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
+| Folgephasen | Echtzeit-Monitoring (3), Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
 Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
 sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
@@ -50,13 +52,38 @@ Datenqualität: automatisierte Python-Tests (CI auf Linux, Windows, macOS), Brow
 und Ergebnis im Data Quality Center, Stichprobe gegen VGI-Fahrpläne, eine Lücke im bundesweiten
 Fahrplanexport erkannt und bei der Stichtagswahl umgangen.
 
+## Szenario-Simulator (2.2)
+
+[![Szenario-Simulator mit Fallstudie 1](docs/img/ingobility_simulator.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/szenario)
+
+Der Simulator rechnet hypothetische Maßnahmen auf den realen Ausgangsdaten durch: zusätzliche
+Fahrten auf echten Fahrwegvarianten (Taktverdichtung, Wochenendverkehr, Betriebszeiten) und neue
+Haltestellen mit angenommener Bedienung. Die Wirkung wird je 100-m-Zelle berechnet und auf Gemeinde,
+Landkreis und VGI-Gebiet aggregiert, ohne Doppelzählung. Ein leeres Szenario reproduziert die
+Ausgangswerte exakt; eine unabhängige Python-Referenz bestätigt die Ergebnisse der Fallstudien.
+
+| Fallstudie | Maßnahme (regelbasiert gewählt) | Modellierte Wirkung |
+|---|---|---|
+| Sonntag im Lkr. Neuburg-Schrobenhausen | Linie 430 sonntags, 7 Fahrten je Richtung 8–20 Uhr | Sonntagserschließung 19,7 % → 34,7 %, +14.597 Einwohner, 14 Fahrten, 371 Abfahrten, mind. 470 Fahrzeug-km je Sonntag; Werktagsquote unverändert |
+| Schweitenkirchen (niedrigste Werktagsquote) | Linie 9243, 4 zusätzliche Werktagsfahrten 6–20 Uhr | Versorgungsquote der Gemeinde 20,2 % → 61,2 %, +2.247 Einwohner ausreichend versorgt (VGI-weit +2.826), 13 Haltestellen über Grenzwert |
+
+Kosten sind ausschließlich Benutzerannahmen (€/km, €/h, Betriebstage); ohne Eingabe zeigt der
+Simulator keinen Betrag. Keine Nachfrage- oder Einnahmenprognose. Details:
+[docs/simulation_engine.md](docs/simulation_engine.md).
+
+| | |
+|---|---|
+| ![Fallstudie 2: Schweitenkirchen](docs/img/ingobility_sim_fallstudie2.png) | ![Szenarienvergleich](docs/img/ingobility_sim_vergleich.png) |
+
 ## Architektur
 
 Python (PyArrow, pandas, Shapely, pyproj) und DuckDB/SQL berechnen alle Kennzahlen reproduzierbar
 und exportieren sie als JSON und CSV. Die Oberfläche ist eine statische Anwendung aus ES-Modulen
 ohne Build-Schritt und ohne Backend (GitHub Pages): Application Shell, Modulregistry
 (`dashboard/assets/modules.json`), Komponenten für Tabelle, Karte und Diagramme, eine Datei je
-Ansicht, Texte in `dashboard/assets/i18n/`. Details in der Anwendung unter *Systemarchitektur*.
+Ansicht, Texte in `dashboard/assets/i18n/`. Der Szenario-Simulator rechnet im Browser in einem Web
+Worker (`dashboard/assets/js/sim/`) auf einem versionierten Datenpaket (`dashboard/sim/`), das erst
+beim Öffnen des Simulators geladen wird. Details in der Anwendung unter *Systemarchitektur*.
 
 | | |
 |---|---|
@@ -113,11 +140,12 @@ veröffentlicht. Er ist unter [`methodik.html`](dashboard/methodik.html) und im
 
 ## Entwicklung
 
-`pytest` (Python, inkl. statischer Frontend-Prüfungen in `tests/test_frontend.py`), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests scripts`.
+`pytest` (Python, inkl. statischer Frontend-Prüfungen in `tests/test_frontend.py` und der
+Simulation Engine: Node-Tests in `tests/sim/engine.test.mjs`, Abgleich mit der Python-Referenz in `tests/test_scenario.py`), `java/` (Java-Datenqualitätsprüfung, läuft in CI), `ruff check src tests scripts`.
 `python scripts/qa_snapshot.py` führt die Tests aus und schreibt das Testprotokoll `dashboard/qa.json` für das Data Quality Center.
 
 Browser-Tests (Navigation, Sprachwechsel, Deep Links, Filter, Karte, Tabellen, CSV-Export, fehlende
-Daten und Kartendienste, Smartphone-Layout): `node tests/e2e/ingobility.e2e.mjs`. Voraussetzung ist
+Daten und Kartendienste, Smartphone-Layout, Szenario-Simulator): `node tests/e2e/ingobility.e2e.mjs`. Voraussetzung ist
 das npm-Paket `playwright` mit Chromium (`NODE_PATH` oder `PLAYWRIGHT_MODULE` zeigt auf die
 Installation); `pytest` führt sie mit aus, sobald Playwright gefunden wird, sonst werden sie
 übersprungen. Getestet wurden Chromium und Microsoft Edge. Firefox und WebKit waren auf dem

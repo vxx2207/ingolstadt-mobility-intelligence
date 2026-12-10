@@ -29,5 +29,6 @@ export async function render(root) {
     <div class="grid" style="margin-top:16px">
       <div class="c6">${callout(t('qu.note1'), 'neutral', 'info')}</div>
       <div class="c6">${callout(t('qu.note2'), 'neutral', 'shield')}</div>
+      <div class="c12">${callout(t('qu.note3'), 'neutral', 'database')}</div>
     </div>`;
 }
