@@ -1775,5 +1775,8 @@
  "tt.csvx.newly": "Residents newly covered (≥ 1)",
  "tt.csvx.nolonger": "Residents no longer covered (≥ 1)",
  "tt.csvx.indicator": "Indicators",
- "tt.csvx.indicator.v": "coverage ≥ 1 and service depth ≥ {n}: model values, pilot indicator"
+ "tt.csvx.indicator.v": "coverage ≥ 1 and service depth ≥ {n}: model values, pilot indicator",
+ "dq.area.test_accessibility_network": "Accessibility: foot network (pilot tests)",
+ "dq.area.test_accessibility_batch": "Accessibility: batch and tiling (pilot tests)",
+ "dq.area.test_accessibility_ingobility": "Accessibility: day types, catalogue, aggregation"
 }

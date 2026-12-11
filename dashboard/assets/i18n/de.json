@@ -1775,5 +1775,8 @@
  "tt.csvx.newly": "Einwohner neu erschlossen (≥ 1)",
  "tt.csvx.nolonger": "Einwohner nicht mehr erschlossen (≥ 1)",
  "tt.csvx.indicator": "Kennzahlen",
- "tt.csvx.indicator.v": "Erschließung ≥ 1 und Bedienungstiefe ≥ {n}: Modellwerte, Pilotindikator"
+ "tt.csvx.indicator.v": "Erschließung ≥ 1 und Bedienungstiefe ≥ {n}: Modellwerte, Pilotindikator",
+ "dq.area.test_accessibility_network": "Erreichbarkeit: Fußwegenetz (Pilottests)",
+ "dq.area.test_accessibility_batch": "Erreichbarkeit: Batch und Kachelung (Pilottests)",
+ "dq.area.test_accessibility_ingobility": "Erreichbarkeit: Verkehrstage, Katalog, Aggregation"
 }

@@ -1,0 +1,46 @@
+{
+ "schema": "ingobility-accessibility-sources/1",
+ "crs": 25832,
+ "census_date": "2022-05-15",
+ "delfi_version": "2026-12-05T16:18:04",
+ "stichtage": {
+  "werktag": "2026-12-01",
+  "samstag": "2026-11-28",
+  "sonntag": "2026-11-22"
+ },
+ "cells": 22649,
+ "population": 493986,
+ "municipalities": 69,
+ "stops": {
+  "werktag": {
+   "service_date": "2026-12-01",
+   "entrances": 3386,
+   "stops": 1618
+  },
+  "samstag": {
+   "service_date": "2026-11-28",
+   "entrances": 1812,
+   "stops": 942
+  },
+  "sonntag": {
+   "service_date": "2026-11-22",
+   "entrances": 1045,
+   "stops": 571
+  }
+ },
+ "tiles": 59,
+ "stop_rule": "Steig mit mindestens einer regulären, nicht endenden Abfahrt (pickup_type 0, ohne Rufbus) am Stichtag",
+ "sources": {
+  "census": "Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0",
+  "stops": "DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), CC BY",
+  "boundaries": "VG250 © BKG, dl-de/by-2-0"
+ },
+ "sha256": {
+  "cells.csv": "c769011d79ae235a65ece1d1dd603f08ada9869057b6de2b7647aec6836e9928",
+  "stops_werktag.csv": "4d4840d5061ccfe8caa4f2070551c2c9bc47ff4de5ec13b4042edc72b1808222",
+  "stops_samstag.csv": "c8cb2ff5bfd30a6af2b1265d9a1012422f824357b3a934e07e20c29f53403075",
+  "stops_sonntag.csv": "424adf8fe83b3f944e88e7f8e7fe425a4effd3e37ad4059f41cc74ef0ce22e35",
+  "catalogue.geojson": "39f915884643a829b1cca3a24f0106bdbebecd8ecd4d915797f4c27c0ef41cce",
+  "tiles.json": "fc727af53e31d7a6febb3f931d75cc5157089097ec4787027f7143368b1fac7c"
+ }
+}

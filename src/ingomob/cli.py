@@ -149,6 +149,17 @@ def cmd_tt_export(args):
     print(f"{len(files)} Dateien, {time.perf_counter() - t0:.1f} s")
 
 
+def cmd_acc_inputs(args):
+    """Accessibility: build the versioned inputs data/accessibility/ (no routing, seconds)."""
+    from .accessibility.inputs import build
+    from .config import PROJECT_ROOT
+    s = _settings()
+    ext = s.data_dir / "external"
+    info = build(ext / "einwohner_gitter_vgi.csv", s.db_path, ext / "gemeinden_vgi.geojson",
+                 PROJECT_ROOT / "data" / "accessibility", args.delfi_version)
+    print(f"{info['cells']} Zellen, {info['population']} Einwohner, {info['tiles']} Kacheln, Stichtage {info['stichtage']}")
+
+
 def cmd_forecast(args):
     from .forecast import train_and_evaluate
     r = train_and_evaluate(_settings())
@@ -271,6 +282,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_rt_export)
     sp = sub.add_parser("tt-export", help="compare archived timetable editions and write dashboard/tt/")
     sp.set_defaults(func=cmd_tt_export)
+    sp = sub.add_parser("acc-inputs", help="build the versioned accessibility inputs (routing runs on GitHub Actions)")
+    sp.add_argument("--delfi-version", default="2026-12-05T16:18:04")
+    sp.set_defaults(func=cmd_acc_inputs)
     sp = sub.add_parser("serve", help="serve the dashboard over HTTP")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(func=cmd_serve)
