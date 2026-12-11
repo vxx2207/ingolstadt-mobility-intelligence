@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-10T22:34:05",
- "commit": "2bf0433+",
+ "generated": "2026-12-11T02:30:38",
+ "commit": "05516d3+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 152,
- "passed": 151,
+ "total": 177,
+ "passed": 176,
  "failed": 0,
  "skipped": 1,
- "duration_s": 111.3,
+ "duration_s": 128.6,
  "files": [
   {
    "file": "test_analytics.py",
@@ -109,8 +109,8 @@
   },
   {
    "file": "test_realtime.py",
-   "tests": 19,
-   "passed": 19,
+   "tests": 27,
+   "passed": 27,
    "failed": 0,
    "skipped": 0
   },
@@ -132,6 +132,13 @@
    "file": "test_sql_splitter.py",
    "tests": 5,
    "passed": 5,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_timetable.py",
+   "tests": 17,
+   "passed": 17,
    "failed": 0,
    "skipped": 0
   },

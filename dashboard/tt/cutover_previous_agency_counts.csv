@@ -1,0 +1,91 @@
+old_date,new_date,day_type,agency_name,old_trips,new_trips,delta_trips,operator_flag
+2026-12-06,2026-12-13,sonntag,Bayerische Regiobahn,75,75,0,False
+2026-12-06,2026-12-13,sonntag,DB Fernverkehr AG,37,41,4,False
+2026-12-06,2026-12-13,sonntag,DB Regio AG Bayern,99,91,-8,False
+2026-12-06,2026-12-13,sonntag,FlixBus-de,5,5,0,False
+2026-12-06,2026-12-13,sonntag,MVV-Regionalbus,16,0,-16,False
+2026-12-06,2026-12-13,sonntag,Merz Reisen,12,12,0,False
+2026-12-06,2026-12-13,sonntag,Omnibus2,691,622,-69,False
+2026-12-06,2026-12-13,sonntag,agilis,75,75,0,False
+2026-12-06,2026-12-13,sonntag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-07,2026-12-14,werktag,Bayerische Regiobahn,92,92,0,False
+2026-12-07,2026-12-14,werktag,Bus Region (Private VU),8,8,0,False
+2026-12-07,2026-12-14,werktag,Bus6,21,0,-21,True
+2026-12-07,2026-12-14,werktag,Bus8,11,0,-11,False
+2026-12-07,2026-12-14,werktag,DB Fernverkehr AG,39,45,6,False
+2026-12-07,2026-12-14,werktag,DB Regio AG Bayern,123,98,-25,False
+2026-12-07,2026-12-14,werktag,FlixBus-de,5,5,0,False
+2026-12-07,2026-12-14,werktag,Landkreis Neuburg-Schrobenhausen,155,0,-155,True
+2026-12-07,2026-12-14,werktag,MVV-Regionalbus,49,0,-49,True
+2026-12-07,2026-12-14,werktag,Merz Reisen,36,36,0,False
+2026-12-07,2026-12-14,werktag,Omnibus2,3903,3178,-725,True
+2026-12-07,2026-12-14,werktag,Weissenburg,0,4,4,False
+2026-12-07,2026-12-14,werktag,agilis,102,101,-1,False
+2026-12-07,2026-12-14,werktag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-08,2026-12-15,werktag,Bayerische Regiobahn,92,92,0,False
+2026-12-08,2026-12-15,werktag,Bus Region (Private VU),8,8,0,False
+2026-12-08,2026-12-15,werktag,Bus6,21,0,-21,True
+2026-12-08,2026-12-15,werktag,Bus8,11,0,-11,False
+2026-12-08,2026-12-15,werktag,DB Fernverkehr AG,38,45,7,False
+2026-12-08,2026-12-15,werktag,DB Regio AG Bayern,123,98,-25,False
+2026-12-08,2026-12-15,werktag,FlixBus-de,5,5,0,False
+2026-12-08,2026-12-15,werktag,Landkreis Neuburg-Schrobenhausen,155,0,-155,True
+2026-12-08,2026-12-15,werktag,MVV-Regionalbus,49,0,-49,True
+2026-12-08,2026-12-15,werktag,Merz Reisen,36,36,0,False
+2026-12-08,2026-12-15,werktag,Omnibus2,3905,3179,-726,True
+2026-12-08,2026-12-15,werktag,Weissenburg,0,4,4,False
+2026-12-08,2026-12-15,werktag,agilis,102,101,-1,False
+2026-12-08,2026-12-15,werktag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-09,2026-12-16,werktag,Bayerische Regiobahn,92,92,0,False
+2026-12-09,2026-12-16,werktag,Bus Region (Private VU),8,8,0,False
+2026-12-09,2026-12-16,werktag,Bus6,21,0,-21,True
+2026-12-09,2026-12-16,werktag,Bus8,11,0,-11,False
+2026-12-09,2026-12-16,werktag,DB Fernverkehr AG,38,43,5,False
+2026-12-09,2026-12-16,werktag,DB Regio AG Bayern,121,96,-25,False
+2026-12-09,2026-12-16,werktag,FlixBus-de,5,5,0,False
+2026-12-09,2026-12-16,werktag,Landkreis Neuburg-Schrobenhausen,155,0,-155,True
+2026-12-09,2026-12-16,werktag,MVV-Regionalbus,49,0,-49,True
+2026-12-09,2026-12-16,werktag,Merz Reisen,36,36,0,False
+2026-12-09,2026-12-16,werktag,Omnibus2,3896,3171,-725,True
+2026-12-09,2026-12-16,werktag,Weissenburg,0,4,4,False
+2026-12-09,2026-12-16,werktag,agilis,102,101,-1,False
+2026-12-09,2026-12-16,werktag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-10,2026-12-17,werktag,Bayerische Regiobahn,92,92,0,False
+2026-12-10,2026-12-17,werktag,Bus Region (Private VU),0,8,8,False
+2026-12-10,2026-12-17,werktag,Bus6,21,0,-21,True
+2026-12-10,2026-12-17,werktag,Bus8,11,0,-11,False
+2026-12-10,2026-12-17,werktag,DB Fernverkehr AG,39,45,6,False
+2026-12-10,2026-12-17,werktag,DB Regio AG Bayern,123,98,-25,False
+2026-12-10,2026-12-17,werktag,FlixBus-de,5,5,0,False
+2026-12-10,2026-12-17,werktag,Landkreis Neuburg-Schrobenhausen,155,0,-155,True
+2026-12-10,2026-12-17,werktag,MVV-Regionalbus,49,0,-49,True
+2026-12-10,2026-12-17,werktag,Merz Reisen,36,36,0,False
+2026-12-10,2026-12-17,werktag,Omnibus2,3901,3176,-725,True
+2026-12-10,2026-12-17,werktag,Weissenburg,0,4,4,False
+2026-12-10,2026-12-17,werktag,agilis,102,101,-1,False
+2026-12-10,2026-12-17,werktag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-11,2026-12-18,werktag,Bayerische Regiobahn,94,94,0,False
+2026-12-11,2026-12-18,werktag,Bus Region (Private VU),0,8,8,False
+2026-12-11,2026-12-18,werktag,Bus6,19,0,-19,False
+2026-12-11,2026-12-18,werktag,Bus8,10,0,-10,False
+2026-12-11,2026-12-18,werktag,DB Fernverkehr AG,39,47,8,False
+2026-12-11,2026-12-18,werktag,DB Regio AG Bayern,120,100,-20,False
+2026-12-11,2026-12-18,werktag,FlixBus-de,5,5,0,False
+2026-12-11,2026-12-18,werktag,Landkreis Neuburg-Schrobenhausen,155,0,-155,True
+2026-12-11,2026-12-18,werktag,MVV-Regionalbus,49,0,-49,True
+2026-12-11,2026-12-18,werktag,Merz Reisen,36,36,0,False
+2026-12-11,2026-12-18,werktag,Omnibus2,3784,3069,-715,True
+2026-12-11,2026-12-18,werktag,Weissenburg,0,4,4,False
+2026-12-11,2026-12-18,werktag,agilis,102,100,-2,False
+2026-12-11,2026-12-18,werktag,agilis-Schnellzug,0,1,1,False
+2026-12-11,2026-12-18,werktag,Österreichische Bundesbahnen,0,4,4,False
+2026-12-12,2026-12-19,samstag,Bayerische Regiobahn,75,75,0,False
+2026-12-12,2026-12-19,samstag,DB Fernverkehr AG,38,43,5,False
+2026-12-12,2026-12-19,samstag,DB Regio AG Bayern,92,94,2,False
+2026-12-12,2026-12-19,samstag,FlixBus-de,6,6,0,False
+2026-12-12,2026-12-19,samstag,Landkreis Neuburg-Schrobenhausen,24,0,-24,True
+2026-12-12,2026-12-19,samstag,MVV-Regionalbus,24,0,-24,True
+2026-12-12,2026-12-19,samstag,Merz Reisen,12,12,0,False
+2026-12-12,2026-12-19,samstag,Omnibus2,1611,1280,-331,True
+2026-12-12,2026-12-19,samstag,agilis,77,77,0,False
+2026-12-12,2026-12-19,samstag,Österreichische Bundesbahnen,0,4,4,False

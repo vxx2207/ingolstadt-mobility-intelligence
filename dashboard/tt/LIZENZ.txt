@@ -1,0 +1,11 @@
+Ingobility Fahrplanänderungen (dashboard/tt/)
+
+Lizenz der abgeleiteten Daten: CC BY 4.0
+
+Quellen:
+- DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), CC BY
+- Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0
+- Verwaltungsgrenzen VG250 © BKG, dl-de/by-2-0
+
+Änderungen: Regional auf das VGI-Gebiet gefiltert, Ausgaben und Betriebstage verglichen, aggregiert.
+Alle Werte sind Sollfahrplandaten, keine gefahrene Leistung.

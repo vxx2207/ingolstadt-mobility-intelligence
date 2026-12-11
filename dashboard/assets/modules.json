@@ -1,5 +1,5 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -147,10 +147,12 @@
         {
           "id": "fahrplanaenderungen",
           "icon": "diff",
-          "status": "planned",
+          "status": "live",
           "phase": 5,
-          "view": "roadmap",
-          "filters": []
+          "view": "fahrplan",
+          "filters": [
+            "tag"
+          ]
         },
         {
           "id": "pipeline",

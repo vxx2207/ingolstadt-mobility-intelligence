@@ -17,11 +17,11 @@ supply (Versorgung), realtime (prepared, not executable yet).
 """
 from __future__ import annotations
 
-CATALOG_VERSION = "1.1.1"
+CATALOG_VERSION = "1.2.0"
 GTFS_REF = "https://gtfs.org/documentation/schedule/reference/"
 MD_REF = "https://gtfs-validator.mobilitydata.org/rules.html"
 
-CATEGORIES = ("master", "timetable", "pipeline", "supply", "realtime")
+CATEGORIES = ("master", "timetable", "pipeline", "supply", "realtime", "change")
 KINDS = ("error", "anomaly", "review", "deficit")
 SEVERITIES = ("critical", "warning", "info")
 
@@ -580,6 +580,67 @@ RULES += [
            "With collection on demand there is no interval; the rule is then not executable and does not count as passed.", "{issue}")),
 ]
 
+# ------------------------------------------------------------------ timetable changes (2.6, dashboard/tt/tt.json)
+TTSRC = "Fahrplanversionsvergleich (dashboard/tt, Ingobility 2.6)"
+_TT_LIMIT = ("Nur archivierte Sollfahrpläne (scheduled_feed_only); keine Aussage über gefahrene Leistung. "
+             "Ohne zwei vergleichbare Ausgaben oder Tagespaare ist eine Regel nicht ausführbar.",
+             "Archived schedules only (scheduled_feed_only); no statement on operated service. "
+             "Without two comparable editions or day pairs a rule is not executable.")
+RULES += [
+    R("DQ-C01", "change", "anomaly", "warning", TTSRC, ["timetable_changes"], ref="Codex-Pilot 2.5: agency_flags",
+      de=T("Mutmaßliche Lieferlücken zwischen Fahrplanständen",
+           "Abrupte Sprünge der Fahrtenzahl eines Unternehmens zwischen den verglichenen Tagen oder Ausgaben. Verdachtsfall, keine bestätigte Angebotskürzung.",
+           "Je Tagespaar und Unternehmen: Fahrten vorher und nachher; Sprung bezogen auf den größeren Bestand.",
+           "≥ 20 Fahrten und ≥ 50 % oder (≥ 500 Fahrten, ≥ 15 % und ≥ 100 Fahrten) (Schwellen des Piloten)",
+           "Neuere Lieferung für dieselben Betriebstage und den Betreiberfahrplan prüfen; erst danach als Angebotsänderung werten.",
+           _TT_LIMIT[0], "{issue}"),
+      en=T("Suspected delivery gaps between timetable editions",
+           "Abrupt jumps in an operator's trip count between the compared days or editions. A suspicion, not a confirmed service cut.",
+           "Per day pair and operator: trips before and after; jump relative to the larger count.",
+           "≥ 20 trips and ≥ 50 % or (≥ 500 trips, ≥ 15 % and ≥ 100 trips) (pilot thresholds)",
+           "Check a newer delivery for the same service days and the operator timetable before treating it as a service change.",
+           _TT_LIMIT[1], "{issue}")),
+    R("DQ-C02", "change", "review", "info", TTSRC, ["timetable_changes"],
+      de=T("Revisionen für identische Betriebstage",
+           "Unterschiede zwischen zwei Fahrplanausgaben für genau denselben Betriebstag. Das ist eine Änderung der Datenlieferung, keine Angebotsänderung zwischen zwei Tagen.",
+           "Je Betriebstag: kalenderaktive regionale Fahrten in der älteren und der neueren Ausgabe.",
+           "jede Differenz",
+           "Revision mit dem Betreiberfahrplan abgleichen; Nachlieferungen vor dem Fahrplanwechsel einplanen.",
+           _TT_LIMIT[0], "{issue}"),
+      en=T("Revisions for identical service days",
+           "Differences between two timetable editions for exactly the same service day. A change of the data delivery, not a change of service between two days.",
+           "Per service day: calendar-active regional trips in the older and the newer edition.",
+           "any difference",
+           "Compare the revision with the operator timetable; expect re-deliveries before the timetable change.",
+           _TT_LIMIT[1], "{issue}")),
+    R("DQ-C03", "change", "review", "info", TTSRC, ["timetable_changes"], ref="Codex-Pilot 2.5: route/stop crosswalk",
+      de=T("Unsichere Zuordnung von Linien und Haltestellen",
+           "Linien oder Haltestellen, deren Identität zwischen zwei Ausgaben nicht eindeutig zugeordnet werden kann (Umnummerierung, Betreiberwechsel, Teilung).",
+           "Konservativer Crosswalk: gleiche ID mit Korridorprüfung oder eindeutiger Kandidat über Anbieter, Liniencode und Haltestellenkorridor (Jaccard ≥ 0,55); Haltestellen über Anker, Name, Kreis und ≤ 75 m.",
+           "jede mehrdeutige Zuordnung",
+           "Zuordnung fachlich prüfen; bis dahin keine Aussage über neue oder entfallene Linien.",
+           _TT_LIMIT[0], "{issue}"),
+      en=T("Uncertain identity of lines and stops",
+           "Lines or stops whose identity between two editions cannot be matched uniquely (renumbering, operator change, split).",
+           "Conservative crosswalk: same ID with corridor check or unique candidate via operator, line code and stop corridor (Jaccard ≥ 0.55); stops via anchor, name, district and ≤ 75 m.",
+           "every ambiguous match",
+           "Review the match; until then no statement on new or discontinued lines.",
+           _TT_LIMIT[1], "{issue}")),
+    R("DQ-C04", "change", "error", "critical", TTSRC, ["timetable_changes"],
+      de=T("Kalender gegen Archivkontrolle",
+           "Die aus den GTFS-Kalendern rekonstruierten Fahrten je Betriebstag müssen mit der Kontrolltabelle des Archivs übereinstimmen.",
+           "Je Tagespaar und Seite: rekonstruierte kalenderaktive Fahrten gegen planned_journeys.",
+           "jede Abweichung",
+           "Kalendertabellen und Archivierung prüfen; Vergleich bis zur Klärung nicht verwenden.",
+           _TT_LIMIT[0], "{issue}"),
+      en=T("Calendar against archive control",
+           "Trips per service day rebuilt from the GTFS calendars must match the archive's control table.",
+           "Per day pair and side: rebuilt calendar-active trips against planned_journeys.",
+           "any deviation",
+           "Check calendar tables and archiving; do not use the comparison until resolved.",
+           _TT_LIMIT[1], "{issue}")),
+]
+
 RULE_INDEX = {r["id"]: r for r in RULES}
 assert len(RULE_INDEX) == len(RULES), "duplicate rule ids"
 
@@ -627,6 +688,14 @@ ISSUES = {
     "below_city": ("Kursintervall {iv} min (> 40)", "headway index {iv} min (> 40)"),
     "below_rural": ("{dep} Abfahrten je Werktag (< 6)", "{dep} departures per weekday (< 6)"),
     "realtime": ("keine Echtzeitdaten angebunden", "no realtime data connected"),
+    "tt_agency_gap": ("{run}: {agency} an {days} Tagespaaren auffällig, {low} bis {high} Fahrten statt {ref_low} bis {ref_high} ({issue_kind}); Verdachtsfall, keine bestätigte Kürzung",
+                      "{run_en}: {agency} remarkable on {days} day pairs, {low} to {high} trips instead of {ref_low} to {ref_high} ({issue_kind_en}); a suspicion, not a confirmed cut"),
+    "tt_revision": ("{day}: {old} Fahrten in Ausgabe {old_ed}, {new} in Ausgabe {new_ed} ({delta})",
+                    "{day}: {old} trips in edition {old_ed}, {new} in edition {new_ed} ({delta})"),
+    "tt_identity": ("{run}: {kind} {label} nicht eindeutig zugeordnet (Kandidaten: {n})",
+                    "{run_en}: {kind_en} {label} not uniquely matched (candidates: {n})"),
+    "tt_calendar": ("{run} {day}: aus Kalendern rekonstruiert {rebuilt} Fahrten, weicht von der Archivkontrolle ab ({side})",
+                    "{run_en} {day}: {rebuilt} trips rebuilt from calendars, differs from the archive control ({side})"),
     "rt_header_age": ("{source}: Feed-Stand beim Abruf {age} s alt (Grenze {limit} s)", "{source}: feed state {age} s old at retrieval (limit {limit} s)"),
     "rt_last_poll": ("{source}: letzter erfolgreicher Abruf vor {hours} h ({at})", "{source}: last successful poll {hours} h ago ({at})"),
     "rt_match": ("{source}: {exact} von {candidates} Meldungen mit VGI-Bezug eindeutig zugeordnet ({share} %)", "{source}: {exact} of {candidates} messages with VGI reference uniquely matched ({share} %)"),

@@ -233,6 +233,23 @@ App-Version 2.5.0, weil 2.4.0 bereits vergeben war.
 - **Lizenz:** Bedingungen beider Angebote am 10.12.2026 geprüft und in `docs/echtzeit.md` belegt.
 - **Tests:** acht synthetische Regressionstests in `tests/test_realtime.py`.
 
+## Ingobility 2.6: Fahrplanänderungen (Timetable Change Intelligence)
+
+Ursprünglich als 2.5 geplant; App-Version 2.6.0, weil 2.5.0 mit dem Echtzeit-Monitoring vergeben war.
+
+- **Übernahme des Codex-Piloten** nach Prüfung in `src/ingomob/timetable/` (Archiv mit Prüfsummen,
+  konservative Linien- und Haltestellenzuordnung, Vergleich je Tagespaar). Korrigiert: Python-3.10-
+  Kompatibilität der Prüfsumme. Ergebnisse zeilengenau wie im Piloten.
+- **`ingomob tt-export`:** drei Standardvergleiche zum Fahrplanwechsel am 13.12.2026, kompakter Export
+  `dashboard/tt/` (JSON und CSV, CC BY 4.0).
+- **Modul Fahrplanänderungen:** Übersicht, Linien, Haltestellen mit Karte, Takt und Betriebszeiten,
+  Gemeinden und Kreise mit bevölkerungsgewichteter Erschließung, Lieferstände, Prüfregeln; DE und EN.
+- **Strikte Trennung:** geplante Änderung, Lieferänderung, mögliche Lieferlücke, unsichere Zuordnung;
+  betrieblich bestätigt ist nichts. Alle Qualitätswarnungen und fachlichen Hinweise des Piloten sind
+  übernommen.
+- **Data Quality Center:** Kategorie „Fahrplanänderungen“ mit DQ-C01 bis C04 (Katalog 1.2.0).
+- **Tests:** 17 in `tests/test_timetable.py`, Browser-Tests für das Modul.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

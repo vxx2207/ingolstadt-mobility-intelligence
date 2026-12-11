@@ -852,6 +852,94 @@ def r07_interruptions(ctx):
     return n, out
 
 
+# ------------------------------------------------------------------ timetable changes (dashboard/tt/tt.json)
+TT_RUN = {"cutover_latest": ("Wechsel (neueste Ausgabe)", "change (latest edition)"),
+          "revision": ("Lieferstand", "delivery revision"),
+          "cutover_previous": ("Wechsel (Vorausgabe)", "change (previous edition)")}
+TT_KIND = {"operator_schedule_discontinuity": ("Abbruch", "drop-out"), "large_operator_volume_shift": ("großer Sprung", "large shift")}
+
+
+def _run(rid):
+    de, en = TT_RUN.get(rid, (rid, rid))
+    return {"run": de, "run_en": en}
+
+
+def _tt_runs(ctx):
+    return (ctx.tt or {}).get("runs", [])
+
+
+def c01_delivery_gaps(ctx):
+    n, groups = 0, {}
+    for run in _tt_runs(ctx):
+        for q in run.get("quality", []):
+            n += 1
+            for f in q.get("agency_flags", []):
+                g = groups.setdefault((run["id"], f["agency"], f["issue"]), {"days": 0, "lo": [], "ref": [], "dates": []})
+                g["days"] += 1
+                g["lo"].append(min(f["old_trips"], f["new_trips"]))
+                g["ref"].append(max(f["old_trips"], f["new_trips"]))
+                g["dates"].append(q["new_date"])
+    out = [finding("agency", f"{rid}|{agency}|{issue}", agency, agency=agency, **_run(rid), days=g["days"],
+                   low=min(g["lo"]), high=max(g["lo"]), ref_low=min(g["ref"]), ref_high=max(g["ref"]),
+                   issue_kind=TT_KIND.get(issue, (issue, issue))[0], issue_kind_en=TT_KIND.get(issue, (issue, issue))[1],
+                   first=min(g["dates"]), last=max(g["dates"]), issue_code="tt_agency_gap", value=g["days"])
+           for (rid, agency, issue), g in sorted(groups.items())]
+    if not n:
+        raise NotExecutable("Kein Tagespaar verglichen.", "No day pair compared.")
+    return n, out
+
+
+def c02_revisions(ctx):
+    rev = [r for r in _tt_runs(ctx) if r.get("kind") == "delivery_revision"]
+    if not rev:
+        raise NotExecutable("Nur eine Fahrplanausgabe archiviert; Revisionen derselben Betriebstage sind nicht vergleichbar.",
+                            "Only one timetable edition archived; revisions of the same service days cannot be compared.")
+    n, out = 0, []
+    for run in rev:
+        old_ed = (run["old"].get("feed_version") or "")[:10]
+        new_ed = (run["new"].get("feed_version") or "")[:10]
+        for d in run.get("days", []):
+            n += 1
+            a, b = d["old_scheduled_trips"], d["new_scheduled_trips"]
+            if a != b:
+                out.append(finding("day", f"{run['id']}|{d['new_date']}", d["new_date"], day=d["new_date"], old=a, new=b,
+                                   old_ed=old_ed, new_ed=new_ed, delta=f"{b - a:+d}", issue_code="tt_revision", value=abs(b - a)))
+    return n, out
+
+
+def c03_identity(ctx):
+    n, out = 0, []
+    for run in _tt_runs(ctx):
+        cw = run.get("crosswalk") or {}
+        n += sum(sum((cw.get("counts") or {}).get(t, {}).values()) for t in ("route_crosswalk", "stop_crosswalk"))
+        for t, kind in (("route_crosswalk", "Linie"), ("stop_crosswalk", "Haltestelle")):
+            for r in (cw.get("unresolved") or {}).get(t, []):
+                if r.get("match_status") != "ambiguous":
+                    continue
+                label = r.get("old_line") or r.get("new_line") or r.get("old_name") or r.get("new_name") or ""
+                key = r.get("route_key") or r.get("stop_key")
+                out.append(finding("route" if kind == "Linie" else "stop", f"{run['id']}|{key}", label,
+                                   line=label if kind == "Linie" else None, **_run(run["id"]), kind=kind,
+                                   kind_en="line" if kind == "Linie" else "stop", label=label, n=len(r.get("candidates") or []), issue_code="tt_identity", value=1))
+    return n, out
+
+
+def c04_calendar(ctx):
+    n, out = 0, []
+    for run in _tt_runs(ctx):
+        days = {(d["old_date"], d["new_date"]): d for d in run.get("days", [])}
+        for q in run.get("quality", []):
+            for side in ("old", "new"):
+                n += 1
+                if not q.get(f"{side}_archive_match", True):
+                    d = days.get((q["old_date"], q["new_date"]), {})
+                    out.append(finding("day", f"{run['id']}|{q[side + '_date']}|{side}", q[side + "_date"],
+                                       **_run(run["id"]), day=q[side + "_date"], side=side,
+                                       rebuilt=d.get(f"{side}_scheduled_trips"),
+                                       issue_code="tt_calendar", value=1))
+    return n, out
+
+
 FUNCS = {
     "DQ-S01": s01_duplicates, "DQ-S02": s02_foreign_keys, "DQ-S03": s03_outside_stops, "DQ-S04": s04_orphans,
     "DQ-S05": s05_stop_names, "DQ-S06": s06_coordinates, "DQ-S07": s07_dhid, "DQ-S08": s08_duplicate_stops,
@@ -863,4 +951,5 @@ FUNCS = {
     "DQ-V01": v01_no_departure, "DQ-V02": v02_below_threshold,
     "DQ-R01": r01_timeliness, "DQ-R02": r02_matching, "DQ-R03": r03_coverage, "DQ-R04": r04_predictions,
     "DQ-R05": r05_cancellations, "DQ-R06": r06_outages, "DQ-R07": r07_interruptions,
+    "DQ-C01": c01_delivery_gaps, "DQ-C02": c02_revisions, "DQ-C03": c03_identity, "DQ-C04": c04_calendar,
 }

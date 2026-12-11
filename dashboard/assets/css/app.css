@@ -677,3 +677,11 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .rt-cmp td.n b { font-variant-numeric: tabular-nums; }
 .rt-stale { margin: 0 0 12px; }
 @media (max-width: 900px) { .rt-kinds { grid-template-columns: 1fr; } }
+
+/* ------------------------------------------------------------------ timetable changes (2.6) */
+.tt-ctx { margin: 0 0 12px; }
+.tt-classes { display: grid; gap: 10px; }
+.tt-classes > div { display: grid; grid-template-columns: 220px 1fr; gap: 10px; align-items: start; }
+.tt-classes p { margin: 0; font-size: 12px; color: var(--text-2); }
+@media (max-width: 900px) { .tt-classes > div { grid-template-columns: 1fr; } }
+.tt-classes .badge { white-space: normal; justify-self: start; }

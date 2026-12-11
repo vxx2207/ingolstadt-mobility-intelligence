@@ -126,6 +126,16 @@ dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in d
 | Art der Werte | **Prognose** (Zeit- und Verspätungsangaben) und **Statusmeldung** (`CANCELED`, `DELETED`, `SKIPPED`); keine Ist-Zeiten |
 | Verwendung | nur Aggregate in `dashboard/rt/`, Details in [echtzeit.md](echtzeit.md) |
 
+### A8 Archivierte DELFI-Ausgaben für den Fahrplanvergleich (Ingobility 2.6)
+
+| | |
+|---|---|
+| Ausgaben | DELFI-Sollfahrplan, Inhaltsstand 21.11.2026 (Abruf 23.11.) und 05.12.2026, je als versionierter VGI-Ausschnitt mit Prüfsummen im Collector (`.local/schedules/delfi-*`) |
+| Lizenz | CC BY, Quellenangabe DELFI e.V. |
+| Art der Werte | **Planwert** (Soll-Fahrplan); Vergleich von Ausgaben und Betriebstagen, keine gefahrene Leistung |
+| Gegenprüfung | VGI-Meldung zum Fahrplanwechsel September 2026 (Entfall Linien 22 und 60), VGI-Linienfahrpläne (Gültigkeit ab 01.12.), agilis-Fahrpläne Netz Mitte (RB17/RE18 ab 13.12.) |
+| Verwendung | nur Aggregate in `dashboard/tt/`, Details in [fahrplanaenderungen.md](fahrplanaenderungen.md) |
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“
