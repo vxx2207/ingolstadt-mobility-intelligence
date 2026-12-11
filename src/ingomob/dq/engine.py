@@ -81,13 +81,18 @@ class Context:
         self.rt = json.loads(rj.read_text(encoding="utf-8")) if rj.exists() else None
         if self.rt and not any((x.get("polls") or {}).get("total") for x in self.rt.get("sources", [])):
             self.rt = None
+        tj = self.dashboard_dir / "tt" / "tt.json"
+        self.tt = json.loads(tj.read_text(encoding="utf-8")) if tj.exists() else None
+        if self.tt and not self.tt.get("runs"):
+            self.tt = None
         mf = self.raw_dir / "region_manifest.json"
         self.manifest = json.loads(mf.read_text(encoding="utf-8")) if mf.exists() else None
         self._meta()
 
     def available(self) -> set:
         return {x for x, ok in (("raw", self.has_raw), ("warehouse", self.has_wh), ("payload", self.payload is not None),
-                                         ("realtime", self.rt is not None)) if ok}
+                                         ("realtime", self.rt is not None),
+                                         ("timetable_changes", getattr(self, "tt", None) is not None)) if ok}
 
     def _meta(self):
         """Lookup tables used to attach names, places and lines to findings."""
@@ -135,7 +140,7 @@ def run_rules(ctx: Context, only: list[str] | None = None) -> tuple[list[dict], 
         else:
             try:
                 checked, out = R.FUNCS[rule["id"]](ctx)
-                if not checked and not out and rule["category"] == "realtime":
+                if not checked and not out and rule["category"] in ("realtime", "change"):
                     raise R.NotExecutable("Keine Prüfgrundlage: null geprüfte Datensätze.", "No basis for the check: zero records checked.")
                 out.sort(key=lambda f: -(f.get("val") if isinstance(f.get("val"), (int, float)) else 0))
                 res.update(status="passed" if not out else "findings", checked=int(checked or 0), findings=len(out))
@@ -227,7 +232,8 @@ def write_rule_doc(doc: dict, path: Path) -> Path:
     """Markdown documentation of every rule with the result of the given run (German)."""
     res = {r["id"]: r for r in doc["results"]}
     cat_names = {"master": "Stammdaten", "timetable": "Fahrplandaten", "pipeline": "Datenpipeline",
-                 "supply": "Versorgung (keine Datenfehler)", "realtime": "Echtzeit (Aggregate aus dashboard/rt)"}
+                 "supply": "Versorgung (keine Datenfehler)", "realtime": "Echtzeit (Aggregate aus dashboard/rt)",
+                 "change": "Fahrplanänderungen (dashboard/tt)"}
     kind = {"error": "Datenfehler", "anomaly": "Statistische Auffälligkeit", "review": "Fachlicher Prüfhinweis", "deficit": "Versorgungsdefizit"}
     sev = {"critical": "kritisch", "warning": "Warnung", "info": "Hinweis"}
     st = {"passed": "ohne Befund", "findings": "mit Befund", "not_executable": "nicht ausführbar", "error": "Ausführungsfehler"}

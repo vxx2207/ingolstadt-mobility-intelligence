@@ -1,0 +1,160 @@
+comparison,comparison_kind,analysis_type,verification,old_date,new_date,day_type,agency_name,old_trips,new_trips,delta_trips,operator_flag
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,Bayerische Regiobahn,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,DB Fernverkehr AG,37,37,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,DB Regio AG Bayern,99,99,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,MVV-Regionalbus,16,16,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,Merz Reisen,12,12,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,Omnibus2,691,691,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-06,2026-12-06,sonntag,agilis,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Bus6,21,21,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Bus8,11,11,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,DB Fernverkehr AG,39,39,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,DB Regio AG Bayern,123,123,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Landkreis Neuburg-Schrobenhausen,155,155,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,MVV-Regionalbus,49,49,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,Omnibus2,3903,3903,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-07,2026-12-07,werktag,agilis,102,102,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Bus6,21,21,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Bus8,11,11,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,DB Fernverkehr AG,38,37,-1,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,DB Regio AG Bayern,123,124,1,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Landkreis Neuburg-Schrobenhausen,155,155,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,MVV-Regionalbus,49,49,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,Omnibus2,3905,3905,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-08,2026-12-08,werktag,agilis,102,102,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Bus6,21,21,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Bus8,11,11,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,DB Fernverkehr AG,38,38,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,DB Regio AG Bayern,121,123,2,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Landkreis Neuburg-Schrobenhausen,155,155,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,MVV-Regionalbus,49,49,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,Omnibus2,3896,3896,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-09,2026-12-09,werktag,agilis,102,102,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Bus6,21,21,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Bus8,11,11,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,DB Fernverkehr AG,39,39,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,DB Regio AG Bayern,123,123,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Landkreis Neuburg-Schrobenhausen,155,155,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,MVV-Regionalbus,49,49,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,Omnibus2,3901,3901,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-10,2026-12-10,werktag,agilis,102,102,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Bayerische Regiobahn,94,94,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Bus6,19,19,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Bus8,10,10,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,DB Fernverkehr AG,39,39,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,DB Regio AG Bayern,120,120,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Landkreis Neuburg-Schrobenhausen,155,155,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,MVV-Regionalbus,49,49,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,Omnibus2,3784,3784,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-11,2026-12-11,werktag,agilis,102,102,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,Bayerische Regiobahn,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,DB Fernverkehr AG,38,38,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,DB Regio AG Bayern,92,91,-1,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,FlixBus-de,6,6,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,Landkreis Neuburg-Schrobenhausen,24,24,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,MVV-Regionalbus,24,24,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,Merz Reisen,12,12,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,Omnibus2,1611,1611,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-12,2026-12-12,samstag,agilis,77,77,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,Bayerische Regiobahn,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,DB Fernverkehr AG,41,41,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,DB Regio AG Bayern,91,95,4,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,MVV-Regionalbus,0,16,16,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,Merz Reisen,12,12,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,Omnibus2,622,622,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,agilis,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-13,2026-12-13,sonntag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Bus6,0,21,21,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Bus8,0,11,11,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,DB Fernverkehr AG,45,45,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,DB Regio AG Bayern,98,83,-15,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,MVV-Regionalbus,0,130,130,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Omnibus2,3178,3178,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Weissenburg,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,agilis,101,101,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-14,2026-12-14,werktag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Bus6,0,21,21,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Bus8,0,11,11,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,DB Fernverkehr AG,45,45,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,DB Regio AG Bayern,98,85,-13,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,MVV-Regionalbus,0,130,130,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Omnibus2,3179,3179,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Weissenburg,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,agilis,101,101,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-15,2026-12-15,werktag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Bus6,0,21,21,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Bus8,0,11,11,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,DB Fernverkehr AG,43,43,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,DB Regio AG Bayern,96,82,-14,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,MVV-Regionalbus,0,130,130,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Omnibus2,3171,3171,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Weissenburg,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,agilis,101,101,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-16,2026-12-16,werktag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Bayerische Regiobahn,92,92,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Bus6,0,21,21,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Bus8,0,11,11,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,DB Fernverkehr AG,45,45,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,DB Regio AG Bayern,98,84,-14,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,MVV-Regionalbus,0,130,130,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Omnibus2,3176,3176,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Weissenburg,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,agilis,101,101,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-17,2026-12-17,werktag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Bayerische Regiobahn,94,94,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Bus Region (Private VU),8,8,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Bus6,0,19,19,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Bus8,0,10,10,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,DB Fernverkehr AG,47,47,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,DB Regio AG Bayern,100,86,-14,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,FlixBus-de,5,5,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,MVV-Regionalbus,0,129,129,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Merz Reisen,36,36,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Omnibus2,3069,3069,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Weissenburg,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,agilis,100,100,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,agilis-Schnellzug,1,1,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-18,2026-12-18,werktag,Österreichische Bundesbahnen,4,4,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,Bayerische Regiobahn,75,75,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,DB Fernverkehr AG,43,43,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,DB Regio AG Bayern,94,94,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,FlixBus-de,6,6,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,MVV-Regionalbus,0,34,34,True
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,Merz Reisen,12,12,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,Omnibus2,1280,1280,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,agilis,77,77,0,False
+revision,delivery_revision,edition_revision_on_same_service_dates,scheduled_feed_only,2026-12-19,2026-12-19,samstag,Österreichische Bundesbahnen,4,4,0,False

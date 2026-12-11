@@ -9,7 +9,7 @@ export class DataTable {
   /**
    * columns: [{ key, label, num, render(row) -> html, value(row) -> sortable/export value, tip, sortable=true }]
    * opts: { rows, rowKey, onRow, selected, search=true, searchKeys, sort:{key,dir}, pageSize=200,
-   *         csv: filename, height: 'h360'|'h640'|'auto', tools: extra html, dense }
+   *         csv: filename, csvExtra: [{ label, value(row) }] (CSV-only columns), height: 'h360'|'h640'|'auto', tools: extra html, dense }
    */
   constructor(el, columns, opts = {}) {
     this.el = el;
@@ -123,7 +123,8 @@ export class DataTable {
   }
 
   exportCsv() {
-    const cols = this.cols.filter(c => c.csv !== false);
+    // csvExtra: columns that only appear in the exported file (e.g. comparison type, quality state)
+    const cols = this.cols.filter(c => c.csv !== false).concat(this.o.csvExtra || []);
     downloadCsv(this.o.csv, cols.map(c => c.csvLabel || c.label.replace(/<[^>]+>/g, '')), this.view.map(r => cols.map(c => {
       const v = c.csvValue ? c.csvValue(r) : this.val(c, r);
       return typeof v === 'number' ? String(v).replace('.', locale() === 'de-DE' ? ',' : '.') : v;

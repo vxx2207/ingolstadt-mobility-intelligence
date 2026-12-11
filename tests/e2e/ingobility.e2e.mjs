@@ -65,6 +65,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(tags === 0, `found ${tags} "planned" tags in the sidebar`);
     for (const id of ['erreichbarkeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
     assert(await page.locator('.sb-link[data-id="echtzeit"]').count() === 1, 'realtime monitoring (live since 2.3) missing in sidebar');
+    assert(await page.locator('.sb-link[data-id="fahrplanaenderungen"]').count() === 1, 'timetable changes (live since 2.6) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="szenario"]').count() === 1, 'scenario simulator (live since 2.2) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="roadmap"]').count() === 1, 'roadmap link missing');
   });
@@ -400,7 +401,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: data quality catalogue, development and tests tabs`, async () => {
     await dp.locator('#dqTabs [data-tab="catalog"]').click();
     await dp.waitForSelector('#dqCat tbody tr', { timeout: 5000 });
-    assert(/36 von 36/.test(await dp.locator('#dqCat').innerText()), 'catalogue incomplete');
+    assert(/40 von 40/.test(await dp.locator('#dqCat').innerText()), 'catalogue incomplete');
     await dp.locator('#dqTabs [data-tab="trend"]').click();
     assert(await dp.locator('#dqTab').innerText().then(x => /Prüflauf-Protokoll/.test(x)), 'run log missing');
     await dp.locator('#dqTabs [data-tab="tests"]').click();
@@ -447,8 +448,10 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(rerr.length === 0, `page errors: ${rerr.join(' | ')}`);
   });
   await check(`${B}: realtime page switches to English`, async () => {
-    await rp.goto(`${base}/index.html#/echtzeit?lang=en`); await rp.waitForSelector('#rtTabs', { timeout: 20000 });
-    assert(/Delay predictions/.test(await rp.locator('#rtTabs').innerText()), 'English tab labels missing');
+    await rp.goto(`${base}/index.html#/echtzeit?lang=en`);
+    // a hash-only navigation re-renders asynchronously: wait for the English labels instead of reading at once
+    await rp.waitForFunction(() => /Delay predictions/.test(document.querySelector('#rtTabs')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('English tab labels missing'); });
   });
   await rctx.close();
 
@@ -459,6 +462,65 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await p.goto(`${base}/index.html#/echtzeit`);
     await p.waitForSelector('#rtTab .empty', { timeout: 20000 });
     assert(/rt-collect/.test(await p.locator('#rtTab').innerText()), 'collection hint missing');
+    await c.close();
+  });
+
+  // ---------------------------------------------------------------- 2.6 timetable change intelligence
+  const tctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
+  await tctx.route('**/tile.openstreetmap.org/**', r => r.abort());
+  const tp = await tctx.newPage();
+  const terr = [];
+  tp.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) terr.push(e.message); });
+  await check(`${B}: timetable changes overview separates planned changes, delivery changes and review cases`, async () => {
+    await tp.goto(`${base}/index.html#/fahrplanaenderungen`); await tp.waitForSelector('#ttTab .kpi', { timeout: 20000 });
+    assert(await tp.locator('#ttTab .kpi').count() === 6, 'expected 6 KPI cards');
+    const txt = await tp.locator('#ttTab').innerText();
+    for (const w of ['Geplante Änderung (Soll)', 'Änderung der Lieferung', 'Prüfen: mögliche Lieferlücke', 'Nicht belegt', 'Linien 22 und 60']) assert(txt.includes(w), `missing: ${w}`);
+    // the weekday pair carries a delivery-gap warning and is not presented as a cut
+    assert(/werden nicht als Angebotskürzung gewertet/.test(txt), 'weekday review warning missing');
+    await tp.waitForSelector('#ttDays.js-plotly-plot', { state: 'attached', timeout: 20000 });
+  });
+  await check(`${B}: timetable changes tabs, revision comparison, map without tiles and rules`, async () => {
+    for (const tab of ['lines', 'headways', 'areas', 'deliveries']) {
+      await tp.locator(`#ttTabs [data-tab="${tab}"]`).click();
+      await tp.waitForFunction(x => document.querySelector('#ttTab') && document.querySelector('#ttTab').innerText.length > 50, tab, { timeout: 10000 });
+    }
+    // downloaded tables keep comparison type and quality state (weekday pair with a delivery-gap warning)
+    await tp.locator('#ttTabs [data-tab="areas"]').click();
+    await tp.waitForSelector('#ttGem tbody tr', { timeout: 10000 });
+    for (const id of ['#ttGem', '#ttDist']) {
+      const [dl] = await Promise.all([tp.waitForEvent('download'), tp.locator(`${id} [data-csv]`).click()]);
+      const csv = fs.readFileSync(await dl.path(), 'utf-8');
+      for (const w of ['Vergleichsart', 'Qualität des Tagespaars', 'review_possible_data_gap', 'Prüfen: mögliche Lieferlücke', 'nicht betrieblich bestätigt'])
+        assert(csv.includes(w), `${id} CSV misses ${w}`);
+    }
+    await tp.locator('#ttTabs [data-tab="lines"]').click();
+    await tp.waitForSelector('#ttLines tbody tr', { timeout: 10000 });
+    const [dl2] = await Promise.all([tp.waitForEvent('download'), tp.locator('#ttLines [data-csv]').click()]);
+    const lcsv = fs.readFileSync(await dl2.path(), 'utf-8');
+    assert(lcsv.includes('Einordnung') && /\((review|planned|identity)\)/.test(lcsv) && lcsv.includes('Vergleichsart'), 'line CSV misses the classification');
+    await tp.locator('#ttTabs [data-tab="stops"]').click();
+    await tp.waitForSelector('#ttMap.js-plotly-plot', { state: 'attached', timeout: 30000 });
+    await tp.locator('#ttTabs [data-tab="quality"]').click();
+    assert(await tp.locator('#ttTab tbody tr').count() === 4, 'expected 4 timetable rules');
+    await tp.goto(`${base}/index.html#/fahrplanaenderungen?run=revision`);
+    await tp.waitForFunction(() => /Änderung der Datenlieferung/.test(document.querySelector('.tt-ctx')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('revision context missing'); });
+    assert(!/Geplante Angebotsänderung/.test(await tp.locator('.tt-ctx').innerText()), 'revision must not be called a planned change');
+    await tp.goto(`${base}/index.html#/fahrplanaenderungen?tag=sonntag&lang=en`);
+    await tp.waitForFunction(() => /Planned change \(schedule\)/.test(document.querySelector('#ttTab')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('English texts missing'); });
+    assert(terr.length === 0, `page errors: ${terr.join(' | ')}`);
+  });
+  await tctx.close();
+
+  await check(`${B}: missing timetable export shows an empty state with the export command`, async () => {
+    const c = await browser.newContext();
+    await c.route('**/tt/tt.json*', r => r.fulfill({ status: 404, body: '' }));
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/fahrplanaenderungen`);
+    await p.waitForSelector('#ttTab .empty', { timeout: 20000 });
+    assert(/tt-export/.test(await p.locator('#ttTab').innerText()), 'export hint missing');
     await c.close();
   });
 
@@ -474,7 +536,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
-    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources']) {
+    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=areas']) {
       await p.goto(`${base}/index.html#/${r}`);
       await p.waitForSelector('.ph h1', { timeout: 15000 });
       await p.waitForTimeout(400);

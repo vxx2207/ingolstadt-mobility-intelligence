@@ -26,9 +26,9 @@ Ressourcen sie mindestens binden.
 | Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
 | Strategische Planung | Szenario-Simulator (Taktverdichtung, Wochenendverkehr, Betriebszeiten, neue Haltestellen, Kostenmodell, Szenarienvergleich, Sensitivität, Budgetheuristik, zwei Fallstudien), Versorgungslücken | umgesetzt |
 | Verkehrsanalyse | Echtzeit-Monitoring (GTFS-Realtime auf Anforderung: Prognosen, Ausfallmeldungen, Abdeckung, Quellenvergleich, Karte, Prüfregeln) | umgesetzt |
-| Datenmanagement | Data Quality Center (36 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Datenpipeline | umgesetzt |
+| Datenmanagement | Data Quality Center (40 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Fahrplanänderungen (Vergleich von Fahrplanausgaben und Betriebstagen), Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
-| Folgephasen | Stammdatenmanagement (4), Fahrplanänderungsmonitor (5), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
+| Folgephasen | Stammdatenmanagement (4), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
 Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
 sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
@@ -68,7 +68,7 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   Versorgungsdefizite. Kein aggregierter Qualitätsscore.
 - **Nicht ausführbar ist nicht bestanden:** Regeln ohne Daten oder ohne definierte Prüfung erscheinen
   als „nicht ausführbar“, etwa die Abrufunterbrechungen (DQ-R07) bei Erfassung auf Anforderung.
-- **Ergebnisse des letzten Laufs:** 34 von 36 Regeln ausgeführt (darunter 5 Echtzeitregeln seit 2.3), 22 ohne Befund. Unter anderem erkannt:
+- **Ergebnisse des letzten Laufs:** 38 von 40 Regeln ausgeführt (darunter 5 Echtzeitregeln seit 2.3 und 4 Regeln zu Fahrplanänderungen seit 2.6), 23 ohne Befund. Unter anderem erkannt:
   - Verdacht auf Lieferlücke: Beim Unternehmen „Landkreis Neuburg-Schrobenhausen“ liegen 93 auffällige
     Verkehrstage innerhalb von 108 Kalendertagen (14.12.2026 bis 31.03.2027) mit 0 Fahrten je Tag,
     bei sonst 24 bis 155 (90-%-Quantil gleicher Wochentage); ähnlich DB Fernverkehr ab 19.03.2027.
@@ -83,6 +83,28 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   eindeutig verorteten Befunden, Regelkatalog, Entwicklung über Prüfläufe (bei nur einer Datenversion
   ein Leerzustand statt erfundener Trends) und lokales Maßnahmenmanagement mit JSON-Export. Das
   Maßnahmenmanagement speichert nur im Browser und ist kein Mehrbenutzersystem.
+
+## Fahrplanänderungen (2.6)
+
+[![Fahrplanänderungen](docs/img/ingobility_fahrplan.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/fahrplanaenderungen)
+
+Das Modul vergleicht archivierte DELFI-Sollfahrpläne rund um den Fahrplanwechsel am 13.12.2026
+(`python -m ingomob.cli tt-export`, etwa 20 s, ohne Download und ohne Server). Die Berechnung stammt aus
+dem Codex-Piloten und reproduziert dessen Ergebnisse zeilengenau.
+
+- **Zwei Vergleichsarten, strikt getrennt:** verschiedene Betriebstage in einer Ausgabe (geplante
+  Angebotsänderung im Soll) und derselbe Betriebstag in zwei Ausgaben (Änderung der Datenlieferung).
+- **Vier Einordnungen:** geplante Änderung, Lieferänderung, „Prüfen: mögliche Lieferlücke“ und
+  „Zuordnung unsicher“. Betrieblich bestätigt ist nichts davon; dafür fehlen Ist-Daten.
+- **Ergebnis:** Werktags fallen von 4.544 auf 3.718 Fahrten, das Tagespaar steht aber unter
+  Lieferlückenverdacht (Landkreis Neuburg-Schrobenhausen 155 → 0) und wird nicht als Kürzung gewertet.
+  Am Sonntag (ohne Warnung) sinkt das Soll von 1.010 auf 945 Fahrten; die Erschließung ändert sich
+  von 59,36 % auf 59,22 %, vor allem in Kipfenberg. Die neuere Ausgabe enthält für die Woche ab dem
+  Wechsel je Werktag 144 bis 149 Fahrten mehr als die ältere.
+- **Data Quality Center:** DQ-C01 bis C04 (Lieferlücken, Revisionen derselben Betriebstage, unsichere
+  Zuordnungen, Kalender gegen Archivkontrolle).
+
+Details: [docs/fahrplanaenderungen.md](docs/fahrplanaenderungen.md).
 
 ## Echtzeit-Monitoring (2.3)
 

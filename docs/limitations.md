@@ -8,7 +8,8 @@ Vor jedem Zitat einer Zahl lesen.
    Fahrgastzahlen und Auslastung sind nicht enthalten. Das Echtzeit-Monitoring (2.3) zeigt Prognosen
    und ausdrückliche Ausfallmeldungen für einzelne, auf Anforderung aufgezeichnete Abrufe; bestätigte
    Ist-Zeiten liefern die Quellen nicht, Pünktlichkeit lässt sich daher weiterhin nicht messen
-   (siehe [echtzeit.md](echtzeit.md)).
+   (siehe [echtzeit.md](echtzeit.md)). Der Fahrplanvergleich (2.6) vergleicht nur Sollausgaben; eine
+   Änderung im Soll ist keine bestätigte Änderung im Betrieb (siehe [fahrplanaenderungen.md](fahrplanaenderungen.md)).
 2. **Der DELFI-Export vom 05.12.2026 ist ab dem 13.12.2026 lückenhaft.** Mehrere Lieferanten fehlen
    (Betreiber „Landkreis Neuburg-Schrobenhausen“: 0 Fahrten im Januar; außerdem u. a. die
    Ingolstädter Linien 15, 22 und 60 sowie die Linien 401–405). Deshalb liegen alle Stichtage vor dem 12.12.2026. Ein Stichtag im Januar hätte

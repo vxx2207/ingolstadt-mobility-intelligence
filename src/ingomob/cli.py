@@ -134,6 +134,21 @@ def cmd_rt_export(args):
     print("geschrieben:", ", ".join(sorted(files)))
 
 
+def cmd_tt_export(args):
+    """Timetable Change Intelligence: compare archived DELFI editions and write dashboard/tt/."""
+    import time
+
+    from .timetable.export import build, write
+    t0 = time.perf_counter()
+    doc, full = build()
+    files = write(doc, full, _settings().dashboard_dir / "tt")
+    if not doc["meta"]["inputs_found"]:
+        print("Keine Fahrplanausgaben oder Zensusdaten gefunden; leerer Export geschrieben.")
+    for run in doc["runs"]:
+        print(f"{run['id']}: {run['analysis_type']}, {len(run['pairs'])} Tagespaare")
+    print(f"{len(files)} Dateien, {time.perf_counter() - t0:.1f} s")
+
+
 def cmd_forecast(args):
     from .forecast import train_and_evaluate
     r = train_and_evaluate(_settings())
@@ -254,6 +269,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.set_defaults(func=cmd_rt_collect)
     sp = sub.add_parser("rt-export", help="aggregate the local realtime history into dashboard/rt/")
     sp.set_defaults(func=cmd_rt_export)
+    sp = sub.add_parser("tt-export", help="compare archived timetable editions and write dashboard/tt/")
+    sp.set_defaults(func=cmd_tt_export)
     sp = sub.add_parser("serve", help="serve the dashboard over HTTP")
     sp.add_argument("--port", type=int, default=8000)
     sp.set_defaults(func=cmd_serve)

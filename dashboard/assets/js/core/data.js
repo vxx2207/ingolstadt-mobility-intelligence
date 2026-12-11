@@ -52,6 +52,13 @@ export function loadRt() {
   return rtPromise;
 }
 
+// Timetable Change Intelligence (2.6): comparison of archived editions (written by `ingomob tt-export`).
+let ttPromise = null;
+export function loadTt() {
+  if (!ttPromise) ttPromise = fetchJson('tt/tt.json', 20000);
+  return ttPromise;
+}
+
 // Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
 export function loadQa() {
   if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);
