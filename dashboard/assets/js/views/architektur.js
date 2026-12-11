@@ -7,10 +7,10 @@ import { allModules, appVersion } from '../main.js';
 function diagram() {
   const box = (x, y, w, h, title, sub, fill = '#fff', stroke = '#CBD5E1', tc = '#0F172A') =>
     `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${fill}" stroke="${stroke}"/><text x="${x + 14}" y="${y + 24}" font-size="13" font-weight="600" fill="${tc}">${title}</text>${sub.map((s, i) => `<text x="${x + 14}" y="${y + 44 + i * 17}" font-size="11.5" fill="${tc === '#fff' ? '#C7D2E0' : '#5B6B7F'}">${s}</text>`).join('')}</g>`;
-  const arrow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#0078BE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>`;
+  const arrow = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#0F6275" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>`;
   const head = (x, txt) => `<text x="${x}" y="22" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#5B6B7F">${txt}</text>`;
   return `<svg viewBox="0 0 1120 330" role="img" aria-label="${t('ar.diagram')}" font-family="Inter, Segoe UI, system-ui, sans-serif">
-    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0078BE"/></marker></defs>
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#0F6275"/></marker></defs>
     ${head(20, t('ar.l.src').toUpperCase())}${head(300, t('ar.l.proc').toUpperCase())}${head(590, t('ar.l.out').toUpperCase())}${head(860, t('ar.l.app').toUpperCase())}
     ${box(20, 36, 230, 70, 'DELFI-GTFS', [t('ar.b.delfi1'), t('ar.b.delfi2')])}
     ${box(20, 120, 230, 70, 'Zensus 2022 · VG250', [t('ar.b.zensus1'), t('ar.b.zensus2')])}

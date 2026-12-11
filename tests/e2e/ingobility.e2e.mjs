@@ -20,7 +20,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 function serve() {
   const srv = http.createServer((req, res) => {
     const p = decodeURIComponent(req.url.split('?')[0]);
-    const f = path.join(ROOT, p === '/' ? 'index.html' : p);
+    let f = path.join(ROOT, p === '/' ? 'index.html' : p);
+    if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');   // like GitHub Pages
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
@@ -49,12 +50,13 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   // blocked map tiles surface as "Failed to fetch" from the map library: expected in this test setup
   page.on('console', m => { if (m.type() === 'error' && !/WebGL|GL Driver|Failed to load resource|Failed to fetch|Mapbox error/i.test(m.text())) errors.push(m.text()); });
   const B = label;
-  const open = async (hash, wait = '.ph h1') => { await page.goto(`${base}/index.html${hash}`); await page.waitForSelector(wait, { timeout: 20000 }); };
+  const open = async (hash, wait = '.ph h1, .exh h1') => { await page.goto(`${base}/index.html${hash}`); await page.waitForSelector(wait, { timeout: 20000 }); };
 
   await check(`${B}: executive dashboard renders KPIs, map and charts`, async () => {
     await open('#/uebersicht');
-    assert(await page.locator('.kpis .kpi').count() === 6, 'expected 6 KPI cards');
+    assert(await page.locator('.kpis.hero4 .kpi').count() === 4, 'expected 4 prioritised KPI cards');
     await page.waitForSelector('#exMap .js-plotly-plot', { state: 'attached', timeout: 40000 });
+    await page.locator('#exService').scrollIntoViewIfNeeded();   // charts below the fold render when they become visible
     await page.waitForSelector('#exService.js-plotly-plot', { state: 'attached', timeout: 40000 });
     await page.waitForSelector('#exMap .map-legend .h', { timeout: 20000 });   // legend also without map tiles
     assert(await page.locator('.ins-item').count() >= 4, 'insights missing');
@@ -76,7 +78,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     for (const id of ids) {
       await page.locator(`.sb-link[data-id="${id}"]`).click();
       await page.waitForFunction(i => location.hash.startsWith(`#/${i}`) && document.querySelector(`.sb-link[data-id="${i}"][aria-current="page"]`)
-        && document.title.length && document.querySelector('.ph h1'), id, { timeout: 15000 });
+        && document.title.length && document.querySelector('.ph h1, .exh h1'), id, { timeout: 15000 });
     }
     assert(errors.length === 0, `console errors: ${errors.join(' | ')}`);
   });
@@ -259,8 +261,10 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await open('#/uebersicht');
     await page.locator('#fLang button[data-v="en"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'en');
-    assert((await page.locator('.ph h1').innerText()).includes('Executive Overview'), 'title not English');
-    await page.reload(); await page.waitForSelector('.ph h1');
+    await page.waitForFunction(() => /Executive Overview/.test(document.querySelector('.exh h1')?.innerText || '') && /Shaping mobility/.test(document.querySelector('.exh-title')?.innerText || ''), null, { timeout: 15000 })
+      .catch(() => { throw new Error('hero not English'); });
+    assert(/Executive dashboard/i.test(await page.title()), 'title not English');
+    await page.reload(); await page.waitForSelector('.exh h1');
     assert(await page.evaluate(() => document.documentElement.lang) === 'en', 'language not persisted');
     await page.locator('#fLang button[data-v="de"]').click();
     await page.waitForFunction(() => document.documentElement.lang === 'de');
@@ -277,7 +281,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
 
   await check(`${B}: weekend selection marks the coverage rate as a weekday value`, async () => {
     await open('#/uebersicht?tag=sonntag');
-    const card = page.locator('.kpi').first();
+    const card = page.locator('.kpis.hero4 .kpi').nth(3);   // coverage rate
+    assert(/Versorgungsquote|Coverage rate/.test(await card.locator('.lbl').innerText()), 'fourth card is not the coverage rate');
     assert(await card.locator('.kpi-note').count() === 1, 'weekday note missing on Sunday');
     assert(await card.locator('.kpi-ref').count() === 1, 'weekday reference badge missing');
     assert(await card.locator('.mrow.sel').count() === 1, 'selected day row not highlighted');
@@ -619,12 +624,117 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await c.close();
   });
 
+  // ---------------------------------------------------------------- 3.0 shell, entry page, demo
+  const xctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  await xctx.route('**/tile.openstreetmap.org/**', r => r.abort());
+  const xp = await xctx.newPage();
+  const xopen = async (hash, wait = '.ph h1, .exh h1') => { await xp.goto(`${base}/index.html${hash}`); await xp.waitForSelector(wait, { timeout: 20000 }); };
+  await check(`${B}: skip link focuses the main region and keeps the route`, async () => {
+    await xopen('#/linien?tag=samstag');
+    await xp.keyboard.press('Tab');
+    assert(await xp.evaluate(() => document.activeElement.id) === 'skip', 'skip link is not the first tab stop');
+    await xp.keyboard.press('Enter');
+    await xp.waitForFunction(() => document.activeElement && document.activeElement.id === 'content', null, { timeout: 5000 });
+    const h = await xp.evaluate(() => location.hash);
+    assert(h.startsWith('#/linien') && h.includes('tag=samstag'), `route changed: ${h}`);
+  });
+
+  await check(`${B}: tab rows follow the ARIA tabs pattern (arrows, Home, End, roving tabindex)`, async () => {
+    await xopen('#/erreichbarkeit', '#accTabs [role="tab"]');
+    await xp.locator('#accTabs [role="tab"][aria-selected="true"]').focus();
+    await xp.keyboard.press('ArrowRight');
+    await xp.waitForFunction(() => document.activeElement?.dataset.tab === 'map' && document.activeElement.getAttribute('aria-selected') === 'true', null, { timeout: 5000 });
+    await xp.keyboard.press('End');
+    await xp.waitForFunction(() => document.activeElement?.dataset.tab === 'quality', null, { timeout: 5000 });
+    await xp.keyboard.press('Home');
+    await xp.waitForFunction(() => document.activeElement?.dataset.tab === 'overview', null, { timeout: 5000 });
+    const ti = await xp.locator('#accTabs [role="tab"]').evaluateAll(xs => xs.map(x => x.tabIndex));
+    assert(ti.filter(x => x === 0).length === 1, `roving tabindex broken: ${ti}`);
+    assert(await xp.locator('#accTab[role="tabpanel"][aria-labelledby]').count() === 1, 'tab panel not labelled');
+  });
+
+  await check(`${B}: closed mobile navigation is out of the tab order, Escape closes it`, async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/uebersicht`); await p.waitForSelector('.exh h1', { timeout: 20000 });
+    assert(await p.evaluate(() => document.getElementById('sidebar').inert === true), 'closed drawer is not inert');
+    for (let i = 0; i < 8; i++) {
+      await p.keyboard.press('Tab');
+      assert(!(await p.evaluate(() => !!document.activeElement.closest('#sidebar'))), 'focus entered the closed drawer');
+    }
+    await p.click('#tbMenu');
+    assert(await p.getAttribute('#tbMenu', 'aria-expanded') === 'true', 'menu button state not announced');
+    await p.waitForFunction(() => document.activeElement?.closest('#sidebar'), null, { timeout: 3000 });
+    await p.keyboard.press('Escape');
+    await p.waitForFunction(() => document.activeElement?.id === 'tbMenu' && document.getElementById('sidebar').inert, null, { timeout: 3000 });
+    await c.close();
+  });
+
+  await check(`${B}: loading state is announced, sidebar labels have AA contrast`, async () => {
+    const c = await browser.newContext();
+    await c.route('**/oepnv.json*', async r => { await new Promise(res => setTimeout(res, 800)); await r.continue(); });
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/uebersicht?lang=en`);
+    const msg = await p.locator('#boot #bootMsg').innerText().catch(() => '');
+    assert(/Loading|geladen/.test(msg), `loading message missing: "${msg}"`);
+    await p.waitForSelector('.exh h1', { timeout: 20000 });
+    const ratio = await p.evaluate(() => {
+      const rgb = c => c.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+      const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+      const fg = lum(rgb(getComputedStyle(document.querySelector('.sb-group > div')).color));
+      const bg = lum([10, 62, 74]);   // darkest point of the label area (--petrol-800)
+      return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+    });
+    assert(ratio >= 4.5, `sidebar group label contrast ${ratio.toFixed(2)}`);
+    await c.close();
+  });
+
+  await check(`${B}: entry page works without JavaScript and loads no Plotly`, async () => {
+    const c = await browser.newContext({ javaScriptEnabled: false });
+    const p = await c.newPage();
+    const urls = [];
+    p.on('request', r => urls.push(r.url()));
+    await p.goto(`${base}/start/`, { waitUntil: 'load' });
+    const txt = await p.locator('body').innerText();
+    for (const w of ['Mobilität', 'datenbasiert', '493.986', '1.635', '22.649', '72.095', 'Fallstudien', 'Unabhängiges Analyseprojekt']) assert(txt.includes(w), `entry page misses ${w}`);
+    assert(!urls.some(u => /plotly|oepnv\.json|sim\//.test(u)), 'entry page loads app data or Plotly');
+    assert(await p.locator('a[href*="index.html#/uebersicht"]').count() >= 1, 'no link into the platform');
+    await p.goto(`${base}/start/en.html`);
+    assert((await p.locator('h1').innerText()).includes('Shaping mobility'), 'English entry page missing');
+    await c.close();
+  });
+
+  await check(`${B}: bare URL opens the entry page, deep links stay in the app`, async () => {
+    const c = await browser.newContext({ locale: 'de-DE' });
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html`);
+    await p.waitForURL(/start\/?(index\.html)?$/, { timeout: 10000 });
+    await p.goto(`${base}/index.html#/gemeinden?sel=09185125`);
+    await p.waitForSelector('#gmDetail h3', { timeout: 20000 });
+    await c.close();
+  });
+
+  await check(`${B}: guided demo steps through real results and can be left at any time`, async () => {
+    await xopen('#/uebersicht');
+    await xp.locator('[data-demo]').click();
+    await xp.waitForSelector('#demo h2', { timeout: 10000 });
+    assert((await xp.locator('#demo').innerText()).includes('493.986'), 'demo step 1 without real figures');
+    for (const v of ['angebot', 'luecken', 'erreichbarkeit', 'szenario', 'datenqualitaet']) {
+      await xp.locator('#demo [data-demo-act="next"]').click();
+      await xp.waitForFunction(x => location.hash.startsWith(`#/${x}`), v, { timeout: 10000 });
+      if (v === 'szenario') assert(/19,7 %.*35,4 %/s.test(await xp.locator('#demo').innerText()), 'case study figures missing in step 5');
+    }
+    await xp.keyboard.press('Escape');
+    assert(await xp.locator('#demo').count() === 0, 'demo did not close on Escape');
+  });
+  await xctx.close();
+
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
     for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=areas', 'erreichbarkeit', 'erreichbarkeit?tab=areas']) {
       await p.goto(`${base}/index.html#/${r}`);
-      await p.waitForSelector('.ph h1', { timeout: 15000 });
+      await p.waitForSelector('.ph h1, .exh h1', { timeout: 15000 });
       await p.waitForTimeout(400);
       const w = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert(w <= 1, `${r}: ${w}px overflow`);

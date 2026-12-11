@@ -1,0 +1,53 @@
+/* ==========================================================================
+   Ingobility 3.0 design tokens, shared by the app (index.html) and the entry page (start/)
+   Fonts: Space Grotesk (brand, headings), Inter (UI, text), IBM Plex Mono (technical values),
+   all SIL Open Font License 1.1, latin subset, hosted locally (assets/fonts/OFL-*.txt).
+   ========================================================================== */
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-var.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk-latin-var.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("../fonts/ibm-plex-mono-latin-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root {
+  /* brand */
+  --petrol: #0F6275;          /* Donau-Petrol: primary actions, active states, links */
+  --petrol-700: #0B4F5E;
+  --petrol-800: #0A3E4A;      /* navigation surface */
+  --petrol-900: #082F39;
+  --petrol-300: #5FC6D8;      /* accents on dark surfaces */
+  --petrol-100: #E3F0F3;
+  --petrol-50:  #F1F7F9;
+  --ink: #0B192C;             /* deep navy: headings, hero (app.css keeps --navy as an alias for compatibility) */
+  --terra: #B44B07;           /* terracotta: emphasis, primary call to action */
+  --terra-700: #93400A;
+  --terra-300: #F0A06A;       /* terracotta on dark surfaces (contrast > 4.5:1 on --ink) */
+  --terra-50:  #FBEFE6;
+
+  /* surfaces and text */
+  --bg: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #F8FAFB;
+  --text: #0F172A;
+  --text-2: #4E5D70;
+  --text-3: #74859A;
+  --border: #E2E8F0;
+  --border-2: #CBD5E1;
+
+  /* semantic (text-safe on white) */
+  --ok: #047857;   --ok-bg: #ECFDF5;   --ok-bd: #A7F3D0;
+  --warn: #9A4A06; --warn-bg: #FFF7ED; --warn-bd: #FED7AA; --warn-fill: #D97706;
+  --crit: #B91C1C; --crit-bg: #FEF2F2; --crit-bd: #FECACA;
+  --info: #0F6275; --info-bg: #EEF6F8; --info-bd: #B9D9E1;
+
+  /* type */
+  --f-brand: "Space Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-ui: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* geometry */
+  --r-sm: 6px; --r: 8px; --r-lg: 12px; --r-xl: 16px;
+  --sh-1: 0 1px 2px rgba(11, 25, 44, .05), 0 1px 3px rgba(11, 25, 44, .05);
+  --sh-2: 0 10px 28px -12px rgba(11, 25, 44, .22), 0 2px 6px rgba(11, 25, 44, .06);
+  --sh-3: 0 24px 48px -20px rgba(11, 25, 44, .35);
+  --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--petrol);
+}

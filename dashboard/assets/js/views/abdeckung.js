@@ -43,7 +43,7 @@ export async function render(root) {
     hovertemplate: `%{x}: %{y:.1f} %<extra>${t(`day.${d}`)}</extra>` })),
   { barmode: 'group', margin: { l: 44, r: 8, t: 30, b: 36 }, yaxis: ax({ range: [0, 100], ticksuffix: ' %' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });
   plot(document.getElementById('abSens'), [
-    { type: 'bar', name: t('ab.sens.ersch'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_erschlossen_pct_nvp), marker: { color: '#9CC9E6' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.ersch')}</extra>` },
+    { type: 'bar', name: t('ab.sens.ersch'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_erschlossen_pct_nvp), marker: { color: '#9CCFDB' }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.ersch')}</extra>` },
     { type: 'bar', name: t('ab.sens.nvp'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_nvp), marker: { color: C.navy }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.nvp')}</extra>` },
     { type: 'bar', name: t('ab.sens.mild'), x: ks.map(x => t(`kreisChart.${x.kreis}`)), y: ks.map(x => x.bev_anteil_ausreichend_pct_mild), marker: { color: C.blue }, hovertemplate: `%{x}: %{y:.1f} %<extra>${t('ab.sens.mild')}</extra>` },
   ], { barmode: 'group', margin: { l: 44, r: 8, t: 30, b: 36 }, yaxis: ax({ range: [0, 100], ticksuffix: ' %' }), xaxis: ax({ tickangle: 0, tickfont: { size: 10.5 } }) });

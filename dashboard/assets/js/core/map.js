@@ -8,10 +8,10 @@ import { D, loadGeo, gem as getGem, kreisShort } from './data.js';
 import { loadPlotly, baseLayout, CONFIG, KLASSEC, C } from './plot.js';
 
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
-const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CC9E6', h => h > 0 && h <= 10], ['mid', '#0078BE', h => h > 10 && h <= 50], ['hi', '#003B70', h => h > 50]];
+const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CCFDB', h => h > 0 && h <= 10], ['mid', '#0F6275', h => h > 10 && h <= 50], ['hi', '#0B4F5E', h => h > 50]];
 // Coverage classes for the choropleth: a self-defined classification (not an
 // official standard). Orange below 80 %, blue from 80 % (orientation value).
-export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CC9E6'], [90, 100.01, '#1D5F9E']];
+export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CCFDB'], [90, 100.01, '#0F6275']];
 const CHORO = QCLASSES.flatMap(([a, b, c]) => [[a / 100, c], [Math.min(b, 100) / 100, c]]);
 const GAPC = '#111827';
 let uid = 0;

@@ -5,7 +5,7 @@ import { t, fmt } from '../core/i18n.js';
 import { loadPlotly, baseLayout, CONFIG } from '../core/plot.js';
 
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
-export const SIMC = { newly: '#059669', remain: '#111827', served: '#0078BE', unserved: '#94A3B8', hypo: '#7C3AED', up: '#059669' };
+export const SIMC = { newly: '#059669', remain: '#111827', served: '#0F6275', unserved: '#94A3B8', hypo: '#7C3AED', up: '#059669' };
 
 function circle(lat, lon, r, n = 64) {
   const pts = [];

@@ -7,6 +7,9 @@ import { D, loadData, kreisName } from './core/data.js';
 import { initGlobalBehaviours, openModal, errorBox, dtype } from './core/ui.js';
 import { loadPlotly } from './core/plot.js';
 
+// Views without charts or maps never request Plotly (82 % of the former start payload).
+const TEXT_VIEWS = new Set(['methodik', 'quellen', 'pipeline', 'projekt', 'roadmap', 'roadmap_overview']);
+
 export const REPO = 'https://github.com/vxx2207/ingolstadt-mobility-intelligence';
 let MODS = null;
 let current = null;          // { id, mod }
@@ -25,8 +28,10 @@ export function feedExportDate() {
 // ---------- sidebar ----------
 function renderSidebar() {
   const sb = $('#sidebar');
+  sb.setAttribute('aria-label', t('nav.aside'));
   sb.innerHTML = `
-    <div class="sb-brand">${LOGO}<div class="wm"><b>INGOBILITY</b><span>${t('app.tagline')}</span></div></div>
+    <div class="sb-brand"><a class="sb-home" href="start/${lang() === 'en' ? 'en.html' : 'index.html'}" title="${esc(t('nav.start'))}">${LOGO}<span class="wm"><b>Ingobility</b><span>${t('app.tagline')}</span></span></a>
+      <button type="button" class="btn icon ghost sb-close" id="sbClose" aria-label="${esc(t('nav.close'))}">${icon('x')}</button></div>
     <nav class="sb-nav" aria-label="${esc(t('nav.aria'))}">
       ${MODS.groups.map(g => ({ ...g, live: g.items.filter(i => i.status === 'live') })).filter(g => g.live.length).map(g => `<div class="sb-group" role="group" aria-labelledby="g-${g.id}"><div id="g-${g.id}">${t(`nav.g.${g.id}`)}</div>
         ${g.live.map(i => `<a class="sb-link" href="${href(i.id, {})}" data-id="${i.id}" title="${esc(t(`nav.${i.id}`))}">
@@ -45,7 +50,26 @@ function renderSidebar() {
     const c = $('#app').classList.toggle('collapsed');
     try { localStorage.setItem('ingobility-sb', c ? '1' : '0'); } catch (e) { /* ignore */ }
   });
-  sb.addEventListener('click', e => { if (e.target.closest('a.sb-link')) $('#app').classList.remove('nav-open'); });
+  sb.addEventListener('click', e => { if (e.target.closest('a.sb-link')) setNav(false); });
+  $('#sbClose').addEventListener('click', () => setNav(false, true));
+  syncNav();
+}
+
+// ---------- mobile navigation: off-canvas drawer, out of the tab order while closed ----------
+const MOBILE = window.matchMedia('(max-width: 1023px)');
+function syncNav() {
+  const app = $('#app'), sb = $('#sidebar'), open = app.classList.contains('nav-open');
+  const hidden = MOBILE.matches && !open;
+  sb.inert = hidden;
+  if (hidden) sb.setAttribute('aria-hidden', 'true'); else sb.removeAttribute('aria-hidden');
+  const mb = $('#tbMenu');
+  if (mb) mb.setAttribute('aria-expanded', String(MOBILE.matches && open));
+}
+function setNav(open, returnFocus = false) {
+  $('#app').classList.toggle('nav-open', open);
+  syncNav();
+  if (open) { const a = $('#sidebar .sb-link[aria-current="page"]') || $('#sidebar .sb-link'); if (a) a.focus(); }
+  else if (returnFocus) { const mb = $('#tbMenu'); if (mb) mb.focus(); }
 }
 
 // Planned modules are not in the main navigation; their pages belong to the roadmap.
@@ -65,7 +89,7 @@ function renderTopbar(item) {
   const f = item.filters || [];
   const sim = D.meta.simuliert;
   tb.innerHTML = `
-    <button type="button" class="btn icon ghost tb-menu" id="tbMenu" aria-label="${esc(t('nav.open'))}">${icon('menu')}</button>
+    <button type="button" class="btn icon ghost tb-menu" id="tbMenu" aria-label="${esc(t('nav.open'))}" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
     <nav class="crumbs" aria-label="${esc(t('nav.breadcrumb'))}">
       <ol><li>Ingobility</li>${item.status === 'planned' ? `<li><a href="${href('roadmap')}">${t('nav.roadmap')}</a></li>` : `<li>${t(`nav.g.${item.group}`)}</li>`}</ol>
       <div class="cur">${t(`nav.${item.id}`)}</div>
@@ -83,7 +107,8 @@ function renderTopbar(item) {
     </div>
     <button type="button" class="btn icon ghost" id="tbInfo" aria-label="${esc(t('tb.info'))}" title="${esc(t('tb.info'))}">${icon('help')}</button>
     <div class="seg" role="group" aria-label="${esc(t('tb.lang'))}" id="fLang"><button type="button" data-v="de" aria-pressed="${lang() === 'de'}">DE</button><button type="button" data-v="en" aria-pressed="${lang() === 'en'}">EN</button></div>`;
-  $('#tbMenu').addEventListener('click', () => $('#app').classList.toggle('nav-open'));
+  $('#tbMenu').addEventListener('click', () => setNav(!$('#app').classList.contains('nav-open')));
+  syncNav();
   const fd = $('#fDay');
   if (fd) fd.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setGlobal({ day: b.dataset.v }); });
   const fk = $('#fKreis');
@@ -95,6 +120,7 @@ function renderTopbar(item) {
     const b = e.target.closest('button[data-v]');
     if (!b || b.dataset.v === lang()) return;
     await setLang(b.dataset.v);
+    shellTexts();
     renderSidebar();
     route(true);
   });
@@ -124,8 +150,10 @@ async function route(force = false) {
   renderTopbar(item);
   document.title = `${t(`nav.${item.id}`)} · Ingobility`;
   const content = $('#content');
+  content.setAttribute('aria-busy', 'true');
   try {
     if (current && current.mod.destroy) current.mod.destroy();
+    if (!TEXT_VIEWS.has(item.view)) loadPlotly().catch(() => { /* charts show their own error state */ });   // in parallel with the view module
     viewCache[item.view] = viewCache[item.view] || import(`./views/${item.view}.js`);
     const mod = await viewCache[item.view];
     current = { id: item.id, mod };
@@ -135,7 +163,17 @@ async function route(force = false) {
     console.error(err);
     content.innerHTML = errorBox(t('err.view'), esc(err.message));
   }
-  if (prev !== S.view && !force) { window.scrollTo(0, 0); content.focus({ preventScroll: true }); }
+  content.removeAttribute('aria-busy');
+  if (prev && prev !== S.view && !force) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
+  if (S.p.demo === '1') import('./core/demo.js').then(m => m.startDemo()).catch(err => console.error(err));
+}
+
+// Static shell texts follow the language (skip link, landmark names, loading message).
+function shellTexts() {
+  const sk = $('#skip');
+  if (sk) sk.textContent = t('nav.skip');
+  const bt = $('#bootMsg');
+  if (bt) bt.textContent = t('boot.loading');
 }
 
 async function boot() {
@@ -143,8 +181,13 @@ async function boot() {
   try { l = localStorage.getItem('ingobility-lang') || (navigator.language || 'de').slice(0, 2); } catch (e) { /* ignore */ }
   const urlLang = new URLSearchParams((location.hash.split('?')[1] || '')).get('lang');
   await setLang(urlLang || l);
+  shellTexts();
   try { if (localStorage.getItem('ingobility-sb') === '1') $('#app').classList.add('collapsed'); } catch (e) { /* ignore */ }
   initGlobalBehaviours();
+  // skip link: focus the main region without touching the route (a bare #content hash would be read as a legacy link)
+  $('#skip').addEventListener('click', e => { e.preventDefault(); const c = $('#content'); c.focus(); c.scrollIntoView({ block: 'start' }); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#app').classList.contains('nav-open')) setNav(false, true); });
+  MOBILE.addEventListener('change', syncNav);
   try {
     [MODS] = await Promise.all([fetch('assets/modules.json').then(r => r.json()), loadData()]);
   } catch (err) {
@@ -152,7 +195,6 @@ async function boot() {
     console.error(err);
     return;
   }
-  loadPlotly().catch(() => { /* charts show their own error state */ });
   if (D.meta.simuliert) { const b = $('#simbanner'); b.hidden = false; b.textContent = t('sim.banner'); }
   renderSidebar();
   window.addEventListener('hashchange', () => route());

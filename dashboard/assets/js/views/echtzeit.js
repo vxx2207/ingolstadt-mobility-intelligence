@@ -15,10 +15,10 @@ import { loadPlotly, baseLayout, CONFIG, plot, ax } from '../core/plot.js';
 
 const TABS = ['overview', 'delays', 'cancel', 'sources', 'history', 'map', 'quality'];
 const MODES = ['bus', 'rail'];
-const MODEC = { bus: '#003B70', rail: '#0078BE' };
+const MODEC = { bus: '#0B4F5E', rail: '#0F6275' };
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
 // delay classes of the stop map (median prediction per stop, minutes); no green: not an improvement scale
-const DCLS = [[-Infinity, -1, '#0078BE'], [-1, 1, '#9CC9E6'], [1, 3, '#F8D7A6'], [3, 5, '#E8913A'], [5, Infinity, '#9A3412']];
+const DCLS = [[-Infinity, -1, '#0F6275'], [-1, 1, '#9CCFDB'], [1, 3, '#F8D7A6'], [3, 5, '#E8913A'], [5, Infinity, '#9A3412']];
 const SMALL_N = 10;
 const MAP_MIN = 3;     // stops need at least this many trips with a prediction to be drawn
 let R = null;          // { rt, dq, src, day }

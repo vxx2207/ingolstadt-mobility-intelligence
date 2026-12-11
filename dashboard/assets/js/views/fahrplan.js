@@ -16,7 +16,7 @@ const TABS = ['overview', 'lines', 'stops', 'headways', 'areas', 'deliveries', '
 const CLASSES = ['planned', 'delivery', 'review', 'identity'];
 const CLS_BADGE = { planned: 'info', delivery: 'neutral', review: 'warn', identity: 'warn' };
 // map colours: no green (not an improvement scale); review/identity grey
-const MAPC = { more: '#0078BE', entered: '#003B70', fewer: '#E8913A', left: '#9A3412', review: '#94A3B8' };
+const MAPC = { more: '#0F6275', entered: '#0B4F5E', fewer: '#E8913A', left: '#9A3412', review: '#94A3B8' };
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
 let T = null;          // { tt, dq, run, dt, rep }
 
@@ -142,8 +142,8 @@ function overview(el) {
     </div>`;
   const types = run.by_day_type;
   plot(document.getElementById('ttDays'), [
-    { type: 'bar', name: t(`tt.side.old.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_old_trips), marker: { color: '#9CC9E6' } },
-    { type: 'bar', name: t(`tt.side.new.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_new_trips), marker: { color: '#003B70' },
+    { type: 'bar', name: t(`tt.side.old.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_old_trips), marker: { color: '#9CCFDB' } },
+    { type: 'bar', name: t(`tt.side.new.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_new_trips), marker: { color: '#0B4F5E' },
       customdata: types.map(x => [x.flagged_days, x.compared_days]), hovertemplate: `%{x}: %{y:,.0f}<br>${t('tt.days.flagged')}: %{customdata[0]} / %{customdata[1]}<extra></extra>` },
   ], { barmode: 'group', yaxis: ax({ title: t('tt.days.y'), tickformat: ',d' }), legend: { orientation: 'h', y: 1.14 },
     annotations: types.map(x => ({ x: t(`day.${x.day_type}`), y: Math.max(x.mean_old_trips, x.mean_new_trips), yshift: 14, showarrow: false,

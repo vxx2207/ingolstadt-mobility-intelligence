@@ -1,0 +1,91 @@
+{
+ "page": "/start/",
+ "conditions": "Chromium; desktop 1440x900; mobile 390x844, 4x CPU, 150 ms, 200 kB/s down, 90 kB/s up; gzip except woff2",
+ "generated": "2026-12-11T15:49:33.941Z",
+ "samples": [
+  {
+   "device": "desktop",
+   "rep": 1,
+   "fcp": 128,
+   "lcp": 128,
+   "lcpTarget": "IMG",
+   "load": 35.100000001490116,
+   "payloadBytes": 200409,
+   "decodedBytes": 528693,
+   "requests": 10,
+   "blocking": 1,
+   "plotly": false,
+   "appData": false
+  },
+  {
+   "device": "desktop",
+   "rep": 2,
+   "fcp": 112,
+   "lcp": 112,
+   "lcpTarget": "IMG",
+   "load": 27.30000000447035,
+   "payloadBytes": 200409,
+   "decodedBytes": 528693,
+   "requests": 10,
+   "blocking": 0,
+   "plotly": false,
+   "appData": false
+  },
+  {
+   "device": "desktop",
+   "rep": 3,
+   "fcp": 100,
+   "lcp": 100,
+   "lcpTarget": "IMG",
+   "load": 24.600000001490116,
+   "payloadBytes": 200409,
+   "decodedBytes": 528693,
+   "requests": 10,
+   "blocking": 0,
+   "plotly": false,
+   "appData": false
+  },
+  {
+   "device": "mobil",
+   "rep": 1,
+   "fcp": 840,
+   "lcp": 936,
+   "lcpTarget": "IMG",
+   "load": 1161.3999999985099,
+   "payloadBytes": 147625,
+   "decodedBytes": 315734,
+   "requests": 9,
+   "blocking": 266,
+   "plotly": false,
+   "appData": false
+  },
+  {
+   "device": "mobil",
+   "rep": 2,
+   "fcp": 892,
+   "lcp": 960,
+   "lcpTarget": "IMG",
+   "load": 1200.8000000044703,
+   "payloadBytes": 147625,
+   "decodedBytes": 315734,
+   "requests": 9,
+   "blocking": 243,
+   "plotly": false,
+   "appData": false
+  },
+  {
+   "device": "mobil",
+   "rep": 3,
+   "fcp": 836,
+   "lcp": 956,
+   "lcpTarget": "IMG",
+   "load": 1153.8999999985099,
+   "payloadBytes": 147625,
+   "decodedBytes": 315734,
+   "requests": 9,
+   "blocking": 248,
+   "plotly": false,
+   "appData": false
+  }
+ ]
+}

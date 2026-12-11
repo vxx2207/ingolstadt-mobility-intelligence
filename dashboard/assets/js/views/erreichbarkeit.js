@@ -14,9 +14,9 @@ import { loadPlotly, baseLayout, CONFIG, plot, ax } from '../core/plot.js';
 
 const TABS = ['overview', 'map', 'areas', 'speeds', 'problems', 'status', 'method', 'quality'];
 const STATUS = ['routed', 'unreachable', 'not_computable', 'edge_critical'];
-const STC = { routed: '#0078BE', unreachable: '#9A3412', not_computable: '#94A3B8', edge_critical: '#CBD5E1' };
+const STC = { routed: '#0F6275', unreachable: '#9A3412', not_computable: '#94A3B8', edge_critical: '#CBD5E1' };
 // lower-bound share confirmed within 10 min (own classes); grey when more than half is unresolved
-const QC = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CC9E6'], [90, 100.01, '#1D5F9E']];
+const QC = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CCFDB'], [90, 100.01, '#0F6275']];
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
 // Which walking filters a tab uses: sel = selected speed and time; ref = fixed reference 10 min at 4.5 km/h;
 // all = every speed and time at once; none = independent of speed and time (cell status, method, rules)
@@ -116,7 +116,7 @@ function overview(el) {
   const days = ['werktag', 'samstag', 'sonntag'].filter(dd => A.acc.areas.some(r => r.level === 'vgi' && r.day_type === dd));
   const rows = days.map(dd => A.acc.areas.find(r => r.level === 'vgi' && r.day_type === dd));
   plot(document.getElementById('accStatus'), [
-    { type: 'bar', name: t('acc.bar.ok', { m: A.m }), x: days.map(dd => t(`day.${dd}`)), y: rows.map(r => r[okKey()]), marker: { color: '#1D5F9E' } },
+    { type: 'bar', name: t('acc.bar.ok', { m: A.m }), x: days.map(dd => t(`day.${dd}`)), y: rows.map(r => r[okKey()]), marker: { color: '#0F6275' } },
     { type: 'bar', name: t('acc.bar.no', { m: A.m }), x: days.map(dd => t(`day.${dd}`)), y: rows.map(r => r.population - r[okKey()] - r[unkKey()]), marker: { color: '#E8913A' } },
     { type: 'bar', name: t('acc.bar.unk'), x: days.map(dd => t(`day.${dd}`)), y: rows.map(r => r[unkKey()]), marker: { color: '#94A3B8' } },
   ], { barmode: 'stack', yaxis: ax({ title: t('acc.bar.y'), tickformat: ',d' }), legend: { orientation: 'h', y: 1.14 } });
@@ -222,7 +222,7 @@ function speeds(el) {
   const tr = ['75', '60', '50'].map((sp, i) => {
     const lo = [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`], v.population));
     const hi = [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`] + v[`unk_${sp}_${m}`], v.population));
-    return { type: 'bar', name: speedLabel(sp), x: [5, 10, 15].map(mins), y: lo, marker: { color: ['#003B70', '#0078BE', '#9CC9E6'][i] },
+    return { type: 'bar', name: speedLabel(sp), x: [5, 10, 15].map(mins), y: lo, marker: { color: ['#0B4F5E', '#0F6275', '#9CCFDB'][i] },
       error_y: { type: 'data', symmetric: false, array: hi.map((h, k) => h - lo[k]), arrayminus: lo.map(() => 0), color: '#475569', thickness: 1.5, width: 6 },
       customdata: hi, hovertemplate: `${speedLabel(sp)} · %{x}<br>${t('acc.lower')}: %{y:.1f} %<br>${t('acc.upper')}: %{customdata:.1f} %<extra></extra>` };
   });

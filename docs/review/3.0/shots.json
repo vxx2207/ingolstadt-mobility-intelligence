@@ -1,0 +1,191 @@
+{
+ "base": "http://localhost:8790",
+ "generated": "2026-12-11T15:54:23.064Z",
+ "shots": [
+  {
+   "viewport": "1920x1080",
+   "shot": "01-einstieg",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "02-einstieg-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "03-executive-dashboard",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "04-executive-dashboard-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "05-executive-dashboard-en",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "06-erreichbarkeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "07-szenario-simulator",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "08-data-quality-center",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1920x1080",
+   "shot": "09-demo-schritt-1",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "01-einstieg",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "02-einstieg-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "03-executive-dashboard",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "04-executive-dashboard-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "05-executive-dashboard-en",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "06-erreichbarkeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "07-szenario-simulator",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "08-data-quality-center",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "09-demo-schritt-1",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "01-einstieg",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "02-einstieg-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "03-executive-dashboard",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "04-executive-dashboard-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "05-executive-dashboard-en",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "06-erreichbarkeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "07-szenario-simulator",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "08-data-quality-center",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1280x800",
+   "shot": "09-demo-schritt-1",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "01-einstieg",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "02-einstieg-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "03-executive-dashboard",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "04-executive-dashboard-ganz",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "05-executive-dashboard-en",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "06-erreichbarkeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "07-szenario-simulator",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "08-data-quality-center",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "09-demo-schritt-1",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "10-navigation-mobil-offen",
+   "overflow_px": 0
+  }
+ ]
+}

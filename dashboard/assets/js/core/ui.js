@@ -83,8 +83,47 @@ export function lineChip(l) {
   return `<span class="line-chip ${l.verkehrsmittel === 'Bahn' ? 'rail' : ''}">${esc(l.line)}</span>`;
 }
 
+// ---------- tabs (WAI-ARIA tabs pattern for every role=tablist in the app) ----------
+// Roving tabindex, aria-controls/aria-labelledby, arrow/Home/End keys with automatic activation.
+export function normalizeTabs(root = document) {
+  root.querySelectorAll('[role="tablist"]').forEach(list => {
+    const tabs = [...list.querySelectorAll('[role="tab"]')];
+    if (!tabs.length) return;
+    const panel = list.nextElementSibling && list.nextElementSibling.id ? list.nextElementSibling : null;
+    const sel = tabs.find(x => x.getAttribute('aria-selected') === 'true') || tabs[0];
+    tabs.forEach((x, i) => {
+      if (!x.id) x.id = `${list.id || 'tabs'}-${x.dataset.tab || i}`;
+      x.tabIndex = x === sel ? 0 : -1;
+      if (panel) x.setAttribute('aria-controls', panel.id);
+    });
+    if (panel) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', sel.id); panel.tabIndex = 0; }
+  });
+}
+function tabKeys(e) {
+  const tab = e.target.closest && e.target.closest('[role="tab"]');
+  if (!tab) return;
+  const list = tab.closest('[role="tablist"]');
+  const tabs = [...list.querySelectorAll('[role="tab"]')];
+  const i = tabs.indexOf(tab);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const to = tabs[(next + tabs.length) % tabs.length];
+  to.focus();
+  to.click();
+  requestAnimationFrame(() => { normalizeTabs(list.parentElement || document); to.focus(); });
+}
+
 // ---------- behaviours ----------
 export function initGlobalBehaviours() {
+  document.addEventListener('keydown', tabKeys);
+  document.addEventListener('click', e => { if (e.target.closest('[role="tab"]')) requestAnimationFrame(() => normalizeTabs()); });
+  // views render tab rows asynchronously; keep them consistent without touching each view
+  const content = document.getElementById('content');
+  if (content && 'MutationObserver' in window) {
+    let q = 0;
+    new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; normalizeTabs(content); }); }).observe(content, { childList: true, subtree: true });
+  }
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-fs]');
     if (!b) return;
