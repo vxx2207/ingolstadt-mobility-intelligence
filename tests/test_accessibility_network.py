@@ -209,3 +209,23 @@ class NetworkTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class UncertainAccessBoundTests(unittest.TestCase):
+    """Ingobility review (2.7): an uncertain segment holds a route back only if a path through it
+    could be shorter (|cell-segment| + |segment-nearest stop| <= found distance)."""
+
+    def test_uncertain_segment_behind_the_cell_no_longer_blocks_a_secured_route(self):
+        # footway 0 -> 400 m with the stop at 400 m; a gate-less "unknown" footway 60 m behind the cell
+        nodes = {1: (0, 0), 2: (400, 0), 3: (-60, -40), 4: (-60, 40)}
+        ways = [way(1, 2), way(3, 4, access="unknown")]
+        rows, _ = routes(nodes, ways, [start(10)], [target(400)])
+        self.assertEqual(rows[0]["status"], "routed")
+        self.assertAlmostEqual(rows[0]["walk_m"], 390, delta=1)
+
+    def test_uncertain_shortcut_still_holds_the_route_back(self):
+        # detour of 1,000 m; an uncertain footway directly between cell and stop could be the shortcut
+        nodes = {1: (0, 0), 2: (0, 500), 3: (400, 500), 4: (400, 0), 5: (100, -30), 6: (300, -30)}
+        ways = [way(1, 2, 3, 4), way(5, 6, access="unknown")]
+        rows, _ = routes(nodes, ways, [start(0)], [target(400)])
+        self.assertEqual((rows[0]["status"], rows[0]["reason"]), ("not_computable", "unresolved_access_could_affect_result"))

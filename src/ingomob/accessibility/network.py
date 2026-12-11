@@ -333,6 +333,13 @@ def route(network, origins, targets, *, target_complete=True):
     unknown_tree = STRtree([p.point() for p in unresolved if p.point() is not None])
     invalid_target = len(unknown_tree) != len(unresolved)
     uncertainty_tree = STRtree(network.uncertain)
+    # Ingobility review (2.7): a path through an uncertain segment g is at least |p-g| + |g-nearest target|
+    # long (straight-line lower bounds). Only segments for which this bound does not exceed the found
+    # distance can shorten a route; the pilot used |p-g| alone, which held back many secured routes.
+    target_points = [t.point() for t in targets if t.point() is not None]
+    target_tree = STRtree(target_points)
+    to_target = ([tree_distance(target_tree, g) for g in network.uncertain] if len(target_tree) == len(targets)
+                 else [0.0] * len(network.uncertain))
     unknown_access = (dijkstra(graph, indices=sorted(network.uncertain_vertices), min_only=True, directed=True)
                       if network.uncertain_vertices else None)
 
@@ -346,7 +353,11 @@ def route(network, origins, targets, *, target_complete=True):
         # A legal completion could be shorter if it uses an unresolved segment.
         # With no route, require a reachable suspect junction or a potential origin connector.
         straight_uncertain = tree_distance(uncertainty_tree, p) if p is not None else math.inf
-        access = (straight_uncertain <= d + EPS if found else
+        via_uncertain = straight_uncertain
+        if found and p is not None and straight_uncertain <= d + EPS:
+            near = uncertainty_tree.query(p, predicate="dwithin", distance=d + EPS)
+            via_uncertain = min((p.distance(network.uncertain[i]) + to_target[i] for i in near), default=math.inf)
+        access = (via_uncertain <= d + EPS if found else
                   straight_uncertain <= SNAP_M or (vertex is not None and unknown_access is not None
                                                     and np.isfinite(unknown_access[vertex])))
         status, reason, boundary_risk = classify(network, p, vertex, d, edge, access, unresolved_distance,
