@@ -7,6 +7,13 @@ const GLOBAL_KEYS = ['tag', 'kreis', 'lang'];
 
 export const S = { view: '', day: 'werktag', kreis: '', p: {} };
 
+// Navigation sequence: every route() call gets a new id. Asynchronous work of a view (data, Plotly,
+// worker, maps) remembers the id it started with and must not touch the DOM once it is outdated.
+const NAV = { seq: 0 };
+export const nextNav = () => ++NAV.seq;
+export const navId = () => NAV.seq;
+export const isCurrent = id => id === NAV.seq;
+
 // Links from the previous single-page version (#tag=..&kreis=..&gem=..&linie=..)
 // are translated into the new routes so shared links keep working.
 function translateLegacy(h) {

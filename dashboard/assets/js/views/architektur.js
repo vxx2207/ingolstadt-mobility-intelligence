@@ -33,10 +33,10 @@ export async function render(root) {
     ${card({ title: t('ar.flow.t'), sub: t('ar.flow.s'), body: `<div class="arch">${diagram()}</div>` })}
     <div class="grid" style="margin-top:16px">
       <div class="c6">${card({ title: t('ar.fe.t'), sub: t('ar.fe.s'), body: `<div class="prose doc"><p>${t('ar.fe.p')}</p></div>
-        <table class="tbl dense" style="margin-top:10px"><thead><tr><th>${t('ar.col.mod')}</th><th>${t('ar.col.role')}</th></tr></thead><tbody>
+        <div class="tbl-scroll auto" style="margin-top:10px"><table class="tbl dense"><thead><tr><th>${t('ar.col.mod')}</th><th>${t('ar.col.role')}</th></tr></thead><tbody>
         ${[['index.html', 'shell'], ['assets/css/app.css', 'css'], ['assets/modules.json', 'registry'], ['assets/i18n/*.json', 'i18n'], ['js/main.js', 'main'], ['js/core/state.js', 'state'], ['js/core/data.js', 'data'],
           ['js/core/table.js', 'table'], ['js/core/map.js', 'map'], ['js/core/plot.js', 'plot'], ['js/core/ui.js', 'ui'], ['js/views/*.js', 'views'], ['js/sim/engine.js', 'engine'], ['js/sim/worker.js · client.js', 'worker'], ['sim/ingobility_sim.json', 'simpkg'], ['dq/dq.json · history.json', 'dqpkg'], ['rt/rt.json · rt_*.csv', 'rtpkg'], ['js/views/echtzeit.js', 'rtview'], ['tt/tt.json · *_*.csv', 'ttpkg'], ['js/views/fahrplan.js', 'ttview'], ['acc/acc.json · acc_*.csv', 'accpkg'], ['js/views/erreichbarkeit.js', 'accview']].map(([f, r]) => `<tr><td class="mono">${f}</td><td class="muted">${t(`ar.r.${r}`)}</td></tr>`).join('')}
-        </tbody></table>` })}</div>
+        </tbody></table></div>` })}</div>
       <div class="c6 stack">
         ${card({ title: t('ar.dec.t'), body: `<div class="prose doc"><ul>${['vanilla', 'static', 'lazy', 'url', 'registry', 'worker'].map(k => `<li>${t(`ar.dec.${k}`)}</li>`).join('')}</ul></div>` })}
         ${card({ title: t('ar.sec.t'), body: `<div class="prose doc"><ul>${['keys', 'cookies', 'ext', 'csp'].map(k => `<li>${t(`ar.sec.${k}`)}</li>`).join('')}</ul></div>` })}

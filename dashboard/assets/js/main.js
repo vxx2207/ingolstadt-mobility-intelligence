@@ -2,7 +2,7 @@
 import { $, esc } from './core/dom.js';
 import { icon, LOGO } from './core/icons.js';
 import { setLang, lang, t, date } from './core/i18n.js';
-import { S, parseHash, href, setGlobal, DAYS, KREISE } from './core/state.js';
+import { S, parseHash, href, setGlobal, DAYS, KREISE, nextNav, isCurrent } from './core/state.js';
 import { D, loadData, kreisName } from './core/data.js';
 import { initGlobalBehaviours, openModal, errorBox, dtype } from './core/ui.js';
 import { loadPlotly } from './core/plot.js';
@@ -141,9 +141,11 @@ function infoModal() {
 
 // ---------- router ----------
 async function route(force = false) {
+  const nav = nextNav();                 // this navigation; any later call makes it outdated
+  const live = () => isCurrent(nav);
   const prev = S.view;
   const { lang: urlLang } = parseHash(MODS.default);
-  if (urlLang && urlLang !== lang()) { await setLang(urlLang); renderSidebar(); }
+  if (urlLang && urlLang !== lang()) { await setLang(urlLang); if (!live()) return; renderSidebar(); }
   let item = moduleById(S.view);
   if (!item) { history.replaceState(null, '', href(MODS.default, {})); parseHash(MODS.default); item = moduleById(S.view); }
   updateSidebar(item);
@@ -151,25 +153,34 @@ async function route(force = false) {
   document.title = `${t(`nav.${item.id}`)} · Ingobility`;
   const content = $('#content');
   content.setAttribute('aria-busy', 'true');
+  if (current && current.mod.destroy) { try { current.mod.destroy(); } catch (e) { console.error(e); } }
+  current = null;
+  // Each navigation renders into its own host. An outdated view that resumes after an await writes
+  // into its detached host and never into the current page.
+  const host = document.createElement('div');
+  host.className = 'view-host';
+  content.replaceChildren(host);
   try {
-    if (current && current.mod.destroy) current.mod.destroy();
     viewCache[item.view] = viewCache[item.view] || import(`./views/${item.view}.js`);
     const mod = await viewCache[item.view];
-    current = { id: item.id, mod };
-    content.innerHTML = '';
-    const rendered = mod.render(content, { item });
+    if (!live()) return;
+    current = { id: item.id, mod, nav };
+    const rendered = mod.render(host, { item, nav, live });
     // after the first paint of the view, not before: Plotly parsing must not delay the headline (LCP)
     if (!TEXT_VIEWS.has(item.view)) requestAnimationFrame(() => loadPlotly().catch(() => { /* charts show their own error state */ }));
     await rendered;
-    const ph = content.querySelector('.ph');
+    if (!live()) return;
+    const ph = host.querySelector('.ph');
     if (ph && !ph.querySelector('.ph-ico')) ph.insertAdjacentHTML('afterbegin', `<span class="ph-ico" aria-hidden="true">${icon(item.icon)}</span>`);
   } catch (err) {
     console.error(err);
-    content.innerHTML = errorBox(t('err.view'), esc(err.message));
+    if (!live()) return;
+    host.innerHTML = errorBox(t('err.view'), esc(err.message));
   }
+  if (!live()) return;                   // only the current navigation ends the loading state and moves focus
   content.removeAttribute('aria-busy');
   if (prev && prev !== S.view && !force) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
-  if (S.p.demo === '1') import('./core/demo.js').then(m => m.startDemo()).catch(err => console.error(err));
+  if (S.p.demo === '1') import('./core/demo.js').then(m2 => m2.startDemo()).catch(err => console.error(err));
 }
 
 // Static shell texts follow the language (skip link, landmark names, loading message).

@@ -121,6 +121,7 @@ section { scroll-margin-top: 20px; }
 @media (max-width: 1180px) {
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .top nav { display: none; }
+  .kl { overflow-wrap: anywhere; hyphens: auto; }
 }
 @media (max-width: 900px) {
   .hero-in { grid-template-columns: 1fr; padding: 112px 0 130px; }
@@ -142,7 +143,8 @@ section { scroll-margin-top: 20px; }
   .hero-photo { inset: 0; -webkit-mask-image: none; mask-image: none; }
   .hero-photo img { object-position: 40% 50%; }
   .ctas .btn { width: 100%; justify-content: center; }
-  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kv { font-size: clamp(21px, 6.4vw, 26px); overflow-wrap: anywhere; }
   .kpis li { padding: 16px 14px; }
   .kd { display: none; }
   .ins, .uses { grid-template-columns: 1fr; }
@@ -151,3 +153,27 @@ section { scroll-margin-top: 20px; }
   .arch { grid-template-columns: 1fr; }
   .arch dt { padding-bottom: 0; border-bottom: 0; }
 }
+
+/* contrast over the title photo (release audit P1): text column and header always on a dark ground */
+.hero::before {
+  background:
+    linear-gradient(180deg, rgba(11,25,44,.86) 0, rgba(11,25,44,.55) 92px, rgba(11,25,44,0) 180px),
+    linear-gradient(90deg, rgba(11,25,44,.95) 0%, rgba(11,25,44,.9) 42%, rgba(11,25,44,.72) 56%, rgba(11,25,44,.3) 72%, rgba(11,25,44,.06) 88%),
+    linear-gradient(0deg, rgba(11,25,44,.6), transparent 38%);
+}
+.photo-credit { background: rgba(11,25,44,.72); padding: 3px 8px; border-radius: 6px; color: #E3EEF1; text-shadow: none; }
+.top nav a, .top-r a { text-shadow: 0 1px 3px rgba(11,25,44,.8); }
+@media (max-width: 900px) {
+  .hero::before { background: linear-gradient(180deg, rgba(11,25,44,.84), rgba(11,25,44,.9) 55%, rgba(11,25,44,.96)); }
+}
+.hero::before {
+  background:
+    linear-gradient(180deg, rgba(11,25,44,.93) 0, rgba(11,25,44,.82) 84px, rgba(11,25,44,0) 190px),
+    linear-gradient(90deg, rgba(11,25,44,.95) 0%, rgba(11,25,44,.9) 42%, rgba(11,25,44,.72) 56%, rgba(11,25,44,.3) 72%, rgba(11,25,44,.06) 88%),
+    linear-gradient(0deg, rgba(11,25,44,.6), transparent 38%);
+}
+.top-r .lang { background: rgba(11,25,44,.6); }
+@media (max-width: 900px) {
+  .hero::before { background: linear-gradient(180deg, rgba(11,25,44,.9), rgba(11,25,44,.9) 55%, rgba(11,25,44,.96)); }
+}
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } .map-fig img { width: 100%; } }

@@ -5,7 +5,7 @@
 // paths, not walking times confirmed on site. OSM data (c) OpenStreetMap contributors, ODbL 1.0.
 import { esc } from '../core/dom.js';
 import { t, fmt, pct, date, lang } from '../core/i18n.js';
-import { S, href, setLocal } from '../core/state.js';
+import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { loadAcc, loadDq, loadGeo, kreisShort, D } from '../core/data.js';
 import { card, pageHeader, badge, callout, kpi, dtype, empty, chart, seg, bindSeg } from '../core/ui.js';
 import { icon } from '../core/icons.js';
@@ -33,7 +33,9 @@ const mins = m => `${fmt(m)} min`;
 const speedLabel = sp => t(`acc.speed.${sp}`);
 
 export async function render(root) {
+  const navAt = navId();   // outdated after a newer navigation
   const [acc, dq] = await Promise.all([loadAcc(), loadDq()]);
+  if (!isCurrent(navAt)) return;
   A = { acc, dq, day: S.day, sp: ['75', '60', '50'].includes(S.p.sp) ? S.p.sp : '75', m: ['5', '10', '15'].includes(S.p.m) ? +S.p.m : 10 };
   const tab = TABS.includes(S.p.tab) ? S.p.tab : 'overview';
   const full = acc?.meta?.scope === 'vgi';
@@ -135,7 +137,9 @@ async function mapTab(el) {
       <p class="note" style="margin:10px 0 0">${t(`acc.map.${layer}X`, { n: fmt(sq.length) })}</p>` })}</div></div>`;
   bindSeg(el, 'accLayer', v => { setLocal({ layer: v === 'access' ? '' : v }); mapTab(el); });
   if (!sq.length) { document.getElementById('accMap').innerHTML = empty(t('acc.noDay'), '', 'pin'); return; }
+  const navAt = navId();   // outdated after a newer navigation
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+  if (!isCurrent(navAt)) return;
   const host = document.getElementById('accMap');
   if (!host) return;
   host.querySelector('.skel')?.remove();

@@ -6,7 +6,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, date, lang } from '../core/i18n.js';
-import { S, href, setLocal } from '../core/state.js';
+import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { loadTt, loadDq, loadGeo, kreisShort } from '../core/data.js';
 import { card, pageHeader, badge, callout, kpi, dtype, empty, chart, select } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
@@ -46,7 +46,9 @@ function ctxCols({ pair = true, rowClass = false } = {}) {
 }
 
 export async function render(root) {
+  const navAt = navId();   // outdated after a newer navigation
   const [tt, dq] = await Promise.all([loadTt(), loadDq()]);
+  if (!isCurrent(navAt)) return;
   const runs = tt?.runs || [];
   const run = runs.find(r => r.id === S.p.run) || runs[0] || null;
   const dt = S.day;
@@ -220,7 +222,9 @@ async function stopsTab(el) {
   ], { rows, rowKey: 'i', sort: { key: 'dep', dir: 1 }, height: 'h360', dense: true, searchKeys: ['name'], csv: `ingobility_fahrplan_haltestellen_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   const geoRows = rows.filter(r => r.lat != null);
   if (!geoRows.length) { document.getElementById('ttMap').innerHTML = empty(t('tt.map.none'), '', 'pin'); return; }
+  const navAt = navId();   // outdated after a newer navigation
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+  if (!isCurrent(navAt)) return;
   const host = document.getElementById('ttMap');
   if (!host) return;
   host.querySelector('.skel')?.remove();

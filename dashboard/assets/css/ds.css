@@ -455,3 +455,49 @@ h1.exh-eyebrow { margin: 0; font-weight: 500; text-transform: none; letter-spaci
 .kpis.hero4 .kdays > .mrow { grid-template-columns: 1fr; gap: 0; }
 .kpis.hero4 .kdays > .mrow b { text-align: left; font-size: 13px; }
 .kpis.hero4 .kdays > .mrow i { margin-top: 2px; }
+
+/* reflow (release audit): status chips wrap instead of widening the page at 320 CSS px */
+.badge { max-width: 100%; }
+.rt-bar .badge, .rt-bar .grp { white-space: normal; flex-wrap: wrap; }
+.rt-bar .badge { height: auto; min-height: 20px; line-height: 1.35; padding-top: 2px; padding-bottom: 2px; }
+.rt-bar .seg { flex-wrap: wrap; }
+
+/* entry without JavaScript at the project address (release audit P1) */
+.nojs { max-width: 680px; margin: 0 auto; padding: 48px 24px; font-family: var(--f-ui); color: var(--text); }
+.nojs h1 { font: 600 26px/1.2 var(--f-brand); color: var(--ink); margin: 16px 0 12px; }
+.nojs p { margin: 0 0 12px; color: var(--text-2); line-height: 1.6; }
+.nojs-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 !important; }
+.nojs-btn { display: inline-block; padding: 11px 18px; border-radius: 10px; background: var(--terra); color: #fff; font-weight: 600; text-decoration: none; }
+.nojs-btn + .nojs-btn { background: var(--ink); }
+.nojs-note { font-size: 13px; }
+
+/* contrast over the title photo in the dashboard hero (release audit P1) */
+.exh::before { background:
+  linear-gradient(90deg, rgba(11,25,44,.92) 0%, rgba(11,25,44,.86) 46%, rgba(11,25,44,.62) 64%, rgba(11,25,44,.2) 82%, rgba(11,25,44,.04) 100%),
+  linear-gradient(0deg, rgba(11,25,44,.55), transparent 45%); }
+.exh-credit { background: rgba(11,25,44,.72); padding: 2px 7px; border-radius: 5px; color: #E3EEF1; text-shadow: none; }
+.exh-meta .scope, .exh-link { background: rgba(11,25,44,.6); }
+h1.exh-eyebrow { color: #9BE3EF; }
+
+/* reflow: grid items and table containers may shrink below their content; wide tables scroll inside */
+.grid > *, .ex-row > *, .ex3-main > * { min-width: 0; }
+.tbl-scroll { max-width: 100%; }
+.pipe-step code, .doc code { overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .seg.w100 button, .sim-cfg .seg button { min-width: 0; padding: 0 5px; font-size: 12px; }
+  .seg { max-width: 100%; }
+}
+.dq-steps li { grid-template-columns: 18px minmax(0, 1fr); }
+.dq-steps li b, .dq-steps li .muted { overflow-wrap: anywhere; min-width: 0; }
+.kpi-top .lbl { overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 720px) {
+  .card-h { flex-wrap: wrap; }
+  .card-h .acts { flex-wrap: wrap; max-width: 100%; min-width: 0; }
+  .card-h .acts .seg { flex-wrap: wrap; max-width: 100%; }
+}
+.card-b li, .card-b p, .road-list li { overflow-wrap: anywhere; }
+/* chips over the photo: opaque enough over the brightest sky */
+.exh-meta .scope, .exh-link { background: rgba(11,25,44,.84); border-color: rgba(255,255,255,.3); }
+.exh::before { background:
+  linear-gradient(90deg, rgba(11,25,44,.94) 0%, rgba(11,25,44,.9) 50%, rgba(11,25,44,.72) 68%, rgba(11,25,44,.25) 84%, rgba(11,25,44,.05) 100%),
+  linear-gradient(0deg, rgba(11,25,44,.55), transparent 45%); }

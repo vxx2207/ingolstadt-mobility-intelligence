@@ -2,7 +2,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, date, lang } from '../core/i18n.js';
-import { S, href, go, setLocal } from '../core/state.js';
+import { S, href, go, setLocal, navId, isCurrent } from '../core/state.js';
 import { D, scopeKpis, kreisName, kreisShort, kreisTiny, gem, gemeinden, stichtag, loadQa, loadFacts, regionAvgQuote, linesOn, sundayShare } from '../core/data.js';
 import { card, kpi, dtype, chart, seg, bindSeg, cellbar, callout } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
@@ -87,7 +87,9 @@ const insKey = i => `<div class="ins-item key"><div class="kf"><b class="num">${
 async function accessPanel() {
   const el = document.getElementById('exAcc');
   if (!el) return;
+  const navAt = navId();   // outdated after a newer navigation
   const f = await loadFacts();
+  if (!isCurrent(navAt)) return;
   const a = f && f.access;
   if (!a || a.scope !== 'vgi') { el.closest('.card').hidden = true; return; }
   const rows = [['air', a.air_750, '#9CB3BF'], ['walk', a.walk, '#0F6275'], ['upper', a.upper, '#B9D9E1']];
@@ -142,7 +144,9 @@ async function qualityCard() {
   const ab = abgleichSummary();
   const fg = feedGap();
   const st = D.meta.stichtage || [];
+  const navAt = navId();   // outdated after a newer navigation
   const qa = await loadQa();
+  if (!isCurrent(navAt)) return;
   const row = (dot, label, val, extra = '') => `<div style="display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid #EEF2F6"><span class="dot ${dot}"></span><span>${label}${extra ? `<div class="note">${extra}</div>` : ''}</span><span class="num" style="text-align:right;font-weight:500">${val}</span></div>`;
   const el = document.getElementById('exDq');
   if (!el) return;

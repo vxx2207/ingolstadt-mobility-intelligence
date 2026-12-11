@@ -102,7 +102,11 @@ export function normalizeTabs(root = document) {
     edge();
     if (!list.dataset.edge) { list.dataset.edge = '1'; list.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge, { passive: true }); }
     // keep the selected tab in view
-    if (list.classList.contains('scrolls') && !list.dataset.scrolled) { list.dataset.scrolled = '1'; sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    if (list.classList.contains('scrolls') && !list.dataset.scrolled) {
+      list.dataset.scrolled = '1';
+      const l = sel.offsetLeft - list.offsetLeft, r = l + sel.offsetWidth;
+      if (r > list.scrollLeft + list.clientWidth) list.scrollLeft = r - list.clientWidth + 32; else if (l < list.scrollLeft) list.scrollLeft = l;
+    }
   });
 }
 function tabKeys(e) {

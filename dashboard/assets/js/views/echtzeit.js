@@ -7,7 +7,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, date, lang } from '../core/i18n.js';
-import { S, href, setLocal } from '../core/state.js';
+import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { loadRt, loadDq, loadGeo } from '../core/data.js';
 import { card, pageHeader, badge, callout, tip, kpi, dtype, empty, chart } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
@@ -42,7 +42,9 @@ const ageHours = iso => (iso ? (Date.now() - new Date(iso).getTime()) / 3.6e6 : 
 
 // ------------------------------------------------------------------ render
 export async function render(root) {
+  const navAt = navId();   // outdated after a newer navigation
   const [rt, dq] = await Promise.all([loadRt(), loadDq()]);
+  if (!isCurrent(navAt)) return;
   const withData = (rt?.sources || []).filter(s => (s.polls || {}).total);
   const srcId = withData.find(s => s.id === S.p.src)?.id || withData[0]?.id || '';
   const src = withData.find(s => s.id === srcId) || null;
@@ -278,7 +280,9 @@ async function mapTab(el) {
     <div class="c4 x-c4">${card({ title: t('rt.map.legend'), badges: progBadge(), body: `<div class="rt-legend" style="flex-direction:column">${DCLS.map(([a, b, c]) => `<span><i style="background:${c}"></i>${a === -Infinity ? `< ${fmt(b)} min` : b === Infinity ? `≥ ${fmt(a)} min` : `${fmt(a)} ${t('rt.map.to')} ${fmt(b)} min`}</span>`).join('')}</div>
       <p class="note" style="margin:10px 0 0">${t('rt.map.legendX', { n: fmt(st.length), min: MAP_MIN, m: fmt(all.length - st.length) })}</p>` })}</div></div>`;
   if (!st.length) { document.getElementById('rtMap').innerHTML = empty(t('rt.emptyDay'), '', 'pin'); return; }
+  const navAt = navId();   // outdated after a newer navigation
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+  if (!isCurrent(navAt)) return;
   const host = document.getElementById('rtMap');
   if (!host) return;
   host.querySelector('.skel')?.remove();

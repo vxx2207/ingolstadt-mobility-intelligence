@@ -7,6 +7,7 @@ import { t, fmt, pct, pp, locale, date } from '../core/i18n.js';
 import { D, loadGeo, kreisShort, kreisName } from '../core/data.js';
 import { card, pageHeader, dtype, chart, callout, tip, badge, openModal } from '../core/ui.js';
 import { plot, ax, C, DAYC } from '../core/plot.js';
+import { navId, isCurrent } from '../core/state.js';
 import { createSimClient } from '../sim/client.js';
 import { SimMaps, SIMC } from '../sim/simmap.js';
 import { toUtm32 } from '../sim/utm.js';
@@ -216,8 +217,10 @@ export async function render(root) {
   document.getElementById('simMethodBtn').addEventListener('click', methodModal);
   const url = D.meta.simulator;
   if (!url) { root.querySelector('.sim-layout').innerHTML = callout(t('sim.err.noPackage'), 'warn', 'alert'); return; }
+  const navAt = navId();   // an outdated simulator render must not replace the module state of the current one
   try {
     const [pkg, geo] = await Promise.all([fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }), loadGeo()]);
+    if (!isCurrent(navAt)) return;
     const client = createSimClient(url);
     S = { pkg, geo, client, sc: null, sel: null, res: null, indicator: 'day', tab: 'impact', parts: null, cmp: {}, busy: false,
       byKey: new Map(pkg.patterns.map(p => [p.key, p])) };
@@ -231,8 +234,10 @@ export async function render(root) {
       onHalt: () => {},
     });
     await client.init();
+    if (!isCurrent(navAt)) { client.terminate(); return; }
     renderConfig(); renderTabs(); recalc(true);
   } catch (e) {
+    if (!isCurrent(navAt)) return;
     root.querySelector('.sim-layout').innerHTML = callout(`${t('sim.err.load')} (${esc(e.message)})`, 'warn', 'alert');
   }
 }

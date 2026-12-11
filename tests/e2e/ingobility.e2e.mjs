@@ -757,6 +757,170 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     }
   });
 
+  // P1 (release audit): text over the title photo, measured on the pixels under the glyphs
+  await check(`${B}: text over the title photo meets WCAG contrast (entry page and dashboard, DE/EN, 4 widths)`, async () => {
+    const SEL = {
+      '/start/': ['.top nav a', '.top-r a', '.eyebrow', '.hero h1', '.hero h1 em', '.lead', '.photo-credit'],
+      '/start/en.html': ['.top nav a', '.hero h1', '.hero h1 em', '.lead', '.photo-credit'],
+      '/index.html#/uebersicht?lang=de': ['h1.exh-eyebrow', '.exh-title', '.exh-title em', '.exh-sub', '.exh-credit', '.exh-link'],
+      '/index.html#/uebersicht?lang=en': ['h1.exh-eyebrow', '.exh-title', '.exh-sub', '.exh-credit'],
+    };
+    const bad = [];
+    for (const [w, h] of [[1920, 1080], [1440, 900], [1280, 800], [390, 844]]) {
+      const c = await browser.newContext({ viewport: { width: w, height: h } });
+      await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+      const p = await c.newPage();
+      for (const [url, sels] of Object.entries(SEL)) {
+        await p.goto('about:blank');
+        await p.goto(`${base}${url}`);
+        await p.waitForSelector(url.includes('start') ? '.hero h1' : '.exh-title', { timeout: 20000 });
+        await p.waitForTimeout(700);   // photo decoded
+        const items = await p.evaluate(ss => ss.flatMap(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent !== null).slice(0, 4).map(e => {
+          // the glyph area only: text range box, without padding, borders or icons of the element
+          const rg = document.createRange(); rg.selectNodeContents(e);
+          const r = rg.getBoundingClientRect(), cs = getComputedStyle(e);
+          return { sel, x: r.x, y: r.y, w: r.width, h: r.height, color: cs.color, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight, 10) };
+        })), sels);
+        await p.addStyleTag({ content: '.hero *, .top *, .exh * { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; } .exh svg, .top svg, .hero svg { visibility: hidden !important; }' });
+        await p.waitForTimeout(150);
+        const png = (await p.screenshot()).toString('base64');
+        const res = await p.evaluate(async ({ png, items }) => {
+          const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
+          const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+          const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+          const lin = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+          const L = (r, gg, b) => 0.2126 * lin(r) + 0.7152 * lin(gg) + 0.0722 * lin(b);
+          return items.map(it => {
+            const x0 = Math.max(0, Math.floor(it.x)), y0 = Math.max(0, Math.floor(it.y));
+            const w = Math.min(img.width - x0, Math.ceil(it.w)), hh = Math.min(img.height - y0, Math.ceil(it.h));
+            if (w <= 0 || hh <= 0) return null;
+            const d = g.getImageData(x0, y0, w, hh).data, ls = [];
+            for (let i = 0; i < d.length; i += 4) ls.push(L(d[i], d[i + 1], d[i + 2]));
+            ls.sort((a, b) => a - b);
+            const bg = ls[Math.floor(ls.length * 0.99)];          // brightest area under the text (99th percentile)
+            const [r, gg, b] = it.color.match(/\d+(\.\d+)?/g).map(Number);
+            const fg = L(r, gg, b);
+            const ratio = (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+            const large = it.size >= 24 || (it.size >= 18.66 && it.weight >= 700);
+            return { sel: it.sel, ratio: Math.round(ratio * 100) / 100, need: large ? 3 : 4.5 };
+          }).filter(Boolean);
+        }, { png, items });
+        res.filter(r => r.ratio < r.need).forEach(r => bad.push(`${w}px ${url} ${r.sel}: ${r.ratio}:1 < ${r.need}:1`));
+      }
+      await c.close();
+    }
+    assert(bad.length === 0, `contrast below WCAG over the photo: ${bad.join(' ; ')}`);
+  });
+
+  await check(`${B}: no horizontal overflow at 320 CSS px (entry page, dashboard, all modules and tabs)`, async () => {
+    const c = await browser.newContext({ viewport: { width: 320, height: 640 } });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    const p = await c.newPage();
+    const routes = ['/start/', '/start/en.html', ...['uebersicht', 'abdeckung', 'linien', 'haltestellen', 'gemeinden', 'angebot', 'erreichbarkeit', 'erreichbarkeit?tab=areas', 'erreichbarkeit?tab=method',
+      'erreichbarkeit?tab=quality', 'luecken', 'szenario', 'echtzeit', 'echtzeit?tab=quality', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=quality', 'datenqualitaet', 'datenqualitaet?tab=catalog',
+      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt'].map(r => `/index.html#/${r}`)];
+    const over = [];
+    // innermost visible-overflow containers that are wider than their box (diagnostics only)
+    const culprits = () => [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1)
+      .slice(-3).map(e => `${e.tagName.toLowerCase()}.${typeof e.className === 'string' ? e.className.split(' ')[0] : ''} ${e.scrollWidth}/${e.clientWidth}`).join(', ');
+    for (const r of routes) {
+      await p.goto('about:blank');
+      await p.goto(`${base}${r}`);
+      await p.waitForSelector(r.startsWith('/start') ? '.hero h1' : '.ph h1, .exh h1', { timeout: 20000 });
+      await p.waitForTimeout(500);
+      const wv = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (wv > 1) over.push(`${r}: +${wv}px [${await p.evaluate(culprits)}]`);
+    }
+    // 200 % zoom equivalent of 1440 x 900
+    await p.setViewportSize({ width: 720, height: 450 });
+    for (const r of ['/start/', '/index.html#/uebersicht', '/index.html#/erreichbarkeit?tab=areas', '/index.html#/szenario']) {
+      await p.goto('about:blank'); await p.goto(`${base}${r}`); await p.waitForTimeout(800);
+      const wv = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (wv > 1) over.push(`720px ${r}: +${wv}px [${await p.evaluate(culprits)}]`);
+    }
+    assert(over.length === 0, `horizontal page overflow: ${over.join(' ; ')}`);
+    await c.close();
+  });
+
+  await check(`${B}: without JavaScript the project address offers both entry pages`, async () => {
+    const c = await browser.newContext({ javaScriptEnabled: false });
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html`);
+    const de = p.locator('a[href="start/index.html"]'), en = p.locator('a[href="start/en.html"]');
+    assert(await de.isVisible() && await en.isVisible(), 'entry links not visible without JavaScript');
+    for (const href of ['daten/gemeinden.csv', 'daten/haltestellen.csv']) {
+      const res = await p.request.get(`${base}/${href}`);
+      assert(res.ok(), `${href} not reachable`);
+    }
+    await de.click(); await p.waitForURL(/start\/index\.html$/);
+    assert((await p.locator('h1').innerText()).includes('Mobilität'), 'German entry page not reached');
+    await p.goto(`${base}/index.html`); await en.click(); await p.waitForURL(/start\/en\.html$/);
+    assert((await p.locator('h1').innerText()).includes('Shaping mobility'), 'English entry page not reached');
+    await c.close();
+  });
+
+  // P0 (release audit): a delayed response of an outdated view must never replace the current one
+  const consistent = async (p, id) => p.evaluate(i => {
+    const hosts = document.querySelectorAll('#content > .view-host');
+    const link = document.querySelector('.sb-link[aria-current="page"]');
+    const h1 = document.querySelector('#content h1');
+    return { hash: location.hash, hosts: hosts.length, active: link && link.dataset.id, title: document.title,
+      h1: h1 ? h1.textContent : '', navLabel: link ? link.textContent.trim() : '', busy: document.getElementById('content').getAttribute('aria-busy'), want: i };
+  }, id);
+  await check(`${B}: fast module switches with a delayed data response keep URL, navigation and content in sync`, async () => {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    await c.route('**/acc/acc.json*', async r => { await new Promise(res => setTimeout(res, 2500)); await r.continue(); });
+    await c.route('**/tt/tt.json*', async r => { await new Promise(res => setTimeout(res, 1800)); await r.continue(); });
+    const p = await c.newPage();
+    const errs = [];
+    p.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) errs.push(e.message); });
+    await p.goto(`${base}/index.html#/uebersicht?lang=de`); await p.waitForSelector('.exh h1', { timeout: 20000 });
+    for (const [seq, final] of [
+      [['#/erreichbarkeit?tag=sonntag', '#/angebot?tag=samstag&kreis=09186', '#/quellen'], 'quellen'],
+      [['#/fahrplanaenderungen', '#/erreichbarkeit', '#/linien?tag=sonntag'], 'linien'],
+      [['#/quellen', '#/erreichbarkeit?tag=samstag', '#/fahrplanaenderungen?tag=sonntag', '#/methodik'], 'methodik'],
+    ]) {
+      for (const h of seq) { await p.evaluate(x => { location.hash = x; }, h); await p.waitForTimeout(120); }
+      await p.waitForTimeout(3200);   // let every delayed response arrive
+      const st = await consistent(p, final);
+      assert(st.hash.startsWith(`#/${final}`), `URL ${st.hash} != ${final}`);
+      assert(st.active === final, `sidebar shows ${st.active}, URL ${final}`);
+      assert(st.hosts === 1, `${st.hosts} view hosts in the content area`);
+      assert(st.title.startsWith(st.navLabel), `title "${st.title}" does not match the active module "${st.navLabel}"`);
+      assert(st.h1 && !['Erreichbarkeit', 'Verkehrsangebot', 'Fahrplanänderungen'].includes(st.h1.trim()), `h1 "${st.h1}" belongs to an outdated view`);
+      assert(st.busy === null, `content still marked busy after ${final}`);
+      const view = await p.evaluate(() => document.querySelector('#content .view-host').innerHTML);
+      if (final === 'quellen' || final === 'methodik' || final === 'linien') {
+        assert(!/id="accTab"|id="ttTab"|id="angebot/.test(view), `${final}: content of an outdated view rendered: ${view.slice(0, 120)}`);
+      }
+    }
+    // the delayed view itself still renders correctly once it is the current one
+    await p.evaluate(() => { location.hash = '#/erreichbarkeit?tag=sonntag'; });
+    await p.waitForSelector('#accTab .kpi', { timeout: 20000 });
+    assert((await p.locator('.tt-ctx').innerText()).includes('Sonntag'), 'accessibility view did not finish after the delay');
+    assert(errs.length === 0, `page errors: ${errs.join(' | ')}`);
+    await c.close();
+  });
+
+  await check(`${B}: rapid filter changes on a delayed view end with the last selection`, async () => {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    let n = 0;
+    await c.route('**/acc/acc.json*', async r => { n += 1; await new Promise(res => setTimeout(res, n === 1 ? 2000 : 0)); await r.continue(); });
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/erreichbarkeit?tag=werktag&lang=de`);
+    await p.waitForTimeout(150);
+    for (const d of ['samstag', 'sonntag']) { await p.evaluate(x => { location.hash = `#/erreichbarkeit?tag=${x}`; }, d); await p.waitForTimeout(100); }
+    await p.waitForSelector('#accTab .kpi', { timeout: 20000 });
+    await p.waitForTimeout(2600);
+    const ctx = await p.locator('.tt-ctx').innerText();
+    assert(ctx.includes('Sonntag') && !ctx.includes('Werktag)'), `outdated day shown: ${ctx}`);
+    assert(await p.locator('#fDay button[aria-pressed="true"]').innerText() === 'Sonntag', 'day filter does not match');
+    assert(await p.locator('#content > .view-host').count() === 1, 'more than one view host');
+    await c.close();
+  });
+
   await xctx.close();
 
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {

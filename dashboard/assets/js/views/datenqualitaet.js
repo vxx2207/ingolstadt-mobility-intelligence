@@ -7,7 +7,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, date, lang } from '../core/i18n.js';
-import { S, href, setLocal } from '../core/state.js';
+import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { D, loadDq, loadDqHistory, loadGeo, kreisShort } from '../core/data.js';
 import { card, pageHeader, badge, callout, tip } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
@@ -52,7 +52,9 @@ const objLabel = f => f.n || f.v?.key || f.k;
 
 // ------------------------------------------------------------------ render
 export async function render(root) {
+  const navAt = navId();   // outdated after a newer navigation
   const [dq, hist] = await Promise.all([loadDq(), loadDqHistory()]);
+  if (!isCurrent(navAt)) return;
   const tab = TABS.includes(S.p.tab) ? S.p.tab : 'overview';
   root.innerHTML = `
     ${pageHeader({ title: t('nav.datenqualitaet'), sub: t('dqx.sub'), right: dq ? `<span class="scope">${icon('clock', 'sm')}${t('dqx.lastRun')}: <b>${date(dq.meta.started)}</b></span>` : '' })}
@@ -236,7 +238,9 @@ async function mapTab(el) {
     const v = [...el.querySelectorAll('[data-mk]:checked')].map(x => x.dataset.mk);
     setLocal({ mk: v.join(',') || 'none' }); draw(v);
   }));
+  const navAt = navId();   // outdated after a newer navigation
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+  if (!isCurrent(navAt)) return;
   const host = document.getElementById('dqMap');
   if (!host) return;
   host.querySelector('.skel')?.remove();

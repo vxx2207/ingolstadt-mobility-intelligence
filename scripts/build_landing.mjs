@@ -113,7 +113,7 @@ const TX = {
     kpis: [
       [num('de', F.ew), 'Einwohner', 'Zensus 2022, bewohnte 100-m-Zellen im VGI-Gebiet', 'Messwert'],
       [num('de', F.gem), 'Gemeinden', 'Stadt Ingolstadt und die Landkreise Eichstätt, Neuburg-Schrobenhausen, Pfaffenhofen a.d.Ilm', 'Gebiet'],
-      [num('de', F.halts), 'Haltestellen', 'Haltestellen mit Linienverkehr im Sollfahrplan', 'Soll'],
+      [num('de', F.halts), 'Haltestellen im Sollfahrplan-Export', 'Haltestellen mit Linienverkehr im DELFI-Export für das VGI-Gebiet', 'Soll'],
       [num('de', F.lines), 'Linien am Werktag', `Linien mit mindestens einer Fahrt am Stichtag ${dt('de', F.stichW)}`, 'Soll'],
       [num('de', F.cells), 'Bewohnte Rasterzellen', 'Zensus-Gitter 100 m × 100 m, Grundlage der Erreichbarkeit', 'Messwert'],
       [num('de', F.depW), 'Haltestellenabfahrten am Werktag', `Abfahrten über alle Haltestellen am Stichtag ${dt('de', F.stichW)}`, 'Soll'],
@@ -173,7 +173,7 @@ const TX = {
     kpis: [
       [num('en', F.ew), 'Residents', 'Census 2022, inhabited 100 m cells in the VGI area', 'Measured'],
       [num('en', F.gem), 'Municipalities', 'City of Ingolstadt and the districts of Eichstätt, Neuburg-Schrobenhausen, Pfaffenhofen a.d.Ilm', 'Area'],
-      [num('en', F.halts), 'Stops', 'Stops with scheduled line service', 'Planned'],
+      [num('en', F.halts), 'Stops in the timetable export', 'Stops with scheduled line service in the DELFI export for the VGI area', 'Planned'],
       [num('en', F.lines), 'Weekday lines', `Lines with at least one trip on the reference day ${dt('en', F.stichW)}`, 'Planned'],
       [num('en', F.cells), 'Inhabited grid cells', 'Census grid 100 m × 100 m, basis of the accessibility analysis', 'Measured'],
       [num('en', F.depW), 'Weekday stop departures', `Departures across all stops on the reference day ${dt('en', F.stichW)}`, 'Planned'],

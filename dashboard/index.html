@@ -24,8 +24,20 @@
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/ds.css">
+<noscript><style>.app { display: none; } .skip { display: none; }</style></noscript>
 </head>
 <body>
+<noscript>
+  <main class="nojs" lang="de">
+    <img src="assets/img/logo.svg" alt="" width="56" height="56">
+    <h1>Ingobility · Mobility Intelligence &amp; Decision Support</h1>
+    <p>Die interaktive Analyseplattform benötigt JavaScript. Die Einstiegsseite mit Kennzahlen, Erkenntnissen, Fallstudien und Methodik funktioniert ohne JavaScript.</p>
+    <p class="nojs-links"><a class="nojs-btn" href="start/index.html">Zur Einstiegsseite (Deutsch)</a> <a class="nojs-btn" href="start/en.html" lang="en" hreflang="en">Entry page (English)</a></p>
+    <p lang="en">The interactive platform requires JavaScript; the entry page works without it.</p>
+    <p class="nojs-data">Rohdaten als CSV: <a href="daten/gemeinden.csv">Gemeinden</a> · <a href="daten/haltestellen.csv">Haltestellen</a> · <a href="daten/linien.csv">Linien</a> · <a href="daten/kreise.csv">Kreise</a></p>
+    <p class="nojs-note">Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des Verkehrsverbunds Großraum Ingolstadt (VGI).</p>
+  </main>
+</noscript>
 <a class="skip" id="skip" href="#content">Zum Inhalt springen</a>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Hauptnavigation"></aside>
@@ -39,7 +51,7 @@
     </main>
   </div>
 </div>
-<noscript><p style="padding:24px">Ingobility benötigt JavaScript. Die Rohdaten liegen als CSV im Ordner <a href="daten/">daten/</a>.</p></noscript>
+
 <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

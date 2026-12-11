@@ -8,7 +8,7 @@
       "result": {
         "liveLinks": 18
       },
-      "ms": 2193,
+      "ms": 1776,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -19,7 +19,7 @@
       "result": {
         "hash": "#/uebersicht?tag=sonntag&kreis=09185"
       },
-      "ms": 6448,
+      "ms": 1002,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -27,7 +27,7 @@
       "id": "MAP",
       "name": "Kartenlayer, Kartenattribution und Auswahl",
       "status": "bestanden",
-      "ms": 7561,
+      "ms": 1053,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -38,7 +38,7 @@
       "result": {
         "file": "ingobility_haltestellen_werktag.csv"
       },
-      "ms": 2936,
+      "ms": 982,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -52,7 +52,7 @@
         "newResidents": "15.275",
         "format": "ingobility-scenarios"
       },
-      "ms": 4145,
+      "ms": 1240,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -63,7 +63,7 @@
       "result": {
         "englishSkipLabel": "Skip to content"
       },
-      "ms": 4644,
+      "ms": 1188,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -71,7 +71,7 @@
       "id": "DQ",
       "name": "Datenqualität, Prüfregel und lokaler JSON-Export",
       "status": "bestanden",
-      "ms": 2449,
+      "ms": 873,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -83,7 +83,7 @@
         "scope": "vgi",
         "file": "ingobility_erreichbarkeit_gemeinden_sonntag_75_10.csv"
       },
-      "ms": 3901,
+      "ms": 982,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -97,7 +97,7 @@
         },
         "issue": false
       },
-      "ms": 4751,
+      "ms": 229,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -105,9 +105,9 @@
       "id": "DATA-REQUIRED",
       "name": "Pflichtdatenfehler und Rollback auf Fehlerzustand",
       "status": "bestanden",
-      "ms": 171,
+      "ms": 79,
       "pageErrors": [
-        "Error: oepnv_simuliert.json: HTTP 404\n    at loadData (http://127.0.0.1:54952/assets/js/core/data.js:16:17)\n    at async Promise.all (index 1)\n    at async boot (http://127.0.0.1:54952/assets/js/main.js:194:14)"
+        "Error: oepnv_simuliert.json: HTTP 404\n    at loadData (http://127.0.0.1:57358/assets/js/core/data.js:16:17)\n    at async Promise.all (index 1)\n    at async boot (http://127.0.0.1:57358/assets/js/main.js:207:14)"
       ],
       "httpErrors": [
         [
@@ -124,7 +124,7 @@
       "id": "DATA-OPTIONAL",
       "name": "Optionale Accessibility-Daten zeigen Leerzustand",
       "status": "bestanden",
-      "ms": 761,
+      "ms": 158,
       "pageErrors": [],
       "httpErrors": [
         [
@@ -146,7 +146,7 @@
         },
         "issue": false
       },
-      "ms": 691,
+      "ms": 219,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -223,7 +223,7 @@
         ],
         "issue": false
       },
-      "ms": 269,
+      "ms": 149,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -231,7 +231,7 @@
       "id": "KB-DIALOG",
       "name": "Dialog öffnet per Tastatur, ESC und Fokus-Rückgabe",
       "status": "bestanden",
-      "ms": 925,
+      "ms": 182,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -247,7 +247,7 @@
         },
         "issue": false
       },
-      "ms": 1248,
+      "ms": 192,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -276,7 +276,7 @@
         },
         "issue": false
       },
-      "ms": 1279,
+      "ms": 323,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -341,7 +341,7 @@
         ],
         "issue": false
       },
-      "ms": 445,
+      "ms": 190,
       "pageErrors": [],
       "httpErrors": []
     }

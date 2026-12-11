@@ -111,3 +111,14 @@ def test_title_photo_is_attributed_and_licensed():
         html = _read(rel)
         assert "DALIBRI" in html and "creativecommons.org/licenses/by-sa/4.0" in html and 'class="photo-credit"' in html
     assert "DALIBRI" in _read("assets/js/views/executive.js")
+
+
+def test_pages_workflow_checks_the_entry_page_before_upload():
+    """Release audit P1: inconsistent entry pages must never be published."""
+    wf = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
+    run_all = wf.index("run-all")
+    check = wf.index("node scripts/build_landing.mjs --check")
+    upload = wf.index("upload-pages-artifact")
+    assert run_all < check < upload, "the check must run after the build and before the upload"
+    assert "actions/setup-node" in wf and wf.index("actions/setup-node") < check
+    assert "git commit" not in wf and "git push" not in wf
