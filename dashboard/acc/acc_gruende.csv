@@ -1,0 +1,20 @@
+day_type,status,reason,cells,population,scope,model,evidence,osm_snapshot,census_date
+samstag,routed,verified_within_model,13919,344372,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+samstag,not_computable,unresolved_access_could_affect_result,3870,87034,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+samstag,edge_critical,path_or_connector_may_depend_on_tile_boundary,2879,35669,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+samstag,not_computable,unresolved_target_could_affect_result,685,13018,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+samstag,not_computable,stop_catalogue_boundary_could_affect_result,1072,11612,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+samstag,not_computable,unresolved_origin_connector,224,2281,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,routed,verified_within_model,9049,250966,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,not_computable,unresolved_access_could_affect_result,4433,118539,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,edge_critical,path_or_connector_may_depend_on_tile_boundary,7400,97482,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,not_computable,unresolved_target_could_affect_result,742,15524,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,not_computable,stop_catalogue_boundary_could_affect_result,790,9095,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,not_computable,unresolved_origin_connector,224,2281,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+sonntag,not_computable,no_eligible_target_in_support,11,99,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,routed,verified_within_model,18733,410220,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,not_computable,unresolved_access_could_affect_result,2451,64154,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,not_computable,unresolved_target_could_affect_result,470,9862,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,not_computable,stop_catalogue_boundary_could_affect_result,616,6043,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,not_computable,unresolved_origin_connector,224,2281,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15
+werktag,edge_critical,path_or_connector_may_depend_on_tile_boundary,155,1426,flächendeckend,vgi-public-foot/1,"modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten",2026-12-10,2022-05-15

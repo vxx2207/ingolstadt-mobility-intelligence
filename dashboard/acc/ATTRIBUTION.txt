@@ -1,0 +1,10 @@
+Ingobility Haltestellenerreichbarkeit (dashboard/acc/)
+
+- © OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright)
+- Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0
+- DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), CC BY
+- VG250 © BKG, dl-de/by-2-0
+
+Die Werte sind Aggregate aus modellierten Fußwegen im OpenStreetMap-Netz (Produced Work nach ODbL 1.0).
+Methode, Fußprofil, Eingaben (mit SHA-256) und OSM-Stand: docs/erreichbarkeit.md und data/accessibility/.
+Modellierte Netzwege, keine vor Ort bestätigten Gehzeiten.

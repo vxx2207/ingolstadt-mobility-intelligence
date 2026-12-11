@@ -1,0 +1,1745 @@
+{
+ "scope": "vgi",
+ "valid": true,
+ "checks": {
+  "samstag": {
+   "cells": 22649,
+   "population": 493986,
+   "status_population": 493986
+  },
+  "sonntag": {
+   "cells": 22649,
+   "population": 493986,
+   "status_population": 493986
+  },
+  "werktag": {
+   "cells": 22649,
+   "population": 493986,
+   "status_population": 493986
+  }
+ },
+ "statuses": {
+  "not_computable": 15812,
+  "routed": 41701,
+  "edge_critical": 10434
+ },
+ "resources": {
+  "user_s": 400.55,
+  "wall_s": 414.1,
+  "max_rss_mib": 3717.4,
+  "runner": "Linux",
+  "runner_arch": "X64"
+ },
+ "elapsed_s": 318.979,
+ "staging_s": 94.6,
+ "run": {
+  "id": "48700395146",
+  "sha": "e324b0fa0ba912fb2b5b19054536460e3c0c016e",
+  "ref": "feature-accessibility-intelligence"
+ },
+ "osm_snapshot": "2026-12-10",
+ "osm_source": {
+  "file": "bayern.osm.pbf",
+  "sha256": "569d70050f52a88a55680b98e5e5cacb07f9ee1e1377eae23438c029e1d18324"
+ },
+ "vgi": {
+  "samstag": {
+   "population": 493986,
+   "ok_75_10": 325194,
+   "unk_75_10": 149614,
+   "pop_routed": 344372,
+   "pop_unreachable": 0,
+   "pop_not_computable": 113945,
+   "pop_edge_critical": 35669
+  },
+  "sonntag": {
+   "population": 493986,
+   "ok_75_10": 234404,
+   "unk_75_10": 243020,
+   "pop_routed": 250966,
+   "pop_unreachable": 0,
+   "pop_not_computable": 145538,
+   "pop_edge_critical": 97482
+  },
+  "werktag": {
+   "population": 493986,
+   "ok_75_10": 399868,
+   "unk_75_10": 83766,
+   "pop_routed": 410220,
+   "pop_unreachable": 0,
+   "pop_not_computable": 82340,
+   "pop_edge_critical": 1426
+  }
+ },
+ "reasons": [
+  {
+   "day_type": "samstag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 13919,
+   "population": 344372
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 3870,
+   "population": 87034
+  },
+  {
+   "day_type": "samstag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 2879,
+   "population": 35669
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 685,
+   "population": 13018
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 1072,
+   "population": 11612
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 224,
+   "population": 2281
+  },
+  {
+   "day_type": "sonntag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 9049,
+   "population": 250966
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 4433,
+   "population": 118539
+  },
+  {
+   "day_type": "sonntag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 7400,
+   "population": 97482
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 742,
+   "population": 15524
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 790,
+   "population": 9095
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 224,
+   "population": 2281
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "no_eligible_target_in_support",
+   "cells": 11,
+   "population": 99
+  },
+  {
+   "day_type": "werktag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 18733,
+   "population": 410220
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 2451,
+   "population": 64154
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 470,
+   "population": 9862
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 616,
+   "population": 6043
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 224,
+   "population": 2281
+  },
+  {
+   "day_type": "werktag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 155,
+   "population": 1426
+  }
+ ],
+ "tiles": [
+  {
+   "tile_id": "t0200",
+   "cells": 3,
+   "elapsed_s": 5.639,
+   "catalogue_boundary_in_support": true,
+   "segments": 42935,
+   "blocked_segments": 12,
+   "unresolved_access_segments": 168,
+   "entrances": {
+    "werktag": {
+     "eligible": 6,
+     "resolved": 6,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 6,
+     "resolved": 6,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0300",
+   "cells": 119,
+   "elapsed_s": 4.777,
+   "catalogue_boundary_in_support": true,
+   "segments": 35165,
+   "blocked_segments": 10,
+   "unresolved_access_segments": 151,
+   "entrances": {
+    "werktag": {
+     "eligible": 46,
+     "resolved": 46,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 8,
+     "resolved": 8,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0400",
+   "cells": 372,
+   "elapsed_s": 6.752,
+   "catalogue_boundary_in_support": true,
+   "segments": 48778,
+   "blocked_segments": 30,
+   "unresolved_access_segments": 65,
+   "entrances": {
+    "werktag": {
+     "eligible": 92,
+     "resolved": 91,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 45,
+     "resolved": 44,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 45,
+     "resolved": 44,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0500",
+   "cells": 145,
+   "elapsed_s": 6.194,
+   "catalogue_boundary_in_support": true,
+   "segments": 45200,
+   "blocked_segments": 53,
+   "unresolved_access_segments": 92,
+   "entrances": {
+    "werktag": {
+     "eligible": 43,
+     "resolved": 42,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 23,
+     "resolved": 22,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 23,
+     "resolved": 22,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0600",
+   "cells": 16,
+   "elapsed_s": 5.257,
+   "catalogue_boundary_in_support": true,
+   "segments": 37861,
+   "blocked_segments": 72,
+   "unresolved_access_segments": 285,
+   "entrances": {
+    "werktag": {
+     "eligible": 14,
+     "resolved": 14,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0201",
+   "cells": 348,
+   "elapsed_s": 5.621,
+   "catalogue_boundary_in_support": true,
+   "segments": 36816,
+   "blocked_segments": 27,
+   "unresolved_access_segments": 36,
+   "entrances": {
+    "werktag": {
+     "eligible": 191,
+     "resolved": 191,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 34,
+     "resolved": 34,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 1,
+     "resolved": 1,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0301",
+   "cells": 432,
+   "elapsed_s": 4.797,
+   "catalogue_boundary_in_support": true,
+   "segments": 32041,
+   "blocked_segments": 15,
+   "unresolved_access_segments": 21,
+   "entrances": {
+    "werktag": {
+     "eligible": 235,
+     "resolved": 235,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 32,
+     "resolved": 32,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 1,
+     "resolved": 1,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0401",
+   "cells": 592,
+   "elapsed_s": 7.936,
+   "catalogue_boundary_in_support": true,
+   "segments": 50546,
+   "blocked_segments": 78,
+   "unresolved_access_segments": 217,
+   "entrances": {
+    "werktag": {
+     "eligible": 189,
+     "resolved": 188,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 118,
+     "resolved": 117,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 42,
+     "resolved": 41,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0501",
+   "cells": 783,
+   "elapsed_s": 9.668,
+   "catalogue_boundary_in_support": true,
+   "segments": 58384,
+   "blocked_segments": 104,
+   "unresolved_access_segments": 258,
+   "entrances": {
+    "werktag": {
+     "eligible": 180,
+     "resolved": 179,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 121,
+     "resolved": 120,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 44,
+     "resolved": 43,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0601",
+   "cells": 267,
+   "elapsed_s": 4.289,
+   "catalogue_boundary_in_support": true,
+   "segments": 31752,
+   "blocked_segments": 35,
+   "unresolved_access_segments": 39,
+   "entrances": {
+    "werktag": {
+     "eligible": 48,
+     "resolved": 48,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0002",
+   "cells": 5,
+   "elapsed_s": 3.358,
+   "catalogue_boundary_in_support": true,
+   "segments": 26737,
+   "blocked_segments": 2,
+   "unresolved_access_segments": 46,
+   "entrances": {
+    "werktag": {
+     "eligible": 12,
+     "resolved": 12,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0102",
+   "cells": 200,
+   "elapsed_s": 3.311,
+   "catalogue_boundary_in_support": true,
+   "segments": 23847,
+   "blocked_segments": 1,
+   "unresolved_access_segments": 4,
+   "entrances": {
+    "werktag": {
+     "eligible": 82,
+     "resolved": 82,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 48,
+     "resolved": 48,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0202",
+   "cells": 601,
+   "elapsed_s": 4.256,
+   "catalogue_boundary_in_support": true,
+   "segments": 24032,
+   "blocked_segments": 15,
+   "unresolved_access_segments": 25,
+   "entrances": {
+    "werktag": {
+     "eligible": 274,
+     "resolved": 273,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 73,
+     "resolved": 73,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0302",
+   "cells": 469,
+   "elapsed_s": 4.118,
+   "catalogue_boundary_in_support": true,
+   "segments": 25868,
+   "blocked_segments": 20,
+   "unresolved_access_segments": 26,
+   "entrances": {
+    "werktag": {
+     "eligible": 243,
+     "resolved": 243,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 60,
+     "resolved": 60,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0402",
+   "cells": 413,
+   "elapsed_s": 5.461,
+   "catalogue_boundary_in_support": true,
+   "segments": 34421,
+   "blocked_segments": 50,
+   "unresolved_access_segments": 232,
+   "entrances": {
+    "werktag": {
+     "eligible": 135,
+     "resolved": 135,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 91,
+     "resolved": 91,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 13,
+     "resolved": 13,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0502",
+   "cells": 497,
+   "elapsed_s": 7.075,
+   "catalogue_boundary_in_support": true,
+   "segments": 46335,
+   "blocked_segments": 87,
+   "unresolved_access_segments": 152,
+   "entrances": {
+    "werktag": {
+     "eligible": 185,
+     "resolved": 184,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 125,
+     "resolved": 124,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 57,
+     "resolved": 56,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0602",
+   "cells": 469,
+   "elapsed_s": 4.364,
+   "catalogue_boundary_in_support": true,
+   "segments": 28948,
+   "blocked_segments": 37,
+   "unresolved_access_segments": 25,
+   "entrances": {
+    "werktag": {
+     "eligible": 96,
+     "resolved": 96,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 28,
+     "resolved": 28,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 22,
+     "resolved": 22,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0003",
+   "cells": 165,
+   "elapsed_s": 2.87,
+   "catalogue_boundary_in_support": true,
+   "segments": 19225,
+   "blocked_segments": 10,
+   "unresolved_access_segments": 43,
+   "entrances": {
+    "werktag": {
+     "eligible": 48,
+     "resolved": 47,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 4,
+     "resolved": 3,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 2,
+     "resolved": 1,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0103",
+   "cells": 452,
+   "elapsed_s": 3.0,
+   "catalogue_boundary_in_support": true,
+   "segments": 17909,
+   "blocked_segments": 13,
+   "unresolved_access_segments": 9,
+   "entrances": {
+    "werktag": {
+     "eligible": 213,
+     "resolved": 213,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 97,
+     "resolved": 97,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 1,
+     "resolved": 1,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0203",
+   "cells": 571,
+   "elapsed_s": 2.774,
+   "catalogue_boundary_in_support": true,
+   "segments": 14354,
+   "blocked_segments": 7,
+   "unresolved_access_segments": 15,
+   "entrances": {
+    "werktag": {
+     "eligible": 263,
+     "resolved": 262,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 155,
+     "resolved": 154,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 13,
+     "resolved": 13,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0303",
+   "cells": 429,
+   "elapsed_s": 2.988,
+   "catalogue_boundary_in_support": true,
+   "segments": 17104,
+   "blocked_segments": 6,
+   "unresolved_access_segments": 27,
+   "entrances": {
+    "werktag": {
+     "eligible": 193,
+     "resolved": 193,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 74,
+     "resolved": 74,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 28,
+     "resolved": 28,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0403",
+   "cells": 704,
+   "elapsed_s": 4.098,
+   "catalogue_boundary_in_support": true,
+   "segments": 23102,
+   "blocked_segments": 42,
+   "unresolved_access_segments": 91,
+   "entrances": {
+    "werktag": {
+     "eligible": 154,
+     "resolved": 153,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 69,
+     "resolved": 68,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 45,
+     "resolved": 44,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0503",
+   "cells": 458,
+   "elapsed_s": 4.543,
+   "catalogue_boundary_in_support": true,
+   "segments": 28590,
+   "blocked_segments": 43,
+   "unresolved_access_segments": 85,
+   "entrances": {
+    "werktag": {
+     "eligible": 174,
+     "resolved": 173,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 93,
+     "resolved": 92,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 83,
+     "resolved": 82,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0603",
+   "cells": 424,
+   "elapsed_s": 3.872,
+   "catalogue_boundary_in_support": true,
+   "segments": 25427,
+   "blocked_segments": 31,
+   "unresolved_access_segments": 27,
+   "entrances": {
+    "werktag": {
+     "eligible": 126,
+     "resolved": 126,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 56,
+     "resolved": 56,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 47,
+     "resolved": 47,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0004",
+   "cells": 347,
+   "elapsed_s": 3.998,
+   "catalogue_boundary_in_support": true,
+   "segments": 25448,
+   "blocked_segments": 25,
+   "unresolved_access_segments": 70,
+   "entrances": {
+    "werktag": {
+     "eligible": 39,
+     "resolved": 38,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 14,
+     "resolved": 13,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 2,
+     "resolved": 1,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0104",
+   "cells": 457,
+   "elapsed_s": 5.376,
+   "catalogue_boundary_in_support": true,
+   "segments": 32099,
+   "blocked_segments": 28,
+   "unresolved_access_segments": 98,
+   "entrances": {
+    "werktag": {
+     "eligible": 267,
+     "resolved": 265,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 158,
+     "resolved": 156,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 3,
+     "resolved": 2,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0204",
+   "cells": 965,
+   "elapsed_s": 6.575,
+   "catalogue_boundary_in_support": true,
+   "segments": 33514,
+   "blocked_segments": 48,
+   "unresolved_access_segments": 106,
+   "entrances": {
+    "werktag": {
+     "eligible": 345,
+     "resolved": 343,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 241,
+     "resolved": 239,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 23,
+     "resolved": 22,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0304",
+   "cells": 440,
+   "elapsed_s": 7.764,
+   "catalogue_boundary_in_support": true,
+   "segments": 46092,
+   "blocked_segments": 92,
+   "unresolved_access_segments": 224,
+   "entrances": {
+    "werktag": {
+     "eligible": 341,
+     "resolved": 339,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 259,
+     "resolved": 257,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 228,
+     "resolved": 226,
+     "unresolved": 2
+    }
+   }
+  },
+  {
+   "tile_id": "t0404",
+   "cells": 1834,
+   "elapsed_s": 14.539,
+   "catalogue_boundary_in_support": true,
+   "segments": 70836,
+   "blocked_segments": 241,
+   "unresolved_access_segments": 595,
+   "entrances": {
+    "werktag": {
+     "eligible": 579,
+     "resolved": 571,
+     "unresolved": 8
+    },
+    "samstag": {
+     "eligible": 454,
+     "resolved": 449,
+     "unresolved": 5
+    },
+    "sonntag": {
+     "eligible": 434,
+     "resolved": 429,
+     "unresolved": 5
+    }
+   }
+  },
+  {
+   "tile_id": "t0504",
+   "cells": 292,
+   "elapsed_s": 5.451,
+   "catalogue_boundary_in_support": true,
+   "segments": 34090,
+   "blocked_segments": 99,
+   "unresolved_access_segments": 540,
+   "entrances": {
+    "werktag": {
+     "eligible": 181,
+     "resolved": 178,
+     "unresolved": 3
+    },
+    "samstag": {
+     "eligible": 90,
+     "resolved": 90,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 87,
+     "resolved": 87,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0604",
+   "cells": 213,
+   "elapsed_s": 4.098,
+   "catalogue_boundary_in_support": true,
+   "segments": 26668,
+   "blocked_segments": 53,
+   "unresolved_access_segments": 379,
+   "entrances": {
+    "werktag": {
+     "eligible": 132,
+     "resolved": 132,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 53,
+     "resolved": 53,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 52,
+     "resolved": 52,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0005",
+   "cells": 158,
+   "elapsed_s": 3.173,
+   "catalogue_boundary_in_support": true,
+   "segments": 22571,
+   "blocked_segments": 19,
+   "unresolved_access_segments": 35,
+   "entrances": {
+    "werktag": {
+     "eligible": 51,
+     "resolved": 51,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 24,
+     "resolved": 24,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0105",
+   "cells": 205,
+   "elapsed_s": 3.147,
+   "catalogue_boundary_in_support": true,
+   "segments": 21705,
+   "blocked_segments": 2,
+   "unresolved_access_segments": 42,
+   "entrances": {
+    "werktag": {
+     "eligible": 62,
+     "resolved": 62,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 25,
+     "resolved": 25,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0205",
+   "cells": 428,
+   "elapsed_s": 4.055,
+   "catalogue_boundary_in_support": true,
+   "segments": 24958,
+   "blocked_segments": 10,
+   "unresolved_access_segments": 20,
+   "entrances": {
+    "werktag": {
+     "eligible": 80,
+     "resolved": 78,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 55,
+     "resolved": 53,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 15,
+     "resolved": 13,
+     "unresolved": 2
+    }
+   }
+  },
+  {
+   "tile_id": "t0305",
+   "cells": 919,
+   "elapsed_s": 9.221,
+   "catalogue_boundary_in_support": true,
+   "segments": 51315,
+   "blocked_segments": 75,
+   "unresolved_access_segments": 291,
+   "entrances": {
+    "werktag": {
+     "eligible": 317,
+     "resolved": 300,
+     "unresolved": 17
+    },
+    "samstag": {
+     "eligible": 227,
+     "resolved": 224,
+     "unresolved": 3
+    },
+    "sonntag": {
+     "eligible": 202,
+     "resolved": 199,
+     "unresolved": 3
+    }
+   }
+  },
+  {
+   "tile_id": "t0405",
+   "cells": 1740,
+   "elapsed_s": 14.655,
+   "catalogue_boundary_in_support": true,
+   "segments": 74263,
+   "blocked_segments": 189,
+   "unresolved_access_segments": 644,
+   "entrances": {
+    "werktag": {
+     "eligible": 498,
+     "resolved": 479,
+     "unresolved": 19
+    },
+    "samstag": {
+     "eligible": 404,
+     "resolved": 399,
+     "unresolved": 5
+    },
+    "sonntag": {
+     "eligible": 393,
+     "resolved": 388,
+     "unresolved": 5
+    }
+   }
+  },
+  {
+   "tile_id": "t0505",
+   "cells": 557,
+   "elapsed_s": 6.204,
+   "catalogue_boundary_in_support": true,
+   "segments": 37627,
+   "blocked_segments": 45,
+   "unresolved_access_segments": 480,
+   "entrances": {
+    "werktag": {
+     "eligible": 158,
+     "resolved": 158,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 101,
+     "resolved": 101,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 95,
+     "resolved": 95,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0605",
+   "cells": 642,
+   "elapsed_s": 5.425,
+   "catalogue_boundary_in_support": true,
+   "segments": 30607,
+   "blocked_segments": 72,
+   "unresolved_access_segments": 378,
+   "entrances": {
+    "werktag": {
+     "eligible": 105,
+     "resolved": 105,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 60,
+     "resolved": 60,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 49,
+     "resolved": 49,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0006",
+   "cells": 184,
+   "elapsed_s": 3.823,
+   "catalogue_boundary_in_support": true,
+   "segments": 27097,
+   "blocked_segments": 35,
+   "unresolved_access_segments": 57,
+   "entrances": {
+    "werktag": {
+     "eligible": 55,
+     "resolved": 54,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 20,
+     "resolved": 19,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 1,
+     "resolved": 0,
+     "unresolved": 1
+    }
+   }
+  },
+  {
+   "tile_id": "t0106",
+   "cells": 526,
+   "elapsed_s": 5.039,
+   "catalogue_boundary_in_support": true,
+   "segments": 30254,
+   "blocked_segments": 46,
+   "unresolved_access_segments": 88,
+   "entrances": {
+    "werktag": {
+     "eligible": 178,
+     "resolved": 176,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 112,
+     "resolved": 110,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 13,
+     "resolved": 11,
+     "unresolved": 2
+    }
+   }
+  },
+  {
+   "tile_id": "t0206",
+   "cells": 376,
+   "elapsed_s": 4.992,
+   "catalogue_boundary_in_support": true,
+   "segments": 31435,
+   "blocked_segments": 40,
+   "unresolved_access_segments": 63,
+   "entrances": {
+    "werktag": {
+     "eligible": 159,
+     "resolved": 157,
+     "unresolved": 2
+    },
+    "samstag": {
+     "eligible": 108,
+     "resolved": 106,
+     "unresolved": 2
+    },
+    "sonntag": {
+     "eligible": 23,
+     "resolved": 21,
+     "unresolved": 2
+    }
+   }
+  },
+  {
+   "tile_id": "t0306",
+   "cells": 294,
+   "elapsed_s": 4.507,
+   "catalogue_boundary_in_support": true,
+   "segments": 31720,
+   "blocked_segments": 5,
+   "unresolved_access_segments": 70,
+   "entrances": {
+    "werktag": {
+     "eligible": 90,
+     "resolved": 90,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 51,
+     "resolved": 51,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 47,
+     "resolved": 47,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0406",
+   "cells": 276,
+   "elapsed_s": 3.942,
+   "catalogue_boundary_in_support": true,
+   "segments": 26382,
+   "blocked_segments": 44,
+   "unresolved_access_segments": 93,
+   "entrances": {
+    "werktag": {
+     "eligible": 71,
+     "resolved": 71,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 64,
+     "resolved": 64,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 62,
+     "resolved": 62,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0506",
+   "cells": 246,
+   "elapsed_s": 3.393,
+   "catalogue_boundary_in_support": true,
+   "segments": 23538,
+   "blocked_segments": 68,
+   "unresolved_access_segments": 76,
+   "entrances": {
+    "werktag": {
+     "eligible": 76,
+     "resolved": 76,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 54,
+     "resolved": 54,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 44,
+     "resolved": 44,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0606",
+   "cells": 357,
+   "elapsed_s": 3.874,
+   "catalogue_boundary_in_support": true,
+   "segments": 25704,
+   "blocked_segments": 77,
+   "unresolved_access_segments": 38,
+   "entrances": {
+    "werktag": {
+     "eligible": 84,
+     "resolved": 84,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 49,
+     "resolved": 49,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 35,
+     "resolved": 35,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0107",
+   "cells": 134,
+   "elapsed_s": 3.112,
+   "catalogue_boundary_in_support": true,
+   "segments": 21418,
+   "blocked_segments": 6,
+   "unresolved_access_segments": 50,
+   "entrances": {
+    "werktag": {
+     "eligible": 81,
+     "resolved": 81,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 37,
+     "resolved": 37,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0207",
+   "cells": 258,
+   "elapsed_s": 4.557,
+   "catalogue_boundary_in_support": true,
+   "segments": 29841,
+   "blocked_segments": 10,
+   "unresolved_access_segments": 54,
+   "entrances": {
+    "werktag": {
+     "eligible": 111,
+     "resolved": 111,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 58,
+     "resolved": 58,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 4,
+     "resolved": 4,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0307",
+   "cells": 312,
+   "elapsed_s": 5.412,
+   "catalogue_boundary_in_support": true,
+   "segments": 37327,
+   "blocked_segments": 38,
+   "unresolved_access_segments": 66,
+   "entrances": {
+    "werktag": {
+     "eligible": 108,
+     "resolved": 108,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 54,
+     "resolved": 54,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 47,
+     "resolved": 47,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0407",
+   "cells": 368,
+   "elapsed_s": 4.386,
+   "catalogue_boundary_in_support": true,
+   "segments": 29188,
+   "blocked_segments": 76,
+   "unresolved_access_segments": 93,
+   "entrances": {
+    "werktag": {
+     "eligible": 94,
+     "resolved": 94,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 50,
+     "resolved": 50,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 46,
+     "resolved": 46,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0507",
+   "cells": 151,
+   "elapsed_s": 3.158,
+   "catalogue_boundary_in_support": true,
+   "segments": 22584,
+   "blocked_segments": 75,
+   "unresolved_access_segments": 46,
+   "entrances": {
+    "werktag": {
+     "eligible": 75,
+     "resolved": 75,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 15,
+     "resolved": 15,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 11,
+     "resolved": 11,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0607",
+   "cells": 126,
+   "elapsed_s": 4.489,
+   "catalogue_boundary_in_support": true,
+   "segments": 33261,
+   "blocked_segments": 97,
+   "unresolved_access_segments": 36,
+   "entrances": {
+    "werktag": {
+     "eligible": 47,
+     "resolved": 47,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 21,
+     "resolved": 21,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 19,
+     "resolved": 19,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0108",
+   "cells": 49,
+   "elapsed_s": 2.719,
+   "catalogue_boundary_in_support": true,
+   "segments": 20646,
+   "blocked_segments": 2,
+   "unresolved_access_segments": 39,
+   "entrances": {
+    "werktag": {
+     "eligible": 16,
+     "resolved": 16,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 14,
+     "resolved": 14,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0208",
+   "cells": 144,
+   "elapsed_s": 3.76,
+   "catalogue_boundary_in_support": true,
+   "segments": 27000,
+   "blocked_segments": 3,
+   "unresolved_access_segments": 36,
+   "entrances": {
+    "werktag": {
+     "eligible": 43,
+     "resolved": 43,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 29,
+     "resolved": 29,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0308",
+   "cells": 115,
+   "elapsed_s": 4.537,
+   "catalogue_boundary_in_support": true,
+   "segments": 32137,
+   "blocked_segments": 45,
+   "unresolved_access_segments": 58,
+   "entrances": {
+    "werktag": {
+     "eligible": 51,
+     "resolved": 50,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 18,
+     "resolved": 17,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 9,
+     "resolved": 9,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0408",
+   "cells": 447,
+   "elapsed_s": 4.999,
+   "catalogue_boundary_in_support": true,
+   "segments": 31677,
+   "blocked_segments": 55,
+   "unresolved_access_segments": 66,
+   "entrances": {
+    "werktag": {
+     "eligible": 118,
+     "resolved": 117,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 42,
+     "resolved": 41,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 35,
+     "resolved": 35,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0508",
+   "cells": 77,
+   "elapsed_s": 4.181,
+   "catalogue_boundary_in_support": true,
+   "segments": 31393,
+   "blocked_segments": 22,
+   "unresolved_access_segments": 20,
+   "entrances": {
+    "werktag": {
+     "eligible": 30,
+     "resolved": 30,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 4,
+     "resolved": 4,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 4,
+     "resolved": 4,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0309",
+   "cells": 10,
+   "elapsed_s": 3.715,
+   "catalogue_boundary_in_support": true,
+   "segments": 27526,
+   "blocked_segments": 25,
+   "unresolved_access_segments": 47,
+   "entrances": {
+    "werktag": {
+     "eligible": 7,
+     "resolved": 6,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 2,
+     "resolved": 1,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0409",
+   "cells": 64,
+   "elapsed_s": 4.465,
+   "catalogue_boundary_in_support": true,
+   "segments": 33197,
+   "blocked_segments": 46,
+   "unresolved_access_segments": 51,
+   "entrances": {
+    "werktag": {
+     "eligible": 38,
+     "resolved": 37,
+     "unresolved": 1
+    },
+    "samstag": {
+     "eligible": 14,
+     "resolved": 13,
+     "unresolved": 1
+    },
+    "sonntag": {
+     "eligible": 10,
+     "resolved": 10,
+     "unresolved": 0
+    }
+   }
+  },
+  {
+   "tile_id": "t0509",
+   "cells": 4,
+   "elapsed_s": 3.991,
+   "catalogue_boundary_in_support": true,
+   "segments": 30557,
+   "blocked_segments": 8,
+   "unresolved_access_segments": 20,
+   "entrances": {
+    "werktag": {
+     "eligible": 6,
+     "resolved": 6,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  }
+ ]
+}
