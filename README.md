@@ -28,7 +28,8 @@ Ressourcen sie mindestens binden.
 | Verkehrsanalyse | Echtzeit-Monitoring (GTFS-Realtime auf Anforderung: Prognosen, Ausfallmeldungen, Abdeckung, Quellenvergleich, Karte, Prüfregeln) | umgesetzt |
 | Datenmanagement | Data Quality Center (40 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Fahrplanänderungen (Vergleich von Fahrplanausgaben und Betriebstagen), Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
-| Folgephasen | Stammdatenmanagement (4), Erreichbarkeitsanalyse (6), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
+| Verkehrsanalyse | Erreichbarkeit (Fußwege zu Haltestellen über das OSM-Netz, alle 68 Gemeinden, Werktag/Samstag/Sonntag) | umgesetzt |
+| Folgephasen | Stammdatenmanagement (4), multimodale Erreichbarkeit (Accessibility II), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
 
 Bedienung: globale Filter für Verkehrstag und Landkreis, Querverknüpfung von Karte und Tabellen,
 sortier- und durchsuchbare Tabellen mit CSV-Export, Vollbild für Karten und Diagramme,
@@ -83,6 +84,25 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   eindeutig verorteten Befunden, Regelkatalog, Entwicklung über Prüfläufe (bei nur einer Datenversion
   ein Leerzustand statt erfundener Trends) und lokales Maßnahmenmanagement mit JSON-Export. Das
   Maßnahmenmanagement speichert nur im Browser und ist kein Mehrbenutzersystem.
+
+## Erreichbarkeit (2.7)
+
+[![Erreichbarkeit](docs/img/ingobility_erreichbarkeit.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/erreichbarkeit)
+
+Fußwege von jeder bewohnten 100-m-Zelle zum nächsten bedienten Steig, über das modellierte
+Fußwegenetz aus OpenStreetMap. Die Vollberechnung läuft manuell ausgelöst auf einem kostenfreien
+GitHub-Runner (`.github/workflows/accessibility.yml`), nicht lokal.
+
+- **Flächendeckend und validiert:** 22.649 Zellen, 493.986 Einwohner, 68 Gemeinden, je Verkehrstag
+  jede Zelle mit genau einem Status (berechnet, nicht erreichbar, nicht berechenbar, randkritisch).
+- **Werktag:** 80,9 % der Einwohner erreichen einen Steig bestätigt in höchstens 10 Minuten zu Fuß
+  (4,5 km/h), höchstens 97,9 % unter Einschluss aller ungeklärten Zellen. In Luftlinie liegen
+  97,7 % innerhalb 750 m; der Fußweg ist im Median 1,34-mal so lang wie die Luftlinie.
+- **Wochenende:** weniger bediente Steige, längere Wege, mehr ungeklärte Zellen (Sonntag 47,5 % bis 96,7 %).
+- **Modellwerte:** modellierte Netzwege, keine vor Ort bestätigten Gehzeiten. OSM-Daten
+  © OpenStreetMap-Mitwirkende, ODbL 1.0; veröffentlicht werden nur Aggregate.
+
+Details: [docs/erreichbarkeit.md](docs/erreichbarkeit.md).
 
 ## Fahrplanänderungen (2.6)
 

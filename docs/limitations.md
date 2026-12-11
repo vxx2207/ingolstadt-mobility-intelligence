@@ -10,6 +10,8 @@ Vor jedem Zitat einer Zahl lesen.
    Ist-Zeiten liefern die Quellen nicht, Pünktlichkeit lässt sich daher weiterhin nicht messen
    (siehe [echtzeit.md](echtzeit.md)). Der Fahrplanvergleich (2.6) vergleicht nur Sollausgaben; eine
    Änderung im Soll ist keine bestätigte Änderung im Betrieb (siehe [fahrplanaenderungen.md](fahrplanaenderungen.md)).
+   Die Fußwegerreichbarkeit (2.7) beruht auf modellierten OSM-Netzwegen, nicht auf vor Ort bestätigten
+   Gehzeiten (siehe [erreichbarkeit.md](erreichbarkeit.md)).
 2. **Der DELFI-Export vom 05.12.2026 ist ab dem 13.12.2026 lückenhaft.** Mehrere Lieferanten fehlen
    (Betreiber „Landkreis Neuburg-Schrobenhausen“: 0 Fahrten im Januar; außerdem u. a. die
    Ingolstädter Linien 15, 22 und 60 sowie die Linien 401–405). Deshalb liegen alle Stichtage vor dem 12.12.2026. Ein Stichtag im Januar hätte

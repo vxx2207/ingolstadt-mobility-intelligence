@@ -1,7 +1,7 @@
 # Prüfregeln des Data Quality Centers
 
-Automatisch erzeugt aus `src/ingomob/dq/catalog.py` (Katalog 1.2.1, Engine 1.0.0).
-Ergebnisse aus dem Prüflauf 20261211T023821 (Datenversion c16e0e1ced92839c, Dauer 3.82 s, DuckDB 3GB / 2 Threads).
+Automatisch erzeugt aus `src/ingomob/dq/catalog.py` (Katalog 1.3.0, Engine 1.0.0).
+Ergebnisse aus dem Prüflauf 20261211T035321 (Datenversion c16e0e1ced92839c, Dauer 3.97 s, DuckDB 3GB / 2 Threads).
 
 Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische Auffälligkeit** (plausibel, aber ungewöhnlich), **fachlicher Prüfhinweis** (meist durch das Datenmodell erklärbar), **Versorgungsdefizit** (Angebot, kein Datenfehler). Nicht ausführbare Regeln gelten nie als bestanden. Es gibt bewusst keinen aggregierten Qualitätsscore.
 
@@ -47,6 +47,10 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 | DQ-C02 | Revisionen für identische Betriebstage | Fahrplanänderungen (dashboard/tt) | Fachlicher Prüfhinweis | Hinweis | mit Befund | 9 | 14 |
 | DQ-C03 | Unsichere Zuordnung von Linien und Haltestellen | Fahrplanänderungen (dashboard/tt) | Fachlicher Prüfhinweis | Hinweis | mit Befund | 5 | 5552 |
 | DQ-C04 | Kalender gegen Archivkontrolle | Fahrplanänderungen (dashboard/tt) | Datenfehler | kritisch | ohne Befund | 0 | 56 |
+| DQ-A01 | Vollständige Bevölkerungsbasis der Erreichbarkeit | Erreichbarkeit (dashboard/acc) | Datenfehler | kritisch | ohne Befund | 0 | 3 |
+| DQ-A02 | Ungeklärte Erreichbarkeit | Erreichbarkeit (dashboard/acc) | Statistische Auffälligkeit | Warnung | mit Befund | 119 | 204 |
+| DQ-A03 | Nicht angeschlossene Haltestellen | Erreichbarkeit (dashboard/acc) | Fachlicher Prüfhinweis | Hinweis | mit Befund | 69 | 177 |
+| DQ-A04 | Räumliche Barrieren und Umwege | Erreichbarkeit (dashboard/acc) | Fachlicher Prüfhinweis | Hinweis | mit Befund | 13 | 1675 |
 
 ## Stammdaten
 
@@ -59,7 +63,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (https://gtfs.org/documentation/schedule/reference/ · MobilityData: duplicate_key)
 - **Empfohlene Korrektur:** Doppelte Datensätze beim Datenlieferanten melden; bis zur Korrektur bleibt unklar, welcher Datensatz gilt.
 - **Methodische Einschränkungen:** Geprüft wird der regionale Auszug, nicht der bundesweite Feed.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 28262 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 28262 geprüften Datensätzen
 
 ### DQ-S02 Fehlende Fremdschlüssel
 
@@ -70,7 +74,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: foreign_key_violation)
 - **Empfohlene Korrektur:** Fehlende Datensätze ergänzen oder Verweis korrigieren lassen.
 - **Methodische Einschränkungen:** Verweise von stop_times auf Haltestellen außerhalb des VGI-Gebiets prüft DQ-S03 getrennt, weil der Auszug sie bewusst nicht enthält.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 370227 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 370227 geprüften Datensätzen
 
 ### DQ-S03 Haltestellen außerhalb des Auszugs
 
@@ -81,7 +85,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Keine Korrektur nötig. Für Kilometer und Fahrzeiten außerhalb des Gebiets den bundesweiten Feed verwenden.
 - **Methodische Einschränkungen:** Kein Datenfehler des Lieferanten, sondern eine Folge des Zuschnitts.
-- **Ergebnis 20261211T023821:** mit Befund, 850 Befunde bei 4349 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 850 Befunde bei 4349 geprüften Datensätzen
 
 ### DQ-S04 Verwaiste Datensätze
 
@@ -92,7 +96,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: unused_station, unusable_trip)
 - **Empfohlene Korrektur:** Prüfen, ob die Datensätze veraltet sind oder Fahrten fehlen.
 - **Methodische Einschränkungen:** Im Auszug sind nur Fahrten mit Halt im VGI-Gebiet enthalten; ein im Auszug unbenutzter Halt kann bundesweit genutzt sein.
-- **Ergebnis 20261211T023821:** mit Befund, 1 Befunde bei 4242 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 1 Befunde bei 4242 geprüften Datensätzen
 
 ### DQ-S05 Fehlende Haltestellennamen
 
@@ -103,7 +107,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (GTFS stops.txt: stop_name conditionally required)
 - **Empfohlene Korrektur:** Namen im Haltestellenverzeichnis (zHV) ergänzen lassen.
 - **Methodische Einschränkungen:** Prüft nur das Vorhandensein, nicht die Schreibweise.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
 
 ### DQ-S06 Ungültige Koordinaten
 
@@ -114,7 +118,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: point_near_origin, point_near_pole)
 - **Empfohlene Korrektur:** Koordinate im Haltestellenverzeichnis korrigieren lassen.
 - **Methodische Einschränkungen:** Erkennt grobe Fehler; eine um wenige hundert Meter falsche Lage fällt nicht auf (dafür DQ-S07).
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 3511 geprüften Datensätzen
 
 ### DQ-S07 Inkonsistente DHID-Kennungen
 
@@ -125,7 +129,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI); VG250
 - **Empfohlene Korrektur:** Bei Formatabweichungen Schreibweise klären; bei Kreisabweichungen Koordinate oder DHID prüfen lassen.
 - **Methodische Einschränkungen:** Die Bedeutung des Zusatzes „_G“ ist im Feed nicht dokumentiert. Haltestellen nahe der Kreisgrenze können korrekt im Nachbarkreis liegen.
-- **Ergebnis 20261211T023821:** mit Befund, 26 Befunde bei 5146 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 26 Befunde bei 5146 geprüften Datensätzen
 
 ### DQ-S08 Potenziell doppelte Haltestellen
 
@@ -136,7 +140,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Prüfen, ob die Haltestellen zusammengehören; doppelte Halte verfälschen Haltestellenzahlen und Einzugsbereiche nicht, aber Angebotszahlen je Halt.
 - **Methodische Einschränkungen:** Gegenüberliegende Steige sind oft eigene Halteplätze, aber derselbe Halt; Treffer sind Hinweise, keine Fehler.
-- **Ergebnis 20261211T023821:** mit Befund, 12 Befunde bei 1635 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 12 Befunde bei 1635 geprüften Datensätzen
 
 ## Fahrplandaten
 
@@ -149,7 +153,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: stop_time_with_arrival_before_previous_departure_time)
 - **Empfohlene Korrektur:** Fahrt beim Datenlieferanten prüfen lassen.
 - **Methodische Einschränkungen:** Zeiten über 24:00 sind in GTFS erlaubt (Betriebstag). Halte außerhalb des Gebiets werden mitgeprüft.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 335959 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 335959 geprüften Datensätzen
 
 ### DQ-F02 Fehlerhafte Haltestellenreihenfolge
 
@@ -160,7 +164,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: duplicate_key, unusable_trip)
 - **Empfohlene Korrektur:** Fahrt korrigieren lassen.
 - **Methodische Einschränkungen:** Lücken in der Nummerierung sind in GTFS erlaubt und werden nicht gemeldet.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
 
 ### DQ-F03 Inkonsistente Betriebskalender
 
@@ -171,7 +175,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: start_and_end_range_out_of_order)
 - **Empfohlene Korrektur:** Kalender beim Lieferanten prüfen lassen.
 - **Methodische Einschränkungen:** Ein Kalender ohne Verkehrstag kann gewollt sein (z. B. vorbereitete Sonderfahrten).
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 528 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 528 geprüften Datensätzen
 
 ### DQ-F04 Fehlende Pflichtfelder
 
@@ -182,7 +186,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: missing_required_field)
 - **Empfohlene Korrektur:** Felder beim Lieferanten ergänzen lassen.
 - **Methodische Einschränkungen:** Bedingte Pflichtfelder, die von anderen Dateien abhängen (z. B. shapes), werden nicht geprüft.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 723242 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 723242 geprüften Datensätzen
 
 ### DQ-F05 Ungewöhnliche Taktlücken
 
@@ -193,7 +197,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Fahrplan auf fehlende Fahrten prüfen; oft gewollt (Schulverkehr, Mittagspause).
 - **Methodische Einschränkungen:** Statistische Auffälligkeit, kein Fehler. Gemessen an einem Stichtag.
-- **Ergebnis 20261211T023821:** mit Befund, 49 Befunde bei 192 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 49 Befunde bei 192 geprüften Datensätzen
 
 ### DQ-F06 Auffällige Betriebszeiten
 
@@ -204,7 +208,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Fahrt prüfen: Zusammenlegung mehrerer Umläufe oder Fehler in der Zeitangabe?
 - **Methodische Einschränkungen:** Lange Überlandlinien können korrekt sein.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
 
 ### DQ-F07 Unplausible Geschwindigkeiten zwischen Haltestellen
 
@@ -215,7 +219,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: fast_travel_between_consecutive_stops)
 - **Empfohlene Korrektur:** Koordinaten der beiden Halte und die Zeiten prüfen; oft liegt ein Halt falsch.
 - **Methodische Einschränkungen:** Nur Abschnitte, deren beide Halte im Gebiet liegen. Luftlinie unterschätzt die Strecke, die Geschwindigkeit ist also eher zu niedrig.
-- **Ergebnis 20261211T023821:** mit Befund, 177 Befunde bei 335959 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 177 Befunde bei 335959 geprüften Datensätzen
 
 ### DQ-F08 Widersprüchliche Linien- und Richtungsangaben
 
@@ -226,7 +230,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Richtungs- bzw. Linienkennzeichnung beim Lieferanten klären.
 - **Methodische Einschränkungen:** Ingobility bildet Richtungen zusätzlich aus dem Fahrtziel; Abweichungen verfälschen den Takt einer Richtung.
-- **Ergebnis 20261211T023821:** mit Befund, 15 Befunde bei 17021 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 15 Befunde bei 17021 geprüften Datensätzen
 
 ### DQ-F09 Ungültige oder fragliche Verkehrsmittel
 
@@ -237,7 +241,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: invalid_route_type)
 - **Empfohlene Korrektur:** Verkehrsmittel beim Lieferanten korrigieren lassen.
 - **Methodische Einschränkungen:** Der Widerspruch zum Unternehmensnamen ist eine Heuristik.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 214 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 214 geprüften Datensätzen
 
 ### DQ-F10 Doppelte Fahrten
 
@@ -248,7 +252,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI) (MobilityData: duplicate trips (validator: overlapping frequency / block))
 - **Empfohlene Korrektur:** Doppelte Fahrt entfernen lassen; Ingobility zählt Abfahrten je Halt nur einmal.
 - **Methodische Einschränkungen:** Verschiedene Kalender mit überlappenden Tagen werden nicht erkannt.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
 
 ### DQ-F11 Verdacht auf Lücken in der Fahrplanlieferung
 
@@ -259,7 +263,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Lieferstand beim Datenlieferanten klären; Stichtage nur aus vollständigen Tagen wählen (so in Ingobility umgesetzt).
 - **Methodische Einschränkungen:** Feiertage, Schulferien und Fahrplanwechsel können dieselbe Wirkung haben und sind als Erklärung zu prüfen. Ob tatsächlich Fahrten entfallen, lässt sich aus dem Soll-Fahrplan nicht ableiten.
-- **Ergebnis 20261211T023821:** mit Befund, 24 Befunde bei 131 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 24 Befunde bei 131 geprüften Datensätzen
 
 ### DQ-F12 Fahrten ohne Einstiegsmöglichkeit
 
@@ -270,7 +274,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Prüfen, ob es Betriebs- oder Leerfahrten sind; im Fahrgastfahrplan sind sie entbehrlich.
 - **Methodische Einschränkungen:** Ingobility zählt Halte ohne Einstieg nicht als Abfahrten.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 17021 geprüften Datensätzen
 
 ## Datenpipeline
 
@@ -283,7 +287,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** feed_info.txt
 - **Empfohlene Korrektur:** Neuen DELFI-Export laden und die Pipeline neu ausführen.
 - **Methodische Einschränkungen:** Hängt vom Prüftag ab; ein später erneuter Prüflauf kann ohne Datenänderung anders ausfallen.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 2 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 2 geprüften Datensätzen
 
 ### DQ-P02 Vollständigkeit des Auszugs
 
@@ -294,7 +298,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI); Originalarchiv; DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Abweichungen klären; nicht übernommene Dateien bei Bedarf in den Auszug aufnehmen (z. B. shapes.txt für echte Linienlängen).
 - **Methodische Einschränkungen:** Das Originalarchiv muss lokal vorliegen, sonst entfällt der Dateiabgleich.
-- **Ergebnis 20261211T023821:** mit Befund, 5 Befunde bei 25 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 5 Befunde bei 25 geprüften Datensätzen
 
 ### DQ-P03 Schemaänderungen
 
@@ -305,7 +309,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Pipeline auf die neue Struktur prüfen, bevor Ergebnisse veröffentlicht werden.
 - **Methodische Einschränkungen:** Beim ersten Lauf wird das Schema nur als Ausgangsstand erfasst.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
 
 ### DQ-P04 Verarbeitungsschritte
 
@@ -316,7 +320,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** Pipeline-Artefakte
 - **Empfohlene Korrektur:** Fehlenden Schritt erneut ausführen (siehe Datenpipeline).
 - **Methodische Einschränkungen:** Prüft Ergebnisse, nicht die Protokolle der Läufe.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
 
 ### DQ-P05 Datenherkunft
 
@@ -327,7 +331,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** region_manifest.json; feed_info.txt; oepnv.json
 - **Empfohlene Korrektur:** Herkunftsangaben ergänzen; ohne sie ist die Weitergabe nach CC BY bzw. dl-de/by nicht zulässig.
 - **Methodische Einschränkungen:** Prüft Vorhandensein, nicht die inhaltliche Richtigkeit der Angaben.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 5 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 5 geprüften Datensätzen
 
 ### DQ-P06 Reproduzierbarkeit
 
@@ -338,7 +342,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility); oepnv.json; Simulator-Paket
 - **Empfohlene Korrektur:** Export neu erzeugen; bei bleibender Abweichung die Berechnung prüfen.
 - **Methodische Einschränkungen:** Prüft die wichtigsten Kennzahlen, nicht jede Zahl der Anwendung.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 6 geprüften Datensätzen
 
 ### DQ-P07 Prüfsummen und Datenversion
 
@@ -349,7 +353,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Auszug VGI (DELFI)
 - **Empfohlene Korrektur:** Bei unerwarteter Änderung die Herkunft klären.
 - **Methodische Einschränkungen:** Beim ersten Lauf wird nur der Ausgangsstand erfasst.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 8 geprüften Datensätzen
 
 ## Versorgung (keine Datenfehler)
 
@@ -362,7 +366,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Prüfen, ob die Haltestelle nur an anderen Tagen, nur als Ausstieg oder nur im Bedarfsverkehr bedient wird.
 - **Methodische Einschränkungen:** Kann ein Datenproblem oder ein echtes Angebot sein; deshalb Prüfhinweis.
-- **Ergebnis 20261211T023821:** mit Befund, 17 Befunde bei 1635 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 17 Befunde bei 1635 geprüften Datensätzen
 
 ### DQ-V02 Haltestellen unter dem Bedienungsgrenzwert
 
@@ -373,7 +377,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** DuckDB-Warehouse (Ingobility)
 - **Empfohlene Korrektur:** Verkehrsplanerisch prüfen (siehe Versorgungslücken und Szenario-Simulator).
 - **Methodische Einschränkungen:** Vereinfachte Projektregel, keine Prüfung amtlicher Fahrtenpaare.
-- **Ergebnis 20261211T023821:** mit Befund, 312 Befunde bei 1635 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 312 Befunde bei 1635 geprüften Datensätzen
 
 ## Echtzeit (Aggregate aus dashboard/rt)
 
@@ -386,7 +390,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3) (GTFS-Realtime: FeedHeader.timestamp)
 - **Empfohlene Korrektur:** Bei (a) Quelle und Abrufzeitpunkt prüfen; bei (b) bei Bedarf einen neuen Abruf starten (ingomob rt-collect).
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
 
 ### DQ-R02 Matching-Qualität Soll/Echtzeit
 
@@ -397,7 +401,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3) (Collector: regional_exact / regional_candidates)
 - **Empfohlene Korrektur:** Sollstand prüfen (Version, Gültigkeit) und offene Zuordnungen auswerten.
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
 
 ### DQ-R03 Fehlende Echtzeitabdeckung
 
@@ -408,7 +412,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3)
 - **Empfohlene Korrektur:** Abdeckung mit dem Datenlieferanten klären; Linien ohne Meldungen im Echtzeit-Monitor prüfen.
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle. Nur Abrufe, deren Fahrplanversion dem archivierten Sollstand entspricht; sonst nicht ausführbar. Fahrten des Vortags nach Mitternacht werden nicht gezählt.
-- **Ergebnis 20261211T023821:** mit Befund, 1 Befunde bei 2 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 1 Befunde bei 2 geprüften Datensätzen
 
 ### DQ-R04 Inkonsistente Prognosen
 
@@ -419,7 +423,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3)
 - **Empfohlene Korrektur:** Betroffene Fahrten mit der Quelle abgleichen; widersprüchliche Werte fließen nicht in die Verspätungskennzahlen ein.
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle. (b) braucht mindestens zwei vergleichbare Feed-Stände derselben Fahrt und Fahrplanversion; ohne solche Paare und ohne Widerspruch ist die Regel nicht ausführbar.
-- **Ergebnis 20261211T023821:** nicht ausführbar, 0 Befunde – Prognosesprünge brauchen mindestens zwei vergleichbare Feed-Stände derselben Fahrt; keine vorhanden. Widersprüche innerhalb eines Feed-Stands: keine.
+- **Ergebnis 20261211T035321:** nicht ausführbar, 0 Befunde – Prognosesprünge brauchen mindestens zwei vergleichbare Feed-Stände derselben Fahrt; keine vorhanden. Widersprüche innerhalb eines Feed-Stands: keine.
 
 ### DQ-R05 Gemeldete Fahrtentfälle
 
@@ -430,7 +434,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3) (GTFS-Realtime: TripDescriptor.ScheduleRelationship)
 - **Empfohlene Korrektur:** Meldung fachlich prüfen; eine Statusmeldung ist kein bestätigter Betriebsausfall.
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 583 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 583 geprüften Datensätzen
 
 ### DQ-R06 Feed-Ausfälle
 
@@ -441,7 +445,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3)
 - **Empfohlene Korrektur:** Protokoll des Collectors prüfen; bei wiederholten Fehlern Quelle kontaktieren.
 - **Methodische Einschränkungen:** Erfassung auf Anforderung (kein Dauerbetrieb); Ergebnisse gelten nur für die erfassten Live-Abrufe, Wiedergaben gespeicherter Feeds zählen nicht. Ohne Prüfgrundlage ist eine Regel nicht ausführbar. Zeitwerte sind Prognosen, keine bestätigten Ist-Zeiten. Fehlende Meldungen sind keine Fahrtausfälle.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 1 geprüften Datensätzen
 
 ### DQ-R07 Abrufunterbrechungen
 
@@ -452,7 +456,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** GTFS-Realtime-Aggregate (dashboard/rt, Ingobility 2.3)
 - **Empfohlene Korrektur:** Bei planmäßiger Erfassung Aufgabenplanung und Rechnerverfügbarkeit prüfen.
 - **Methodische Einschränkungen:** Bei Erfassung auf Anforderung gibt es keinen Takt; die Regel ist dann nicht ausführbar und gilt nicht als bestanden.
-- **Ergebnis 20261211T023821:** nicht ausführbar, 0 Befunde – Erfassung auf Anforderung: ohne planmäßigen Takt sind Abrufunterbrechungen nicht definiert.
+- **Ergebnis 20261211T035321:** nicht ausführbar, 0 Befunde – Erfassung auf Anforderung: ohne planmäßigen Takt sind Abrufunterbrechungen nicht definiert.
 
 ## Fahrplanänderungen (dashboard/tt)
 
@@ -465,7 +469,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** Fahrplanversionsvergleich (dashboard/tt, Ingobility 2.6) (Codex-Pilot 2.5: agency_flags)
 - **Empfohlene Korrektur:** Neuere Lieferung für dieselben Betriebstage und den Betreiberfahrplan prüfen; erst danach als Angebotsänderung werten.
 - **Methodische Einschränkungen:** Nur archivierte Sollfahrpläne (scheduled_feed_only); keine Aussage über gefahrene Leistung. Ohne zwei vergleichbare Ausgaben oder Tagespaare ist eine Regel nicht ausführbar.
-- **Ergebnis 20261211T023821:** mit Befund, 9 Befunde bei 28 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 9 Befunde bei 28 geprüften Datensätzen
 
 ### DQ-C02 Revisionen für identische Betriebstage
 
@@ -476,7 +480,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** Fahrplanversionsvergleich (dashboard/tt, Ingobility 2.6)
 - **Empfohlene Korrektur:** Revision mit dem Betreiberfahrplan abgleichen; Nachlieferungen vor dem Fahrplanwechsel einplanen.
 - **Methodische Einschränkungen:** Nur archivierte Sollfahrpläne (scheduled_feed_only); keine Aussage über gefahrene Leistung. Ohne zwei vergleichbare Ausgaben oder Tagespaare ist eine Regel nicht ausführbar.
-- **Ergebnis 20261211T023821:** mit Befund, 9 Befunde bei 14 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 9 Befunde bei 14 geprüften Datensätzen
 
 ### DQ-C03 Unsichere Zuordnung von Linien und Haltestellen
 
@@ -487,7 +491,7 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** Fahrplanversionsvergleich (dashboard/tt, Ingobility 2.6) (Codex-Pilot 2.5: route/stop crosswalk)
 - **Empfohlene Korrektur:** Zuordnung fachlich prüfen; bis dahin keine Aussage über neue oder entfallene Linien.
 - **Methodische Einschränkungen:** Nur archivierte Sollfahrpläne (scheduled_feed_only); keine Aussage über gefahrene Leistung. Ohne zwei vergleichbare Ausgaben oder Tagespaare ist eine Regel nicht ausführbar.
-- **Ergebnis 20261211T023821:** mit Befund, 5 Befunde bei 5552 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** mit Befund, 5 Befunde bei 5552 geprüften Datensätzen
 
 ### DQ-C04 Kalender gegen Archivkontrolle
 
@@ -498,4 +502,50 @@ Arten: **Datenfehler** (verletzt GTFS oder interne Konsistenz), **statistische A
 - **Datenquelle:** Fahrplanversionsvergleich (dashboard/tt, Ingobility 2.6)
 - **Empfohlene Korrektur:** Kalendertabellen und Archivierung prüfen; Vergleich bis zur Klärung nicht verwenden.
 - **Methodische Einschränkungen:** Nur archivierte Sollfahrpläne (scheduled_feed_only); keine Aussage über gefahrene Leistung. Ohne zwei vergleichbare Ausgaben oder Tagespaare ist eine Regel nicht ausführbar. Tagespaare ohne Abgleichswert gelten als nicht prüfbar, nicht als bestanden.
-- **Ergebnis 20261211T023821:** ohne Befund, 0 Befunde bei 56 geprüften Datensätzen
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 56 geprüften Datensätzen
+
+## Erreichbarkeit (dashboard/acc)
+
+### DQ-A01 Vollständige Bevölkerungsbasis der Erreichbarkeit
+
+- **Art / Schwere:** Datenfehler, kritisch
+- **Beschreibung:** Jede Zensuszelle bleibt je Verkehrstag mit genau einem Status in der Basis, auch ungeklärte Zellen.
+- **Berechnung:** Je Verkehrstag: Zellen und Einwohner des VGI-Gebiets sowie Summe der vier Status gegen 22.649 Zellen und 493.986 Einwohner.
+- **Schwellenwert:** jede Abweichung
+- **Datenquelle:** Haltestellenerreichbarkeit über das OSM-Fußwegenetz (dashboard/acc, Ingobility 2.7)
+- **Empfohlene Korrektur:** Lauf verwerfen und Eingaben prüfen; Ergebnisse nicht veröffentlichen.
+- **Methodische Einschränkungen:** Modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Ohne flächendeckenden, validierten Lauf ist eine Regel nicht ausführbar.
+- **Ergebnis 20261211T035321:** ohne Befund, 0 Befunde bei 3 geprüften Datensätzen
+
+### DQ-A02 Ungeklärte Erreichbarkeit
+
+- **Art / Schwere:** Statistische Auffälligkeit, Warnung
+- **Beschreibung:** Einwohneranteil mit Status nicht berechenbar oder randkritisch. Er weitet die Spanne zwischen Unter- und Obergrenze.
+- **Berechnung:** Je Verkehrstag und Gemeinde: (nicht berechenbar + randkritisch) / Einwohner.
+- **Schwellenwert:** > 20 % in einer Gemeinde (eigene Festlegung)
+- **Datenquelle:** Haltestellenerreichbarkeit über das OSM-Fußwegenetz (dashboard/acc, Ingobility 2.7)
+- **Empfohlene Korrektur:** Gründe prüfen (Katalog-Grenze, Anschluss, Zugangsregeln, Kachelrand); Halo vergrößern oder Haltestellenkatalog über die VGI-Grenze erweitern.
+- **Methodische Einschränkungen:** Modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Ohne flächendeckenden, validierten Lauf ist eine Regel nicht ausführbar.
+- **Ergebnis 20261211T035321:** mit Befund, 119 Befunde bei 204 geprüften Datensätzen
+
+### DQ-A03 Nicht angeschlossene Haltestellen
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Bediente Steige, die das Fußprofil nicht sicher ans Netz anschließen kann (kein zulässiger Anschluss innerhalb 80 m, unklare Ebene).
+- **Berechnung:** Je Kachel und Verkehrstag: Steige im Suchraum ohne Netzanschluss.
+- **Schwellenwert:** jeder nicht angeschlossene Steig
+- **Datenquelle:** Haltestellenerreichbarkeit über das OSM-Fußwegenetz (dashboard/acc, Ingobility 2.7)
+- **Empfohlene Korrektur:** Steigkoordinate und OSM-Wegenetz vor Ort oder im Luftbild prüfen.
+- **Methodische Einschränkungen:** Modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Ohne flächendeckenden, validierten Lauf ist eine Regel nicht ausführbar.
+- **Ergebnis 20261211T035321:** mit Befund, 69 Befunde bei 177 geprüften Datensätzen
+
+### DQ-A04 Räumliche Barrieren und Umwege
+
+- **Art / Schwere:** Fachlicher Prüfhinweis, Hinweis
+- **Beschreibung:** Einwohner, deren nächste Haltestelle in Luftlinie innerhalb 750 m liegt, die zu Fuß aber länger als 750 m brauchen oder keinen Weg haben.
+- **Berechnung:** Je 1-km-Quadrat (Werktag): Einwohner mit Luftlinie ≤ 750 m und Fußweg > 750 m oder nicht erreichbar.
+- **Schwellenwert:** ≥ 100 Einwohner je Quadrat (eigene Festlegung)
+- **Datenquelle:** Haltestellenerreichbarkeit über das OSM-Fußwegenetz (dashboard/acc, Ingobility 2.7)
+- **Empfohlene Korrektur:** Ursache prüfen (Bahn, Fluss, Autobahn, Zaun oder fehlender OSM-Weg); fehlende Querungen oder Datenlücken melden.
+- **Methodische Einschränkungen:** Modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Ohne flächendeckenden, validierten Lauf ist eine Regel nicht ausführbar.
+- **Ergebnis 20261211T035321:** mit Befund, 13 Befunde bei 1675 geprüften Datensätzen

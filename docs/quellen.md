@@ -136,6 +136,16 @@ dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in d
 | Gegenprüfung | VGI-Meldung zum Fahrplanwechsel September 2026 (Entfall Linien 22 und 60), VGI-Linienfahrpläne (Gültigkeit ab 01.12.), agilis-Fahrpläne Netz Mitte (RB17/RE18 ab 13.12.) |
 | Verwendung | nur Aggregate in `dashboard/tt/`, Details in [fahrplanaenderungen.md](fahrplanaenderungen.md) |
 
+### A9 OpenStreetMap-Fußwegenetz (Ingobility 2.7)
+
+| | |
+|---|---|
+| Quelle | Geofabrik-Auszug `bayern-latest.osm.pbf` aus OpenStreetMap, Stand 10.12.2026; SHA-256 im Laufbericht `data/accessibility/runs/` |
+| Lizenz | Open Database License 1.0, © OpenStreetMap-Mitwirkende |
+| Verwendung | nur auf dem GitHub-Runner; veröffentlicht werden Aggregate (Gebiete, 1-km-Quadrate), keine Wege oder Knoten |
+| Art der Werte | **Modellwert** (modellierte Netzwege, keine vor Ort bestätigten Gehzeiten) |
+| Details | [erreichbarkeit.md](erreichbarkeit.md) |
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“

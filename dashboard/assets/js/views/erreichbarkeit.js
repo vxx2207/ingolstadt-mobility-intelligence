@@ -112,7 +112,7 @@ async function mapTab(el) {
     <div class="dq-filters" style="margin-top:10px">${seg('accLayer', [['access', t('acc.map.access')], ['barrier', t('acc.map.barrier')]], layer, t('acc.map.layer'))}</div>
     <div class="grid" style="margin-top:10px"><div class="c8 x-c8"><div class="map h640" id="accMap"><div class="skel"></div></div><div class="map-attr">© OpenStreetMap-Mitwirkende (ODbL) · ${t('map.attrBkg')}</div></div>
     <div class="c4 x-c4">${card({ title: t(`acc.map.${layer}`), badges: dtype('mod'), body: `<div class="rt-legend" style="flex-direction:column">
-      ${layer === 'access' ? QC.map(([a, b, c]) => `<span><i style="background:${c}"></i>${b > 100 ? `≥ ${a} %` : `${a}–${b} %`}</span>`).join('') + `<span><i style="background:#CBD5E1"></i>${t('acc.map.mostlyUnknown')}</span>`
+      ${layer === 'access' ? QC.map(([a, b, c]) => `<span><i style="background:${c}"></i>${b > 100 ? `≥ ${a} %` : `${a}–${b} %`}</span>`).join('') + `<span><i style="background:#64748B"></i>${t('acc.map.mostlyUnknown')}</span>`
         : `<span><i style="background:#9A3412"></i>${t('acc.map.barrierLegend')}</span>`}</div>
       <p class="note" style="margin:10px 0 0">${t(`acc.map.${layer}X`, { n: fmt(sq.length) })}</p>` })}</div></div>`;
   bindSeg(el, 'accLayer', v => { setLocal({ layer: v === 'access' ? '' : v }); mapTab(el); });
@@ -123,7 +123,7 @@ async function mapTab(el) {
   host.querySelector('.skel')?.remove();
   let traces;
   if (layer === 'access') {
-    const cls = r => (r.unk / r.population > 0.5 ? '#CBD5E1' : (QC.find(([a, b]) => sh(r.ok10, r.population) >= a && sh(r.ok10, r.population) < b) || QC[0])[2]);
+    const cls = r => (r.unk / r.population > 0.5 ? '#64748B' : (QC.find(([a, b]) => sh(r.ok10, r.population) >= a && sh(r.ok10, r.population) < b) || QC[0])[2]);
     const groups = {};
     sq.forEach(r => { (groups[cls(r)] = groups[cls(r)] || []).push(r); });
     traces = Object.entries(groups).map(([c, xs]) => ({ type: 'scattermapbox', mode: 'markers', lat: xs.map(r => r.lat), lon: xs.map(r => r.lon), showlegend: false,
@@ -191,11 +191,13 @@ function speeds(el) {
   if (!v) { el.innerHTML = empty(t('acc.noDay'), '', 'calendar'); return; }
   el.innerHTML = `${callout(t('acc.speeds.note'), 'neutral', 'info')}
     <div class="grid" style="margin-top:12px"><div class="c12">${card({ title: t('acc.speeds.t'), sub: t('acc.speeds.s'), badges: dtype('mod'), body: chart('accSpeeds', 'h340') })}</div></div>`;
-  const tr = ['75', '60', '50'].flatMap((sp, i) => {
-    const col = ['#003B70', '#0078BE', '#9CC9E6'][i];
-    return [{ type: 'bar', name: `${speedLabel(sp)} · ${t('acc.lower')}`, x: [5, 10, 15].map(mins), y: [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`], v.population)), marker: { color: col } },
-      { type: 'scatter', mode: 'markers', name: `${speedLabel(sp)} · ${t('acc.upper')}`, x: [5, 10, 15].map(mins), y: [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`] + v[`unk_${sp}_${m}`], v.population)),
-        marker: { color: col, symbol: 'line-ew-open', size: 26, line: { width: 3 } } }];
+  // bars: lower bound; whisker up to the upper bound (unresolved residents), one per bar
+  const tr = ['75', '60', '50'].map((sp, i) => {
+    const lo = [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`], v.population));
+    const hi = [5, 10, 15].map(m => sh(v[`ok_${sp}_${m}`] + v[`unk_${sp}_${m}`], v.population));
+    return { type: 'bar', name: speedLabel(sp), x: [5, 10, 15].map(mins), y: lo, marker: { color: ['#003B70', '#0078BE', '#9CC9E6'][i] },
+      error_y: { type: 'data', symmetric: false, array: hi.map((h, k) => h - lo[k]), arrayminus: lo.map(() => 0), color: '#475569', thickness: 1.5, width: 6 },
+      customdata: hi, hovertemplate: `${speedLabel(sp)} · %{x}<br>${t('acc.lower')}: %{y:.1f} %<br>${t('acc.upper')}: %{customdata:.1f} %<extra></extra>` };
   });
   plot(document.getElementById('accSpeeds'), tr, { barmode: 'group', yaxis: ax({ title: t('acc.speeds.y'), range: [0, 100], ticksuffix: ' %' }), legend: { orientation: 'h', y: 1.18 } });
 }

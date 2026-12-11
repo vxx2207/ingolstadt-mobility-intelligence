@@ -1880,7 +1880,7 @@
  "acc.csvx.status": "Einwohner Status",
  "acc.speeds.note": "Langsamere Geschwindigkeiten verkürzen die erlaubte Distanz (z. B. 10 min: 750 m bei 4,5 km/h, 500 m bei 3,0 km/h). Die Rechnung bleibt im abgesicherten Bereich bis 1.125 m.",
  "acc.speeds.t": "Erreichbarkeit nach Gehgeschwindigkeit",
- "acc.speeds.s": "VGI-Gebiet, Balken: Untergrenze, Strich: Obergrenze",
+ "acc.speeds.s": "VGI-Gebiet. Balken: Untergrenze, Antenne bis zur Obergrenze",
  "acc.speeds.y": "Anteil der Einwohner",
  "acc.lower": "Untergrenze",
  "acc.upper": "Obergrenze",

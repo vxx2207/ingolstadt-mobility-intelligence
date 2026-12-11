@@ -325,8 +325,24 @@ def run(manifest, output):
             f"DELFI-Sollstand: {meta['delfi_version']} · Betriebstag {meta['service_date']}\n",
             encoding="utf-8",
         )
-        stage.rename(output)
+        _rename_with_retry(stage, output)
     return report
+
+
+
+def _rename_with_retry(src: Path, dst: Path, attempts: int = 10) -> None:
+    """Rename the staged result directory.
+
+    Ingobility (2.7): on Windows a virus scanner or indexer may hold a fresh file for a
+    moment, so the rename is retried briefly. On Linux the first attempt succeeds."""
+    for i in range(attempts):
+        try:
+            src.rename(dst)
+            return
+        except PermissionError:
+            if i == attempts - 1:
+                raise
+            time.sleep(0.2 * (i + 1))
 
 
 if __name__ == "__main__":

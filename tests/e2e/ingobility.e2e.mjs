@@ -63,9 +63,10 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: main navigation lists only implemented modules`, async () => {
     const tags = await page.locator('.sb-tag').count();
     assert(tags === 0, `found ${tags} "planned" tags in the sidebar`);
-    for (const id of ['erreichbarkeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
+    for (const id of ['stammdaten', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
     assert(await page.locator('.sb-link[data-id="echtzeit"]').count() === 1, 'realtime monitoring (live since 2.3) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="fahrplanaenderungen"]').count() === 1, 'timetable changes (live since 2.6) missing in sidebar');
+    assert(await page.locator('.sb-link[data-id="erreichbarkeit"]').count() === 1, 'accessibility (live since 2.7) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="szenario"]').count() === 1, 'scenario simulator (live since 2.2) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="roadmap"]').count() === 1, 'roadmap link missing');
   });
@@ -401,7 +402,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: data quality catalogue, development and tests tabs`, async () => {
     await dp.locator('#dqTabs [data-tab="catalog"]').click();
     await dp.waitForSelector('#dqCat tbody tr', { timeout: 5000 });
-    assert(/40 von 40/.test(await dp.locator('#dqCat').innerText()), 'catalogue incomplete');
+    assert(/44 von 44/.test(await dp.locator('#dqCat').innerText()), 'catalogue incomplete');
     await dp.locator('#dqTabs [data-tab="trend"]').click();
     assert(await dp.locator('#dqTab').innerText().then(x => /Prüflauf-Protokoll/.test(x)), 'run log missing');
     await dp.locator('#dqTabs [data-tab="tests"]').click();
@@ -524,6 +525,56 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await c.close();
   });
 
+  // ---------------------------------------------------------------- 2.7 accessibility intelligence I
+  const actx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
+  await actx.route('**/tile.openstreetmap.org/**', r => r.abort());
+  const ap = await actx.newPage();
+  const aerr = [];
+  ap.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) aerr.push(e.message); });
+  await check(`${B}: accessibility overview keeps routed, unreachable, not computable and edge critical apart`, async () => {
+    await ap.goto(`${base}/index.html#/erreichbarkeit`); await ap.waitForSelector('#accTab .kpi', { timeout: 20000 });
+    assert(await ap.locator('#accTab .kpi').count() === 6, 'expected 6 KPI cards');
+    const acc = await ap.evaluate(() => fetch('acc/acc.json').then(r => r.json()));
+    const bar = await ap.locator('.rt-bar').innerText();
+    assert(acc.meta.scope === 'vgi' ? /Flächendeckend/.test(bar) : /Stichprobe/.test(bar), 'coverage claim must follow the validated scope');
+    const txt = (await ap.locator('#accTab').innerText()).toLowerCase();
+    for (const w of ['berechnet', 'nicht erreichbar', 'nicht berechenbar', 'randkritisch', 'keine vor ort bestätigten gehzeiten']) assert(txt.includes(w), `missing: ${w}`);
+    await ap.waitForSelector('#accStatus.js-plotly-plot', { state: 'attached', timeout: 20000 });
+  });
+  await check(`${B}: accessibility tabs, map without tiles, CSV with model context and rules`, async () => {
+    await ap.locator('#accTabs [data-tab="map"]').click();
+    await ap.waitForSelector('#accMap.js-plotly-plot', { state: 'attached', timeout: 30000 });
+    assert(/OpenStreetMap/.test(await ap.locator('.map-attr').innerText()), 'OSM attribution missing at the map');
+    await ap.locator('#accTabs [data-tab="areas"]').click();
+    await ap.waitForSelector('#accGem tbody tr', { timeout: 10000 });
+    assert(await ap.locator('#accGem tbody tr').count() >= 60, 'municipality table incomplete');
+    const [dl] = await Promise.all([ap.waitForEvent('download'), ap.locator('#accGem [data-csv]').click()]);
+    const csv = fs.readFileSync(await dl.path(), 'utf-8');
+    for (const w of ['Fußprofil', 'modellierte Netzwege', 'ODbL', 'Einwohner ungeklärt']) assert(csv.includes(w), `CSV misses ${w}`);
+    for (const tab of ['speeds', 'problems', 'status', 'method']) {
+      await ap.locator(`#accTabs [data-tab="${tab}"]`).click();
+      await ap.waitForFunction(() => (document.querySelector('#accTab')?.innerText || '').length > 50, null, { timeout: 10000 });
+    }
+    assert(/ODbL/.test(await ap.locator('#accTab').innerText()), 'licence note missing');
+    await ap.locator('#accTabs [data-tab="quality"]').click();
+    assert(await ap.locator('#accTab tbody tr').count() === 4, 'expected 4 accessibility rules');
+    await ap.goto(`${base}/index.html#/erreichbarkeit?tag=sonntag&lang=en`);
+    await ap.waitForFunction(() => /Confirmed ≤ 10 min/.test(document.querySelector('#accTab')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('English texts missing'); });
+    assert(aerr.length === 0, `page errors: ${aerr.join(' | ')}`);
+  });
+  await actx.close();
+
+  await check(`${B}: missing accessibility export shows an empty state`, async () => {
+    const c = await browser.newContext();
+    await c.route('**/acc/acc.json*', r => r.fulfill({ status: 404, body: '' }));
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/erreichbarkeit`);
+    await p.waitForSelector('#accTab .empty', { timeout: 20000 });
+    assert(/GitHub-Runner/.test(await p.locator('#accTab').innerText()), 'runner hint missing');
+    await c.close();
+  });
+
   await check(`${B}: missing data file shows an error state`, async () => {
     const c = await browser.newContext();
     await c.route(/oepnv(_simuliert)?\.json/, r => r.fulfill({ status: 404, body: '' }));
@@ -536,7 +587,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
-    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=areas']) {
+    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=areas', 'erreichbarkeit', 'erreichbarkeit?tab=areas']) {
       await p.goto(`${base}/index.html#/${r}`);
       await p.waitForSelector('.ph h1', { timeout: 15000 });
       await p.waitForTimeout(400);

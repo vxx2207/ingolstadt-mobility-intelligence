@@ -1880,7 +1880,7 @@
  "acc.csvx.status": "residents status",
  "acc.speeds.note": "Slower speeds shorten the permitted distance (e.g. 10 min: 750 m at 4.5 km/h, 500 m at 3.0 km/h). The computation stays within the secured range up to 1,125 m.",
  "acc.speeds.t": "Accessibility by walking speed",
- "acc.speeds.s": "VGI area, bars: lower bound, line: upper bound",
+ "acc.speeds.s": "VGI area. Bars: lower bound, whisker up to the upper bound",
  "acc.speeds.y": "Share of residents",
  "acc.lower": "lower bound",
  "acc.upper": "upper bound",
