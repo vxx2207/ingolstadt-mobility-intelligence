@@ -43,7 +43,7 @@ def write_cells(grid_csv: Path, out: Path) -> tuple[int, int, tuple]:
     n = pop = 0
     xs, ys = [], []
     with grid_csv.open(encoding="utf-8") as src, out.open("w", encoding="utf-8", newline="") as dst:
-        w = csv.writer(dst)
+        w = csv.writer(dst, lineterminator="\n")
         w.writerow(["gitter_id", "x", "y", "einwohner", "ags", "kreis"])
         for r in csv.DictReader(src):
             x, y = float(r["x"]), float(r["y"])
@@ -71,7 +71,7 @@ def write_stops(db: Path, out_dir: Path) -> dict:
                 GROUP BY ALL ORDER BY s.stop_id""", [day]).fetchall()
             path = out_dir / f"stops_{day}.csv"
             with path.open("w", encoding="utf-8", newline="") as fh:
-                w = csv.writer(fh)
+                w = csv.writer(fh, lineterminator="\n")
                 w.writerow(["entrance_id", "stop_id", "x", "y", "network_node", "departures"])
                 for stop_id, halt_id, lat, lon, dep in rows:
                     x, y = to_utm.transform(lon, lat)
@@ -89,7 +89,7 @@ def write_catalogue(boundaries: Path, out: Path):
     union = unary_union([transform(to_utm, shape(f["geometry"])) for f in data["features"]]).buffer(0)
     out.write_text(json.dumps({"type": "FeatureCollection", "features": [
         {"type": "Feature", "properties": {"name": "VGI-Gebiet (68 Gemeinden)", "crs": "EPSG:25832"},
-         "geometry": mapping(union.simplify(1.0))}]}), encoding="utf-8")
+         "geometry": mapping(union.simplify(1.0))}]}), encoding="utf-8", newline="\n")
     return len(data["features"])
 
 
@@ -119,7 +119,7 @@ def build(grid_csv: Path, db: Path, boundaries: Path, out_dir: Path, delfi_versi
     cells = [(float(r["x"]), float(r["y"])) for r in csv.DictReader((out_dir / "cells.csv").open(encoding="utf-8"))]
     tiles = [t for t in tile_grid(extent)
              if any(t["core"][0] <= x < t["core"][2] and t["core"][1] <= y < t["core"][3] for x, y in cells)]
-    (out_dir / "tiles.json").write_text(json.dumps({"tile_m": TILE_M, "halo_m": HALO_M, "tiles": tiles}, indent=1), encoding="utf-8")
+    (out_dir / "tiles.json").write_text(json.dumps({"tile_m": TILE_M, "halo_m": HALO_M, "tiles": tiles}, indent=1), encoding="utf-8", newline="\n")
     files = ["cells.csv", *[f"stops_{d}.csv" for d in DAY_TYPES], "catalogue.geojson", "tiles.json"]
     info = {"schema": "ingobility-accessibility-sources/1", "crs": 25832, "census_date": "2022-05-15",
             "delfi_version": delfi_version, "stichtage": {d: v["service_date"] for d, v in stops.items()},
@@ -129,5 +129,5 @@ def build(grid_csv: Path, db: Path, boundaries: Path, out_dir: Path, delfi_versi
                         "stops": "DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), CC BY",
                         "boundaries": "VG250 © BKG, dl-de/by-2-0"},
             "sha256": {f: sha256(out_dir / f) for f in files}}
-    (out_dir / "inputs.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
+    (out_dir / "inputs.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     return info

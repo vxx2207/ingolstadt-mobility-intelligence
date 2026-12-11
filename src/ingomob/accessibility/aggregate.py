@@ -147,7 +147,7 @@ def write(doc: dict, out: Path) -> list[Path]:
         path = out / "acc_gebiete.csv"
         with path.open("w", encoding="utf-8", newline="") as fh:
             keys = list(rows[0])
-            w = csv.DictWriter(fh, fieldnames=[*keys, "lower_10_75", "upper_10_75", *ctx])
+            w = csv.DictWriter(fh, fieldnames=[*keys, "lower_10_75", "upper_10_75", *ctx], lineterminator="\n")
             w.writeheader()
             for r in rows:
                 lo = r["ok_75_10"] / r["population"] if r["population"] else None
@@ -156,7 +156,7 @@ def write(doc: dict, out: Path) -> list[Path]:
         files.append(path)
     path = out / "acc_gruende.csv"
     with path.open("w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["day_type", "status", "reason", "cells", "population", *ctx])
+        w = csv.DictWriter(fh, fieldnames=["day_type", "status", "reason", "cells", "population", *ctx], lineterminator="\n")
         w.writeheader()
         for r in doc["reasons"]:
             w.writerow({**r, **ctx})

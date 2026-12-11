@@ -36,11 +36,11 @@
   "boundaries": "VG250 © BKG, dl-de/by-2-0"
  },
  "sha256": {
-  "cells.csv": "c769011d79ae235a65ece1d1dd603f08ada9869057b6de2b7647aec6836e9928",
-  "stops_werktag.csv": "4d4840d5061ccfe8caa4f2070551c2c9bc47ff4de5ec13b4042edc72b1808222",
-  "stops_samstag.csv": "c8cb2ff5bfd30a6af2b1265d9a1012422f824357b3a934e07e20c29f53403075",
-  "stops_sonntag.csv": "424adf8fe83b3f944e88e7f8e7fe425a4effd3e37ad4059f41cc74ef0ce22e35",
+  "cells.csv": "9151a762fa17c375560ec608795ffaf276fa17a08351502de17ad7882a95dac7",
+  "stops_werktag.csv": "c29a3a46b6cdf290aa5c3bf2df7b08c16139cf2eda4892754f2ec86b482f8769",
+  "stops_samstag.csv": "4da67a0e03df1fff15d3badfb9c6fb16d201481aeb5c0c3338323d64db009888",
+  "stops_sonntag.csv": "181651a822582a4a402e0f22c35ee57329e6183d86f57011b3b7ea9301262bf2",
   "catalogue.geojson": "39f915884643a829b1cca3a24f0106bdbebecd8ecd4d915797f4c27c0ef41cce",
-  "tiles.json": "fc727af53e31d7a6febb3f931d75cc5157089097ec4787027f7143368b1fac7c"
+  "tiles.json": "633dbb0b19d629c8dc26a5b2be4c0d1b7b7f880b4571ce58d8c26272df15e3e0"
  }
 }
