@@ -116,6 +116,16 @@ dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in d
   `fast_travel_between_consecutive_stops`). Die Ingobility-Regeln sind eigene Implementierungen mit
   eigenen Schwellenwerten; sie ersetzen den Validator nicht.
 
+### A7 GTFS-Realtime: GTFS.de und DELFI über Mobilithek (Ingobility 2.3)
+
+| | |
+|---|---|
+| GTFS.de Realtime | https://www.gtfs.de/de/realtime/ · Lizenz CC BY-SA 4.0 · Vollstände (`FULL_DATASET`), keine verbindliche Abrufquote angegeben |
+| DELFI Trip Updates | https://mobilithek.info/offers/858688352316981248 · Lizenz CC BY-SA · Zugang per Maschinenzertifikat (mTLS) |
+| Sollstände | GTFS.de-Vollfeed (CC BY 4.0) und DELFI-Export vom 05.12.2026, jeweils als versionierter VGI-Ausschnitt im Collector |
+| Art der Werte | **Prognose** (Zeit- und Verspätungsangaben) und **Statusmeldung** (`CANCELED`, `DELETED`, `SKIPPED`); keine Ist-Zeiten |
+| Verwendung | nur Aggregate in `dashboard/rt/`, Details in [echtzeit.md](echtzeit.md) |
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“

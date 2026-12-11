@@ -63,7 +63,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: main navigation lists only implemented modules`, async () => {
     const tags = await page.locator('.sb-tag').count();
     assert(tags === 0, `found ${tags} "planned" tags in the sidebar`);
-    for (const id of ['echtzeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
+    for (const id of ['erreichbarkeit', 'einnahmen']) assert(await page.locator(`.sb-link[data-id="${id}"]`).count() === 0, `${id} in sidebar`);
+    assert(await page.locator('.sb-link[data-id="echtzeit"]').count() === 1, 'realtime monitoring (live since 2.3) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="szenario"]').count() === 1, 'scenario simulator (live since 2.2) missing in sidebar');
     assert(await page.locator('.sb-link[data-id="roadmap"]').count() === 1, 'roadmap link missing');
   });
@@ -79,7 +80,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   });
 
   await check(`${B}: planned module deep link shows the roadmap page`, async () => {
-    await open('#/echtzeit');
+    await open('#/einnahmen');
     assert(await page.locator('.road-status').count() === 1, 'status banner missing');
     assert(await page.locator('.sb-link[data-id="roadmap"][aria-current="page"]').count() === 1, 'roadmap not active');
     assert(await page.locator('.kpis').count() === 0, 'planned page must not show KPIs');
@@ -366,7 +367,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(await dp.locator('.dq-kpis .kpi').count() === 8, 'expected 8 KPI cards');
     const txt = await dp.locator('#dqTab').innerText();
     for (const w of ['Versorgungsdefizite', 'Nicht ausführbare Prüfungen', 'Bewusst kein Gesamtwert']) assert(txt.includes(w), `missing: ${w}`);
-    assert(/Echtzeit \(vorbereitet\)\s+0\s+0\s+7/.test(txt), 'realtime rules must be not executable, not passed');
+    const m = txt.match(/Echtzeit\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/);
+    assert(m && +m[1] + +m[2] + +m[3] + +m[4] === 7 && +m[3] >= 1, 'realtime row: 7 rules, R07 not executable on demand');
   });
 
   await check(`${B}: data quality explorer filters, explains and stores a local action`, async () => {
@@ -406,6 +408,60 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   });
   await dctx.close();
 
+  // ---------------------------------------------------------------- 2.3 realtime monitoring
+  const rctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  await rctx.route('**/tile.openstreetmap.org/**', r => r.abort());
+  const rp = await rctx.newPage();
+  const rerr = [];
+  rp.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) rerr.push(e.message); });
+  await check(`${B}: realtime overview separates predictions, status messages and schedule`, async () => {
+    await rp.goto(`${base}/index.html#/echtzeit`); await rp.waitForSelector('#rtTab .kpi', { timeout: 20000 });
+    assert(await rp.locator('#rtTab .kpi').count() === 6, 'expected 6 KPI cards');
+    const txt = await rp.locator('#rtTab').innerText();
+    for (const w of ['keine bestätigten Ist-Zeiten', 'nicht, dass eine Fahrt ausgefallen ist', 'rt-collect']) assert(txt.includes(w), `missing: ${w}`);
+    assert(!/\blive\b/i.test(await rp.locator('.ph, .rt-bar').allInnerTexts().then(x => x.join(' '))), 'no live claim allowed');
+    // a past snapshot is marked as historical; the feed age at retrieval is labelled as such
+    const rt0 = await rp.evaluate(() => fetch('rt/rt.json').then(r => r.json()));
+    const last = rt0.sources.find(s => (s.polls || {}).total).last_ok;
+    if (Date.now() - new Date(last.feed_at).getTime() > 3.6e6) assert(await rp.locator('.rt-stale').count() === 1, 'historical snapshot banner missing');
+    assert(/beim Abruf/.test(txt), 'feed age must be labelled as age at retrieval');
+  });
+  await check(`${B}: realtime tabs render delays, cancellations, sources, history, map and rules`, async () => {
+    const rt = await rp.evaluate(() => fetch('rt/rt.json').then(r => r.json()));
+    const src = rt.sources.find(s => (s.polls || {}).total);
+    await rp.locator('#rtTabs [data-tab="delays"]').click();
+    await rp.waitForSelector('#rtLines tbody tr', { timeout: 15000 });
+    await rp.locator('#rtTabs [data-tab="cancel"]').click();
+    assert(/Fahrten ohne Echtzeitmeldung sind nicht als ausgefallen/.test(await rp.locator('#rtTab').innerText()), 'cancellation caveat missing');
+    await rp.locator('#rtTabs [data-tab="sources"]').click();
+    assert(await rp.locator('.rt-cmp thead th').count() >= 2, 'source comparison table missing');
+    await rp.locator('#rtTabs [data-tab="history"]').click();
+    const days = src.days.length;
+    if (days < 2) assert(await rp.locator('#rtTab .empty').count() === 2, 'history and patterns need empty states');
+    else await rp.waitForSelector('#rtHist.js-plotly-plot', { state: 'attached', timeout: 20000 });
+    await rp.locator('#rtTabs [data-tab="map"]').click();
+    await rp.waitForSelector('#rtMap.js-plotly-plot', { state: 'attached', timeout: 30000 });       // also without map tiles
+    await rp.locator('#rtTabs [data-tab="quality"]').click();
+    const rows = await rp.locator('#rtTab tbody tr').count();
+    assert(rows === 7, `expected 7 realtime rules, got ${rows}`);
+    assert(rerr.length === 0, `page errors: ${rerr.join(' | ')}`);
+  });
+  await check(`${B}: realtime page switches to English`, async () => {
+    await rp.goto(`${base}/index.html#/echtzeit?lang=en`); await rp.waitForSelector('#rtTabs', { timeout: 20000 });
+    assert(/Delay predictions/.test(await rp.locator('#rtTabs').innerText()), 'English tab labels missing');
+  });
+  await rctx.close();
+
+  await check(`${B}: missing realtime export shows an empty state with the collection commands`, async () => {
+    const c = await browser.newContext();
+    await c.route('**/rt/rt.json*', r => r.fulfill({ status: 404, body: '' }));
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/echtzeit`);
+    await p.waitForSelector('#rtTab .empty', { timeout: 20000 });
+    assert(/rt-collect/.test(await p.locator('#rtTab').innerText()), 'collection hint missing');
+    await c.close();
+  });
+
   await check(`${B}: missing data file shows an error state`, async () => {
     const c = await browser.newContext();
     await c.route(/oepnv(_simuliert)?\.json/, r => r.fulfill({ status: 404, body: '' }));
@@ -418,7 +474,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p = await c.newPage();
-    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario']) {
+    for (const r of ['uebersicht', 'linien', 'gemeinden', 'datenqualitaet', 'datenqualitaet?tab=explorer', 'roadmap', 'szenario', 'echtzeit', 'echtzeit?tab=sources']) {
       await p.goto(`${base}/index.html#/${r}`);
       await p.waitForSelector('.ph h1', { timeout: 15000 });
       await p.waitForTimeout(400);

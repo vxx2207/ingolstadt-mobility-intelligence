@@ -1,5 +1,5 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -81,9 +81,9 @@
         {
           "id": "echtzeit",
           "icon": "radio",
-          "status": "planned",
+          "status": "live",
           "phase": 3,
-          "view": "roadmap",
+          "view": "echtzeit",
           "filters": []
         }
       ]

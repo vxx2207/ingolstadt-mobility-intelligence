@@ -45,6 +45,13 @@ export function loadDqHistory() {
   return dqHistPromise;
 }
 
+// Realtime monitoring (2.3): aggregates of the on-demand collection (written by `ingomob rt-export`).
+let rtPromise = null;
+export function loadRt() {
+  if (!rtPromise) rtPromise = fetchJson('rt/rt.json', 15000);
+  return rtPromise;
+}
+
 // Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
 export function loadQa() {
   if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);
