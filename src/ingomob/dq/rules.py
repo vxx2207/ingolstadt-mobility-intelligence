@@ -949,6 +949,66 @@ def c04_calendar(ctx):
     return n, out
 
 
+# ------------------------------------------------------------------ accessibility (dashboard/acc/acc.json)
+ACC_TOTALS = (22_649, 493_986)
+
+
+def _acc_areas(ctx, level):
+    return [r for r in (ctx.acc or {}).get("areas", []) if r.get("level") == level]
+
+
+def a01_base(ctx):
+    n, out = 0, []
+    for r in _acc_areas(ctx, "vgi"):
+        n += 1
+        sp = sum(r.get(f"pop_{s}", 0) for s in ("routed", "unreachable", "not_computable", "edge_critical"))
+        if (r["cells"], r["population"]) != ACC_TOTALS or sp != r["population"]:
+            out.append(finding("day", r["day_type"], r["day_type"], day=r["day_type"], cells=r["cells"], population=r["population"],
+                               status_population=sp, issue_code="acc_base", value=1))
+    if not n:
+        raise NotExecutable("Kein flächendeckender Erreichbarkeitslauf vorhanden.", "No area-wide accessibility run available.")
+    return n, out
+
+
+def a02_unknown(ctx):
+    n, out = 0, []
+    for r in _acc_areas(ctx, "municipality"):
+        n += 1
+        unk = r.get("pop_not_computable", 0) + r.get("pop_edge_critical", 0)
+        share = unk / r["population"] if r["population"] else 0
+        if share > 0.20:
+            out.append(finding("municipality", f"{r['day_type']}|{r['ags']}", r["ags"], ags=r["ags"], kreis=r["district"], day=r["day_type"],
+                               unknown=unk, population=r["population"], share=round(100 * share, 1), issue_code="acc_unknown",
+                               value=round(100 * share, 1)))
+    return n, out
+
+
+def a03_unconnected(ctx):
+    n, out = 0, []
+    for t in (ctx.acc or {}).get("tiles", []):
+        for day, e in (t.get("entrances") or {}).items():
+            n += 1
+            if e.get("unresolved"):
+                out.append(finding("tile", f"{t['tile_id']}|{day}", t["tile_id"], tile=t["tile_id"], day=day, n=e["unresolved"],
+                                   eligible=e.get("eligible"), issue_code="acc_unconnected", value=e["unresolved"]))
+    return n, out
+
+
+def a04_barriers(ctx):
+    sq = ((ctx.acc or {}).get("squares") or {}).get("werktag")
+    if not sq:
+        raise NotExecutable("Keine Werktagsquadrate im Export.", "No weekday squares in the export.")
+    cols = sq["cols"]
+    n, out = 0, []
+    for row in sq["rows"]:
+        r = dict(zip(cols, row, strict=True))
+        n += 1
+        if r["barrier"] >= 100:
+            out.append(finding("square", f"{r['sx']}|{r['sy']}", r["ags"], ags=r["ags"], lat=r["lat"], lon=r["lon"], barrier=r["barrier"],
+                               detour=r["detour"], issue_code="acc_barrier", value=r["barrier"]))
+    return n, out
+
+
 FUNCS = {
     "DQ-S01": s01_duplicates, "DQ-S02": s02_foreign_keys, "DQ-S03": s03_outside_stops, "DQ-S04": s04_orphans,
     "DQ-S05": s05_stop_names, "DQ-S06": s06_coordinates, "DQ-S07": s07_dhid, "DQ-S08": s08_duplicate_stops,
@@ -961,4 +1021,5 @@ FUNCS = {
     "DQ-R01": r01_timeliness, "DQ-R02": r02_matching, "DQ-R03": r03_coverage, "DQ-R04": r04_predictions,
     "DQ-R05": r05_cancellations, "DQ-R06": r06_outages, "DQ-R07": r07_interruptions,
     "DQ-C01": c01_delivery_gaps, "DQ-C02": c02_revisions, "DQ-C03": c03_identity, "DQ-C04": c04_calendar,
+    "DQ-A01": a01_base, "DQ-A02": a02_unknown, "DQ-A03": a03_unconnected, "DQ-A04": a04_barriers,
 }

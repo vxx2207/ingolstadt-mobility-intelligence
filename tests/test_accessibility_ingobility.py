@@ -157,3 +157,44 @@ def test_committed_inputs_match_census_and_checksums():
             assert k == 1
             owners += 1
     assert owners == INP.VGI_TOTALS[0] and not math.isnan(owners)
+
+
+# ---------------------------------------------------------------- Data Quality Center rules DQ-A01..A04
+from ingomob.dq import catalog as DQC  # noqa: E402
+from ingomob.dq import rules as DQR  # noqa: E402
+
+
+def _acc_doc(base_ok=True):
+    vgi = {"level": "vgi", "day_type": "werktag", "cells": 22_649, "population": 493_986, "pop_routed": 400_000,
+           "pop_unreachable": 3_986, "pop_not_computable": 80_000, "pop_edge_critical": 10_000 if base_ok else 9_000}
+    gem = [{"level": "municipality", "day_type": "werktag", "ags": "09186132", "district": "09186", "population": 1000,
+            "pop_not_computable": 250, "pop_edge_critical": 0},
+           {"level": "municipality", "day_type": "werktag", "ags": "09161000", "district": "09161", "population": 1000,
+            "pop_not_computable": 50, "pop_edge_critical": 50}]
+    sq = {"cols": ["sx", "sy", "lat", "lon", "population", "ok10", "unk", "no10", "barrier", "detour", "walk_med", "ags"],
+          "rows": [[680, 5404, 48.7, 11.4, 900, 500, 100, 300, 240, 2.4, 820, "09161000"],
+                   [681, 5404, 48.7, 11.41, 300, 280, 0, 20, 20, 1.2, 300, "09161000"]]}
+    return {"meta": {"scope": "vgi"}, "areas": [vgi, *gem], "squares": {"werktag": sq},
+            "tiles": [{"tile_id": "t0405", "entrances": {"werktag": {"eligible": 498, "resolved": 479, "unresolved": 19}}}]}
+
+
+def test_accessibility_rules_on_a_synthetic_export():
+    ctx = SimpleNamespace(acc=_acc_doc(), facts={})
+    assert DQR.a01_base(ctx) == (1, [])
+    n, out = DQR.a02_unknown(ctx)
+    assert n == 2 and [f["g"] for f in out] == ["09186132"]                 # 25 % > 20 %, 10 % not
+    n, out = DQR.a03_unconnected(ctx)
+    assert n == 1 and out[0]["v"]["n"] == 19
+    n, out = DQR.a04_barriers(ctx)
+    assert n == 2 and [f["v"]["barrier"] for f in out] == [240]              # threshold 100 residents
+
+
+def test_accessibility_base_mismatch_is_an_error_and_missing_run_not_executable():
+    n, out = DQR.a01_base(SimpleNamespace(acc=_acc_doc(base_ok=False), facts={}))
+    assert len(out) == 1 and out[0]["v"]["issue_code"] == "acc_base"
+    with pytest.raises(DQR.NotExecutable):
+        DQR.a01_base(SimpleNamespace(acc=None, facts={}))
+    with pytest.raises(DQR.NotExecutable):
+        DQR.a04_barriers(SimpleNamespace(acc={"squares": {}}, facts={}))
+    rules = [r for r in DQC.RULES if r["category"] == "access"]
+    assert [r["id"] for r in rules] == ["DQ-A01", "DQ-A02", "DQ-A03", "DQ-A04"] and all(r["id"] in DQR.FUNCS for r in rules)
