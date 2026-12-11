@@ -1,0 +1,263 @@
+{
+ "scope": "sample",
+ "valid": true,
+ "checks": {
+  "samstag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  },
+  "sonntag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  },
+  "werktag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  }
+ },
+ "statuses": {
+  "not_computable": 1219,
+  "routed": 4362,
+  "edge_critical": 440
+ },
+ "resources": {
+  "user_s": 53.24,
+  "wall_s": 39.8,
+  "max_rss_mib": 3737.9,
+  "runner": "Linux",
+  "runner_arch": "X64"
+ },
+ "elapsed_s": 20.55,
+ "staging_s": 18.7,
+ "run": {
+  "id": "48699911203",
+  "sha": "871172254005831b550febed1a6bdf9d88c98564",
+  "ref": "feature-accessibility-intelligence"
+ },
+ "osm_snapshot": "2026-12-10",
+ "osm_source": {
+  "file": "bayern.osm.pbf",
+  "sha256": "569d70050f52a88a55680b98e5e5cacb07f9ee1e1377eae23438c029e1d18324"
+ },
+ "vgi": {
+  "samstag": {
+   "population": 83621,
+   "ok_75_10": 63915,
+   "unk_75_10": 19316,
+   "pop_routed": 64305,
+   "pop_unreachable": 0,
+   "pop_not_computable": 16611,
+   "pop_edge_critical": 2705
+  },
+  "sonntag": {
+   "population": 83621,
+   "ok_75_10": 63479,
+   "unk_75_10": 19801,
+   "pop_routed": 63820,
+   "pop_unreachable": 0,
+   "pop_not_computable": 15953,
+   "pop_edge_critical": 3848
+  },
+  "werktag": {
+   "population": 83621,
+   "ok_75_10": 67689,
+   "unk_75_10": 15240,
+   "pop_routed": 68381,
+   "pop_unreachable": 0,
+   "pop_not_computable": 15232,
+   "pop_edge_critical": 8
+  }
+ },
+ "reasons": [
+  {
+   "day_type": "samstag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 1379,
+   "population": 64305
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 348,
+   "population": 14455
+  },
+  {
+   "day_type": "samstag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 174,
+   "population": 2705
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 25,
+   "population": 1094
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 71,
+   "population": 864
+  },
+  {
+   "day_type": "samstag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 10,
+   "population": 198
+  },
+  {
+   "day_type": "sonntag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 1351,
+   "population": 63820
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 347,
+   "population": 14450
+  },
+  {
+   "day_type": "sonntag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 265,
+   "population": 3848
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 25,
+   "population": 1094
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 10,
+   "population": 198
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 7,
+   "population": 166
+  },
+  {
+   "day_type": "sonntag",
+   "status": "not_computable",
+   "reason": "no_eligible_target_in_support",
+   "cells": 2,
+   "population": 45
+  },
+  {
+   "day_type": "werktag",
+   "status": "routed",
+   "reason": "verified_within_model",
+   "cells": 1632,
+   "population": 68381
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_access_could_affect_result",
+   "cells": 325,
+   "population": 13697
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_target_could_affect_result",
+   "cells": 26,
+   "population": 1097
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "stop_catalogue_boundary_could_affect_result",
+   "cells": 13,
+   "population": 240
+  },
+  {
+   "day_type": "werktag",
+   "status": "not_computable",
+   "reason": "unresolved_origin_connector",
+   "cells": 10,
+   "population": 198
+  },
+  {
+   "day_type": "werktag",
+   "status": "edge_critical",
+   "reason": "path_or_connector_may_depend_on_tile_boundary",
+   "cells": 1,
+   "population": 8
+  }
+ ],
+ "tiles": [
+  {
+   "tile_id": "t0405",
+   "cells": 1740,
+   "elapsed_s": 14.297,
+   "catalogue_boundary_in_support": true,
+   "segments": 74263,
+   "blocked_segments": 189,
+   "unresolved_access_segments": 644,
+   "entrances": {
+    "werktag": {
+     "eligible": 498,
+     "resolved": 479,
+     "unresolved": 19
+    },
+    "samstag": {
+     "eligible": 404,
+     "resolved": 399,
+     "unresolved": 5
+    },
+    "sonntag": {
+     "eligible": 393,
+     "resolved": 388,
+     "unresolved": 5
+    }
+   }
+  },
+  {
+   "tile_id": "t0601",
+   "cells": 267,
+   "elapsed_s": 4.275,
+   "catalogue_boundary_in_support": true,
+   "segments": 31752,
+   "blocked_segments": 35,
+   "unresolved_access_segments": 39,
+   "entrances": {
+    "werktag": {
+     "eligible": 48,
+     "resolved": 48,
+     "unresolved": 0
+    },
+    "samstag": {
+     "eligible": 2,
+     "resolved": 2,
+     "unresolved": 0
+    },
+    "sonntag": {
+     "eligible": 0,
+     "resolved": 0,
+     "unresolved": 0
+    }
+   }
+  }
+ ]
+}

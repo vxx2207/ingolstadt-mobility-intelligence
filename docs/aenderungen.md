@@ -260,6 +260,23 @@ Ursprünglich als 2.5 geplant; App-Version 2.6.0, weil 2.5.0 mit dem Echtzeit-Mo
   Regel nicht ausführbar (Katalog 1.2.1). Synthetischer Regressionstest.
 - **Browser-Tests:** Prüfungen nach Sprach- und Vergleichswechsel warten auf die neu gezeichneten Texte.
 
+## Ingobility 2.7: Erreichbarkeit (Accessibility Intelligence I)
+
+- **Übernahme des Codex-Piloten** nach Prüfung in `src/ingomob/accessibility/`; 30 Pilottests unverändert.
+- **Erweiterungen:** Verkehrstage, Zellprüfung an der Grenze des Haltestellenkatalogs, Luftlinie und
+  Umwegfaktor, Gehgeschwindigkeiten, Aggregation mit Unter- und Obergrenze, 1-km-Quadrate.
+- **Korrektur einer zu strengen Pilotregel:** Unklare Zugangsregeln halten eine Route nur noch zurück,
+  wenn ein Weg über sie nach Luftlinien-Untergrenze kürzer sein könnte (ungeklärt in der Stichprobe 36 % → 18 %).
+- **Workflow `accessibility.yml`:** manuell, Linux, Python 3.10, Stichprobe vor Flächenlauf, Validierung,
+  Ressourcenmessung; nur validierte Aggregate werden zurückgeschrieben.
+- **Modul Erreichbarkeit:** Übersicht, Karte, Gemeinden und Kreise, Gehgeschwindigkeiten,
+  Problemgebiete und Barrieren, Gründe, Methodik und Lizenz, Prüfregeln; DE und EN.
+- **Data Quality Center:** DQ-A01 bis A04 (Katalog 1.3.0). App-Version 2.7.0.
+- **Review vor dem Merge (nur Darstellung und Export, kein neuer OSM-Lauf):** Luftlinie als feste
+  Referenz bei 4,5 km/h gekennzeichnet; Filter nur in Reitern sichtbar, die sie verwenden; CSV-Metadaten
+  nach tatsächlicher Tabellenlogik (feste Referenz oder nicht anwendbar); Obergrenze als konservative
+  Modell-Obergrenze ohne Prognosecharakter benannt; `acc_gebiete.csv` mit Erläuterungsspalten.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

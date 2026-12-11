@@ -1,14 +1,35 @@
 {
- "generated": "2026-12-11T02:48:55",
- "commit": "4d37748+",
+ "generated": "2026-12-11T15:34:33",
+ "commit": "293e782+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 178,
- "passed": 177,
+ "total": 223,
+ "passed": 222,
  "failed": 0,
  "skipped": 1,
- "duration_s": 123.4,
+ "duration_s": 187.2,
  "files": [
+  {
+   "file": "test_accessibility_batch.py",
+   "tests": 5,
+   "passed": 5,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_accessibility_ingobility.py",
+   "tests": 13,
+   "passed": 13,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_accessibility_network.py",
+   "tests": 27,
+   "passed": 27,
+   "failed": 0,
+   "skipped": 0
+  },
   {
    "file": "test_analytics.py",
    "tests": 4,

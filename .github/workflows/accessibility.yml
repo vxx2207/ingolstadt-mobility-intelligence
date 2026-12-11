@@ -1,0 +1,121 @@
+# Accessibility Intelligence I: walking access to stops over the OSM foot network.
+#
+# Manual only. No schedule. Two ways to start a run:
+#   * workflow_dispatch (Actions tab, available once this file is on the default branch)
+#   * a commit that changes data/accessibility/run-request.json ({"scope": "sample" | "full"})
+# Runs on a free GitHub-hosted runner (public repository), one job at a time. The developer laptop
+# never computes the full area. Results: aggregates only (dashboard/acc/), a run report with resource
+# measurements (data/accessibility/runs/). OSM data (c) OpenStreetMap contributors, ODbL 1.0.
+name: Accessibility batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: sample (2 tiles) or full (all 59 tiles)
+        type: choice
+        options: [sample, full]
+        default: sample
+  push:
+    paths:
+      - data/accessibility/run-request.json
+
+permissions:
+  contents: write      # commit the validated aggregates and the run report back to the same branch
+
+concurrency:
+  group: accessibility-batch-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  accessibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      OSM_URL: https://download.geofabrik.de/europe/germany/bayern-latest.osm.pbf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Scope
+        id: scope
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then scope="${{ inputs.scope }}";
+          else scope=$(python -c "import json; print(json.load(open('data/accessibility/run-request.json'))['scope'])"); fi
+          [[ "$scope" =~ ^(sample|full)$ ]]
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "### Accessibility batch: $scope" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install (Python 3.10 wheels, osmium-tool)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool time
+          timeout 300s python -m pip install --only-binary=:all: --no-cache-dir -r requirements.txt pytest
+          python -m pip install --no-deps -e .
+      - name: Synthetic tests (pilot and Ingobility)
+        run: timeout 300s python -m pytest -q tests/test_accessibility_network.py tests/test_accessibility_batch.py tests/test_accessibility_ingobility.py
+      - name: OSM cache key (one extract per UTC day)
+        id: osmkey
+        run: echo "key=osm-bayern-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: osmcache
+        with:
+          path: ${{ runner.temp }}/osm
+          key: ${{ steps.osmkey.outputs.key }}
+      - name: Download OSM extract (Geofabrik Bayern, retried, cached per day)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/osm"
+          pbf="$RUNNER_TEMP/osm/bayern.osm.pbf"
+          if [ ! -s "$pbf" ]; then
+            curl --fail --silent --show-error --location --max-time 1200 --retry 6 --retry-delay 45 --retry-all-errors \
+              -o "$pbf" "$OSM_URL"
+          else
+            echo "OSM extract from cache (${{ steps.osmkey.outputs.key }})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          ts=$(osmium fileinfo -g header.option.osmosis_replication_timestamp "$pbf" || true)
+          echo "OSM_DATE=${ts:0:10}" >> "$GITHUB_ENV"
+          echo "OSM extract: $(du -h "$pbf" | cut -f1), replication timestamp $ts" >> "$GITHUB_STEP_SUMMARY"
+      - name: Stage tiles and run the batch
+        run: |
+          set -euo pipefail
+          ulimit -v 8388608
+          /usr/bin/time -v -o "$RUNNER_TEMP/acc-time.txt" timeout --kill-after=30s 6000s \
+            python -m ingomob.accessibility.runner --inputs data/accessibility --osm "$RUNNER_TEMP/osm/bayern.osm.pbf" \
+              --osm-date "${OSM_DATE:-unknown}" --scope "${{ steps.scope.outputs.scope }}" \
+              --work "$RUNNER_TEMP/acc-work" --out "$RUNNER_TEMP/acc-results"
+          grep -E 'Elapsed \(wall clock\) time|Maximum resident set size' "$RUNNER_TEMP/acc-time.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Validate and aggregate
+        run: |
+          set -euo pipefail
+          report="data/accessibility/runs/${{ steps.scope.outputs.scope }}-${GITHUB_RUN_ID}.json"
+          python -m ingomob.accessibility.aggregate --results "$RUNNER_TEMP/acc-results" --inputs data/accessibility \
+            --out dashboard/acc --report "$report" --time "$RUNNER_TEMP/acc-time.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          python - "$report" >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json, sys
+          r = json.load(open(sys.argv[1]))
+          print("\n| Verkehrstag | Einwohner | ≤ 10 min bestätigt | ungeklärt | routed | nicht erreichbar | nicht berechenbar | randkritisch |")
+          print("|---|---:|---:|---:|---:|---:|---:|---:|")
+          for d, v in r["vgi"].items():
+              print(f"| {d} | {v['population']} | {v['ok_75_10']} | {v['unk_75_10']} | {v['pop_routed']} | {v['pop_unreachable']} | {v['pop_not_computable']} | {v['pop_edge_critical']} |")
+          print(f"\nvalid: {r['valid']} · resources: {r['resources']}")
+          PY
+      - name: Commit validated results to this branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/accessibility/runs
+          if [ "${{ steps.scope.outputs.scope }}" = "full" ]; then git add dashboard/acc; fi
+          git diff --cached --quiet && exit 0
+          git commit -m "Accessibility ${{ steps.scope.outputs.scope }} run ${GITHUB_RUN_ID}: validated aggregates"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

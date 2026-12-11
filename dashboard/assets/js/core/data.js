@@ -59,6 +59,13 @@ export function loadTt() {
   return ttPromise;
 }
 
+// Accessibility Intelligence I (2.7): aggregates of the GitHub-Actions batch (dashboard/acc/).
+let accPromise = null;
+export function loadAcc() {
+  if (!accPromise) accPromise = fetchJson('acc/acc.json', 20000);
+  return accPromise;
+}
+
 // Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
 export function loadQa() {
   if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);

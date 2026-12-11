@@ -17,7 +17,7 @@ import { renderTests } from './dq_tests.js';
 const TABS = ['overview', 'explorer', 'map', 'catalog', 'trend', 'actions', 'tests'];
 const SEV = ['critical', 'warning', 'info'];
 const KINDS = ['error', 'anomaly', 'review', 'deficit'];
-const CATS = ['master', 'timetable', 'pipeline', 'supply', 'realtime', 'change'];
+const CATS = ['master', 'timetable', 'pipeline', 'supply', 'realtime', 'change', 'access'];
 const STATUS = ['passed', 'findings', 'not_executable', 'error'];
 const KINDC = { error: '#DC2626', anomaly: '#D97706', review: '#0078BE', deficit: '#7C3AED' };
 const ACT_KEY = 'ingobility-dq-actions';
@@ -323,7 +323,7 @@ function trend(el) {
     </tbody></table></div>`;
   if (versions.length >= 2) {
     const per = versions.map(v => runs.filter(r => r.data_version === v).pop());
-    plot(document.getElementById('dqTrend'), CATS.filter(c => c !== 'realtime' && c !== 'change').map(c => ({ type: 'bar', name: t(`dqx.cat.${c}`), x: per.map(r => r.data_version),
+    plot(document.getElementById('dqTrend'), CATS.filter(c => !['realtime', 'change', 'access'].includes(c)).map(c => ({ type: 'bar', name: t(`dqx.cat.${c}`), x: per.map(r => r.data_version),
       y: per.map(r => Object.entries(r.counts).filter(([id]) => Q.rules[id]?.category === c).reduce((a, [, n]) => a + n, 0)) })),
     { barmode: 'stack', margin: { l: 50, r: 10, t: 24, b: 40 }, yaxis: ax({ title: t('dqx.col.findings') }) });
   }

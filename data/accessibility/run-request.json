@@ -1,0 +1,5 @@
+{
+  "scope": "full",
+  "request": 6,
+  "note": "Ein Commit dieser Datei startet den Accessibility-Batch auf einem GitHub-Runner (sample = 2 Kacheln, full = alle 59). Freigegeben nach validierter Stichprobe sample-48699911203."
+}

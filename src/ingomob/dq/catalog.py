@@ -17,11 +17,11 @@ supply (Versorgung), realtime (prepared, not executable yet).
 """
 from __future__ import annotations
 
-CATALOG_VERSION = "1.2.1"
+CATALOG_VERSION = "1.3.0"
 GTFS_REF = "https://gtfs.org/documentation/schedule/reference/"
 MD_REF = "https://gtfs-validator.mobilitydata.org/rules.html"
 
-CATEGORIES = ("master", "timetable", "pipeline", "supply", "realtime", "change")
+CATEGORIES = ("master", "timetable", "pipeline", "supply", "realtime", "change", "access")
 KINDS = ("error", "anomaly", "review", "deficit")
 SEVERITIES = ("critical", "warning", "info")
 
@@ -641,6 +641,61 @@ RULES += [
            _TT_LIMIT[1] + " Day pairs without a comparison value count as not checkable, not as passed.", "{issue}")),
 ]
 
+# ------------------------------------------------------------------ accessibility (2.7, dashboard/acc/acc.json)
+ACCSRC = "Haltestellenerreichbarkeit über das OSM-Fußwegenetz (dashboard/acc, Ingobility 2.7)"
+_ACC_LIMIT = ("Modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Ohne flächendeckenden, "
+              "validierten Lauf ist eine Regel nicht ausführbar.",
+              "Modelled network paths from OpenStreetMap, not walking times confirmed on site. Without a validated "
+              "area-wide run a rule is not executable.")
+RULES += [
+    R("DQ-A01", "access", "error", "critical", ACCSRC, ["accessibility"],
+      de=T("Vollständige Bevölkerungsbasis der Erreichbarkeit",
+           "Jede Zensuszelle bleibt je Verkehrstag mit genau einem Status in der Basis, auch ungeklärte Zellen.",
+           "Je Verkehrstag: Zellen und Einwohner des VGI-Gebiets sowie Summe der vier Status gegen 22.649 Zellen und 493.986 Einwohner.",
+           "jede Abweichung", "Lauf verwerfen und Eingaben prüfen; Ergebnisse nicht veröffentlichen.", _ACC_LIMIT[0], "{issue}"),
+      en=T("Complete population base of accessibility",
+           "Every census cell stays in the base per day type with exactly one status, unresolved cells included.",
+           "Per day type: cells and residents of the VGI area and the sum of the four states against 22,649 cells and 493,986 residents.",
+           "any deviation", "Discard the run and check the inputs; do not publish results.", _ACC_LIMIT[1], "{issue}")),
+    R("DQ-A02", "access", "anomaly", "warning", ACCSRC, ["accessibility"],
+      de=T("Ungeklärte Erreichbarkeit",
+           "Einwohneranteil mit Status nicht berechenbar oder randkritisch. Er weitet die Spanne zwischen Unter- und Obergrenze.",
+           "Je Verkehrstag und Gemeinde: (nicht berechenbar + randkritisch) / Einwohner.",
+           "> 20 % in einer Gemeinde (eigene Festlegung)",
+           "Gründe prüfen (Katalog-Grenze, Anschluss, Zugangsregeln, Kachelrand); Halo vergrößern oder Haltestellenkatalog über die VGI-Grenze erweitern.",
+           _ACC_LIMIT[0], "{issue}"),
+      en=T("Unresolved accessibility",
+           "Share of residents with status not computable or edge critical. It widens the range between lower and upper bound.",
+           "Per day type and municipality: (not computable + edge critical) / residents.",
+           "> 20 % in a municipality (own threshold)",
+           "Check the reasons (catalogue boundary, connector, access rules, tile edge); enlarge the halo or extend the stop catalogue beyond the VGI boundary.",
+           _ACC_LIMIT[1], "{issue}")),
+    R("DQ-A03", "access", "review", "info", ACCSRC, ["accessibility"],
+      de=T("Nicht angeschlossene Haltestellen",
+           "Bediente Steige, die das Fußprofil nicht sicher ans Netz anschließen kann (kein zulässiger Anschluss innerhalb 80 m, unklare Ebene).",
+           "Je Kachel und Verkehrstag: Steige im Suchraum ohne Netzanschluss.",
+           "jeder nicht angeschlossene Steig",
+           "Steigkoordinate und OSM-Wegenetz vor Ort oder im Luftbild prüfen.", _ACC_LIMIT[0], "{issue}"),
+      en=T("Unconnected stops",
+           "Served platforms the foot profile cannot safely connect to the network (no permitted connector within 80 m, unclear level).",
+           "Per tile and day type: platforms in the search area without a network connector.",
+           "every unconnected platform",
+           "Check the platform coordinate and the OSM path network on site or in aerial imagery.", _ACC_LIMIT[1], "{issue}")),
+    R("DQ-A04", "access", "review", "info", ACCSRC, ["accessibility"],
+      de=T("Räumliche Barrieren und Umwege",
+           "Einwohner, deren nächste Haltestelle in Luftlinie innerhalb 750 m liegt, die zu Fuß aber länger als 750 m brauchen oder keinen Weg haben.",
+           "Je 1-km-Quadrat (Werktag): Einwohner mit Luftlinie ≤ 750 m und Fußweg > 750 m oder nicht erreichbar.",
+           "≥ 100 Einwohner je Quadrat (eigene Festlegung)",
+           "Ursache prüfen (Bahn, Fluss, Autobahn, Zaun oder fehlender OSM-Weg); fehlende Querungen oder Datenlücken melden.",
+           _ACC_LIMIT[0], "{issue}"),
+      en=T("Spatial barriers and detours",
+           "Residents whose nearest stop is within 750 m by air line but who need more than 750 m on foot or have no path.",
+           "Per 1 km square (weekday): residents with air line ≤ 750 m and walk > 750 m or unreachable.",
+           "≥ 100 residents per square (own threshold)",
+           "Check the cause (railway, river, motorway, fence or missing OSM path); report missing crossings or data gaps.",
+           _ACC_LIMIT[1], "{issue}")),
+]
+
 RULE_INDEX = {r["id"]: r for r in RULES}
 assert len(RULE_INDEX) == len(RULES), "duplicate rule ids"
 
@@ -696,6 +751,11 @@ ISSUES = {
                     "{run_en}: {kind_en} {label} not uniquely matched (candidates: {n})"),
     "tt_calendar": ("{run} {day}: aus Kalendern rekonstruiert {rebuilt} Fahrten, weicht von der Archivkontrolle ab ({side})",
                     "{run_en} {day}: {rebuilt} trips rebuilt from calendars, differs from the archive control ({side})"),
+    "acc_base": ("{day}: {cells} Zellen und {population} Einwohner, Summe der Status {status_population} (erwartet 22.649 / 493.986)",
+                 "{day}: {cells} cells and {population} residents, sum of states {status_population} (expected 22,649 / 493,986)"),
+    "acc_unknown": ("{day}: {share} % der Einwohner ungeklärt ({unknown} von {population})", "{day}: {share} % of residents unresolved ({unknown} of {population})"),
+    "acc_unconnected": ("Kachel {tile}, {day}: {n} von {eligible} Steigen ohne Netzanschluss", "tile {tile}, {day}: {n} of {eligible} platforms without a network connector"),
+    "acc_barrier": ("{barrier} Einwohner mit Luftlinie ≤ 750 m, aber Fußweg > 750 m (Umwegfaktor {detour})", "{barrier} residents with air line ≤ 750 m but walk > 750 m (detour factor {detour})"),
     "rt_header_age": ("{source}: Feed-Stand beim Abruf {age} s alt (Grenze {limit} s)", "{source}: feed state {age} s old at retrieval (limit {limit} s)"),
     "rt_last_poll": ("{source}: letzter erfolgreicher Abruf vor {hours} h ({at})", "{source}: last successful poll {hours} h ago ({at})"),
     "rt_match": ("{source}: {exact} von {candidates} Meldungen mit VGI-Bezug eindeutig zugeordnet ({share} %)", "{source}: {exact} of {candidates} messages with VGI reference uniquely matched ({share} %)"),

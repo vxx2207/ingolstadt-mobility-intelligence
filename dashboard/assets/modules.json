@@ -1,5 +1,5 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -73,10 +73,12 @@
         {
           "id": "erreichbarkeit",
           "icon": "target",
-          "status": "planned",
+          "status": "live",
           "phase": 6,
-          "view": "roadmap",
-          "filters": []
+          "view": "erreichbarkeit",
+          "filters": [
+            "tag"
+          ]
         },
         {
           "id": "echtzeit",

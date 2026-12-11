@@ -685,3 +685,5 @@ tr.click { cursor: pointer; } tr.click:hover td { background: var(--surface-2); 
 .tt-classes p { margin: 0; font-size: 12px; color: var(--text-2); }
 @media (max-width: 900px) { .tt-classes > div { grid-template-columns: 1fr; } }
 .tt-classes .badge { white-space: normal; justify-self: start; }
+/* filters a tab does not use are hidden (Erreichbarkeit) */
+.rt-bar [hidden] { display: none !important; }

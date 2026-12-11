@@ -1,0 +1,74 @@
+{
+ "scope": "sample",
+ "valid": true,
+ "checks": {
+  "samstag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  },
+  "sonntag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  },
+  "werktag": {
+   "cells": 2007,
+   "population": 83621,
+   "status_population": 83621
+  }
+ },
+ "statuses": {
+  "not_computable": 2246,
+  "routed": 3335,
+  "edge_critical": 440
+ },
+ "resources": {
+  "user_s": 78.42,
+  "wall_s": 63.5,
+  "max_rss_mib": 3735.1,
+  "runner": "Linux",
+  "runner_arch": "X64"
+ },
+ "elapsed_s": 38.124,
+ "staging_s": 24.4,
+ "run": {
+  "id": "48696336933",
+  "sha": "0c7f127e665964848cc84f3dd7ce6e3872f25a24",
+  "ref": "feature-accessibility-intelligence"
+ },
+ "osm_snapshot": "2026-12-10",
+ "osm_source": {
+  "file": "bayern.osm.pbf",
+  "sha256": "569d70050f52a88a55680b98e5e5cacb07f9ee1e1377eae23438c029e1d18324"
+ },
+ "vgi": {
+  "samstag": {
+   "population": 83621,
+   "ok_75_10": 49051,
+   "unk_75_10": 34367,
+   "pop_routed": 49254,
+   "pop_unreachable": 0,
+   "pop_not_computable": 31662,
+   "pop_edge_critical": 2705
+  },
+  "sonntag": {
+   "population": 83621,
+   "ok_75_10": 48615,
+   "unk_75_10": 34849,
+   "pop_routed": 48772,
+   "pop_unreachable": 0,
+   "pop_not_computable": 31001,
+   "pop_edge_critical": 3848
+  },
+  "werktag": {
+   "population": 83621,
+   "ok_75_10": 53174,
+   "unk_75_10": 30002,
+   "pop_routed": 53619,
+   "pop_unreachable": 0,
+   "pop_not_computable": 29994,
+   "pop_edge_critical": 8
+  }
+ }
+}
