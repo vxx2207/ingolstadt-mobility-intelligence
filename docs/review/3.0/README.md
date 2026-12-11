@@ -66,3 +66,18 @@ Nicht erreichte Ziele:
 
 1. Firefox und WebKit sind lokal nicht installiert; Safari ist unter Windows nicht testbar.
 2. Screenreader-Prüfung (NVDA) und 200 % Textvergrößerung sind manuell noch durchzuführen.
+
+## Nachbesserung nach der Release-Abnahme (Codex, NO-GO für `fea060c`)
+
+| Befund | Ursache | Korrektur | Nachweis |
+|---|---|---|---|
+| P0: URL und Navigation zeigen eine andere Ansicht als der Inhalt | `route()` wartete auf Import und Datenabrufe; ältere Ansichten schrieben danach in `#content` | Monotone Navigationskennung (`state.js`), eigener Container je Navigation, Ladezustand und Fokus nur durch die aktuelle Navigation; Ansichten, Simulator-Worker und Kartenaufbau prüfen nach jedem `await`, ob sie noch aktuell sind | Browser-Tests: Codex-Ablauf `#/erreichbarkeit?tag=sonntag` → `#/angebot?tag=samstag&kreis=09186` → `#/quellen` mit 2,5 s verzögertem `acc.json`, zwei weitere Abfolgen, schnelle Filterwechsel |
+| P1: Hauptadresse ohne JavaScript | leere App-Shell, Link auf Ordner ohne Index | sichtbare Einstiegslinks (Deutsch und Englisch) und konkrete CSV-Dateien im `noscript`-Bereich; Hash-Routen unverändert | Browser-Test ohne JavaScript an `index.html` |
+| P1: Kontrast über dem Titelfoto | Text und Kopfzeile reichten in helle Himmelsflächen | dunklere Verläufe unter Textspalte und Kopfzeile, hinterlegte Bildquelle und Chips, hellere Eyebrow-Farbe | Browser-Test misst Textfarbe gegen die hellsten Pixel unter den Zeichen (99. Perzentil), Einstieg und Dashboard, DE/EN, 1920/1440/1280/390 px |
+| P1: Reflow bei 320 CSS px | Grid-Spalten ohne `minmax(0, …)`, nicht umbrechende Chips und Schrittnamen, Tabelle ohne Scrollcontainer | gezielte Korrekturen je Ursache, kein pauschales `overflow-x: hidden` | Browser-Test: 27 Routen und Tabs bei 320 px, 4 Routen bei 720 × 450 (200-%-Äquivalent) |
+| P1: Pages-Upload ohne Aktualitätsprüfung | Check lief nur in der CI | `pages.yml`: Node 20, `node scripts/build_landing.mjs --check` nach `run-all` und vor dem Upload; keine automatischen Commits | Python-Test prüft die Reihenfolge im Workflow |
+| P2: Haltestellenzahl | — | „Haltestellen im Sollfahrplan-Export“ | Einstiegsseite |
+
+Tests nach der Nachbesserung: Browser 114 von 114 (Chromium, Edge), Codex-Regression 17 von 17,
+pytest 232 von 233 (1 planmäßig übersprungen), ruff ohne Befund. Die sechs zentralen Fachdatenpakete
+sind unverändert.
