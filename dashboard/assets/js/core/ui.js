@@ -97,6 +97,12 @@ export function normalizeTabs(root = document) {
       if (panel) x.setAttribute('aria-controls', panel.id);
     });
     if (panel) { panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', sel.id); panel.tabIndex = 0; }
+    // overflowing rows get a visible "more" cue; it disappears at the end of the row
+    const edge = () => { list.classList.toggle('scrolls', list.scrollWidth > list.clientWidth + 2); list.classList.toggle('at-end', list.scrollLeft + list.clientWidth >= list.scrollWidth - 4); };
+    edge();
+    if (!list.dataset.edge) { list.dataset.edge = '1'; list.addEventListener('scroll', edge, { passive: true }); window.addEventListener('resize', edge, { passive: true }); }
+    // keep the selected tab in view
+    if (list.classList.contains('scrolls') && !list.dataset.scrolled) { list.dataset.scrolled = '1'; sel.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
   });
 }
 function tabKeys(e) {

@@ -74,7 +74,21 @@ export class SimMaps {
     return baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, uirevision: this.view.rev, mapbox });
   }
 
-  async render(r, indicator, keepView = true) {
+  // Renders are serialised: a second Plotly.react on a map whose style is still loading throws
+  // "Style is not done loading" (seen when a case study replaces the initial scenario). Only the
+  // latest pending state is drawn once the previous render has finished.
+  render(r, indicator, keepView = true) {
+    this.next = [r, indicator, keepView];
+    if (!this.busy) {
+      this.busy = (async () => {
+        try { while (this.next) { const args = this.next; this.next = null; await this.draw(...args); } }
+        finally { this.busy = null; }
+      })();
+    }
+    return this.busy;
+  }
+
+  async draw(r, indicator, keepView = true) {
     const Plotly = await loadPlotly();
     const ea = this.a.querySelector('.map'), eb = this.b.querySelector('.map');
     const lay = this.layout(r, keepView);

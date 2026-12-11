@@ -8,7 +8,7 @@
       "result": {
         "liveLinks": 18
       },
-      "ms": 3606,
+      "ms": 2193,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -19,7 +19,7 @@
       "result": {
         "hash": "#/uebersicht?tag=sonntag&kreis=09185"
       },
-      "ms": 3098,
+      "ms": 6448,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -27,7 +27,7 @@
       "id": "MAP",
       "name": "Kartenlayer, Kartenattribution und Auswahl",
       "status": "bestanden",
-      "ms": 2313,
+      "ms": 7561,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -38,7 +38,7 @@
       "result": {
         "file": "ingobility_haltestellen_werktag.csv"
       },
-      "ms": 3247,
+      "ms": 2936,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -52,11 +52,8 @@
         "newResidents": "15.275",
         "format": "ingobility-scenarios"
       },
-      "ms": 3073,
-      "pageErrors": [
-        "Style is not done loading",
-        "Style is not done loading"
-      ],
+      "ms": 4145,
+      "pageErrors": [],
       "httpErrors": []
     },
     {
@@ -66,7 +63,7 @@
       "result": {
         "englishSkipLabel": "Skip to content"
       },
-      "ms": 4461,
+      "ms": 4644,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -74,7 +71,7 @@
       "id": "DQ",
       "name": "Datenqualität, Prüfregel und lokaler JSON-Export",
       "status": "bestanden",
-      "ms": 1177,
+      "ms": 2449,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -86,7 +83,7 @@
         "scope": "vgi",
         "file": "ingobility_erreichbarkeit_gemeinden_sonntag_75_10.csv"
       },
-      "ms": 1944,
+      "ms": 3901,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -100,7 +97,7 @@
         },
         "issue": false
       },
-      "ms": 408,
+      "ms": 4751,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -108,9 +105,9 @@
       "id": "DATA-REQUIRED",
       "name": "Pflichtdatenfehler und Rollback auf Fehlerzustand",
       "status": "bestanden",
-      "ms": 83,
+      "ms": 171,
       "pageErrors": [
-        "Error: oepnv_simuliert.json: HTTP 404\n    at loadData (http://127.0.0.1:37407/assets/js/core/data.js:16:17)\n    at async Promise.all (index 1)\n    at async boot (http://127.0.0.1:37407/assets/js/main.js:187:14)"
+        "Error: oepnv_simuliert.json: HTTP 404\n    at loadData (http://127.0.0.1:54952/assets/js/core/data.js:16:17)\n    at async Promise.all (index 1)\n    at async boot (http://127.0.0.1:54952/assets/js/main.js:194:14)"
       ],
       "httpErrors": [
         [
@@ -127,7 +124,7 @@
       "id": "DATA-OPTIONAL",
       "name": "Optionale Accessibility-Daten zeigen Leerzustand",
       "status": "bestanden",
-      "ms": 227,
+      "ms": 761,
       "pageErrors": [],
       "httpErrors": [
         [
@@ -149,7 +146,7 @@
         },
         "issue": false
       },
-      "ms": 447,
+      "ms": 691,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -171,32 +168,32 @@
             "id": "tbInfo",
             "link": null,
             "sidebar": false,
-            "left": 177,
-            "right": 209,
+            "left": 171,
+            "right": 203,
             "focusVisible": true
           },
           {
             "id": "",
             "link": null,
             "sidebar": false,
-            "left": 223,
-            "right": 261,
+            "left": 217,
+            "right": 254,
             "focusVisible": true
           },
           {
             "id": "",
             "link": null,
             "sidebar": false,
-            "left": 263,
-            "right": 300,
+            "left": 256,
+            "right": 294,
             "focusVisible": true
           },
           {
             "id": "",
             "link": "https://github.com/vxx2207/ingolstadt-mobility-intelligence/blob/main/docs/quellen.md",
             "sidebar": false,
-            "left": 16,
-            "right": 288,
+            "left": 33,
+            "right": 305,
             "focusVisible": true
           },
           {
@@ -226,7 +223,7 @@
         ],
         "issue": false
       },
-      "ms": 200,
+      "ms": 269,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -234,7 +231,7 @@
       "id": "KB-DIALOG",
       "name": "Dialog öffnet per Tastatur, ESC und Fokus-Rückgabe",
       "status": "bestanden",
-      "ms": 325,
+      "ms": 925,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -250,7 +247,7 @@
         },
         "issue": false
       },
-      "ms": 367,
+      "ms": 1248,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -265,8 +262,8 @@
             "document": 320
           },
           "pipeline": {
-            "viewport": 322,
-            "document": 322
+            "viewport": 320,
+            "document": 320
           },
           "erreichbarkeit": {
             "viewport": 320,
@@ -279,7 +276,7 @@
         },
         "issue": false
       },
-      "ms": 979,
+      "ms": 1279,
       "pageErrors": [],
       "httpErrors": []
     },
@@ -294,7 +291,7 @@
             "text": "Einwohner im VGI-Gebiet",
             "fg": "rgb(78, 93, 112)",
             "bg": "rgb(255, 255, 255)",
-            "size": 13,
+            "size": 12.5,
             "weight": "600",
             "ratio": 6.72,
             "minimum": 4.5,
@@ -344,7 +341,7 @@
         ],
         "issue": false
       },
-      "ms": 596,
+      "ms": 445,
       "pageErrors": [],
       "httpErrors": []
     }

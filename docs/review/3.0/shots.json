@@ -1,6 +1,6 @@
 {
- "base": "http://localhost:8791",
- "generated": "2026-12-11T16:22:45.403Z",
+ "base": "http://localhost:8792",
+ "generated": "2026-12-11T19:12:14.287Z",
  "shots": [
   {
    "viewport": "1920x1080",
@@ -93,6 +93,76 @@
    "overflow_px": 0
   },
   {
+   "viewport": "1440x900",
+   "shot": "20-modul-abdeckung",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "21-modul-linien",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "22-modul-haltestellen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "23-modul-gemeinden",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "24-modul-angebot",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "25-modul-luecken",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "26-modul-echtzeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "27-modul-fahrplanaenderungen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "28-modul-pipeline",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "29-modul-methodik",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "30-modul-quellen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "31-modul-architektur",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "32-modul-roadmap",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "1440x900",
+   "shot": "33-modul-projekt",
+   "overflow_px": 0
+  },
+  {
    "viewport": "1280x800",
    "shot": "01-einstieg",
    "overflow_px": 0
@@ -180,6 +250,76 @@
   {
    "viewport": "390x844",
    "shot": "09-demo-schritt-1",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "20-modul-abdeckung",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "21-modul-linien",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "22-modul-haltestellen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "23-modul-gemeinden",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "24-modul-angebot",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "25-modul-luecken",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "26-modul-echtzeit",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "27-modul-fahrplanaenderungen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "28-modul-pipeline",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "29-modul-methodik",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "30-modul-quellen",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "31-modul-architektur",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "32-modul-roadmap",
+   "overflow_px": 0
+  },
+  {
+   "viewport": "390x844",
+   "shot": "33-modul-projekt",
    "overflow_px": 0
   },
   {

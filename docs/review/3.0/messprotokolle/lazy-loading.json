@@ -4,36 +4,36 @@
     "/assets/css/app.css",
     "/assets/css/ds.css",
     "/assets/js/main.js",
+    "/assets/fonts/inter-latin-var.woff2",
     "/assets/js/core/dom.js",
     "/assets/js/core/icons.js",
-    "/assets/js/core/state.js",
-    "/assets/js/core/data.js",
     "/assets/js/core/i18n.js",
+    "/assets/js/core/state.js",
     "/assets/js/core/ui.js",
     "/assets/js/core/plot.js",
-    "/assets/fonts/inter-latin-var.woff2",
+    "/assets/js/core/data.js",
     "/assets/i18n/de.json",
     "/assets/modules.json",
     "/oepnv.json",
-    "/vendor/plotly-2.35.2.min.js",
     "/assets/js/views/executive.js",
     "/assets/fonts/space-grotesk-latin-var.woff2",
     "/assets/js/core/table.js",
-    "/assets/js/views/shared.js",
     "/assets/js/core/map.js",
-    "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+    "/assets/js/views/shared.js",
+    "/vendor/plotly-2.35.2.min.js",
     "/gemeinden.geojson",
     "/qa.json",
-    "/start/facts.json"
+    "/start/facts.json",
+    "/assets/fonts/ibm-plex-mono-latin-500.woff2"
   ],
   "offscreenChart": {
     "before": {
       "scrollY": 0,
-      "y": 4112,
+      "y": 2869,
       "ready": false
     },
     "after": {
-      "scrollY": 3820,
+      "scrollY": 2577,
       "y": 292,
       "ready": true
     }
@@ -46,8 +46,7 @@
         "/assets/js/views/datenqualitaet.js",
         "/assets/js/views/dq_tests.js",
         "/dq/dq.json",
-        "/dq/history.json",
-        "/assets/fonts/ibm-plex-mono-latin-400.woff2"
+        "/dq/history.json"
       ],
       "reopenNew": []
     },
@@ -84,19 +83,14 @@
       "firstNew": [
         "/assets/js/views/simulator.js",
         "/assets/js/sim/client.js",
-        "/assets/js/sim/simmap.js",
         "/assets/js/sim/utm.js",
-        "/sim/ingobility_sim.json",
-        "/assets/js/sim/worker.js",
-        "/assets/js/sim/engine.js",
-        "/assets/js/sim/runner.js",
-        "/assets/js/sim/summary.js"
+        "/assets/js/sim/simmap.js"
       ],
       "reopenNew": [
-        "/sim/ingobility_sim.json",
         "/assets/js/sim/worker.js",
         "/assets/js/sim/engine.js",
         "/assets/js/sim/runner.js",
+        "/sim/ingobility_sim.json",
         "/assets/js/sim/summary.js"
       ]
     },
@@ -104,6 +98,7 @@
       "id": "quellen",
       "resource": null,
       "firstNew": [
+        "/assets/js/sim/summary.js",
         "/assets/js/views/quellen.js"
       ],
       "reopenNew": []

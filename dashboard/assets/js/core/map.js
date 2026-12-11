@@ -53,7 +53,7 @@ export class MapPanel {
       this.o.onLayers && this.o.onLayers(this.layers);
       this.render(this.state, { keepView: true });
     }));
-    if (window.innerWidth < 720 || this.o.layersOpen === false) { lc.classList.add('closed'); lc.querySelector('.h').setAttribute('aria-expanded', 'false'); }
+    if (this.o.layersOpen !== true) { lc.classList.add('closed'); lc.querySelector('.h').setAttribute('aria-expanded', 'false'); }
     // keep the map canvas in sync with its container (flex layouts, fullscreen)
     if ('ResizeObserver' in window) {
       let tm = null;
@@ -73,7 +73,20 @@ export class MapPanel {
     return this.layers.halts && (this.zoom >= this.o.minStopZoom || !!st.gem || !!st.forceStops);
   }
 
-  async render(state, { keepView = false } = {}) {
+  // Serialised like the simulator maps: a new Plotly.react only starts after the previous one finished
+  // (avoids "Style is not done loading" on quick filter or selection changes); the latest state wins.
+  render(state, opts = {}) {
+    this.next = [state, opts];
+    if (!this.busy) {
+      this.busy = (async () => {
+        try { while (this.next) { const [st, o] = this.next; this.next = null; await this.draw(st, o); } }
+        finally { this.busy = null; }
+      })();
+    }
+    return this.busy;
+  }
+
+  async draw(state, { keepView = false } = {}) {
     this.state = state;
     const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
     this.geoMissing = !geo;
@@ -216,8 +229,11 @@ export class MapPanel {
     }
     if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${GAPC}"></span>${t('map.lg.cells')}</div>`;
     const lg = this.wrap.querySelector('.map-legend');
-    lg.innerHTML = h;
+    if (this.lgOpen === undefined) this.lgOpen = (this.el.clientWidth || 800) >= 640;
+    lg.innerHTML = h ? `<button type="button" class="lg-t" aria-expanded="${this.lgOpen}">${t('map.legend')}${icon('chevDown', 'sm')}</button><div class="lg-b"${this.lgOpen ? '' : ' hidden'}>${h}</div>` : '';
     lg.hidden = !h;
+    const tg = lg.querySelector('.lg-t');
+    if (tg) tg.addEventListener('click', () => { this.lgOpen = !this.lgOpen; tg.setAttribute('aria-expanded', String(this.lgOpen)); lg.querySelector('.lg-b').hidden = !this.lgOpen; });
     this.wrap.querySelector('.map-attr').style.display = this.layers.osm ? '' : 'none';
     this.hint();
   }

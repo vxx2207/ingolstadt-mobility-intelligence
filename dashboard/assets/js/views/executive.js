@@ -7,7 +7,7 @@ import { D, scopeKpis, kreisName, kreisShort, kreisTiny, gem, gemeinden, stichta
 import { card, kpi, dtype, chart, seg, bindSeg, cellbar, callout } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
-import { plot, ax, DAYC, KLASSEC, C, loadPlotly } from '../core/plot.js';
+import { plot, ax, DAYC, KLASSEC, C } from '../core/plot.js';
 import { insights, recommendations, abgleichSummary, feedGap } from './shared.js';
 import { allModules } from '../main.js';
 
@@ -24,33 +24,44 @@ function miniRows(rows, max) {
   return rows.map(([lab, v, col, txt]) => `<div class="mrow"><span>${lab}</span><span class="tr"><i style="width:${max ? (v / max) * 100 : 0}%;background:${col}"></i></span><span class="num">${txt}</span></div>`).join('');
 }
 
+// Compact stacked bar with a one-line legend (all segments listed, so the categories always add up).
+function stackBar(parts, total) {
+  const seg = parts.filter(([, v]) => v > 0);
+  return `<div class="kbar" role="img" aria-label="${esc(seg.map(([l, v]) => `${l}: ${fmt(v)}`).join(', '))}">${seg.map(([l, v, c]) => `<i style="width:${(v / total) * 100}%;background:${c}" title="${esc(l)}: ${fmt(v)}"></i>`).join('')}</div>
+    <div class="kleg">${seg.map(([l, v, c, sel]) => `<span class="mrow${sel ? ' sel' : ''}"><i style="background:${c}"></i>${esc(l)} <b class="num">${fmt(v)}</b></span>`).join('')}</div>`;
+}
+// Three day types side by side: value and a thin bar (selected day highlighted).
+function dayCells(vals, fmtv, max) {
+  const DAYS = ['werktag', 'samstag', 'sonntag'];
+  return `<div class="kdays">${DAYS.map((d, i) => `<div class="mrow${d === S.day ? ' sel' : ''}"><span>${t(`dayShort.${d}`)}</span><b class="num">${fmtv(vals[i])}</b><i><em style="width:${max ? (vals[i] / max) * 100 : 0}%;background:${DAYC[d]}"></em></i></div>`).join('')}</div>`;
+}
+
 function heroKpis() {
   const k = scopeKpis(S.kreis, S.day);
   const g = S.kreis ? scopeKpis('', S.day) : null;
   const glob = (v) => (g ? `${t('kpi.vgi')}: <b>${v}</b>` : '');
-  const dayShort = d => t(`dayShort.${d}`);
   const DAYS = ['werktag', 'samstag', 'sonntag'];
   const lines = DAYS.map(d => new Set(linesOn(d, S.kreis).map(l => l.route_id)).size);
   const cls = k.classes;
   const tot = k.halts || 1;
   const weekend = S.day !== 'werktag';
   const wkRef = t('kpi.refWerktag');
-  const sel = d => (d === S.day ? ' sel' : '');
-  const stack = `<div class="mbar">${['erfuellt', 'unter_grenzwert', 'keine_abfahrt'].map(c => `<i style="width:${(cls[c] / tot) * 100}%;background:${KLASSEC[c]}" title="${esc(t(`klasse.${c}`))}: ${cls[c]}"></i>`).join('')}</div>
-    <div class="mlegend">${['erfuellt', 'unter_grenzwert'].map(c => `<span><i style="background:${KLASSEC[c]}"></i>${t(`klasse.${c}`)} ${fmt(cls[c])}</span>`).join('')}</div>`;
+  const deficit = tot - (cls.erfuellt || 0);   // below threshold + no weekday departure (+ on-demand only)
   const cards = [];
-  const kmax = Math.max(...D.kreise.map(x => x.bev_einwohner_zensus || 0));
-  const ewMini = D.kreise.map(x => `<div class="mrow${S.kreis === x.kreis ? ' sel' : ''}" style="grid-template-columns:minmax(70px,auto) 1fr auto"><span>${esc(kreisTiny(x.kreis))}</span><span class="tr"><i style="width:${((x.bev_einwohner_zensus || 0) / kmax) * 100}%;background:${S.kreis && S.kreis !== x.kreis ? '#B9D9E1' : '#0F6275'}"></i></span><span class="num">${fmt(x.bev_einwohner_zensus)}</span></div>`).join('');
-  cards.push(kpi({ ico: 'users', label: t('ex3.k.ew'), value: fmt(k.ew), ctx: S.kreis ? esc(kreisName(S.kreis)) : t('ex3.k.ewX'), info: t('ex3.k.ew.tip'), dt: dtype('mess'), foot: glob(fmt(g && g.ew)), mini: ewMini }));
-  cards.push(kpi({ ico: 'pin', label: t('kpi.halts'), value: fmt(k.halts), ctx: t('ex3.k.haltsX', { n: fmt(k.under), share: pct((k.under * 100) / tot) }), info: `${t('kpi.halts.tip')} ${t('kpi.under.tip')}`, dt: dtype('soll'), foot: glob(fmt(g && g.halts)), mini: stack }));
+  // residents per district: one stacked bar (district shares), full numbers in the legend
+  const KC = ['#0F6275', '#4FA6BA', '#B44B07', '#0B192C'];
+  cards.push(kpi({ ico: 'users', label: t('ex3.k.ew'), value: fmt(k.ew), ctx: S.kreis ? esc(kreisName(S.kreis)) : t('ex3.k.ewX'), info: t('ex3.k.ew.tip'), dt: dtype('mess'), foot: glob(fmt(g && g.ew)),
+    mini: stackBar(D.kreise.map((x, i) => [kreisTiny(x.kreis), x.bev_einwohner_zensus || 0, S.kreis && S.kreis !== x.kreis ? '#D5E3E8' : KC[i], S.kreis === x.kreis]), D.kreise.reduce((a, x) => a + (x.bev_einwohner_zensus || 0), 0)) }));
+  cards.push(kpi({ ico: 'pin', label: t('kpi.halts'), value: fmt(k.halts), ctx: t('ex3.k.haltsX', { n: fmt(deficit), share: pct((deficit * 100) / tot) }), info: `${t('kpi.halts.tip')} ${t('kpi.under.tip')}`, dt: dtype('soll'), foot: glob(fmt(g && g.halts)),
+    mini: stackBar(['erfuellt', 'unter_grenzwert', 'keine_abfahrt', 'nur_bedarf'].map(c => [t(`ex3.k.halts.leg.${c}`), cls[c] || 0, KLASSEC[c]]), tot) }));
   cards.push(kpi({ ico: 'route', label: t('kpi.lines', { day: t(`day.${S.day}`) }), value: fmt(lines[DAYS.indexOf(S.day)]), ctx: t('kpi.lines.ctx'), info: t('kpi.lines.tip'), dt: dtype('soll'),
-    foot: glob(fmt(g && g.lines)), mini: DAYS.map((d, i) => `<div class="mrow${sel(d)}"><span>${dayShort(d)}</span><span class="tr"><i style="width:${(lines[i] / Math.max(...lines)) * 100}%;background:${DAYC[d]}"></i></span><span class="num">${fmt(lines[i])}</span></div>`).join('') }));
+    foot: glob(fmt(g && g.lines)), mini: dayCells(lines, fmt, Math.max(...lines)) }));
   if (k.quote != null) {
     const bd = k.bedient || {};
     cards.push(kpi({ ico: 'target', label: t('kpi.quote'), ref: wkRef, value: fmt(k.quote, 1), unit: '%', ctx: t('ex3.k.quoteX', { n: fmt(k.ohne) }),
-      info: `${t('kpi.quote.tip')} ${t('kpi.ohne.tip')}`, dt: dtype('mod'), foot: glob(pct(g && g.quote)),
+      info: `${t('kpi.quote.tip')} ${t('kpi.ohne.tip')} ${t('kpi.bedient.cap')}.`, dt: dtype('mod'), foot: glob(pct(g && g.quote)),
       note: weekend ? t('kpi.quote.weekend', { day: t(`day.${S.day}`) }) : '',
-      mini: `<div class="mini-cap">${t('kpi.bedient.cap')}</div>${DAYS.map(d => `<div class="mrow${sel(d)}"><span>${dayShort(d)}</span><span class="tr"><i style="width:${bd[d] || 0}%;background:${DAYC[d]}"></i></span><span class="num">${pct(bd[d])}</span></div>`).join('')}` }));
+      mini: `<div class="mini-cap">${t('kpi.bedient.cap')}</div>${dayCells(DAYS.map(d => bd[d] || 0), v => pct(v), 100)}` }));
   }
   return `<div class="kpis hero4">${cards.join('')}</div>`;
 }
@@ -67,6 +78,10 @@ function popRing() {
       <text x="60" y="57" text-anchor="middle" class="ring-v">${fmt(k.ew)}</text><text x="60" y="73" text-anchor="middle" class="ring-l">${t('ex3.ring.ew')}</text></svg>
     <ul class="ring-leg">${parts.map(([key, v, c]) => `<li><i style="background:${c}"></i><span>${t(`ex3.ring.${key}`)}</span><b class="num">${pct(v)}</b></li>`).join('')}</ul></div>`;
 }
+
+// Insight as key figure + short label; the full derivation stays one click away.
+const insKey = i => `<div class="ins-item key"><div class="kf"><b class="num">${i.key ?? ''}</b><span>${i.keyLbl ?? ''}</span></div>
+  <h4>${i.title}</h4><details><summary>${t('ex3.ins.why')}</summary><p>${i.text}</p><div class="meta">${i.dt.map(dtype).join('')}</div></details></div>`;
 
 // Walking access (2.7 export): straight line vs confirmed walk vs model upper bound, weekday, 10 min at 4.5 km/h.
 async function accessPanel() {
@@ -142,7 +157,6 @@ async function qualityCard() {
 }
 
 export async function render(root) {
-  loadPlotly().catch(() => { /* map and charts show their own error state */ });   // this view needs the map: start early
   const sel = S.p.sel || '';
   const ins = insights();
   const rec = recommendations();
@@ -171,8 +185,7 @@ export async function render(root) {
         foot: `<span>${t('ex.map.f')}</span><a href="${href('abdeckung')}">${t('ex.map.more')} →</a>` })}</div>
       <div class="ex3-right">
         ${card({ title: `${icon('bars', 'sm')}${t('ex3.ins.t')}`, sub: t('ex.ins.s'), bodyCls: 'flush',
-          body: `<div class="ins ins3">${ins.slice(0, 3).map(i => `<div class="ins-item"><div class="ico">${icon(i.ico, 'sm')}</div><div><h4>${i.title}</h4><p>${i.text}</p><div class="meta">${i.dt.map(dtype).join('')}</div></div></div>`).join('')}
-            <details class="ins-more"><summary>${t('ex3.ins.more', { n: ins.length - 3 })}</summary>${ins.slice(3).map(i => `<div class="ins-item"><div class="ico">${icon(i.ico, 'sm')}</div><div><h4>${i.title}</h4><p>${i.text}</p><div class="meta">${i.dt.map(dtype).join('')}</div></div></div>`).join('')}</details></div>` })}
+          body: `<div class="ins ins3">${ins.map(insKey).join('')}</div>` })}
         ${card({ title: t('ex3.acc.t'), sub: t('ex3.acc.s'), info: t('ex3.acc.tip'), badges: dtype('mod'), body: `<div id="exAcc">${'<div class="skel skel-line"></div>'.repeat(3)}</div>`,
           foot: `<span>${t('ex3.acc.f')}</span><a href="${href('erreichbarkeit')}">${t('nav.erreichbarkeit')} →</a>` })}
       </div>

@@ -34,10 +34,15 @@ for (const [w, h] of VIEWPORTS) {
   await ctx.route('**/tile.openstreetmap.org/**', r => r.abort());
   const page = await ctx.newPage();
   const shots = [...SHOTS];
-  if (w < 600) shots.push(['10-navigation-mobil-offen', '/index.html#/uebersicht', { nav: true }]);
+  // detail modules (final review): laptop and smartphone
+  if (w === 1440 || w < 600) {
+    ['abdeckung', 'linien', 'haltestellen', 'gemeinden', 'angebot', 'luecken', 'echtzeit', 'fahrplanaenderungen', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt']
+      .forEach((m, i) => shots.push([`${String(20 + i)}-modul-${m}`, `/index.html#/${m}`]));
+  }
+  if (w < 600) shots.push(['10-navigation-mobil-offen', '/index.html#/uebersicht', { nav: true }]);   // last: the drawer stays open
   for (const [name, url, o = {}] of shots) {
     await page.goto(BASE + url, { waitUntil: 'load' });
-    if (url.includes('#/')) await page.waitForSelector('#content .card, #content .exh', { timeout: 20000 });
+    if (url.includes('#/')) await page.waitForSelector('#content .card, #content .exh, #content .ph', { timeout: 20000 });
     await page.waitForTimeout(url.includes('uebersicht') || url.includes('erreichbarkeit') || url.includes('szenario') ? 3500 : 1200);
     if (o.demo) await page.waitForSelector('#demo', { timeout: 10000 });
     if (o.nav) { await page.click('#tbMenu'); await page.waitForTimeout(400); }

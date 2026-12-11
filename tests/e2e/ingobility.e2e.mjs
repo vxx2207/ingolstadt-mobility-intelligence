@@ -46,7 +46,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   globalThis.__page = page;
   const errors = [];
   // Plotly rethrows tile-load failures as "Mapbox error." when the tile server is blocked (expected here)
-  page.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) errors.push(e.message); });
+  const styleErrors = [];
+  page.on('pageerror', e => { if (/Style is not done loading/.test(e.message)) styleErrors.push(e.message); if (!/Mapbox error/i.test(e.message)) errors.push(e.message); });
   // blocked map tiles surface as "Failed to fetch" from the map library: expected in this test setup
   page.on('console', m => { if (m.type() === 'error' && !/WebGL|GL Driver|Failed to load resource|Failed to fetch|Mapbox error/i.test(m.text())) errors.push(m.text()); });
   const B = label;
@@ -123,7 +124,8 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(/Bezugsraum/.test(await page.locator('#simNotes').innerText()), 'reference area of costs vs. effects not explained');
     assert(/83,2 %\s*→\s*83,2 %/.test(k), 'a Sunday measure must not change the weekday service level');
     assert(await page.locator('#simTabs [data-tab="case"][aria-selected="true"]').count() === 1, 'case study tab not opened');
-    for (const h of ['Ausgangslage', 'Fragestellung', 'Annahmen', 'Modellierte Auswirkungen', 'Methodische Einschränkungen']) assert((await page.locator('#simTab').innerText()).toUpperCase().includes(h.toUpperCase()), `section ${h} missing`);
+    for (const h of ['Ausgangslage', 'Fragestellung', 'Annahmen', 'Modellierte Auswirkungen', 'Methodische Einschränkungen']) assert((await page.locator('#simTab').innerText()).toUpperCase().includes(h.toUpperCase()), `section ${h} missing`);    await page.waitForTimeout(1500);   // both maps re-render after the case study is loaded
+    assert(styleErrors.length === 0, `map re-render raced the style load: ${styleErrors.length}x "Style is not done loading"`);
   });
 
   await check(`${B}: simulator costs stay empty until a rate is entered, then are calculated`, async () => {
@@ -727,6 +729,34 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await xp.keyboard.press('Escape');
     assert(await xp.locator('#demo').count() === 0, 'demo did not close on Escape');
   });
+  await check(`${B}: stop KPI shows met, below threshold and no weekday departure consistently`, async () => {
+    await xp.goto(`${base}/index.html#/uebersicht?lang=de`);
+    // wait and read in one step, so a re-render between two calls cannot interfere
+    const k = await (await xp.waitForFunction(() => {
+      const c = [...document.querySelectorAll('.kpis.hero4 .kpi')].find(x => x.querySelectorAll('.kleg b').length >= 3 && /Haltestellen|Stops/.test(x.querySelector('.lbl')?.textContent || ''));
+      if (!c) return false;
+      const n = el => Number(((el?.textContent || '').match(/[\d.,]+/) || ['0'])[0].replace(/\D/g, ''));
+      return { total: n(c.querySelector('.kpi-value')), deficit: n(c.querySelector('.kpi-ctx')), parts: [...c.querySelectorAll('.kleg b')].map(n), leg: c.querySelector('.kleg').textContent };
+    }, null, { timeout: 20000 })).jsonValue();
+    assert(k, 'stop KPI card not found');
+    assert(k.parts.length >= 3, `expected three categories, got ${k.parts.length}`);
+    assert(k.parts.reduce((a, b) => a + b, 0) === k.total, `categories ${k.parts} do not add up to ${k.total}`);
+    assert(/ohne Werktagsabfahrt/.test(k.leg), 'no-departure category missing');
+    assert(k.deficit === k.parts.slice(1).reduce((a, b) => a + b, 0), `deficit ${k.deficit} != below threshold + no departure`);
+  });
+
+  await check(`${B}: lazily loaded charts all appear while scrolling`, async () => {
+    for (const r of ['uebersicht', 'angebot', 'abdeckung', 'linien', 'gemeinden', 'luecken', 'erreichbarkeit', 'erreichbarkeit?tab=speeds', 'echtzeit', 'fahrplanaenderungen', 'datenqualitaet']) {
+      await xp.goto(`${base}/index.html#/${r}`); await xp.waitForSelector('.ph h1, .exh h1', { timeout: 20000 });
+      await xp.waitForTimeout(600);
+      const h = await xp.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y <= h; y += 500) { await xp.evaluate(v => window.scrollTo(0, v), y); await xp.waitForTimeout(120); }
+      await xp.waitForFunction(() => [...document.querySelectorAll('#content .chart')].filter(c => c.offsetParent !== null)
+        .every(c => c.classList.contains('js-plotly-plot') || c.querySelector('.js-plotly-plot, .empty, .errbox')), null, { timeout: 25000 })
+        .catch(async () => { const miss = await xp.evaluate(() => [...document.querySelectorAll('#content .chart')].filter(c => c.offsetParent !== null && !c.classList.contains('js-plotly-plot') && !c.querySelector('.js-plotly-plot, .empty, .errbox')).map(c => c.id)); throw new Error(`${r}: charts not drawn: ${miss.join(', ')}`); });
+    }
+  });
+
   await xctx.close();
 
   await check(`${B}: smartphone layout has no horizontal scrolling`, async () => {

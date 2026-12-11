@@ -153,12 +153,16 @@ async function route(force = false) {
   content.setAttribute('aria-busy', 'true');
   try {
     if (current && current.mod.destroy) current.mod.destroy();
-    if (!TEXT_VIEWS.has(item.view)) loadPlotly().catch(() => { /* charts show their own error state */ });   // in parallel with the view module
     viewCache[item.view] = viewCache[item.view] || import(`./views/${item.view}.js`);
     const mod = await viewCache[item.view];
     current = { id: item.id, mod };
     content.innerHTML = '';
-    await mod.render(content, { item });
+    const rendered = mod.render(content, { item });
+    // after the first paint of the view, not before: Plotly parsing must not delay the headline (LCP)
+    if (!TEXT_VIEWS.has(item.view)) requestAnimationFrame(() => loadPlotly().catch(() => { /* charts show their own error state */ }));
+    await rendered;
+    const ph = content.querySelector('.ph');
+    if (ph && !ph.querySelector('.ph-ico')) ph.insertAdjacentHTML('afterbegin', `<span class="ph-ico" aria-hidden="true">${icon(item.icon)}</span>`);
   } catch (err) {
     console.error(err);
     content.innerHTML = errorBox(t('err.view'), esc(err.message));
