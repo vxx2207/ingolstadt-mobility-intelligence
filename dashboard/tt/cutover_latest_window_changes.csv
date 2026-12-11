@@ -1,62 +1,62 @@
-entity_type,entity_key,old_label,new_label,match_status,old_window_start,new_window_start,window_days,old_service_days,new_service_days,observed_change,quality,status
-route,route-013eaf80366ec4ac0375,519,519,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,usable,left_service_in_feed
-route,route-04898df4f1781d684c8f,403,403,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-070becadc1ff6d7e9c76,9223,9223,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-095ade0b9566d746062f,22,22,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-11a1cfd1d0b89e3726ba,40,40,id_and_corridor,2026-12-06,2026-12-13,7,0,7,only_new_window,usable,entered_service_in_feed
-route,route-1cfa8b2627e6b7367702,9314,9314,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-20a1c3273e305795bee8,720,720,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-284bd66beb004ebea025,X44,X44,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-29c4e03d1f157b2a6a03,614,614,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
-route,route-3e9cd1970e1aabbccf27,614,614,id_and_corridor,2026-12-06,2026-12-13,7,3,0,only_old_window,usable,left_service_in_feed
-route,route-4268c1220ea5839a08e0,410,410,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-42c8926d52a07162ad8b,455,455,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-42db1a64586ffe233b5b,519,519,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
-route,route-44b0a6af9860ad7dc08a,60,60,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-49b885f56e20aac2f7fb,15,15,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-540792872fa8252dbd4c,18,18,id_and_corridor,2026-12-06,2026-12-13,7,0,2,only_new_window,usable,entered_service_in_feed
-route,route-65d0fb2ae9b5b29b0fd2,710,710,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-680ccdbd3e433aa08b7b,435,435,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-74aa84b282056d551a0f,445,445,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-7705686a927605c72cc3,460,460,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-8147e75c51235f31f655,N11,N11,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-817635962b9f606d9ed8,2,2,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-87ef9b94aa4eaa8cb9b2,9159,9159,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-8858e25f1dbef443254f,402,402,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-8ded6d6a7181e364ba3b,425,425,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-943213475d3d88e11765,X425,X425,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-975ba4a488c8789054f0,614,614,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
-route,route-993bd8eb29f7156f784f,52,52,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-99d2ddefb396dfa83a78,55,55,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-9a659bc886ef6b435c65,X441,X441,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-9ad273c00e9a67740402,524,524,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
-route,route-9e6c21914595b09a7471,85,85,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-a31b6375befb395515d4,420,420,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-a95a42e4e927dc8be097,450,450,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-ad679387aeba47bf0d32,3,3,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-b71c5dada005f980075a,4,4,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-b8752de83571cdf83bfa,430,430,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-bd35d27c133ef69ad454,RE1,RE1,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,usable,left_service_in_feed
-route,route-c07ccbb277b8fb90860c,490,490,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-cda6c7a0a91f7f64d20d,730,730,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-d34a9e6ce962bf7e8ca8,310,310,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-d7972621337b4bb0dc33,RB16,RB16,id_and_corridor,2026-12-06,2026-12-13,7,2,0,only_old_window,usable,left_service_in_feed
-route,route-d7ddc16cefeb8cb5dff1,RB17,RB17,id_and_corridor,2026-12-06,2026-12-13,7,0,1,only_new_window,usable,entered_service_in_feed
-route,route-ddeae95846a471e6d01c,5,5,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-df478227db42c4a3182d,401,401,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-e1b5a4f589733b5cb120,91N,91N,id_and_corridor,2026-12-06,2026-12-13,7,0,7,only_new_window,usable,entered_service_in_feed
-route,route-e60b8ae0ef5a6c32b67a,480,480,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-e9856f1dfb5327bbc3dd,614,614,id_and_corridor,2026-12-06,2026-12-13,7,3,0,only_old_window,usable,left_service_in_feed
-route,route-f8988e29e7011e82af1c,405,405,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-f99114e2807b69e6f811,404,404,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-route,route-fb694f31583fa2f6e225,524,524,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,usable,left_service_in_feed
-stop,stop-258f68e200a30bc554c7,"Pfaffenhofen(Ilm),Bahnhof Süd","Pfaffenhofen(Ilm),Bahnhof Süd",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-2cb0515a85d667e4002f,"Aresing, Ziegeleistraße","Aresing, Ziegeleistraße",same_anchor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-3b08c1a33e9ac6f5c7dc,Existenzgründerzentrum,Existenzgründerzentrum,same_anchor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-6906f73b1dd45f6ae6f7,"Schweitenkirchen, Woelkestraße","Schweitenkirchen, Woelkestraße",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-88d80f6699a1063bab67,Isaak-Newton-Straße,Isaak-Newton-Straße,same_anchor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-943b403fca7a629e3ae4,"Schweitenkirchen, Dr.-H.Eisenmann-Str. 5","Schweitenkirchen, Dr.-H.Eisenmann-Str. 5",same_anchor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-bfa01b541b6ae6bba3fd,Entrischenbrunn,Entrischenbrunn,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-c7fc402e675276a96f3c,Reisgang,Reisgang,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-d5bbe895e2bbd4dc8934,"Schweitenkirchen, Hauptstraße","Schweitenkirchen, Hauptstraße",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
-stop,stop-ff8856c557eda0ba76e0,GWG Kugelhof Ost,GWG Kugelhof Ost,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+comparison,comparison_kind,analysis_type,verification,entity_type,entity_key,old_label,new_label,match_status,old_window_start,new_window_start,window_days,old_service_days,new_service_days,observed_change,quality,status
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-013eaf80366ec4ac0375,519,519,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-04898df4f1781d684c8f,403,403,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-070becadc1ff6d7e9c76,9223,9223,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-095ade0b9566d746062f,22,22,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-11a1cfd1d0b89e3726ba,40,40,id_and_corridor,2026-12-06,2026-12-13,7,0,7,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-1cfa8b2627e6b7367702,9314,9314,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-20a1c3273e305795bee8,720,720,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-284bd66beb004ebea025,X44,X44,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-29c4e03d1f157b2a6a03,614,614,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-3e9cd1970e1aabbccf27,614,614,id_and_corridor,2026-12-06,2026-12-13,7,3,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-4268c1220ea5839a08e0,410,410,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-42c8926d52a07162ad8b,455,455,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-42db1a64586ffe233b5b,519,519,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-44b0a6af9860ad7dc08a,60,60,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-49b885f56e20aac2f7fb,15,15,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-540792872fa8252dbd4c,18,18,id_and_corridor,2026-12-06,2026-12-13,7,0,2,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-65d0fb2ae9b5b29b0fd2,710,710,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-680ccdbd3e433aa08b7b,435,435,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-74aa84b282056d551a0f,445,445,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-7705686a927605c72cc3,460,460,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-8147e75c51235f31f655,N11,N11,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-817635962b9f606d9ed8,2,2,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-87ef9b94aa4eaa8cb9b2,9159,9159,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-8858e25f1dbef443254f,402,402,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-8ded6d6a7181e364ba3b,425,425,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-943213475d3d88e11765,X425,X425,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-975ba4a488c8789054f0,614,614,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-993bd8eb29f7156f784f,52,52,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-99d2ddefb396dfa83a78,55,55,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-9a659bc886ef6b435c65,X441,X441,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-9ad273c00e9a67740402,524,524,id_and_corridor,2026-12-06,2026-12-13,7,0,5,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-9e6c21914595b09a7471,85,85,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-a31b6375befb395515d4,420,420,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-a95a42e4e927dc8be097,450,450,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-ad679387aeba47bf0d32,3,3,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-b71c5dada005f980075a,4,4,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-b8752de83571cdf83bfa,430,430,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-bd35d27c133ef69ad454,RE1,RE1,id_and_corridor,2026-12-06,2026-12-13,7,7,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-c07ccbb277b8fb90860c,490,490,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-cda6c7a0a91f7f64d20d,730,730,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-d34a9e6ce962bf7e8ca8,310,310,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-d7972621337b4bb0dc33,RB16,RB16,id_and_corridor,2026-12-06,2026-12-13,7,2,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-d7ddc16cefeb8cb5dff1,RB17,RB17,id_and_corridor,2026-12-06,2026-12-13,7,0,1,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-ddeae95846a471e6d01c,5,5,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-df478227db42c4a3182d,401,401,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-e1b5a4f589733b5cb120,91N,91N,id_and_corridor,2026-12-06,2026-12-13,7,0,7,only_new_window,usable,entered_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-e60b8ae0ef5a6c32b67a,480,480,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-e9856f1dfb5327bbc3dd,614,614,id_and_corridor,2026-12-06,2026-12-13,7,3,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-f8988e29e7011e82af1c,405,405,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-f99114e2807b69e6f811,404,404,id_and_corridor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,route,route-fb694f31583fa2f6e225,524,524,id_and_corridor,2026-12-06,2026-12-13,7,5,0,only_old_window,usable,left_service_in_feed
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-258f68e200a30bc554c7,"Pfaffenhofen(Ilm),Bahnhof Süd","Pfaffenhofen(Ilm),Bahnhof Süd",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-2cb0515a85d667e4002f,"Aresing, Ziegeleistraße","Aresing, Ziegeleistraße",same_anchor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-3b08c1a33e9ac6f5c7dc,Existenzgründerzentrum,Existenzgründerzentrum,same_anchor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-6906f73b1dd45f6ae6f7,"Schweitenkirchen, Woelkestraße","Schweitenkirchen, Woelkestraße",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-88d80f6699a1063bab67,Isaak-Newton-Straße,Isaak-Newton-Straße,same_anchor,2026-12-06,2026-12-13,7,6,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-943b403fca7a629e3ae4,"Schweitenkirchen, Dr.-H.Eisenmann-Str. 5","Schweitenkirchen, Dr.-H.Eisenmann-Str. 5",same_anchor,2026-12-06,2026-12-13,7,5,0,only_old_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-bfa01b541b6ae6bba3fd,Entrischenbrunn,Entrischenbrunn,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-c7fc402e675276a96f3c,Reisgang,Reisgang,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-d5bbe895e2bbd4dc8934,"Schweitenkirchen, Hauptstraße","Schweitenkirchen, Hauptstraße",same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap
+cutover_latest,planned_change,planned_service_change_on_aligned_weekdays,scheduled_feed_only,stop,stop-ff8856c557eda0ba76e0,GWG Kugelhof Ost,GWG Kugelhof Ost,same_anchor,2026-12-06,2026-12-13,7,0,6,only_new_window,review_possible_data_gap,review_possible_data_gap

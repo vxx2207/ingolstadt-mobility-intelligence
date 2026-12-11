@@ -448,8 +448,10 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(rerr.length === 0, `page errors: ${rerr.join(' | ')}`);
   });
   await check(`${B}: realtime page switches to English`, async () => {
-    await rp.goto(`${base}/index.html#/echtzeit?lang=en`); await rp.waitForSelector('#rtTabs', { timeout: 20000 });
-    assert(/Delay predictions/.test(await rp.locator('#rtTabs').innerText()), 'English tab labels missing');
+    await rp.goto(`${base}/index.html#/echtzeit?lang=en`);
+    // a hash-only navigation re-renders asynchronously: wait for the English labels instead of reading at once
+    await rp.waitForFunction(() => /Delay predictions/.test(document.querySelector('#rtTabs')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('English tab labels missing'); });
   });
   await rctx.close();
 
@@ -464,7 +466,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   });
 
   // ---------------------------------------------------------------- 2.6 timetable change intelligence
-  const tctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const tctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, acceptDownloads: true });
   await tctx.route('**/tile.openstreetmap.org/**', r => r.abort());
   const tp = await tctx.newPage();
   const terr = [];
@@ -483,15 +485,31 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       await tp.locator(`#ttTabs [data-tab="${tab}"]`).click();
       await tp.waitForFunction(x => document.querySelector('#ttTab') && document.querySelector('#ttTab').innerText.length > 50, tab, { timeout: 10000 });
     }
+    // downloaded tables keep comparison type and quality state (weekday pair with a delivery-gap warning)
+    await tp.locator('#ttTabs [data-tab="areas"]').click();
+    await tp.waitForSelector('#ttGem tbody tr', { timeout: 10000 });
+    for (const id of ['#ttGem', '#ttDist']) {
+      const [dl] = await Promise.all([tp.waitForEvent('download'), tp.locator(`${id} [data-csv]`).click()]);
+      const csv = fs.readFileSync(await dl.path(), 'utf-8');
+      for (const w of ['Vergleichsart', 'Qualität des Tagespaars', 'review_possible_data_gap', 'Prüfen: mögliche Lieferlücke', 'nicht betrieblich bestätigt'])
+        assert(csv.includes(w), `${id} CSV misses ${w}`);
+    }
+    await tp.locator('#ttTabs [data-tab="lines"]').click();
+    await tp.waitForSelector('#ttLines tbody tr', { timeout: 10000 });
+    const [dl2] = await Promise.all([tp.waitForEvent('download'), tp.locator('#ttLines [data-csv]').click()]);
+    const lcsv = fs.readFileSync(await dl2.path(), 'utf-8');
+    assert(lcsv.includes('Einordnung') && /\((review|planned|identity)\)/.test(lcsv) && lcsv.includes('Vergleichsart'), 'line CSV misses the classification');
     await tp.locator('#ttTabs [data-tab="stops"]').click();
     await tp.waitForSelector('#ttMap.js-plotly-plot', { state: 'attached', timeout: 30000 });
     await tp.locator('#ttTabs [data-tab="quality"]').click();
     assert(await tp.locator('#ttTab tbody tr').count() === 4, 'expected 4 timetable rules');
-    await tp.goto(`${base}/index.html#/fahrplanaenderungen?run=revision`); await tp.waitForSelector('#ttTab .kpi', { timeout: 20000 });
-    assert(/Änderung der Datenlieferung/.test(await tp.locator('.tt-ctx').innerText()), 'revision context missing');
+    await tp.goto(`${base}/index.html#/fahrplanaenderungen?run=revision`);
+    await tp.waitForFunction(() => /Änderung der Datenlieferung/.test(document.querySelector('.tt-ctx')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('revision context missing'); });
     assert(!/Geplante Angebotsänderung/.test(await tp.locator('.tt-ctx').innerText()), 'revision must not be called a planned change');
-    await tp.goto(`${base}/index.html#/fahrplanaenderungen?tag=sonntag&lang=en`); await tp.waitForSelector('#ttTab .kpi', { timeout: 20000 });
-    assert(/Planned change \(schedule\)/.test(await tp.locator('#ttTab').innerText()), 'English texts missing');
+    await tp.goto(`${base}/index.html#/fahrplanaenderungen?tag=sonntag&lang=en`);
+    await tp.waitForFunction(() => /Planned change \(schedule\)/.test(document.querySelector('#ttTab')?.innerText || ''), null, { timeout: 20000 })
+      .catch(() => { throw new Error('English texts missing'); });
     assert(terr.length === 0, `page errors: ${terr.join(' | ')}`);
   });
   await tctx.close();

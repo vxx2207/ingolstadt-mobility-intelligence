@@ -250,6 +250,16 @@ Ursprünglich als 2.5 geplant; App-Version 2.6.0, weil 2.5.0 mit dem Echtzeit-Mo
 - **Data Quality Center:** Kategorie „Fahrplanänderungen“ mit DQ-C01 bis C04 (Katalog 1.2.0).
 - **Tests:** 17 in `tests/test_timetable.py`, Browser-Tests für das Modul.
 
+### 2.6: Review vor dem Merge (PR #15)
+
+- **CSV-Exporte mit Kontext:** Alle herunterladbaren Tabellen tragen Vergleichsart, Tagespaar,
+  Qualitätsstatus, Warnungen, Einordnung und den Hinweis „nur Sollfahrplan“; die Gebietstabellen
+  enthalten die Werte vorher und nachher. Die CSVs in `dashboard/tt/` haben je Zeile Vergleich,
+  Vergleichsart, Vergleichstyp und Nachweisstufe.
+- **DQ-C04:** Ein fehlender Abgleichswert gilt als nicht prüfbar; ohne prüfbares Tagespaar ist die
+  Regel nicht ausführbar (Katalog 1.2.1). Synthetischer Regressionstest.
+- **Browser-Tests:** Prüfungen nach Sprach- und Vergleichswechsel warten auf die neu gezeichneten Texte.
+
 ## Entscheidungen, die man begründen können sollte
 
 - **Warum DHID statt Gemeindegrenzen?** Die Haltestellen-ID enthält den amtlichen Kreisschlüssel.

@@ -1760,5 +1760,20 @@
  "tt.notes.mvv": "MVV-Regionalbus: am identischen 14.12. 0 Fahrten in der älteren und 130 in der neueren Ausgabe. Ein belegter Lieferstandsunterschied.",
  "tt.notes.pickup": "Die Ausgabe vom 21.11. enthält kein pickup_type. Abfahrten zählen dort nach der Ersatzregel und sind nur innerhalb desselben Vergleichs vergleichbar.",
  "tt.notes.scope": "Der regionale DELFI-Ausschnitt enthält alle Bedienungen im Gebiet, auch Fremdverbund und Fernverkehr. Eine VGI-Tarifgeltung ist nicht abgebildet.",
- "tt.notes.depth": "Erschließungswerte hängen von der Bedienungstiefe ab: Schweitenkirchen steigt bei ≥ 12 Abfahrten nur in der neueren Ausgabe von 0 auf 56 %."
+ "tt.notes.depth": "Erschließungswerte hängen von der Bedienungstiefe ab: Schweitenkirchen steigt bei ≥ 12 Abfahrten nur in der neueren Ausgabe von 0 auf 56 %.",
+ "tt.csvx.run": "Vergleich",
+ "tt.csvx.kind": "Vergleichsart",
+ "tt.csvx.analysis": "Vergleichstyp (Schlüssel)",
+ "tt.csvx.pair": "Tagespaar",
+ "tt.csvx.dayq": "Qualität des Tagespaars",
+ "tt.csvx.flags": "Warnungen am Tag",
+ "tt.csvx.class": "Einordnung",
+ "tt.csvx.evidence": "Nachweis",
+ "tt.csvx.evidence.v": "nur Sollfahrplan, nicht betrieblich bestätigt",
+ "tt.csvx.window": "Wochenfenster (Beginn vorher / nachher)",
+ "tt.csvx.residents": "Einwohner",
+ "tt.csvx.newly": "Einwohner neu erschlossen (≥ 1)",
+ "tt.csvx.nolonger": "Einwohner nicht mehr erschlossen (≥ 1)",
+ "tt.csvx.indicator": "Kennzahlen",
+ "tt.csvx.indicator.v": "Erschließung ≥ 1 und Bedienungstiefe ≥ {n}: Modellwerte, Pilotindikator"
 }

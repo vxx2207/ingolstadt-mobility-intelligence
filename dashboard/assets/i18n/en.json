@@ -1760,5 +1760,20 @@
  "tt.notes.mvv": "MVV-Regionalbus: on the identical 14 Dec 0 trips in the older and 130 in the newer edition. A documented difference between deliveries.",
  "tt.notes.pickup": "The 21 Nov edition has no pickup_type. Departures there follow the proxy rule and are comparable only within the same comparison.",
  "tt.notes.scope": "The regional DELFI cut contains all services in the area, including other networks and long-distance trains. VGI fare validity is not modelled.",
- "tt.notes.depth": "Coverage values depend on service depth: Schweitenkirchen rises from 0 to 56 % at ≥ 12 departures only in the newer edition."
+ "tt.notes.depth": "Coverage values depend on service depth: Schweitenkirchen rises from 0 to 56 % at ≥ 12 departures only in the newer edition.",
+ "tt.csvx.run": "Comparison",
+ "tt.csvx.kind": "Comparison type",
+ "tt.csvx.analysis": "Comparison type (key)",
+ "tt.csvx.pair": "Day pair",
+ "tt.csvx.dayq": "Quality of the day pair",
+ "tt.csvx.flags": "Warnings on the day",
+ "tt.csvx.class": "Classification",
+ "tt.csvx.evidence": "Evidence",
+ "tt.csvx.evidence.v": "schedule only, not confirmed in operation",
+ "tt.csvx.window": "Week window (start before / after)",
+ "tt.csvx.residents": "Residents",
+ "tt.csvx.newly": "Residents newly covered (≥ 1)",
+ "tt.csvx.nolonger": "Residents no longer covered (≥ 1)",
+ "tt.csvx.indicator": "Indicators",
+ "tt.csvx.indicator.v": "coverage ≥ 1 and service depth ≥ {n}: model values, pilot indicator"
 }

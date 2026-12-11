@@ -310,6 +310,20 @@ def test_timetable_quality_rules():
     assert n == 8 and len(out) == 1 and out[0]["v"]["side"] == "old"
 
 
+def test_calendar_check_without_archive_match_is_not_passed():
+    doc = _tt_doc()
+    for run in doc["runs"]:
+        for q in run["quality"]:
+            q.pop("old_archive_match"), q.pop("new_archive_match")          # no comparison value at all
+    with pytest.raises(DQR.NotExecutable):
+        DQR.c04_calendar(SimpleNamespace(tt=doc, facts={}))
+    # partly missing: only the present values are checked, the rest is counted as unchecked
+    doc["runs"][1]["quality"][0].update(old_archive_match=False, new_archive_match=None)
+    ctx = SimpleNamespace(tt=doc, facts={})
+    n, out = DQR.c04_calendar(ctx)
+    assert n == 1 and len(out) == 1 and ctx.facts["tt_calendar_unchecked"] == 7
+
+
 def test_timetable_rules_without_basis_are_not_executable():
     one = {"runs": [r for r in _tt_doc()["runs"] if r["kind"] == "planned_change"]}
     with pytest.raises(DQR.NotExecutable):

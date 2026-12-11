@@ -17,7 +17,7 @@ supply (Versorgung), realtime (prepared, not executable yet).
 """
 from __future__ import annotations
 
-CATALOG_VERSION = "1.2.0"
+CATALOG_VERSION = "1.2.1"
 GTFS_REF = "https://gtfs.org/documentation/schedule/reference/"
 MD_REF = "https://gtfs-validator.mobilitydata.org/rules.html"
 
@@ -632,13 +632,13 @@ RULES += [
            "Je Tagespaar und Seite: rekonstruierte kalenderaktive Fahrten gegen planned_journeys.",
            "jede Abweichung",
            "Kalendertabellen und Archivierung prüfen; Vergleich bis zur Klärung nicht verwenden.",
-           _TT_LIMIT[0], "{issue}"),
+           _TT_LIMIT[0] + " Tagespaare ohne Abgleichswert gelten als nicht prüfbar, nicht als bestanden.", "{issue}"),
       en=T("Calendar against archive control",
            "Trips per service day rebuilt from the GTFS calendars must match the archive's control table.",
            "Per day pair and side: rebuilt calendar-active trips against planned_journeys.",
            "any deviation",
            "Check calendar tables and archiving; do not use the comparison until resolved.",
-           _TT_LIMIT[1], "{issue}")),
+           _TT_LIMIT[1] + " Day pairs without a comparison value count as not checkable, not as passed.", "{issue}")),
 ]
 
 RULE_INDEX = {r["id"]: r for r in RULES}

@@ -28,6 +28,22 @@ const clsBadge = c => badge(CLS_BADGE[c] || 'neutral', t(`tt.cls.${c}`));
 const unpack = tbl => (tbl && tbl.cols ? tbl.rows.map(r => Object.fromEntries(tbl.cols.map((c, i) => [c, r[i]]))) : []);
 const edLabel = e => (e && e.feed_version ? date(String(e.feed_version).slice(0, 10)) : '–');
 const qBadge = q => (q === 'comparable_within_feed' ? badge('ok', t('tt.q.ok')) : badge('warn', t('tt.q.review')));
+// CSV-only context columns: outside the app a number must never read as a confirmed service change
+function ctxCols({ pair = true, rowClass = false } = {}) {
+  const r = T.rep || {}, run = T.run;
+  const dayQ = r.quality ? t(r.quality === 'comparable_within_feed' ? 'tt.q.ok' : 'tt.q.review') : '';
+  const cols = [
+    { label: t('tt.csvx.run'), value: () => t(`tt.run.${run.id}`) },
+    { label: t('tt.csvx.kind'), value: () => t(`tt.kind.${run.kind}`) },
+    { label: t('tt.csvx.analysis'), value: () => run.analysis_type },
+  ];
+  if (pair) cols.push({ label: t('tt.csvx.pair'), value: () => `${r.old_date || ''} -> ${r.new_date || ''}` },
+    { label: t('tt.csvx.dayq'), value: () => `${dayQ} (${r.quality || ''})` },
+    { label: t('tt.csvx.flags'), value: () => [...(r.flags || []), ...(r.agency_flags || []).map(a => a.agency)].join(', ') });
+  if (rowClass) cols.push({ label: t('tt.csvx.class'), value: x => (x.class ? `${t(`tt.cls.${x.class}`)} (${x.class})` : '') });
+  cols.push({ label: t('tt.csvx.evidence'), value: () => t('tt.csvx.evidence.v') });
+  return cols;
+}
 
 export async function render(root) {
   const [tt, dq] = await Promise.all([loadTt(), loadDq()]);
@@ -163,7 +179,7 @@ function lines(el) {
     { key: 'status', label: t('tt.col.status'), value: r => t(`tt.st.${r.status}`), render: r => esc(t(`tt.st.${r.status}`)) },
     { key: 'class', label: t('tt.col.class'), value: r => t(`tt.cls.${r.class}`), render: r => clsBadge(r.class) },
   ], { rows: rows.filter(r => !c || r.class === c), rowKey: 'key', sort: { key: 'dep', dir: 1 }, height: 'h640', dense: true, tools,
-    placeholder: t('tt.lines.search'), searchKeys: ['line', 'agency'], csv: `ingobility_fahrplan_linien_${T.run.id}_${T.dt}.csv` });
+    placeholder: t('tt.lines.search'), searchKeys: ['line', 'agency'], csv: `ingobility_fahrplan_linien_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   document.getElementById('ttCls')?.addEventListener('change', e => { setLocal({ cls: e.target.value }); lines(el); });
   void tbl;
   new DataTable(document.getElementById('ttWin'), [
@@ -172,7 +188,8 @@ function lines(el) {
     { key: 'change', label: t('tt.col.window'), value: r => t(`tt.win.${r.change}`), render: r => esc(t(`tt.win.${r.change}`)) },
     { key: 'days', label: t('tt.col.days'), num: true, value: r => r.old_days + r.new_days, render: r => `${fmt(r.old_days)} → ${fmt(r.new_days)}` },
     { key: 'class', label: t('tt.col.class'), value: r => t(`tt.cls.${r.class}`), render: r => clsBadge(r.class) },
-  ], { rows: T.run.windows, rowKey: 'key', sort: { key: 'class', dir: 1 }, height: 'h360', dense: true, csv: `ingobility_fahrplan_fenster_${T.run.id}.csv` });
+  ], { rows: T.run.windows, rowKey: 'key', sort: { key: 'class', dir: 1 }, height: 'h360', dense: true, csv: `ingobility_fahrplan_fenster_${T.run.id}.csv`,
+    csvExtra: [...ctxCols({ pair: false, rowClass: true }), { label: t('tt.csvx.window'), value: () => `${T.run.pairs[0][0]} / ${T.run.pairs[0][1]} (+${T.run.pairs.length - 1})` }] });
 }
 
 // ------------------------------------------------------------------ stops and map
@@ -200,7 +217,7 @@ async function stopsTab(el) {
     { key: 'name', label: t('tt.col.stop'), render: r => esc(r.name || '–') },
     { key: 'dep', label: t('tt.col.dep'), num: true, value: r => r.new - r.old, render: r => `${fmt(r.old)} → ${fmt(r.new)}` },
     { key: 'class', label: t('tt.col.class'), value: r => t(`tt.cls.${r.class}`), render: r => clsBadge(r.class) },
-  ], { rows, rowKey: 'i', sort: { key: 'dep', dir: 1 }, height: 'h360', dense: true, searchKeys: ['name'], csv: `ingobility_fahrplan_haltestellen_${T.run.id}_${T.dt}.csv` });
+  ], { rows, rowKey: 'i', sort: { key: 'dep', dir: 1 }, height: 'h360', dense: true, searchKeys: ['name'], csv: `ingobility_fahrplan_haltestellen_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   const geoRows = rows.filter(r => r.lat != null);
   if (!geoRows.length) { document.getElementById('ttMap').innerHTML = empty(t('tt.map.none'), '', 'pin'); return; }
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
@@ -236,7 +253,7 @@ function headways(el) {
       { key: 'n', label: t('tt.col.n'), num: true, value: r => r.new_n, render: r => `${fmt(r.old_n)} → ${fmt(r.new_n)}` },
       { key: 'status', label: t('tt.col.status'), value: r => t(`tt.hst.${r.status}`), render: r => esc(t(`tt.hst.${r.status}`)) },
       { key: 'class', label: t('tt.col.class'), value: r => t(`tt.cls.${r.class}`), render: r => clsBadge(r.class) },
-    ], { rows: hs, rowKey: 'key', sort: { key: 'gap', dir: -1 }, height: 'h360', dense: true, search: false, csv: `ingobility_fahrplan_takt_${T.run.id}_${T.dt}.csv` });
+    ], { rows: hs, rowKey: 'key', sort: { key: 'gap', dir: -1 }, height: 'h360', dense: true, search: false, csv: `ingobility_fahrplan_takt_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   }
   if (ops.length) {
     new DataTable(document.getElementById('ttOp'), [
@@ -245,7 +262,7 @@ function headways(el) {
       { key: 'last', label: t('tt.col.last'), value: r => r.new_last_sec - r.old_last_sec, render: r => `${hhmm(r.old_last_sec)} → ${hhmm(r.new_last_sec)}`, cls: 'num nw' },
       { key: 'span', label: t('tt.col.span'), num: true, value: r => r.new_span_s - r.old_span_s, render: r => delta(r.old_span_s / 60, r.new_span_s / 60) + ' min' },
       { key: 'class', label: t('tt.col.class'), value: r => t(`tt.cls.${r.class}`), render: r => clsBadge(r.class) },
-    ], { rows: ops, rowKey: 'key', sort: { key: 'span', dir: 1 }, height: 'h360', dense: true, searchKeys: ['line'], csv: `ingobility_fahrplan_betriebszeiten_${T.run.id}_${T.dt}.csv` });
+    ], { rows: ops, rowKey: 'key', sort: { key: 'span', dir: 1 }, height: 'h360', dense: true, searchKeys: ['line'], csv: `ingobility_fahrplan_betriebszeiten_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   }
 }
 
@@ -269,14 +286,27 @@ function areas(el) {
     </div>`;
   const cols = [
     { key: 'label', label: t('tt.col.area'), render: r => `<b>${esc(r.label || '–')}</b>` },
-    { key: 'trips', label: t('tt.col.trips'), num: true, value: r => (r.new_trips ?? 0) - (r.old_trips ?? 0), render: r => `${fmt(r.old_trips ?? 0)} → ${fmt(r.new_trips ?? 0)}` },
-    { key: 'dep', label: t('tt.col.dep'), num: true, value: r => (r.new_departures ?? 0) - (r.old_departures ?? 0), render: r => `${fmt(r.old_departures ?? 0)} → ${fmt(r.new_departures ?? 0)}` },
-    { key: 'c1', label: t('tt.col.cov1'), num: true, value: r => (r.c1n ?? 0) - (r.c1o ?? 0), render: r => (r.c1o == null ? '–' : `${pct(r.c1o, 1)} → ${pct(r.c1n, 1)}`), tip: t('tt.k.cov1.tip') },
-    { key: 'c12', label: t('tt.col.cov12', { n: depth }), num: true, value: r => (r.c12n ?? 0) - (r.c12o ?? 0), render: r => (r.c12o == null ? '–' : `${pct(r.c12o, 1)} → ${pct(r.c12n, 1)}`), tip: t('tt.k.cov12.tip') },
-    { key: 'pm', label: t('tt.col.pm'), num: true, value: r => (r.plus ?? 0) - (r.minus ?? 0), render: r => (r.plus == null ? '–' : `+${fmt(r.plus)} / −${fmt(r.minus)}`) },
+    { key: 'trips', label: t('tt.col.trips'), csv: false, num: true, value: r => (r.new_trips ?? 0) - (r.old_trips ?? 0), render: r => `${fmt(r.old_trips ?? 0)} → ${fmt(r.new_trips ?? 0)}` },
+    { key: 'dep', label: t('tt.col.dep'), csv: false, num: true, value: r => (r.new_departures ?? 0) - (r.old_departures ?? 0), render: r => `${fmt(r.old_departures ?? 0)} → ${fmt(r.new_departures ?? 0)}` },
+    { key: 'c1', label: t('tt.col.cov1'), csv: false, num: true, value: r => (r.c1n ?? 0) - (r.c1o ?? 0), render: r => (r.c1o == null ? '–' : `${pct(r.c1o, 1)} → ${pct(r.c1n, 1)}`), tip: t('tt.k.cov1.tip') },
+    { key: 'c12', label: t('tt.col.cov12', { n: depth }), csv: false, num: true, value: r => (r.c12n ?? 0) - (r.c12o ?? 0), render: r => (r.c12o == null ? '–' : `${pct(r.c12o, 1)} → ${pct(r.c12n, 1)}`), tip: t('tt.k.cov12.tip') },
+    { key: 'pm', label: t('tt.col.pm'), csv: false, num: true, value: r => (r.plus ?? 0) - (r.minus ?? 0), render: r => (r.plus == null ? '–' : `+${fmt(r.plus)} / −${fmt(r.minus)}`) },
   ];
-  new DataTable(document.getElementById('ttDist'), cols, { rows: [...areaRows('vgi'), ...areaRows('district')], rowKey: 'key', search: false, dense: true, csv: `ingobility_fahrplan_kreise_${T.run.id}_${T.dt}.csv` });
-  new DataTable(document.getElementById('ttGem'), cols, { rows: areaRows('municipality'), rowKey: 'key', sort: { key: 'c12', dir: 1 }, dense: true, height: 'h640', searchKeys: ['label'], csv: `ingobility_fahrplan_gemeinden_${T.run.id}_${T.dt}.csv` });
+  // raw before/after values instead of the sort deltas, plus comparison and quality context
+  const raw = (lbl, f) => ({ label: lbl, value: f });
+  const areaCsv = [
+    raw(t('tt.csvx.residents'), r => r.residents),
+    raw(`${t('tt.col.trips')} ${t('tt.col.old')}`, r => r.old_trips ?? 0), raw(`${t('tt.col.trips')} ${t('tt.col.new')}`, r => r.new_trips ?? 0),
+    raw(`${t('tt.col.dep')} ${t('tt.col.old')}`, r => r.old_departures ?? 0), raw(`${t('tt.col.dep')} ${t('tt.col.new')}`, r => r.new_departures ?? 0),
+    raw(`${t('tt.col.cov1')} % ${t('tt.col.old')}`, r => r.c1o), raw(`${t('tt.col.cov1')} % ${t('tt.col.new')}`, r => r.c1n),
+    raw(`${t('tt.col.cov12', { n: depth })} % ${t('tt.col.old')}`, r => r.c12o), raw(`${t('tt.col.cov12', { n: depth })} % ${t('tt.col.new')}`, r => r.c12n),
+    raw(t('tt.csvx.newly'), r => r.plus), raw(t('tt.csvx.nolonger'), r => r.minus),
+    raw(t('tt.csvx.class'), () => { const c = T.rep.quality === 'comparable_within_feed' ? (T.run.kind === 'delivery_revision' ? 'delivery' : 'planned') : 'review'; return `${t(`tt.cls.${c}`)} (${c})`; }),
+    raw(t('tt.csvx.indicator'), () => t('tt.csvx.indicator.v', { n: depth })),
+    ...ctxCols(),
+  ];
+  new DataTable(document.getElementById('ttDist'), cols, { rows: [...areaRows('vgi'), ...areaRows('district')], rowKey: 'key', search: false, dense: true, csv: `ingobility_fahrplan_kreise_${T.run.id}_${T.dt}.csv`, csvExtra: areaCsv });
+  new DataTable(document.getElementById('ttGem'), cols, { rows: areaRows('municipality'), rowKey: 'key', sort: { key: 'c12', dir: 1 }, dense: true, height: 'h640', searchKeys: ['label'], csv: `ingobility_fahrplan_gemeinden_${T.run.id}_${T.dt}.csv`, csvExtra: areaCsv });
 }
 
 // ------------------------------------------------------------------ deliveries (editions, revisions, identities)

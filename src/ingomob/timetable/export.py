@@ -225,11 +225,17 @@ def write(doc: dict, full: dict, out_dir: Path) -> list[Path]:
     out_dir.mkdir(parents=True, exist_ok=True)
     files = [out_dir / "tt.json"]
     (out_dir / "tt.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    kinds = {r["id"]: r for r in doc.get("runs", [])}
     for run_id, tables in full.items():
+        run = kinds.get(run_id, {})
+        # every exported row keeps the comparison type and the evidence level; the per-row/day
+        # "quality" column of the pilot tables carries review_possible_data_gap / identity_unresolved
+        context = {"comparison": run_id, "comparison_kind": run.get("kind"), "analysis_type": run.get("analysis_type"),
+                   "verification": run.get("verification")}
         for name in CSV_TABLES:
-            rows = tables.get(name) or []
+            rows = [{**context, **r} for r in (tables.get(name) or [])]
             path = out_dir / f"{run_id}_{name}.csv"
-            keys = list(rows[0]) if rows else ["old_date", "new_date"]
+            keys = list(rows[0]) if rows else [*context, "old_date", "new_date"]
             with path.open("w", encoding="utf-8", newline="") as fh:
                 w = csv.DictWriter(fh, fieldnames=keys, extrasaction="ignore")
                 w.writeheader()

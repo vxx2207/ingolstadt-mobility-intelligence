@@ -103,7 +103,7 @@ Tage ab dem Wechsel). Die vollständigen Tagespaare stehen in den CSV-Dateien.
 | DQ-C01 Mutmaßliche Lieferlücken | Unternehmenssprünge je Tagespaar (Schwellen des Piloten) | 9 Befunde |
 | DQ-C02 Revisionen derselben Betriebstage | Fahrten je Tag in zwei Ausgaben | 9 Befunde (14 Tage geprüft) |
 | DQ-C03 Unsichere Zuordnung | mehrdeutige Linien- und Haltestellenidentitäten | 5 Befunde |
-| DQ-C04 Kalender gegen Archivkontrolle | rekonstruierte Fahrten gegen `planned_journeys` | ohne Befund (56 Prüfpunkte) |
+| DQ-C04 Kalender gegen Archivkontrolle | rekonstruierte Fahrten gegen `planned_journeys`; fehlender Abgleichswert gilt als nicht prüfbar | ohne Befund (56 Prüfpunkte) |
 
 Ohne Export oder ohne zweite Ausgabe sind die Regeln „nicht ausführbar“, nie „bestanden“.
 
@@ -115,6 +115,13 @@ Verkehrstag Linien, Haltestellen (Index auf eine Haltestellenliste mit Koordinat
 Erschließung, Unternehmen sowie das Wochenfenster und offene Zuordnungen. CSV je Vergleich:
 `days`, `routes`, `headways`, `window_changes`, `geography`, `coverage`, `agency_counts`, `quality`.
 Lizenz: CC BY 4.0 mit Quellenangabe DELFI, Zensus 2022 und BKG (`dashboard/tt/LIZENZ.txt`).
+
+Jede Zeile der CSV-Dateien trägt `comparison`, `comparison_kind`, `analysis_type` und
+`verification` sowie die Spalte `quality` des Piloten (`review_possible_data_gap`,
+`identity_unresolved`, `comparable_within_feed`). Die in der Oberfläche heruntergeladenen Tabellen
+enthalten zusätzlich Vergleich, Vergleichsart, Tagespaar, Qualität und Warnungen des Tagespaars,
+die Einordnung und den Hinweis „nur Sollfahrplan, nicht betrieblich bestätigt“; die
+Gebietstabellen liefern die Werte vorher und nachher statt der Sortierdifferenzen.
 
 ## Grenzen
 

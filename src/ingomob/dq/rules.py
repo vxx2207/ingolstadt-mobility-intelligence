@@ -925,18 +925,27 @@ def c03_identity(ctx):
 
 
 def c04_calendar(ctx):
-    n, out = 0, []
+    # a missing archive_match field is "not checkable", never a successful calendar check
+    n, unchecked, out = 0, 0, []
     for run in _tt_runs(ctx):
         days = {(d["old_date"], d["new_date"]): d for d in run.get("days", [])}
         for q in run.get("quality", []):
             for side in ("old", "new"):
+                match = q.get(f"{side}_archive_match")
+                if not isinstance(match, bool):
+                    unchecked += 1
+                    continue
                 n += 1
-                if not q.get(f"{side}_archive_match", True):
+                if not match:
                     d = days.get((q["old_date"], q["new_date"]), {})
                     out.append(finding("day", f"{run['id']}|{q[side + '_date']}|{side}", q[side + "_date"],
                                        **_run(run["id"]), day=q[side + "_date"], side=side,
                                        rebuilt=d.get(f"{side}_scheduled_trips"),
                                        issue_code="tt_calendar", value=1))
+    ctx.facts["tt_calendar_unchecked"] = unchecked
+    if not n:
+        raise NotExecutable("Keine Kalenderprüfung möglich: Abgleich mit der Archivkontrolle fehlt.",
+                            "Calendar check not possible: comparison with the archive control is missing.")
     return n, out
 
 
