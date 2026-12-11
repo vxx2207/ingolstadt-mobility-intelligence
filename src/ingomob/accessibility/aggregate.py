@@ -129,8 +129,11 @@ def build(results: Path, inputs: Path) -> dict:
                      "tiles": len(diagnostics)},
             "areas": [{k: _num(v) for k, v in a.items()} for a in areas], "reasons": reasons,
             "squares": sq, "worst": worst, "hotspots": hotspots,
-            "tiles": [{k: d.get(k) for k in ("tile_id", "cells", "elapsed_s", "catalogue_boundary_in_support", "segments", "blocked_segments",
-                                              "unresolved_access_segments")} for d in diagnostics]}
+            "tiles": [{**{k: d.get(k) for k in ("tile_id", "cells", "elapsed_s", "catalogue_boundary_in_support", "segments",
+                                                 "blocked_segments", "unresolved_access_segments")},
+                       "entrances": {day: {"eligible": v.get("eligible_entrances"), "resolved": v.get("resolved_entrances"),
+                                           "unresolved": len(v.get("unresolved_entrances") or [])}
+                                     for day, v in (d.get("stops") or {}).items()}} for d in diagnostics]}
 
 
 AREA_CSV_CONTEXT = ("model", "evidence", "scope")
@@ -214,7 +217,10 @@ def main() -> int:
               "run": summary["run"], "osm_snapshot": summary.get("osm_snapshot"),
               "osm_source": json.loads((a.results / "inputs.json").read_text(encoding="utf-8")).get("osm_source"),
               "vgi": {d: {k: r[k] for k in ("population", "ok_75_10", "unk_75_10", "pop_routed", "pop_unreachable",
-                                               "pop_not_computable", "pop_edge_critical")} for d, r in vgi.items()}}
+                                               "pop_not_computable", "pop_edge_critical")} for d, r in vgi.items()},
+              # plausibility before an area-wide run: why cells stay unresolved, per day type and tile
+              "reasons": doc["reasons"],
+              "tiles": doc["tiles"]}
     a.report.parent.mkdir(parents=True, exist_ok=True)
     a.report.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
     if not ok:
