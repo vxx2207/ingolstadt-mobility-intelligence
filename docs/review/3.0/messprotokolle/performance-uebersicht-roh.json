@@ -1,0 +1,1822 @@
+{
+  "browser": "145.0.7632.6",
+  "samples": [
+    {
+      "route": "uebersicht",
+      "mobile": false,
+      "ms": {
+        "ttfb": 99.39999999850988,
+        "domContentLoaded": 203.60000000149012,
+        "load": 219.10000000149012,
+        "fcp": 516,
+        "lcp": 1088,
+        "longTaskBlockingProxy": 400,
+        "heading": 960,
+        "mapReady": 1176,
+        "mapRelayout": 152.70000000298023
+      },
+      "lcpTarget": "P",
+      "cls": 0.00005758704668209877,
+      "longTaskCount": 2,
+      "measurementEndMs": 1888,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 100,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 104.39999999850988,
+          "endMs": 116.70000000298023,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 104.79999999701977,
+          "endMs": 119.79999999701977,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 104.79999999701977,
+          "endMs": 123.79999999701977,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 104.89999999850988,
+          "endMs": 131.5,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 131.89999999850988,
+          "endMs": 167.29999999701977,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 150.29999999701977,
+          "endMs": 196.20000000298023,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 150.39999999850988,
+          "endMs": 197.10000000149012,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 150.39999999850988,
+          "endMs": 197.89999999850988,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 150.39999999850988,
+          "endMs": 198.20000000298023,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 150.39999999850988,
+          "endMs": 198.39999999850988,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 150.5,
+          "endMs": 197.79999999701977,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 150.5,
+          "endMs": 200.39999999850988,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 203.5,
+          "endMs": 218,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 224.5,
+          "endMs": 230.39999999850988,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 224.70000000298023,
+          "endMs": 268.70000000298023,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 282.3999999985099,
+          "endMs": 429,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 282.5,
+          "endMs": 287.8999999985099,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 285.1000000014901,
+          "endMs": 379.5,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 285.1000000014901,
+          "endMs": 379.70000000298023,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 306.29999999701977,
+          "endMs": 380.5,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 306.29999999701977,
+          "endMs": 381.20000000298023,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 306.29999999701977,
+          "endMs": 382,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 406.29999999701977,
+          "endMs": 420.70000000298023,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 406.79999999701977,
+          "endMs": 421.70000000298023,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 407,
+          "endMs": 421,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        },
+        {
+          "path": "/assets/img/region-dark.svg",
+          "type": "css",
+          "startMs": 800.7000000029802,
+          "endMs": 945.5,
+          "transferBytes": 185693,
+          "payloadBytes": 185393,
+          "decodedBytes": 185393
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1922648,
+        "payloadBytes": 1914548,
+        "decodedBytes": 6695486
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 15
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "uebersicht",
+      "mobile": false,
+      "ms": {
+        "ttfb": 3.100000001490116,
+        "domContentLoaded": 45.600000001490116,
+        "load": 47.5,
+        "fcp": 116,
+        "lcp": 220,
+        "longTaskBlockingProxy": 377,
+        "heading": 185.60000000149012,
+        "mapReady": 809,
+        "mapRelayout": 404.5
+      },
+      "lcpTarget": "P",
+      "cls": 0.00005758704668209877,
+      "longTaskCount": 1,
+      "measurementEndMs": 1554.3000000044703,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 3.399999998509884,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 5.800000004470348,
+          "endMs": 11.300000004470348,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 5.899999998509884,
+          "endMs": 12.100000001490116,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 5.899999998509884,
+          "endMs": 12.300000004470348,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 6,
+          "endMs": 12.600000001490116,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 15.200000002980232,
+          "endMs": 39.30000000447035,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 33,
+          "endMs": 39.30000000447035,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 33.100000001490116,
+          "endMs": 39.399999998509884,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 33.100000001490116,
+          "endMs": 39.5,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 33.30000000447035,
+          "endMs": 40.899999998509884,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 33.30000000447035,
+          "endMs": 41,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 33.30000000447035,
+          "endMs": 41.30000000447035,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 33.399999998509884,
+          "endMs": 42.30000000447035,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 45.5,
+          "endMs": 52.5,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 59.5,
+          "endMs": 63.399999998509884,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 59.70000000298023,
+          "endMs": 65.10000000149012,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 80.80000000447035,
+          "endMs": 133.5,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 81.10000000149012,
+          "endMs": 86.80000000447035,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 83.70000000298023,
+          "endMs": 115.60000000149012,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 83.70000000298023,
+          "endMs": 115.70000000298023,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 109.80000000447035,
+          "endMs": 117.10000000149012,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 109.89999999850988,
+          "endMs": 116.89999999850988,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 110.10000000149012,
+          "endMs": 118.39999999850988,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 141.80000000447035,
+          "endMs": 154,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 142.20000000298023,
+          "endMs": 153.70000000298023,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 142.39999999850988,
+          "endMs": 154.70000000298023,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        },
+        {
+          "path": "/assets/img/region-dark.svg",
+          "type": "css",
+          "startMs": 143.30000000447035,
+          "endMs": 191,
+          "transferBytes": 185693,
+          "payloadBytes": 185393,
+          "decodedBytes": 185393
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1922648,
+        "payloadBytes": 1914548,
+        "decodedBytes": 6695486
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 15
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "uebersicht",
+      "mobile": false,
+      "ms": {
+        "ttfb": 3.2000000029802322,
+        "domContentLoaded": 43.80000000447035,
+        "load": 59.20000000298023,
+        "fcp": 108,
+        "lcp": 188,
+        "longTaskBlockingProxy": 444,
+        "heading": 173.40000000596046,
+        "mapReady": 916.2000000029802,
+        "mapRelayout": 530.6000000014901
+      },
+      "lcpTarget": "P",
+      "cls": 0.00005758704668209877,
+      "longTaskCount": 1,
+      "measurementEndMs": 1640.1000000014901,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 3.600000001490116,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 6.300000004470348,
+          "endMs": 11.700000002980232,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 6.5,
+          "endMs": 12.700000002980232,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 6.5,
+          "endMs": 12.700000002980232,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 6.5,
+          "endMs": 12.800000004470348,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 14.900000005960464,
+          "endMs": 19.5,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 15,
+          "endMs": 20.100000001490116,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 15,
+          "endMs": 20.200000002980232,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 15,
+          "endMs": 20.200000002980232,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 15.200000002980232,
+          "endMs": 20.700000002980232,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 15.300000004470348,
+          "endMs": 21,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 15.300000004470348,
+          "endMs": 21.5,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 25.100000001490116,
+          "endMs": 48.100000001490116,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 43.80000000447035,
+          "endMs": 49.600000001490116,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 57.400000005960464,
+          "endMs": 60.600000001490116,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 57.600000001490116,
+          "endMs": 62.400000005960464,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 75.60000000149012,
+          "endMs": 122.90000000596046,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 75.80000000447035,
+          "endMs": 81,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 78.30000000447035,
+          "endMs": 107.20000000298023,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 78.40000000596046,
+          "endMs": 107.80000000447035,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 100.40000000596046,
+          "endMs": 104.80000000447035,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 100.5,
+          "endMs": 105.10000000149012,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 100.5,
+          "endMs": 107,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 127,
+          "endMs": 131.80000000447035,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 127.40000000596046,
+          "endMs": 132.40000000596046,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 127.60000000149012,
+          "endMs": 132.40000000596046,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        },
+        {
+          "path": "/assets/img/region-dark.svg",
+          "type": "css",
+          "startMs": 129,
+          "endMs": 224.60000000149012,
+          "transferBytes": 42325,
+          "payloadBytes": 42025,
+          "decodedBytes": 42025
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1779280,
+        "payloadBytes": 1771180,
+        "decodedBytes": 6552118
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 15
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "uebersicht",
+      "mobile": true,
+      "ms": {
+        "ttfb": 3.399999998509884,
+        "domContentLoaded": 845.7000000029802,
+        "load": 1122.7000000029802,
+        "fcp": 2404,
+        "lcp": 3320,
+        "longTaskBlockingProxy": 1848,
+        "heading": 3292.2999999970198,
+        "mapReady": 11602,
+        "mapRelayout": 148.40000000596046
+      },
+      "lcpTarget": "P",
+      "cls": 0.029255213926163624,
+      "longTaskCount": 7,
+      "measurementEndMs": 12311.20000000298,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 182.29999999701977,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 194.89999999850988,
+          "endMs": 368.8999999985099,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 196.60000000149012,
+          "endMs": 482,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 196.70000000298023,
+          "endMs": 449.3999999985099,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 196.70000000298023,
+          "endMs": 449.3999999985099,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 455.79999999701977,
+          "endMs": 638.3999999985099,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 455.8999999985099,
+          "endMs": 687,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 456,
+          "endMs": 646.3999999985099,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 456.1000000014901,
+          "endMs": 663.2999999970198,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 456.20000000298023,
+          "endMs": 705.6000000014901,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 456.29999999701977,
+          "endMs": 705.7999999970198,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 456.29999999701977,
+          "endMs": 842.7000000029802,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 489,
+          "endMs": 1114.1000000014901,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 845.5,
+          "endMs": 1293,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 1303.6000000014901,
+          "endMs": 1490.1000000014901,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 1305.5,
+          "endMs": 2233.5,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 2306.7000000029802,
+          "endMs": 9854,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 2308,
+          "endMs": 2550.39999999851,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 2317.89999999851,
+          "endMs": 2868,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 2553.5,
+          "endMs": 2778.60000000149,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 2554.2999999970198,
+          "endMs": 2835.2999999970198,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 2555.2999999970198,
+          "endMs": 2794.7000000029802,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 2924.2000000029802,
+          "endMs": 3633.89999999851,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 3225.7000000029802,
+          "endMs": 4131.20000000298,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 3226.7000000029802,
+          "endMs": 3414.7000000029802,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 3227.2000000029802,
+          "endMs": 3431,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1736955,
+        "payloadBytes": 1729155,
+        "decodedBytes": 6510093
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 6
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "uebersicht",
+      "mobile": true,
+      "ms": {
+        "ttfb": 3.600000001490116,
+        "domContentLoaded": 821.8999999985099,
+        "load": 1105.8999999985099,
+        "fcp": 2256,
+        "lcp": 2968,
+        "longTaskBlockingProxy": 1376,
+        "heading": 2960.1999999955297,
+        "mapReady": 11217.79999999702,
+        "mapRelayout": 205.79999999701977
+      },
+      "lcpTarget": "P",
+      "cls": 0.029255213926163624,
+      "longTaskCount": 5,
+      "measurementEndMs": 11925.79999999702,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 183.10000000149012,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 194.29999999701977,
+          "endMs": 363.6000000014901,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 195,
+          "endMs": 445.19999999552965,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 195,
+          "endMs": 448.5,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 195,
+          "endMs": 478.19999999552965,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 448.19999999552965,
+          "endMs": 632.2999999970198,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 448.29999999701977,
+          "endMs": 666.2999999970198,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 448.5,
+          "endMs": 616.8999999985099,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 448.79999999701977,
+          "endMs": 641.6999999955297,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 448.79999999701977,
+          "endMs": 682.1999999955297,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 448.8999999985099,
+          "endMs": 697.3999999985099,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 449,
+          "endMs": 815.1000000014901,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 486.3999999985099,
+          "endMs": 1099.8999999985099,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 821.2999999970198,
+          "endMs": 1270.1000000014901,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 1277.2999999970198,
+          "endMs": 1449.6999999955297,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 1278.3999999985099,
+          "endMs": 2181.1999999955297,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 2215.39999999851,
+          "endMs": 9809.60000000149,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 2215.60000000149,
+          "endMs": 2459.2999999970198,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 2218.5,
+          "endMs": 2713.1999999955297,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 2463.39999999851,
+          "endMs": 2680.89999999851,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 2463.39999999851,
+          "endMs": 2698.10000000149,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 2463.39999999851,
+          "endMs": 2729.39999999851,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 2815.2999999970198,
+          "endMs": 3379.6999999955297,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 2947.39999999851,
+          "endMs": 3867.1999999955297,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 2947.89999999851,
+          "endMs": 3137.7999999970198,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 2948,
+          "endMs": 3165.6999999955297,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1736955,
+        "payloadBytes": 1729155,
+        "decodedBytes": 6510093
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 6
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "uebersicht",
+      "mobile": true,
+      "ms": {
+        "ttfb": 3.5,
+        "domContentLoaded": 826,
+        "load": 1105.3999999985099,
+        "fcp": 2308,
+        "lcp": 3060,
+        "longTaskBlockingProxy": 4299,
+        "heading": 3052.89999999851,
+        "mapReady": 14417,
+        "mapRelayout": 708.7999999970198
+      },
+      "lcpTarget": "P",
+      "cls": 0.029255213926163624,
+      "longTaskCount": 10,
+      "measurementEndMs": 15177.70000000298,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 171.30000000447035,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 186.10000000149012,
+          "endMs": 365.3999999985099,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 186.5,
+          "endMs": 435.30000000447035,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 186.5,
+          "endMs": 463.8999999985099,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 186.60000000149012,
+          "endMs": 430.6000000014901,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 434.3999999985099,
+          "endMs": 619.2000000029802,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 434.3999999985099,
+          "endMs": 621.8999999985099,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 434.3999999985099,
+          "endMs": 651.3999999985099,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 434.5,
+          "endMs": 635.3000000044703,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 434.6000000014901,
+          "endMs": 683.8000000044703,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 434.6000000014901,
+          "endMs": 683.8000000044703,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 434.6000000014901,
+          "endMs": 822.8999999985099,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 473.1000000014901,
+          "endMs": 1099.3999999985099,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 825.8000000044703,
+          "endMs": 1286,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 1294.3000000044703,
+          "endMs": 1473.7000000029802,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 1294.6000000014901,
+          "endMs": 2215.5,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/vendor/plotly-2.35.2.min.js",
+          "type": "script",
+          "startMs": 2249.60000000149,
+          "endMs": 9899.60000000149,
+          "transferBytes": 1339217,
+          "payloadBytes": 1338917,
+          "decodedBytes": 4558696
+        },
+        {
+          "path": "/assets/js/views/executive.js",
+          "type": "script",
+          "startMs": 2249.8000000044703,
+          "endMs": 2524,
+          "transferBytes": 6815,
+          "payloadBytes": 6515,
+          "decodedBytes": 19098
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 2252.7000000029802,
+          "endMs": 2785.2000000029802,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        },
+        {
+          "path": "/assets/js/core/table.js",
+          "type": "script",
+          "startMs": 2527.2000000029802,
+          "endMs": 2728.5,
+          "transferBytes": 2851,
+          "payloadBytes": 2551,
+          "decodedBytes": 7046
+        },
+        {
+          "path": "/assets/js/views/shared.js",
+          "type": "script",
+          "startMs": 2527.3000000044703,
+          "endMs": 2752.8000000044703,
+          "transferBytes": 2353,
+          "payloadBytes": 2053,
+          "decodedBytes": 5566
+        },
+        {
+          "path": "/assets/js/core/map.js",
+          "type": "script",
+          "startMs": 2527.3000000044703,
+          "endMs": 2801.5,
+          "transferBytes": 5237,
+          "payloadBytes": 4937,
+          "decodedBytes": 13804
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 2887.3000000044703,
+          "endMs": 3470.2000000029802,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/gemeinden.geojson",
+          "type": "fetch",
+          "startMs": 3030.5,
+          "endMs": 3927.10000000149,
+          "transferBytes": 63236,
+          "payloadBytes": 62936,
+          "decodedBytes": 244039
+        },
+        {
+          "path": "/qa.json",
+          "type": "fetch",
+          "startMs": 3033,
+          "endMs": 3208.7000000029802,
+          "transferBytes": 797,
+          "payloadBytes": 497,
+          "decodedBytes": 2765
+        },
+        {
+          "path": "/start/facts.json",
+          "type": "fetch",
+          "startMs": 3034.39999999851,
+          "endMs": 3209,
+          "transferBytes": 567,
+          "payloadBytes": 267,
+          "decodedBytes": 456
+        }
+      ],
+      "bytes": {
+        "transferBytes": 1736955,
+        "payloadBytes": 1729155,
+        "decodedBytes": 6510093
+      },
+      "externalRequests": {
+        "tile.openstreetmap.org": 6
+      },
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "route": "quellen",
+      "mobile": false,
+      "ms": {
+        "ttfb": 6.800000004470348,
+        "domContentLoaded": 90.60000000149012,
+        "load": 119.10000000149012,
+        "fcp": 192,
+        "lcp": 236,
+        "longTaskBlockingProxy": 0,
+        "heading": 217.20000000298023,
+        "mapReady": null,
+        "mapRelayout": null
+      },
+      "lcpTarget": "TD",
+      "cls": 0.0006354411811985597,
+      "longTaskCount": 0,
+      "measurementEndMs": 20943.5,
+      "resources": [
+        {
+          "path": "/index.html",
+          "type": "navigation",
+          "startMs": 0,
+          "endMs": 7.399999998509884,
+          "transferBytes": 1617,
+          "payloadBytes": 1317,
+          "decodedBytes": 2770
+        },
+        {
+          "path": "/assets/css/tokens.css",
+          "type": "link",
+          "startMs": 14.300000004470348,
+          "endMs": 26.80000000447035,
+          "transferBytes": 1466,
+          "payloadBytes": 1166,
+          "decodedBytes": 2904
+        },
+        {
+          "path": "/assets/css/app.css",
+          "type": "link",
+          "startMs": 14.800000004470348,
+          "endMs": 27.5,
+          "transferBytes": 10579,
+          "payloadBytes": 10279,
+          "decodedBytes": 49287
+        },
+        {
+          "path": "/assets/css/ds.css",
+          "type": "link",
+          "startMs": 14.899999998509884,
+          "endMs": 28.80000000447035,
+          "transferBytes": 5124,
+          "payloadBytes": 4824,
+          "decodedBytes": 17871
+        },
+        {
+          "path": "/assets/js/main.js",
+          "type": "script",
+          "startMs": 15,
+          "endMs": 28.30000000447035,
+          "transferBytes": 4492,
+          "payloadBytes": 4192,
+          "decodedBytes": 11837
+        },
+        {
+          "path": "/assets/js/core/dom.js",
+          "type": "script",
+          "startMs": 34.5,
+          "endMs": 44.30000000447035,
+          "transferBytes": 1124,
+          "payloadBytes": 824,
+          "decodedBytes": 1495
+        },
+        {
+          "path": "/assets/js/core/icons.js",
+          "type": "script",
+          "startMs": 34.600000001490116,
+          "endMs": 44.5,
+          "transferBytes": 2904,
+          "payloadBytes": 2604,
+          "decodedBytes": 7126
+        },
+        {
+          "path": "/assets/js/core/i18n.js",
+          "type": "script",
+          "startMs": 34.70000000298023,
+          "endMs": 46.600000001490116,
+          "transferBytes": 1325,
+          "payloadBytes": 1025,
+          "decodedBytes": 2128
+        },
+        {
+          "path": "/assets/js/core/state.js",
+          "type": "script",
+          "startMs": 35,
+          "endMs": 48.600000001490116,
+          "transferBytes": 1465,
+          "payloadBytes": 1165,
+          "decodedBytes": 2826
+        },
+        {
+          "path": "/assets/js/core/data.js",
+          "type": "script",
+          "startMs": 35.20000000298023,
+          "endMs": 55.80000000447035,
+          "transferBytes": 3214,
+          "payloadBytes": 2914,
+          "decodedBytes": 8167
+        },
+        {
+          "path": "/assets/js/core/plot.js",
+          "type": "script",
+          "startMs": 35.30000000447035,
+          "endMs": 54.20000000298023,
+          "transferBytes": 2324,
+          "payloadBytes": 2024,
+          "decodedBytes": 4234
+        },
+        {
+          "path": "/assets/js/core/ui.js",
+          "type": "script",
+          "startMs": 35.30000000447035,
+          "endMs": 57.20000000298023,
+          "transferBytes": 3299,
+          "payloadBytes": 2999,
+          "decodedBytes": 8438
+        },
+        {
+          "path": "/assets/fonts/inter-latin-var.woff2",
+          "type": "css",
+          "startMs": 43.399999998509884,
+          "endMs": 96.20000000298023,
+          "transferBytes": 48556,
+          "payloadBytes": 48256,
+          "decodedBytes": 48256
+        },
+        {
+          "path": "/assets/i18n/de.json",
+          "type": "fetch",
+          "startMs": 90.39999999850988,
+          "endMs": 101.20000000298023,
+          "transferBytes": 44965,
+          "payloadBytes": 44665,
+          "decodedBytes": 148316
+        },
+        {
+          "path": "/assets/modules.json",
+          "type": "fetch",
+          "startMs": 115.89999999850988,
+          "endMs": 123.20000000298023,
+          "transferBytes": 964,
+          "payloadBytes": 664,
+          "decodedBytes": 4589
+        },
+        {
+          "path": "/oepnv.json",
+          "type": "fetch",
+          "startMs": 116.60000000149012,
+          "endMs": 127.89999999850988,
+          "transferBytes": 144672,
+          "payloadBytes": 144372,
+          "decodedBytes": 1301187
+        },
+        {
+          "path": "/assets/js/views/quellen.js",
+          "type": "script",
+          "startMs": 150.80000000447035,
+          "endMs": 156.80000000447035,
+          "transferBytes": 2055,
+          "payloadBytes": 1755,
+          "decodedBytes": 3956
+        },
+        {
+          "path": "/assets/fonts/ibm-plex-mono-latin-500.woff2",
+          "type": "css",
+          "startMs": 153.10000000149012,
+          "endMs": 190.10000000149012,
+          "transferBytes": 15204,
+          "payloadBytes": 14904,
+          "decodedBytes": 14904
+        },
+        {
+          "path": "/assets/fonts/space-grotesk-latin-var.woff2",
+          "type": "css",
+          "startMs": 153.20000000298023,
+          "endMs": 189.70000000298023,
+          "transferBytes": 22588,
+          "payloadBytes": 22288,
+          "decodedBytes": 22288
+        }
+      ],
+      "bytes": {
+        "transferBytes": 317937,
+        "payloadBytes": 312237,
+        "decodedBytes": 1662579
+      },
+      "externalRequests": {},
+      "errors": [],
+      "httpErrors": []
+    }
+  ]
+}

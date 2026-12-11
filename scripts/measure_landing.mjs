@@ -66,6 +66,6 @@ for (const mobile of [false, true]) {
 }
 await browser.close();
 srv.close();
-const out = path.join(ROOT, 'docs', 'review', '3.0', 'perf-landing.json');
+const out = path.join(ROOT, 'docs', 'review', '3.0', 'messprotokolle', 'performance-einstieg.json');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify({ page: '/start/', conditions: 'Chromium; desktop 1440x900; mobile 390x844, 4x CPU, 150 ms, 200 kB/s down, 90 kB/s up; gzip except woff2', generated: new Date().toISOString(), samples }, null, 1) + '\n');

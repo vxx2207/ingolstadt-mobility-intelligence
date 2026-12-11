@@ -33,7 +33,7 @@ Simulations-Engine wie die App (19,7 → 35,4 % mit +15.275 Einwohnern; 20,2 →
 
 | Prüfung | Ausgangsstand 2.7 (Codex-Audit) | 3.0 Zwischenstand |
 |---|---|---|
-| Codex-Regressionsprüfungen (`regression.mjs --strict`) | 12 von 17 | **17 von 17** (`codex-regression.json`) |
+| Codex-Regressionsprüfungen (`regression.mjs --strict`) | 12 von 17 | **17 von 17** (`messprotokolle/codex-regression.json`) |
 | pytest gesamt inkl. Browser-Tests | – | 230 von 231 bestanden, 1 planmäßig übersprungen |
 | Browser-Tests (Chromium und Edge) | – | 100 von 100 |
 | Einstiegsseite, komprimierte Nutzlast | – | 200 KB Desktop, 148 KB Smartphone (Ziel < 500 KB) |
@@ -44,7 +44,7 @@ Simulations-Engine wie die App (19,7 → 35,4 % mit +15.275 Einwohnern; 20,2 →
 | Textansichten (z. B. Quellen) | 1,56 MB, davon 1,34 MB Plotly | ohne Plotly |
 | Horizontaler Überlauf in 37 Abnahme-Screenshots | – | 0 px |
 
-Messbedingungen wie im Audit: Chromium, je drei Kaltstarts, Desktop 1440 × 900, Smartphone 390 × 844
+Rohdaten in `messprotokolle/` (Übersicht 3.0, Baseline 2.7 des Audits, Einstiegsseite, Lazy Loading, Regression). Messbedingungen wie im Audit: Chromium, je drei Kaltstarts, Desktop 1440 × 900, Smartphone 390 × 844
 mit 4-facher CPU-Drosselung, 150 ms Latenz, 200 kB/s. Laborwerte, keine Felddaten.
 Die Kartenbereitschaft unter fünf Sekunden ist mit Plotly unter dieser Drosselung nicht erreichbar:
 Plotly allein braucht bei 200 kB/s rund 6,7 s Übertragung. Eine Kartenbibliotheks-Migration war
