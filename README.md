@@ -96,7 +96,8 @@ GitHub-Runner (`.github/workflows/accessibility.yml`), nicht lokal.
 - **Flächendeckend und validiert:** 22.649 Zellen, 493.986 Einwohner, 68 Gemeinden, je Verkehrstag
   jede Zelle mit genau einem Status (berechnet, nicht erreichbar, nicht berechenbar, randkritisch).
 - **Werktag:** 80,9 % der Einwohner erreichen einen Steig bestätigt in höchstens 10 Minuten zu Fuß
-  (4,5 km/h), höchstens 97,9 % unter Einschluss aller ungeklärten Zellen. In Luftlinie liegen
+  (4,5 km/h); die konservative Modell-Obergrenze, die alle ungeklärten Zellen als erreichbar zählt,
+  liegt bei 97,9 % (keine Prognose). In Luftlinie liegen
   97,7 % innerhalb 750 m; der Fußweg ist im Median 1,34-mal so lang wie die Luftlinie.
 - **Wochenende:** weniger bediente Steige, längere Wege, mehr ungeklärte Zellen (Sonntag 47,5 % bis 96,7 %).
 - **Modellwerte:** modellierte Netzwege, keine vor Ort bestätigten Gehzeiten. OSM-Daten

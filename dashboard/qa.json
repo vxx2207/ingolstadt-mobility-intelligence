@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-11T04:14:11",
- "commit": "1696421+",
+ "generated": "2026-12-11T15:34:33",
+ "commit": "293e782+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 222,
- "passed": 221,
+ "total": 223,
+ "passed": 222,
  "failed": 0,
  "skipped": 1,
- "duration_s": 132.9,
+ "duration_s": 187.2,
  "files": [
   {
    "file": "test_accessibility_batch.py",
@@ -18,8 +18,8 @@
   },
   {
    "file": "test_accessibility_ingobility.py",
-   "tests": 12,
-   "passed": 12,
+   "tests": 13,
+   "passed": 13,
    "failed": 0,
    "skipped": 0
   },

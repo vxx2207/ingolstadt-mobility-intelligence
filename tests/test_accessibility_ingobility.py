@@ -118,6 +118,22 @@ def test_aggregate_bounds_speeds_and_air_comparison(source):
     assert all(p.exists() for p in files)
 
 
+def test_static_csv_names_the_fixed_air_reference_and_the_conservative_upper_bound(source):
+    """Review 2.7: air_* is a fixed 4.5 km/h reference, upper_* a conservative bound, not a forecast."""
+    run(day_manifest(source, sunday_stops=True), source / "out")
+    inputs_dir = source / "input"
+    (inputs_dir / "inputs.json").write_text(json.dumps({"stichtage": {"werktag": "2026-12-01"}, "sources": {}}), encoding="utf-8")
+    AGG.write(AGG.build(source / "out", inputs_dir), source / "dash")
+    with (source / "dash" / "acc_gebiete.csv").open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert rows and {"air_reference", "upper_bound_note"} <= set(rows[0])
+    for r in rows:
+        assert "4,5 km/h" in r["air_reference"] and "nicht für 3,6 oder 3,0 km/h" in r["air_reference"]
+        assert "konservative" in r["upper_bound_note"] and "keine prognostizierte" in r["upper_bound_note"]
+        # the upper bound counts every unresolved resident as reachable, so it can never be below the lower bound
+        assert float(r["upper_10_75"]) >= float(r["lower_10_75"])
+
+
 def test_parse_time_reads_gnu_time_output(tmp_path):
     p = tmp_path / "t.txt"
     p.write_text("\tElapsed (wall clock) time (h:mm:ss or m:ss): 1:02.50\n\tMaximum resident set size (kbytes): 524288\n", encoding="utf-8")

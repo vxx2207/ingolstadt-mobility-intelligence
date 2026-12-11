@@ -563,6 +563,41 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       .catch(() => { throw new Error('English texts missing'); });
     assert(aerr.length === 0, `page errors: ${aerr.join(' | ')}`);
   });
+  await check(`${B}: accessibility filters only where they apply; CSV metadata follows the table, not the filter`, async () => {
+    const dl = async sel => { const [d] = await Promise.all([ap.waitForEvent('download'), ap.locator(`${sel} [data-csv]`).click()]); return fs.readFileSync(await d.path(), 'utf-8'); };
+    const hint = async () => ({ filters: await ap.locator('#accFilters').isVisible(), hint: (await ap.locator('#accFiltHint').isVisible()) ? await ap.locator('#accFiltHint').innerText() : '' });
+    // slower speed and 5 min: the straight-line value stays the fixed 4.5 km/h reference and says so
+    await ap.goto(`${base}/index.html#/erreichbarkeit?sp=60&m=5&lang=de`);
+    await ap.waitForFunction(() => /375 m/.test(document.querySelector('#accTab')?.innerText || ''), null, { timeout: 20000 });
+    const ov = await ap.locator('#accTab').innerText();
+    assert(ov.includes('Luftlinie ≤ 375 m (Referenz 4,5 km/h)'), 'air KPI must name its 4.5 km/h reference');
+    assert(ov.includes('nicht für 3,6 km/h'), 'air KPI must say it does not follow 3.6 km/h');
+    assert(/Modell-Obergrenze/.test(ov) && /keine Prognose/.test(ov), 'upper bound must be labelled as conservative model bound');
+    let h = await hint(); assert(h.filters && !h.hint, 'overview uses the selected filters');
+    await ap.locator('#accTabs [data-tab="areas"]').click(); await ap.waitForSelector('#accGem tbody tr', { timeout: 10000 });
+    assert((await ap.locator('#accGem thead').innerText()).includes('Luftlinie ≤ 375 m (Ref. 4,5 km/h)'), 'air column must name its reference');
+    let csv = await dl('#accGem');
+    for (const w of ['Luftlinie ≤ 375 m (Ref. 4,5 km/h)', 'unabhängig von der gewählten Gehgeschwindigkeit', 'keine Prognose', '3,6 km/h']) assert(csv.includes(w), `area CSV misses ${w}`);
+    // fixed-reference tables: filters hidden, CSV states 10 min at 4.5 km/h, never the selected 3.6 km/h / 5 min
+    for (const [tab, sel] of [['problems', '#accWorst'], ['problems', '#accHot']]) {
+      await ap.locator(`#accTabs [data-tab="${tab}"]`).click(); await ap.waitForSelector(`${sel} tbody tr`, { timeout: 10000 });
+      h = await hint(); assert(!h.filters && /Feste Referenz/.test(h.hint), `${tab}: filters must be hidden with a fixed-reference note`);
+      csv = await dl(sel);
+      assert(csv.includes('4,5 km/h (feste Referenz dieser Tabelle') && !csv.includes('3,6 km/h'), `${sel} CSV must carry the fixed reference, not the filter`);
+    }
+    await ap.locator('#accTabs [data-tab="map"]').click(); await ap.waitForSelector('#accMap.js-plotly-plot', { state: 'attached', timeout: 30000 });
+    h = await hint(); assert(!h.filters && /Feste Referenz/.test(h.hint), 'map: filters must be hidden with a fixed-reference note');
+    await ap.locator('#accTabs [data-tab="speeds"]').click(); await ap.waitForSelector('#accSpeeds.js-plotly-plot', { state: 'attached', timeout: 20000 });
+    h = await hint(); assert(!h.filters && /alle Gehgeschwindigkeiten/.test(h.hint), 'speeds: shows all speeds');
+    await ap.locator('#accTabs [data-tab="status"]').click(); await ap.waitForSelector('#accReasons tbody tr', { timeout: 10000 });
+    h = await hint(); assert(!h.filters && /Unabhängig/.test(h.hint), 'status: independent of speed and time');
+    csv = await dl('#accReasons');
+    assert(csv.includes('nicht anwendbar') && !csv.includes('3,6 km/h'), 'reasons CSV must not claim the selected speed');
+    // back on a tab that uses the filters, they reappear with the chosen values
+    await ap.locator('#accTabs [data-tab="overview"]').click(); await ap.waitForSelector('#accTab .kpi', { timeout: 10000 });
+    h = await hint(); assert(h.filters && !h.hint, 'filters must reappear on the overview');
+    assert(aerr.length === 0, `page errors: ${aerr.join(' | ')}`);
+  });
   await actx.close();
 
   await check(`${B}: missing accessibility export shows an empty state`, async () => {

@@ -18,6 +18,11 @@ const STC = { routed: '#0078BE', unreachable: '#9A3412', not_computable: '#94A3B
 // lower-bound share confirmed within 10 min (own classes); grey when more than half is unresolved
 const QC = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CC9E6'], [90, 100.01, '#1D5F9E']];
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
+// Which walking filters a tab uses: sel = selected speed and time; ref = fixed reference 10 min at 4.5 km/h;
+// all = every speed and time at once; none = independent of speed and time (cell status, method, rules)
+export const FILTER_USE = { overview: 'sel', areas: 'sel', map: 'ref', problems: 'ref', speeds: 'all', status: 'none', method: 'none', quality: 'none' };
+// straight-line comparison: thresholds of 5/10/15 min at 4.5 km/h, independent of the selected speed
+export const AIR_REF = { 5: 375, 10: 750, 15: 1125 };
 let A = null;          // { acc, dq, day }
 
 const L = () => (lang() === 'en' ? 'en' : 'de');
@@ -40,8 +45,9 @@ export async function render(root) {
     ${acc ? `<div class="rt-bar">
       <span class="grp">${badge(full ? 'info' : 'warn', full ? t('acc.scope.full') : t('acc.scope.sample'))}${dtype('mod')}
         ${badge('neutral', t('acc.osm', { d: acc.meta.osm_snapshot || '–' }))}</span>
-      <label class="grp"><span>${t('acc.speed')}</span>${seg('accSp', ['75', '60', '50'].map(s => [s, speedLabel(s)]), A.sp, t('acc.speed'))}</label>
-      <label class="grp"><span>${t('acc.minutes')}</span>${seg('accM', [5, 10, 15].map(m => [m, mins(m)]), A.m, t('acc.minutes'))}</label>
+      <span class="grp" id="accFilters"><label class="grp"><span>${t('acc.speed')}</span>${seg('accSp', ['75', '60', '50'].map(s => [s, speedLabel(s)]), A.sp, t('acc.speed'))}</label>
+      <label class="grp"><span>${t('acc.minutes')}</span>${seg('accM', [5, 10, 15].map(m => [m, mins(m)]), A.m, t('acc.minutes'))}</label></span>
+      <span class="grp" id="accFiltHint" hidden>${badge('neutral', '')}</span>
     </div>
     <div class="tt-ctx">${callout(t('acc.ctx', { d: date(acc.meta.stichtage?.[A.day] || ''), day: t(`day.${A.day}`) }), 'neutral', 'info')}</div>` : ''}
     <div class="card"><div class="tabs-bar" role="tablist" id="accTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`acc.tab.${x}`)}</button>`).join('')}</div>
@@ -58,9 +64,20 @@ export async function render(root) {
   show(tab);
 }
 
+// Hide the speed and time filters where a tab does not use them, and say what the tab uses instead.
+function filterState(tab) {
+  const use = FILTER_USE[tab] || 'sel', f = document.getElementById('accFilters'), h = document.getElementById('accFiltHint');
+  if (!f || !h) return;
+  f.hidden = use !== 'sel';
+  h.hidden = use === 'sel';
+  h.dataset.use = use;
+  if (use !== 'sel') h.innerHTML = badge('neutral', t(`acc.filt.${use}`));
+}
+
 function show(tab) {
   const el = document.getElementById('accTab');
   if (!el) return;
+  filterState(tab);
   if (!A.acc) {
     el.innerHTML = empty(t('acc.none'), t('acc.noneX'), 'target');
     return;
@@ -78,14 +95,15 @@ const bounds = r => (r ? { lo: sh(r[okKey()], r.population), hi: sh(r[okKey()] +
 function overview(el) {
   const v = vgi();
   if (!v) { el.innerHTML = empty(t('acc.noDay'), '', 'calendar'); return; }
-  const b = bounds(v), d = { 5: 375, 10: 750, 15: 1125 }[A.m];
+  const b = bounds(v), d = AIR_REF[A.m];
   const full = A.acc.meta.scope === 'vgi';
   el.innerHTML = `
     ${full ? '' : callout(t('acc.sampleNote'), 'warn', 'alert')}
     <div class="kpis">
       ${kpi({ ico: 'target', label: t('acc.k.lower', { m: A.m }), value: pct(b.lo, 1), ctx: t('acc.k.lowerX', { n: fmt(v[okKey()]), p: fmt(v.population), s: speedLabel(A.sp) }), info: t('acc.k.lower.tip'), dt: dtype('mod') })}
       ${kpi({ ico: 'target', label: t('acc.k.upper', { m: A.m }), value: pct(b.hi, 1), ctx: t('acc.k.upperX', { u: pct(b.unk, 1) }), info: t('acc.k.upper.tip'), dt: dtype('mod') })}
-      ${kpi({ ico: 'route', label: t('acc.k.air', { d: fmt(d) }), value: pct(sh(v[`air_${d}`], v.population), 1), ctx: t('acc.k.airX', { n: fmt(v[`airnotwalk_${d}`]) }), info: t('acc.k.air.tip'), dt: dtype('abg') })}
+      ${kpi({ ico: 'route', label: t('acc.k.air', { d: fmt(d) }), value: pct(sh(v[`air_${d}`], v.population), 1),
+        ctx: `${t('acc.k.airX', { n: fmt(v[`airnotwalk_${d}`]) })}${A.sp === '75' ? '' : ` · ${t('acc.k.airRef', { m: A.m, s: speedLabel(A.sp) })}`}`, info: t('acc.k.air.tip'), dt: dtype('abg') })}
       ${kpi({ ico: 'xCircle', label: t('acc.k.unreach'), value: fmt(v.pop_unreachable), ctx: t('acc.k.unreachX', { c: fmt(v.cells_unreachable) }), info: t('acc.k.unreach.tip'), dt: dtype('mod') })}
       ${kpi({ ico: 'minusCircle', label: t('acc.k.unknown'), value: fmt(v.pop_not_computable + v.pop_edge_critical), ctx: t('acc.k.unknownX', { nc: fmt(v.pop_not_computable), ec: fmt(v.pop_edge_critical) }), info: t('acc.k.unknown.tip'), dt: dtype('mod') })}
       ${kpi({ ico: 'activity', label: t('acc.k.detour'), value: v.detour_median == null ? '–' : `${fmt(v.detour_median, 2)}×`, ctx: t('acc.k.detourX'), info: t('acc.k.detour.tip'), dt: dtype('abg') })}
@@ -145,16 +163,23 @@ async function mapTab(el) {
 
 // ------------------------------------------------------------------ municipalities and districts
 function areaRows(level) {
-  const d = { 5: 375, 10: 750, 15: 1125 }[A.m];
+  const d = AIR_REF[A.m];
   return areasOf(level).map(r => ({ ...r, key: `${level}${r.ags || r.district || ''}`,
     label: level === 'vgi' ? t('tt.vgi') : level === 'district' ? kreisShort(r.district) : gemName(r.ags),
     lo: sh(r[okKey()], r.population), hi: sh(r[okKey()] + r[unkKey()], r.population), unk: sh(r[unkKey()], r.population),
     air: sh(r[`air_${d}`], r.population), unr: sh(r.pop_unreachable, r.population) }));
 }
-function ctxCsv() {
+// CSV context; use = what the table really uses (see FILTER_USE), never just the current filter state
+export function csvWalk(use, sp, m) {
+  if (use === 'ref') return { speed: `${t('acc.speed.75')} (${t('acc.csvx.fixedRef')})`, minutes: `10 (${t('acc.csvx.fixedRef')})` };
+  if (use === 'none') return { speed: t('acc.csvx.na'), minutes: t('acc.csvx.na') };
+  return { speed: t(`acc.speed.${sp}`), minutes: String(m) };
+}
+function ctxCsv(use = 'sel') {
+  const w = csvWalk(use, A.sp, A.m);
   return [
     { label: t('acc.csvx.day'), value: () => `${A.day} (${A.acc.meta.stichtage?.[A.day] || ''})` },
-    { label: t('acc.csvx.speed'), value: () => speedLabel(A.sp) }, { label: t('acc.csvx.minutes'), value: () => A.m },
+    { label: t('acc.csvx.speed'), value: () => w.speed }, { label: t('acc.csvx.minutes'), value: () => w.minutes },
     { label: t('acc.csvx.scope'), value: () => A.acc.meta.coverage_claim },
     { label: t('acc.csvx.model'), value: () => A.acc.meta.profile }, { label: t('acc.csvx.evidence'), value: () => t('acc.csvx.evidence.v') },
     { label: t('acc.csvx.osm'), value: () => `${A.acc.meta.osm_snapshot} · © OpenStreetMap-Mitwirkende, ODbL 1.0` },
@@ -172,13 +197,15 @@ function areas(el) {
     { key: 'lo', label: t('acc.col.lo', { m: A.m }), num: true, render: r => pct(r.lo, 1), tip: t('acc.k.lower.tip') },
     { key: 'hi', label: t('acc.col.hi', { m: A.m }), num: true, render: r => pct(r.hi, 1), tip: t('acc.k.upper.tip') },
     { key: 'unk', label: t('acc.col.unk'), num: true, render: r => pct(r.unk, 1) },
-    { key: 'air', label: t('acc.col.air'), num: true, render: r => pct(r.air, 1), tip: t('acc.k.air.tip') },
+    { key: 'air', label: t('acc.col.air', { d: fmt(AIR_REF[A.m]) }), num: true, render: r => pct(r.air, 1), tip: t('acc.k.air.tip') },
     { key: 'unr', label: t('acc.col.unr'), num: true, render: r => pct(r.unr, 1) },
     { key: 'detour_median', label: t('acc.col.detour'), num: true, render: r => (r.detour_median == null ? '–' : `${fmt(r.detour_median, 2)}×`) },
   ];
   const extra = [{ label: 'ags', value: r => r.ags || '' }, { label: 'kreis', value: r => r.district || '' },
     { label: t('acc.csvx.confirmed'), value: r => r[okKey()] }, { label: t('acc.csvx.unknown'), value: r => r[unkKey()] },
-    ...STATUS.map(s => ({ label: `${t('acc.csvx.status')} ${s}`, value: r => r[`pop_${s}`] })), ...ctxCsv()];
+    ...STATUS.map(s => ({ label: `${t('acc.csvx.status')} ${s}`, value: r => r[`pop_${s}`] })),
+    { label: t('acc.csvx.upper'), value: () => t('acc.csvx.upper.v') },
+    { label: t('acc.csvx.air'), value: () => t('acc.csvx.air.v', { d: AIR_REF[A.m], m: A.m }) }, ...ctxCsv('sel')];
   new DataTable(document.getElementById('accDist'), cols, { rows: [...areaRows('vgi'), ...areaRows('district')], rowKey: 'key', search: false, dense: true,
     csv: `ingobility_erreichbarkeit_kreise_${A.day}_${A.sp}_${A.m}.csv`, csvExtra: extra });
   new DataTable(document.getElementById('accGem'), cols, { rows: areaRows('municipality'), rowKey: 'key', sort: { key: 'lo', dir: 1 }, dense: true, height: 'h640',
@@ -210,7 +237,6 @@ function problems(el) {
       <div class="c6 x-c6">${card({ title: t('acc.worst.t'), sub: t('acc.worst.s'), bodyCls: 'flush', badges: dtype('mod'), body: '<div id="accWorst"></div>' })}</div>
       <div class="c6 x-c6">${card({ title: t('acc.hot.t'), sub: t('acc.hot.s'), bodyCls: 'flush', badges: dtype('abg'), body: '<div id="accHot"></div>' })}</div>
     </div>`;
-  const osmCol = { label: t('acc.csvx.osm'), value: () => `${A.acc.meta.osm_snapshot} · © OpenStreetMap-Mitwirkende, ODbL 1.0` };
   new DataTable(document.getElementById('accWorst'), [
     { key: 'gem', label: t('acc.col.area'), value: r => gemName(r[0]), render: r => esc(gemName(r[0])) },
     { key: 'pop', label: t('acc.col.pop'), num: true, value: r => r[3], render: r => fmt(r[3]) },
@@ -218,14 +244,14 @@ function problems(el) {
     { key: 'unk', label: t('acc.col.unkN'), num: true, value: r => r[5], render: r => fmt(r[5]) },
     { key: 'walk', label: t('acc.col.walk'), num: true, value: r => r[6], render: r => (r[6] == null ? '–' : `${fmt(r[6])} m`) },
   ], { rows: w.map((r, i) => Object.assign([...r], { k: i })), rowKey: 'k', sort: { key: 'no', dir: -1 }, dense: true, height: 'h640', search: false,
-    csv: `ingobility_erreichbarkeit_problemgebiete_${A.day}.csv`, csvExtra: [{ label: 'lat', value: r => r[1] }, { label: 'lon', value: r => r[2] }, ...ctxCsv()] });
+    csv: `ingobility_erreichbarkeit_problemgebiete_${A.day}.csv`, csvExtra: [{ label: 'lat', value: r => r[1] }, { label: 'lon', value: r => r[2] }, ...ctxCsv('ref')] });
   new DataTable(document.getElementById('accHot'), [
     { key: 'gem', label: t('acc.col.area'), value: r => gemName(r[0]), render: r => esc(gemName(r[0])) },
     { key: 'pop', label: t('acc.col.pop'), num: true, value: r => r[3], render: r => fmt(r[3]) },
     { key: 'bar', label: t('acc.col.barrier'), num: true, value: r => r[4], render: r => fmt(r[4]) },
     { key: 'det', label: t('acc.col.detour'), num: true, value: r => r[5], render: r => (r[5] == null ? '–' : `${fmt(r[5], 2)}×`) },
   ], { rows: h.map((r, i) => Object.assign([...r], { k: i })), rowKey: 'k', sort: { key: 'bar', dir: -1 }, dense: true, height: 'h640', search: false,
-    csv: `ingobility_erreichbarkeit_barrieren_${A.day}.csv`, csvExtra: [{ label: 'lat', value: r => r[1] }, { label: 'lon', value: r => r[2] }, osmCol, ...ctxCsv()] });
+    csv: `ingobility_erreichbarkeit_barrieren_${A.day}.csv`, csvExtra: [{ label: 'lat', value: r => r[1] }, { label: 'lon', value: r => r[2] }, ...ctxCsv('ref')] });
 }
 
 // ------------------------------------------------------------------ status and reasons
@@ -238,7 +264,7 @@ function status(el) {
     { key: 'reason', label: t('acc.col.reason'), value: r => t(`acc.reason.${r.reason}`), render: r => `${esc(t(`acc.reason.${r.reason}`))} <span class="mono muted">${esc(r.reason)}</span>` },
     { key: 'cells', label: t('acc.col.cells'), num: true, render: r => fmt(r.cells) },
     { key: 'population', label: t('acc.col.pop'), num: true, render: r => fmt(r.population) },
-  ], { rows: rs, rowKey: 'reason', sort: { key: 'population', dir: -1 }, dense: true, search: false, csv: `ingobility_erreichbarkeit_gruende_${A.day}.csv`, csvExtra: ctxCsv() });
+  ], { rows: rs, rowKey: 'reason', sort: { key: 'population', dir: -1 }, dense: true, search: false, csv: `ingobility_erreichbarkeit_gruende_${A.day}.csv`, csvExtra: ctxCsv('none') });
 }
 
 // ------------------------------------------------------------------ method, licence, run

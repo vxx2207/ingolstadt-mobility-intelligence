@@ -17,8 +17,8 @@ jede Zelle mit genau einem Status.
 | Werktag, VGI-Gebiet | Wert |
 |---|---|
 | Bestätigt ≤ 10 min bei 4,5 km/h (Untergrenze) | 80,9 % (399.868 Einwohner) |
-| Höchstens ≤ 10 min (Obergrenze, inkl. ungeklärt) | 97,9 % |
-| Luftlinie ≤ 750 m zur nächsten bedienten Haltestelle | 97,7 % |
+| Modell-Obergrenze ≤ 10 min (konservativ, alle ungeklärten als erreichbar gezählt) | 97,9 % |
+| Luftlinie ≤ 750 m zur nächsten bedienten Haltestelle (feste Referenz 4,5 km/h) | 97,7 % |
 | Luftlinie ≤ 750 m, aber Fußweg länger oder ohne Weg | 6.001 Einwohner |
 | Umwegfaktor Fußweg / Luftlinie, Median | 1,34 |
 | ≤ 10 min bei 3,6 / 3,0 km/h (Untergrenze) | 77,9 % / 73,6 % |
@@ -47,7 +47,7 @@ Kachelrand; daher die breite Spanne.
 | nicht berechenbar (`not_computable`) | Eingabe, Anschluss, Zugangsregel oder Haltestellenkatalog lässt keine sichere Aussage zu | unbekannt |
 | randkritisch (`edge_critical`) | Ergebnis könnte vom Kachelrand abhängen | unbekannt |
 
-Ungeklärte Zellen bleiben im Nenner: Untergrenze = bestätigt / alle Einwohner, Obergrenze =
+Ungeklärte Zellen bleiben im Nenner: Untergrenze = bestätigt / alle Einwohner, Modell-Obergrenze =
 (bestätigt + ungeklärt) / alle Einwohner. Gründe am Werktag: Zugangsregel 64.154 Einwohner,
 nicht angeschlossener Steig 9.862, Katalog-Grenze 6.043, Zellanschluss 2.281, Kachelrand 1.426.
 
@@ -70,6 +70,21 @@ nicht angeschlossener Steig 9.862, Katalog-Grenze 6.043, Zellanschluss 2.281, Ka
 - **Luftlinie** zur nächsten bedienten Haltestelle je Zelle, für den Vergleich und den Umwegfaktor.
 - **Gehgeschwindigkeiten** 4,5 / 3,6 / 3,0 km/h aus der Wegelänge; langsamere Geschwindigkeiten
   verkürzen die Distanzschwellen (höchstens 1.125 m) und bleiben im abgesicherten Bereich.
+
+## Lesart der Kennzahlen und Filter
+
+- **Modell-Obergrenze:** konservativ und ungeschärft. Sie zählt alle ungeklärten Einwohner als
+  erreichbar und ist keine prognostizierte Erreichbarkeitsquote; der Modellwert liegt zwischen Unter-
+  und Obergrenze.
+- **Luftlinie:** liegt nur für 375, 750 und 1.125 m vor, also 5, 10 und 15 Minuten bei 4,5 km/h. Sie ist
+  eine feste Referenz und folgt nicht der gewählten Gehgeschwindigkeit (3,6 oder 3,0 km/h); Oberfläche
+  und CSV sagen das ausdrücklich.
+- **Filter je Reiter:** Übersicht sowie Gemeinden und Kreise folgen Gehgeschwindigkeit und Gehzeit.
+  Karte, Problemgebiete und Barrieren nutzen fest 10 min bei 4,5 km/h; dort sind die Filter
+  ausgeblendet. Gehgeschwindigkeiten zeigt alle Werte zugleich; Status und Gründe, Methodik und
+  Prüfregeln hängen nicht von Gehgeschwindigkeit und Gehzeit ab.
+- **CSV-Metadaten** beschreiben, was die jeweilige Tabelle tatsächlich verwendet, nicht den
+  aktuellen Filterzustand. `acc_gebiete.csv` enthält zusätzlich `air_reference` und `upper_bound_note`.
 
 ## Ablauf
 

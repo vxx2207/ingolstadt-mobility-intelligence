@@ -139,23 +139,30 @@ def build(results: Path, inputs: Path) -> dict:
 AREA_CSV_CONTEXT = ("model", "evidence", "scope")
 
 
+AIR_REFERENCE_NOTE = ("air_375/air_750/air_1125: Luftlinie zum nächsten bedienten Steig innerhalb 375/750/1125 m "
+                      "= 5/10/15 min bei 4,5 km/h; feste Referenz, nicht für 3,6 oder 3,0 km/h")
+UPPER_BOUND_NOTE = ("upper_*: konservative, ungeschärfte Modell-Obergrenze; alle ungeklärten Einwohner (unk_*) "
+                    "als erreichbar gezählt; keine prognostizierte Erreichbarkeitsquote")
+
 def write(doc: dict, out: Path) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     (out / "acc.json").write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     files = [out / "acc.json"]
     ctx = {"scope": doc["meta"]["coverage_claim"], "model": doc["meta"]["profile"], "evidence": doc["meta"]["assumptions"]["evidence"],
            "osm_snapshot": doc["meta"]["osm_snapshot"], "census_date": doc["meta"]["census_date"]}
+    # Ingobility 2.7 review: name what the fixed columns mean, independent of any filter in the app
+    notes = {"air_reference": AIR_REFERENCE_NOTE, "upper_bound_note": UPPER_BOUND_NOTE}
     rows = doc["areas"]
     if rows:
         path = out / "acc_gebiete.csv"
         with path.open("w", encoding="utf-8", newline="") as fh:
             keys = list(rows[0])
-            w = csv.DictWriter(fh, fieldnames=[*keys, "lower_10_75", "upper_10_75", *ctx], lineterminator="\n")
+            w = csv.DictWriter(fh, fieldnames=[*keys, "lower_10_75", "upper_10_75", *notes, *ctx], lineterminator="\n")
             w.writeheader()
             for r in rows:
                 lo = r["ok_75_10"] / r["population"] if r["population"] else None
                 hi = (r["ok_75_10"] + r["unk_75_10"]) / r["population"] if r["population"] else None
-                w.writerow({**r, "lower_10_75": None if lo is None else round(lo, 5), "upper_10_75": None if hi is None else round(hi, 5), **ctx})
+                w.writerow({**r, "lower_10_75": None if lo is None else round(lo, 5), "upper_10_75": None if hi is None else round(hi, 5), **notes, **ctx})
         files.append(path)
     path = out / "acc_gruende.csv"
     with path.open("w", encoding="utf-8", newline="") as fh:

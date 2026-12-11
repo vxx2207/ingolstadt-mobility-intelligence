@@ -272,6 +272,10 @@ Ursprünglich als 2.5 geplant; App-Version 2.6.0, weil 2.5.0 mit dem Echtzeit-Mo
 - **Modul Erreichbarkeit:** Übersicht, Karte, Gemeinden und Kreise, Gehgeschwindigkeiten,
   Problemgebiete und Barrieren, Gründe, Methodik und Lizenz, Prüfregeln; DE und EN.
 - **Data Quality Center:** DQ-A01 bis A04 (Katalog 1.3.0). App-Version 2.7.0.
+- **Review vor dem Merge (nur Darstellung und Export, kein neuer OSM-Lauf):** Luftlinie als feste
+  Referenz bei 4,5 km/h gekennzeichnet; Filter nur in Reitern sichtbar, die sie verwenden; CSV-Metadaten
+  nach tatsächlicher Tabellenlogik (feste Referenz oder nicht anwendbar); Obergrenze als konservative
+  Modell-Obergrenze ohne Prognosecharakter benannt; `acc_gebiete.csv` mit Erläuterungsspalten.
 
 ## Entscheidungen, die man begründen können sollte
 
