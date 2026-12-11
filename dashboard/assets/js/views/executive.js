@@ -159,6 +159,7 @@ export async function render(root) {
         <div class="exh-ctas"><button type="button" class="btn terra lg" data-demo>${icon('play', 'sm')}${t('ex3.demo')}</button>
           <a class="btn glass lg" href="${href('abdeckung')}">${t('ex3.explore')}${icon('arrowRight', 'sm')}</a></div>
       </div>
+      <p class="exh-credit"><span class="exh-credit-l">${t('ex3.photo')} </span>${t('ex3.photoShort')} <a href="https://commons.wikimedia.org/wiki/File:Donau_in_Ingolstadt_von_der_Konrad-Adenauer-Br%C3%BCcke_004.jpg" target="_blank" rel="noopener">DALIBRI</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="license noopener">CC BY-SA 4.0</a>, Wikimedia Commons</p>
       <div class="exh-meta">${scopeChip()}<a class="exh-link" href="${href('methodik')}">${icon('book', 'sm')}${t('ex.method')}</a></div>
     </section>
     ${heroKpis()}

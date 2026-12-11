@@ -45,7 +45,8 @@ def test_entry_page_is_self_contained_and_bilingual():
         assert "<script" not in html, "entry page must work without JavaScript"
         assert "plotly" not in html.lower()
         for m in re.findall(r'(?:src|href)="([^"#]+)"', html):
-            assert not m.startswith("http") or m.startswith("https://github.com/vxx2207/") or "openstreetmap.org" in m or "vxx2207.github.io" in m, m
+            allowed = ("https://github.com/vxx2207/", "https://vxx2207.github.io/", "https://commons.wikimedia.org/wiki/File:", "https://creativecommons.org/licenses/by-sa/4.0/")
+            assert not m.startswith("http") or m.startswith(allowed) or "openstreetmap.org" in m, m
         assert 'class="skip"' in html and 'id="main"' in html
         assert "OpenStreetMap" in html and "BKG" in html and "Zensus" in html or "Census" in html
 
@@ -96,3 +97,17 @@ def test_accessibility_batch_never_runs_on_pushes_to_main():
     push = on[on.index("push:"):]
     assert "branches-ignore:" in push and "- main" in push
     assert "schedule" not in on
+
+
+def test_title_photo_is_attributed_and_licensed():
+    """CC BY-SA 4.0 photo: author, licence and source visible on both pages and in the image folder."""
+    hero = DASH / "assets" / "img" / "hero"
+    att = (hero / "ATTRIBUTION.txt").read_text(encoding="utf-8")
+    for w in ("DALIBRI", "CC BY-SA 4.0", "commons.wikimedia.org", "Ausschnitt"):
+        assert w in att, w
+    for f in ("donau-neues-schloss-800.webp", "donau-neues-schloss-1280.webp", "donau-neues-schloss-1920.webp", "donau-neues-schloss-1280.jpg"):
+        assert (hero / f).stat().st_size < 200_000, f
+    for rel in ("start/index.html", "start/en.html"):
+        html = _read(rel)
+        assert "DALIBRI" in html and "creativecommons.org/licenses/by-sa/4.0" in html and 'class="photo-credit"' in html
+    assert "DALIBRI" in _read("assets/js/views/executive.js")

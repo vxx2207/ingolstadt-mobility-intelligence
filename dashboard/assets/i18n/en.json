@@ -1996,5 +1996,7 @@
  "demo.6.t": "Data quality and methodology",
  "demo.6.x": "A rule catalogue checks master data, timetable, pipeline, realtime, timetable changes and accessibility. Every figure is labelled as planned, measured, model or simulation value; method and sources are documented.",
  "dq.area.test_premium_experience": "Entry page, branding and navigation 3.0",
- "ex3.eyebrowTail": "Planning · Impact analysis"
+ "ex3.eyebrowTail": "Planning · Impact analysis",
+ "ex3.photo": "The Danube with the New Castle (cropped).",
+ "ex3.photoShort": "Photo:"
 }

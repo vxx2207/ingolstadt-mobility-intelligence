@@ -81,20 +81,6 @@ const TOWNS = ['Ingolstadt', 'Eichstätt', 'Neuburg a.d.Donau', 'Pfaffenhofen a.
 const halts = D.haltestellen.map(h => ({ ...h, xy: P([h.lon, h.lat]) }));
 const KC = { erfuellt: '#0F6275', unter_grenzwert: '#B44B07', nur_bedarf: '#7C5CC4', keine_abfahrt: '#94A3B8' };
 
-function svgDark() {
-  // hero art: boundaries as a fine mesh, stops as light points sized by weekday departures
-  const dots = halts.filter(h => h.dep_werktag > 0).sort((a, b) => a.dep_werktag - b.dep_werktag).map(h => {
-    const r = r1(0.9 + Math.min(4.2, Math.log10(1 + h.dep_werktag) * 1.25));
-    const o = r1(Math.min(1, 0.35 + Math.log10(1 + h.dep_werktag) / 3.2));
-    return `<circle cx="${r0(h.xy[0])}" cy="${r0(h.xy[1])}" r="${r}" fill="${h.klasse_key === 'erfuellt' ? '#5FC6D8' : '#F0A06A'}" fill-opacity="${o}"/>`;
-  }).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" role="img" aria-label="VGI-Gebiet: 68 Gemeinden und ${F.halts} Haltestellen">
-<defs><radialGradient id="glow" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#1A8096" stop-opacity=".35"/><stop offset="1" stop-color="#1A8096" stop-opacity="0"/></radialGradient></defs>
-<rect width="100%" height="100%" fill="url(#glow)"/>
-<g fill="#fff" fill-opacity=".035" stroke="#9FD3DE" stroke-opacity=".28" stroke-width=".8" stroke-linejoin="round">${areaPaths.map(a => `<path d="${a.d}"/>`).join('')}</g>
-<g>${dots}</g></svg>\n`;
-}
-
 function svgLight() {
   // map preview: stops by service class, residents without adequate service as cells
   const seen = new Set();
@@ -120,6 +106,8 @@ const TX = {
     h1a: 'Mobilität ', h1b: 'datenbasiert', h1c: ' gestalten.',
     sub: 'Eine Analyseplattform für die datenbasierte Planung, Bewertung und Weiterentwicklung des öffentlichen Nahverkehrs in der Region Ingolstadt.',
     cta1: 'Analyseplattform entdecken', cta2: 'Geführte Demo starten',
+    photo: 'Foto: Donau mit Neuem Schloss, Ingolstadt.', photoEdit: ' (Ausschnitt)',
+    photoAlt: 'Die Donau in Ingolstadt mit dem Neuen Schloss am Ufer, Blick von der Konrad-Adenauer-Brücke',
     heroNote: `Karte: 68 Gemeinden des VGI-Gebiets und ${num('de', F.halts)} Haltestellen aus dem Sollfahrplan`,
     kpiH: 'Die Datenbasis', kpiS: `Datenstand: Sollfahrplan DELFI-Export ${dt('de', F.feedExport)} · Zensus ${dt('de', F.census)} · OpenStreetMap ${dt('de', F.osm)}`,
     kpis: [
@@ -165,7 +153,7 @@ const TX = {
     ],
     gh: 'Repository auf GitHub', method: 'Methodik und Quellen',
     indep: 'Unabhängiges Analyseprojekt. Kein Produkt und keine Veröffentlichung des Verkehrsverbunds Großraum Ingolstadt (VGI). Es werden keine offiziellen Logos verwendet.',
-    attrib: 'Fahrplandaten: DELFI e.V. (CC BY) · Zensus 2022: Statistische Ämter des Bundes und der Länder (dl-de/by-2-0) · Gemeindegrenzen: © BKG (dl-de/by-2-0) · Wegenetz: © OpenStreetMap-Mitwirkende (ODbL)',
+    attrib: 'Fahrplandaten: DELFI e.V. (CC BY) · Zensus 2022: Statistische Ämter des Bundes und der Länder (dl-de/by-2-0) · Gemeindegrenzen: © BKG (dl-de/by-2-0) · Wegenetz: © OpenStreetMap-Mitwirkende (ODbL) · Titelfoto: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, Ausschnitt angepasst',
     built: `Version ${F.version} · Daten erzeugt ${dt('de', F.built)}`,
     tag: { Messwert: 'Messwert', Gebiet: 'Gebiet', Soll: 'Soll' },
   },
@@ -178,6 +166,8 @@ const TX = {
     h1a: 'Shaping mobility ', h1b: 'with data', h1c: '.',
     sub: 'An analytics platform for data-driven planning, evaluation and development of public transport in the Ingolstadt region.',
     cta1: 'Explore the platform', cta2: 'Start the guided demo',
+    photo: 'Photo: the Danube with the New Castle, Ingolstadt.', photoEdit: ' (cropped)',
+    photoAlt: 'The Danube in Ingolstadt with the New Castle on the bank, seen from the Konrad-Adenauer bridge',
     heroNote: `Map: 68 municipalities of the VGI area and ${num('en', F.halts)} stops from the planned timetable`,
     kpiH: 'The data basis', kpiS: `Data as of: DELFI timetable export ${dt('en', F.feedExport)} · Census ${dt('en', F.census)} · OpenStreetMap ${dt('en', F.osm)}`,
     kpis: [
@@ -223,7 +213,7 @@ const TX = {
     ],
     gh: 'Repository on GitHub', method: 'Methodology and sources',
     indep: 'Independent analytics project. Not a product or publication of the Verkehrsverbund Großraum Ingolstadt (VGI). No official logos are used.',
-    attrib: 'Timetable: DELFI e.V. (CC BY) · Census 2022: Federal and State Statistical Offices (dl-de/by-2-0) · Boundaries: © BKG (dl-de/by-2-0) · Paths: © OpenStreetMap contributors (ODbL)',
+    attrib: 'Timetable: DELFI e.V. (CC BY) · Census 2022: Federal and State Statistical Offices (dl-de/by-2-0) · Boundaries: © BKG (dl-de/by-2-0) · Paths: © OpenStreetMap contributors (ODbL) · Title photo: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, cropped',
     built: `Version ${F.version} · data generated ${dt('en', F.built)}`,
     tag: { Measured: 'Measured', Area: 'Area', Planned: 'Planned' },
   },
@@ -247,6 +237,7 @@ const ICON = {
 const ic = (n, c = '') => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const USEICON = { abdeckung: 'map', erreichbarkeit: 'target', szenario: 'sliders', echtzeit: 'radio', fahrplanaenderungen: 'diff', datenqualitaet: 'shield' };
 const KPIICON = ['users', 'building', 'pin', 'route', 'grid', 'bus'];
+const PHOTO = { page: 'https://commons.wikimedia.org/wiki/File:Donau_in_Ingolstadt_von_der_Konrad-Adenauer-Br%C3%BCcke_004.jpg', license: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 function page(L) {
@@ -279,6 +270,8 @@ function page(L) {
 </header>
 <main id="main">
 <section class="hero">
+  <picture class="hero-photo"><source type="image/webp" srcset="../assets/img/hero/donau-neues-schloss-800.webp 800w, ../assets/img/hero/donau-neues-schloss-1280.webp 1280w, ../assets/img/hero/donau-neues-schloss-1920.webp 1920w" sizes="100vw">
+    <img src="../assets/img/hero/donau-neues-schloss-1280.jpg" alt="${esc(x.photoAlt)}" width="1920" height="960" fetchpriority="high" decoding="async"></picture>
   <div class="hero-in">
     <div class="hero-txt">
       <p class="eyebrow">${x.eyebrow}</p>
@@ -286,8 +279,8 @@ function page(L) {
       <p class="lead">${x.sub}</p>
       <div class="ctas"><a class="btn primary" href="${x.app}#/uebersicht${L === 'en' ? '?lang=en' : ''}">${x.cta1}${ic('arrow')}</a><a class="btn ghost" href="${x.app}#/uebersicht?demo=1${L === 'en' ? '&amp;lang=en' : ''}">${ic('play')}${x.cta2}</a></div>
     </div>
-    <figure class="hero-art"><img src="../assets/img/region-dark.svg" alt="${esc(x.heroNote)}" width="1024" height="${H + 2 * PAD}" fetchpriority="high"><figcaption>${x.heroNote}</figcaption></figure>
   </div>
+  <p class="photo-credit">${x.photo} <a href="${PHOTO.page}" rel="noopener">DALIBRI</a>, <a href="${PHOTO.license}" rel="license noopener">CC BY-SA 4.0</a>, Wikimedia Commons${x.photoEdit}</p>
 </section>
 <section class="kpi-sec" id="plattform" aria-labelledby="kpi-h">
   <div class="wrap">
@@ -347,7 +340,6 @@ function page(L) {
 const OUT = {
   'start/index.html': page('de'),
   'start/en.html': page('en'),
-  'assets/img/region-dark.svg': svgDark(),
   'assets/img/region-light.svg': svgLight(),
   // facts for the guided demo in the app (case study results computed above with the same engine)
   'start/facts.json': JSON.stringify({ version: F.version,

@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-11T17:01:09",
- "commit": "98fc4c3+",
+ "generated": "2026-12-11T17:18:17",
+ "commit": "564601e+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 231,
- "passed": 230,
+ "total": 232,
+ "passed": 231,
  "failed": 0,
  "skipped": 1,
- "duration_s": 373.7,
+ "duration_s": 149.9,
  "files": [
   {
    "file": "test_accessibility_batch.py",
@@ -123,8 +123,8 @@
   },
   {
    "file": "test_premium_experience.py",
-   "tests": 8,
-   "passed": 8,
+   "tests": 9,
+   "passed": 9,
    "failed": 0,
    "skipped": 0
   },

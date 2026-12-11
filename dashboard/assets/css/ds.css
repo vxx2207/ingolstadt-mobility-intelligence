@@ -129,8 +129,14 @@ a { color: var(--petrol); }
 .exh { position: relative; overflow: hidden; border-radius: 18px; color: #fff; padding: 34px 40px 76px; margin-bottom: -52px;
   background: radial-gradient(900px 420px at 82% 30%, rgba(26,128,150,.55), transparent 62%), linear-gradient(135deg, #0B192C 0%, #0A2F3A 52%, #0B4F5E 100%);
   box-shadow: var(--sh-3); isolation: isolate; }
-.exh-art { position: absolute; right: -4%; top: -62%; height: 235%; aspect-ratio: 1024 / 1304; background: url("../img/region-dark.svg") center / contain no-repeat; z-index: -1; pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%); mask-image: linear-gradient(90deg, transparent 0%, #000 26%); }
+.exh-art { position: absolute; inset: 0 0 0 40%; z-index: -2; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 38%); mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  background: url("../img/hero/donau-neues-schloss-1280.jpg") 32% 50% / cover no-repeat;
+  background-image: image-set(url("../img/hero/donau-neues-schloss-1280.webp") type("image/webp") 1x, url("../img/hero/donau-neues-schloss-1920.webp") type("image/webp") 2x); background-size: cover; background-position: 32% 50%; }
+.exh::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(0deg, rgba(11,25,44,.55), transparent 45%); }
+.exh-credit { position: absolute; right: 24px; bottom: 60px; margin: 0; font-size: 11px; color: #C9D8DE; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.exh-credit a { color: #fff; }
 .exh-in { max-width: 760px; position: relative; }
 .exh-eyebrow { font: 500 12px/1.4 var(--f-mono); letter-spacing: .22em; text-transform: uppercase; color: var(--petrol-300); }
 .exh-title { font: 700 clamp(32px, 3.2vw, 50px)/1.05 var(--f-brand); letter-spacing: -.03em; color: #fff; margin: 12px 0 12px; }
@@ -216,7 +222,6 @@ h1.exh-eyebrow { margin: 0; font-weight: 500; text-transform: none; letter-spaci
 @media (max-width: 1439px) {
   .exh { padding: 28px 30px 70px; }
   .ex3-main { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); }
-  .exh-art { opacity: .7; }
 }
 @media (max-width: 1279px) {
   .ex3-main { grid-template-columns: minmax(0, 1fr); }
@@ -237,6 +242,7 @@ h1.exh-eyebrow { margin: 0; font-weight: 500; text-transform: none; letter-spaci
 @media (max-width: 720px) {
   .exh { padding: 22px 20px 64px; border-radius: 14px; }
   .exh-art { display: none; }   /* not downloaded on small screens */
+  .exh-credit { display: none; }
   .exh-sub { font-size: 14.5px; }
   .exh-ctas .btn { width: 100%; justify-content: center; }
   .kpis.hero4 { margin: 0 8px 16px; gap: 10px; }
@@ -262,3 +268,5 @@ h1.exh-eyebrow { margin: 0; font-weight: 500; text-transform: none; letter-spaci
 .kpis.hero4 .mrow { grid-template-columns: 56px 1fr auto; }
 .kpis.hero4 .mrow span:first-child { white-space: nowrap; }
 @media (max-width: 1599px) { .crumbs { min-width: 0; } .crumbs ol { display: none; } }
+
+@media (max-width: 1599px) { .exh-credit-l { display: none; } }
