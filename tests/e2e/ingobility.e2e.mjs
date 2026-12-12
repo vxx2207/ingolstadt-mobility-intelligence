@@ -812,6 +812,197 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     assert(bad.length === 0, `contrast below WCAG over the photo: ${bad.join(' ; ')}`);
   });
 
+  // ---- language switching: latest request wins (release fix after the 3.0 retest) ----------
+  {
+    const L = {
+      de: { angebot: 'Verkehrsangebot', quellen: 'Datenquellen', abdeckung: 'Netzabdeckung', feed: '05.12.2026' },
+      en: { angebot: 'Service supply', quellen: 'Data sources', abdeckung: 'Network coverage', feed: '5 Dec 2026' },
+    };
+    // full language state of the page; every element must agree with `want`
+    const langIssues = async (p, want, view, hashRe) => {
+      await p.waitForFunction(([h]) => document.querySelector('#content .ph h1')?.textContent.trim() === h && !document.querySelector('#content').getAttribute('aria-busy'),
+        [L[want][view]], { timeout: 15000 }).catch(() => {});
+      const s = await p.evaluate(() => ({
+        lang: document.documentElement.lang, pressed: document.querySelector('#fLang [aria-pressed="true"]')?.dataset.v,
+        title: document.title, h1: document.querySelector('#content .ph h1')?.textContent.trim(),
+        sb: document.querySelector('.sb-link[data-id="angebot"]')?.textContent.trim(), nav: document.querySelector('.sb-link[aria-current="page"]')?.dataset.id,
+        feed: document.querySelector('.topbar .st b')?.textContent.trim(), stored: localStorage.getItem('ingobility-lang'),
+        busy: document.querySelector('#content').getAttribute('aria-busy'), hosts: document.querySelectorAll('#content > .view-host').length, hash: location.hash,
+      }));
+      const x = L[want], bad = [];
+      if (s.lang !== want) bad.push(`html[lang]=${s.lang}`);
+      if (s.pressed !== want) bad.push(`button=${s.pressed}`);
+      if (s.stored !== want) bad.push(`stored=${s.stored}`);
+      if (s.h1 !== x[view]) bad.push(`h1=${s.h1}`);
+      if (!s.title.startsWith(x[view])) bad.push(`title=${s.title}`);
+      if (s.sb !== x.angebot) bad.push(`sidebar=${s.sb}`);
+      if (s.nav !== view) bad.push(`nav=${s.nav}`);
+      if (s.feed !== x.feed) bad.push(`date=${s.feed}`);
+      if (s.busy) bad.push('busy'); if (s.hosts !== 1) bad.push(`hosts=${s.hosts}`);
+      if (hashRe && !hashRe.test(s.hash)) bad.push(`hash=${s.hash}`);
+      return bad;
+    };
+    const fresh = async () => {
+      const c = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+      await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+      const p = await c.newPage();
+      const perr = [];
+      p.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) perr.push(e.message); });
+      return { c, p, perr };
+    };
+    // hold the next response for a dictionary until released
+    const hold = async (c, file) => {
+      let release, seen;
+      const gate = new Promise(r => { release = r; }), started = new Promise(r => { seen = r; });
+      await c.route(`**/assets/i18n/${file}`, async r => { seen(); await gate; await r.continue(); });
+      return { release, started: Promise.race([started, new Promise((_, f) => setTimeout(() => f(new Error(`no request for ${file}`)), 8000))]) };
+    };
+    const lopen = async (p, hash) => { await p.goto(`${base}/index.html${hash}`); await p.waitForSelector('#content .ph h1', { timeout: 20000 }); };
+    const deliver = async (p, h, file = 'en.json') => { const a = p.waitForResponse(`**/assets/i18n/${file}`); h.release(); await a; await p.waitForTimeout(500); };
+
+    for (let run = 1; run <= 3; run++) {
+      await check(`${B}: language race, retest sequence run ${run}: late EN answer after EN → DE with day and district filters`, async () => {
+        const { c, p, perr } = await fresh();
+        try {
+          await lopen(p, '#/angebot?lang=de');
+          const h = await hold(c, 'en.json');
+          await p.locator('#fLang [data-v=en]').click();
+          await h.started;
+          await p.locator('#fLang [data-v=de]').click();
+          // each filter step is complete once the view is rendered again (as in the retest probe);
+          // the filter handlers build the next URL from the last rendered state
+          const rendered = () => p.waitForFunction(() => document.querySelector('#content .ph h1') && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 15000 });
+          await p.locator('#fDay [data-v=sonntag]').click();
+          await p.waitForFunction(() => /tag=sonntag/.test(location.hash) && document.querySelector('#fDay [data-v=sonntag]')?.getAttribute('aria-pressed') === 'true');
+          await rendered();
+          await p.locator('#fKreis').selectOption('09186');
+          await p.waitForFunction(() => /kreis=09186/.test(location.hash) && document.querySelector('#fKreis')?.value === '09186');
+          await rendered();
+          await deliver(p, h);
+          let bad = await langIssues(p, 'de', 'angebot', /tag=sonntag.*kreis=09186|kreis=09186.*tag=sonntag/);
+          assert(bad.length === 0, `after the late EN answer: ${bad.join(', ')}`);
+          await p.evaluate(() => { location.hash = '#/quellen?lang=de'; });
+          bad = await langIssues(p, 'de', 'quellen');
+          assert(bad.length === 0, `next view: ${bad.join(', ')}`);
+          assert(perr.length === 0, perr.join(' | '));
+        } finally { await c.close(); }
+      });
+    }
+
+    await check(`${B}: language race: deep links with ?lang overtake a pending request`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/quellen?lang=de');
+        const h = await hold(c, 'en.json');
+        await p.evaluate(() => { location.hash = '#/uebersicht?lang=en'; });
+        await h.started;
+        await p.evaluate(() => { location.hash = '#/angebot?lang=de'; });
+        await p.waitForFunction(() => document.querySelector('#content .ph h1')?.textContent.trim() === 'Verkehrsangebot', null, { timeout: 15000 });
+        await deliver(p, h);
+        let bad = await langIssues(p, 'de', 'angebot');
+        assert(bad.length === 0, `late EN after DE deep link: ${bad.join(', ')}`);
+        await p.evaluate(() => { location.hash = '#/abdeckung?lang=de'; });
+        bad = await langIssues(p, 'de', 'abdeckung');
+        assert(bad.length === 0, `next deep link: ${bad.join(', ')}`);
+        await p.evaluate(() => { location.hash = '#/quellen?lang=en'; });
+        bad = await langIssues(p, 'en', 'quellen');
+        assert(bad.length === 0, `explicit EN deep link: ${bad.join(', ')}`);
+        // a button click updates the ?lang of the deep link (it would otherwise switch back)
+        await p.locator('#fLang [data-v=de]').click();
+        bad = await langIssues(p, 'de', 'quellen');
+        assert(bad.length === 0 && /lang=de/.test(p.url()) && !/lang=en/.test(p.url()), `button after EN deep link: ${bad.join(', ')} ${p.url()}`);
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: language race: many fast switches end with the last choice, also after all late answers`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/angebot?lang=de');
+        const h = await hold(c, 'en.json');
+        await p.locator('#fLang [data-v=en]').click();
+        await h.started;
+        for (const v of ['de', 'en', 'de', 'en']) await p.locator(`#fLang [data-v=${v}]`).click();
+        await deliver(p, h);
+        let bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `last choice EN: ${bad.join(', ')}`);
+        // EN → DE → EN without delays (DE is the always-loaded fallback dictionary, so a delayed
+        // DE answer cannot occur after start-up; the sequence is checked without a delay)
+        for (const v of ['de', 'en']) await p.locator(`#fLang [data-v=${v}]`).click();
+        bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `EN → DE → EN: ${bad.join(', ')}`);
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: language race: re-selecting the shown language cancels a pending one`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/quellen?lang=de');
+        const h = await hold(c, 'en.json');
+        await p.locator('#fLang [data-v=en]').click();
+        await h.started;
+        await p.locator('#fLang [data-v=de]').click();   // DE is already shown
+        await deliver(p, h);
+        const bad = await langIssues(p, 'de', 'quellen');
+        assert(bad.length === 0, bad.join(', '));
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: language race: switch together with a module change`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/angebot?lang=de');
+        const h = await hold(c, 'en.json');
+        await p.locator('#fLang [data-v=en]').click();
+        await h.started;
+        await p.locator('.sb-link[data-id="quellen"]').click();
+        await p.waitForFunction(() => document.querySelector('#content .ph h1')?.textContent.trim() === 'Datenquellen', null, { timeout: 15000 });
+        await deliver(p, h);
+        const bad = await langIssues(p, 'en', 'quellen', /#\/quellen/);
+        assert(bad.length === 0, `EN after module change: ${bad.join(', ')}`);
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: language: back/forward and reload keep the chosen language`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/quellen?lang=de');
+        await p.locator('#fLang [data-v=en]').click();
+        let bad = await langIssues(p, 'en', 'quellen');
+        assert(bad.length === 0, `switch: ${bad.join(', ')}`);
+        await p.locator('.sb-link[data-id="angebot"]').click();
+        bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `module: ${bad.join(', ')}`);
+        await p.goBack();
+        bad = await langIssues(p, 'en', 'quellen');
+        assert(bad.length === 0, `back: ${bad.join(', ')}`);
+        await p.goForward();
+        bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `forward: ${bad.join(', ')}`);
+        await p.reload();
+        await p.waitForSelector('#content .ph h1');
+        bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `reload: ${bad.join(', ')}`);
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: language: a failed dictionary request changes nothing and can be retried`, async () => {
+      const { c, p } = await fresh();
+      try {
+        await lopen(p, '#/angebot?lang=de');
+        let fail = true;
+        await c.route('**/assets/i18n/en.json', r => (fail ? r.fulfill({ status: 503, body: '' }) : r.continue()));
+        await p.locator('#fLang [data-v=en]').click();
+        await p.waitForTimeout(800);
+        let bad = await langIssues(p, 'de', 'angebot');
+        assert(bad.length === 0, `after the failure: ${bad.join(', ')}`);
+        fail = false;
+        await p.locator('#fLang [data-v=en]').click();
+        bad = await langIssues(p, 'en', 'angebot');
+        assert(bad.length === 0, `retry: ${bad.join(', ')}`);
+      } finally { await c.close(); }
+    });
+  }
+
   await check(`${B}: no horizontal overflow at 320 CSS px (entry page, dashboard, all modules and tabs)`, async () => {
     const c = await browser.newContext({ viewport: { width: 320, height: 640 } });
     await c.route('**/tile.openstreetmap.org/**', r => r.abort());

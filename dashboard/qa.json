@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-11T22:33:58",
- "commit": "fea060c+",
+ "generated": "2026-12-12T03:49:21",
+ "commit": "17effc1+",
  "python": "3.12.10",
  "platform": "Windows",
  "total": 233,
  "passed": 232,
  "failed": 0,
  "skipped": 1,
- "duration_s": 303.8,
+ "duration_s": 612.1,
  "files": [
   {
    "file": "test_accessibility_batch.py",

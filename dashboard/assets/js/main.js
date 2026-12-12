@@ -1,7 +1,7 @@
 // Ingobility application shell: sidebar, topbar, router, global filters.
 import { $, esc } from './core/dom.js';
 import { icon, LOGO } from './core/icons.js';
-import { setLang, lang, t, date } from './core/i18n.js';
+import { setLang, lang, requestedLang, t, date } from './core/i18n.js';
 import { S, parseHash, href, setGlobal, DAYS, KREISE, nextNav, isCurrent } from './core/state.js';
 import { D, loadData, kreisName } from './core/data.js';
 import { initGlobalBehaviours, openModal, errorBox, dtype } from './core/ui.js';
@@ -118,8 +118,16 @@ function renderTopbar(item) {
   $('#tbInfo').addEventListener('click', infoModal);
   $('#fLang').addEventListener('click', async e => {
     const b = e.target.closest('button[data-v]');
-    if (!b || b.dataset.v === lang()) return;
-    await setLang(b.dataset.v);
+    // the shown language only needs no action if no other language is still loading;
+    // otherwise this click must overtake the pending request
+    if (!b || (b.dataset.v === lang() && requestedLang() === lang())) return;
+    let applied = false;
+    try { applied = await setLang(b.dataset.v); } catch (err) { console.error(err); return; }
+    if (!applied) return;                        // a newer language request took over
+    // a ?lang= parameter of a deep link follows the explicit choice (it would switch back otherwise)
+    const [path, qs = ''] = location.hash.split('?');
+    const q = new URLSearchParams(qs);
+    if (q.has('lang') && q.get('lang') !== b.dataset.v) { q.set('lang', b.dataset.v); history.replaceState(null, '', `${path}?${q}`); }
     shellTexts();
     renderSidebar();
     route(true);
@@ -145,7 +153,13 @@ async function route(force = false) {
   const live = () => isCurrent(nav);
   const prev = S.view;
   const { lang: urlLang } = parseHash(MODS.default);
-  if (urlLang && urlLang !== lang()) { await setLang(urlLang); if (!live()) return; renderSidebar(); }
+  // an explicit ?lang= wins over the active language and over a request that is still loading
+  if (urlLang && (urlLang !== lang() || requestedLang() !== lang())) {
+    let applied = false;
+    try { applied = await setLang(urlLang); } catch (err) { console.error(err); }
+    if (!live()) return;
+    if (applied) { shellTexts(); renderSidebar(); }
+  }
   let item = moduleById(S.view);
   if (!item) { history.replaceState(null, '', href(MODS.default, {})); parseHash(MODS.default); item = moduleById(S.view); }
   updateSidebar(item);
@@ -195,7 +209,7 @@ async function boot() {
   let l = 'de';
   try { l = localStorage.getItem('ingobility-lang') || (navigator.language || 'de').slice(0, 2); } catch (e) { /* ignore */ }
   const urlLang = new URLSearchParams((location.hash.split('?')[1] || '')).get('lang');
-  await setLang(urlLang || l);
+  try { await setLang(urlLang || l); } catch (err) { console.error(err); await setLang('de'); }
   shellTexts();
   try { if (localStorage.getItem('ingobility-sb') === '1') $('#app').classList.add('collapsed'); } catch (e) { /* ignore */ }
   initGlobalBehaviours();
