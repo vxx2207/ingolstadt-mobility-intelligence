@@ -22,9 +22,10 @@ function sourcesOf(o, acc, dq) {
   const s = ((o.meta && o.meta.quellen) || []).filter(q => !/^Kartenhintergrund/i.test(q));
   if (acc && acc.meta) {
     const osm = (acc.meta.attribution || []).find(a => /OpenStreetMap/.test(a));
-    if (osm) s.push(`Fußwegnetz: ${osm}, Stand ${acc.meta.osm_snapshot || '–'} (Ingobility-Erreichbarkeitslauf ${(acc.meta.run && acc.meta.run.id) || '–'})`);
+    // own entries are language-neutral (i18n key + values); export citations keep their original wording
+    if (osm) s.push({ key: 'rep.src.osm', vars: { src: V.text(osm), date: V.date(acc.meta.osm_snapshot), run: V.text((acc.meta.run && acc.meta.run.id) || null) } });
   }
-  if (dq && dq.meta) s.push(`Datenqualität: Ingobility Data Quality Center, Prüflauf ${dq.meta.run_id || '–'}, Regelkatalog ${dq.meta.catalog_version || '–'}`);
+  if (dq && dq.meta) s.push({ key: 'rep.src.dq', vars: { run: V.text(dq.meta.run_id || null), catalog: V.text(dq.meta.catalog_version || null) } });
   return s;
 }
 
@@ -33,7 +34,7 @@ function districtTable(o) {
     const m = M.districtMetrics(o, k.kreis);
     return {
       kreis: k.kreis, popZensus: m.popZensus, popOfficial: m.popOfficial, halts: m.halts, defizit: m.classes.defizit,
-      depW: m.dep.werktag, depSa: m.dep.samstag, depSo: m.dep.sonntag, per1000W: m.per1000.werktag,
+      depW: m.dep.werktag, depSa: m.dep.samstag, depSo: m.dep.sonntag, per1000W: m.per1000.werktag, per1000WOfficial: M.per1000(m.dep.werktag, m.popOfficial),
       sunRatio: m.ratio.sonntag, adequate: m.adequate, without: m.without, servedSo: m.served.sonntag,
     };
   });
@@ -44,7 +45,7 @@ function districtTable(o) {
       { key: 'popOfficial', label: 'rep.col.popOfficial', f: 'n' }, { key: 'halts', label: 'rep.col.halts', f: 'n' },
       { key: 'defizit', label: 'rep.col.defizit', f: 'n' }, { key: 'depW', label: 'rep.col.depW', f: 'n' },
       { key: 'depSa', label: 'rep.col.depSa', f: 'n' }, { key: 'depSo', label: 'rep.col.depSo', f: 'n' },
-      { key: 'per1000W', label: 'rep.col.per1000W', f: 'n1' }, { key: 'sunRatio', label: 'rep.col.sunRatio', f: 'pct' },
+      { key: 'per1000W', label: 'rep.col.per1000W', f: 'n1' }, { key: 'per1000WOfficial', label: 'rep.col.per1000WOfficial', f: 'n1' }, { key: 'sunRatio', label: 'rep.col.sunRatio', f: 'pct' },
       { key: 'adequate', label: 'rep.col.adequate', f: 'pct' }, { key: 'without', label: 'rep.col.without', f: 'n' },
       { key: 'servedSo', label: 'rep.col.servedSo', f: 'pct' },
     ],
@@ -122,6 +123,7 @@ function management(cfg, { o, acc, dq }) {
       { id: 'servedDays', title: 'rep.ch.servedDays', kind: 'hbars', unit: 'pct', max: 100, items: M.DAYS.map(d => ({ label: { t: 'day', v: d }, value: m.served[d], day: d })) },
     ],
     tables: [districtTable(o), rankingTable(o, '', day, { limit: 10, id: 'lowest', title: 'rep.tbl.lowest' }), ...(dqs ? [dqTable(dqs)] : [])],
+    notes: [{ key: 'rep.mg.basisNote', vars: {} }],
     rules: { m, ranking, dq: dqs, walk },
   };
 }
@@ -135,25 +137,33 @@ function district(cfg, { o, acc }) {
   const day = cfg.day;
   const gaps = [...ranking].filter(r => r.without > 0).sort((a, b) => b.without - a.without).slice(0, 8);
   const cmpRow = (id, f, a, b) => ({ metric: key(`rep.cmp.${id}`), own: { v: a, f }, region: { v: b, f }, diff: f === 'pct' ? V.pp(M.ppDiff(a, b)) : V.text(null) });
+  // an independent city is one municipality: no municipality ranking, gaps are shown at stop level
+  const city = m.municipalities === 1;
+  const cityAgs = city ? ranking[0].ags : null;
   return {
+    titleKey: city ? 'rep.type.kreis.city' : 'rep.type.kreis.t',
     scope: { level: 'district', key: cfg.kreis, name: kr(cfg.kreis) }, m, walk,
     kpis: [
-      kpi('pop', V.n(m.popZensus), { ctx: { key: 'rep.kpi.pop.ctx', vars: { official: V.n(m.popOfficial), date: V.date(m.popOfficialDate), n: V.n(m.municipalities) } }, dt: ['mess'], ico: 'users' }),
+      kpi('pop', V.n(m.popZensus), { ctx: city ? { key: 'rep.kpi.pop.ctxCity', vars: { official: V.n(m.popOfficial), date: V.date(m.popOfficialDate) } }
+        : { key: 'rep.kpi.pop.ctx', vars: { official: V.n(m.popOfficial), date: V.date(m.popOfficialDate), n: V.n(m.municipalities) } }, dt: ['mess'], ico: 'users' }),
       kpi('adequate', V.pct(m.adequate), { ctx: { key: 'rep.kpi.adequateCmp.ctx', vars: { diff: V.pp(M.ppDiff(m.adequate, region.adequate)), region: V.pct(region.adequate) } }, dt: ['mod'], ico: 'target' }),
-      kpi('without', V.n(m.without), { ctx: { key: 'rep.kpi.withoutK.ctx', vars: { below: V.n(m.below80), n: V.n(m.municipalities) } }, dt: ['mod'], ico: 'userX', tone: 'warn' }),
+      kpi('without', V.n(m.without), { ctx: city ? { key: 'rep.kpi.withoutCity.ctx', vars: { share: V.pct(M.share(m.without, m.popZensus)) } }
+        : { key: 'rep.kpi.withoutK.ctx', vars: { below: V.n(m.below80), n: V.n(m.municipalities) } }, dt: ['mod'], ico: 'userX', tone: 'warn' }),
       kpi('depDay', V.n(m.dep[day]), { ctx: { key: 'rep.kpi.depDay.ctx', vars: { day: { v: day, f: 'day' }, lines: V.n(m.lines[day]) } }, dt: ['soll'], ico: 'bus' }),
       kpi('per1000', V.n1(m.per1000[day]), { ctx: { key: 'rep.kpi.per1000.ctx', vars: { day: { v: day, f: 'day' }, region: V.n1(region.per1000[day]) } }, dt: ['soll', 'abg'], ico: 'bars' }),
       kpi('deficit', V.n(m.classes.defizit), { ctx: { key: 'rep.kpi.deficit.ctx', vars: { under: V.n(m.classes.unter_grenzwert), none: V.n(m.classes.keine_abfahrt), halts: V.n(m.halts) } }, dt: ['abg'], ico: 'pin' }),
     ],
     summary: [
-      { key: 'rep.kr.s1', vars: { name: { v: cfg.kreis, f: 'kreis' }, pop: V.n(m.popZensus), n: V.n(m.municipalities), halts: V.n(m.halts), w: V.n(m.dep.werktag), per: V.n1(m.per1000.werktag), perR: V.n1(region.per1000.werktag) } },
+      { key: city ? 'rep.kr.s1City' : 'rep.kr.s1', vars: { name: { v: cfg.kreis, f: 'kreis' }, pop: V.n(m.popZensus), n: V.n(m.municipalities), halts: V.n(m.halts), w: V.n(m.dep.werktag), per: V.n1(m.per1000.werktag), perR: V.n1(region.per1000.werktag) } },
       { key: 'rep.kr.s2', vars: { adequate: V.pct(m.adequate), region: V.pct(region.adequate), diff: V.pp(M.ppDiff(m.adequate, region.adequate)), without: V.n(m.without) } },
       { key: 'rep.kr.s3', vars: { sa: V.pct(m.ratio.samstag), so: V.pct(m.ratio.sonntag), soR: V.pct(region.ratio.sonntag), servedSo: V.pct(m.served.sonntag), noSun: V.n(m.noSunday) } },
-      { key: 'rep.kr.s4', vars: { below: V.n(m.below80), n: V.n(m.municipalities), top: V.list(gaps.slice(0, 3).map(g => g.gemeinde)) } },
+      city ? { key: 'rep.kr.s4City', vars: { name: { v: cfg.kreis, f: 'kreis' }, under: V.n(m.classes.unter_grenzwert), none: V.n(m.classes.keine_abfahrt), halts: V.n(m.halts) } }
+        : { key: 'rep.kr.s4', vars: { below: V.n(m.below80), n: V.n(m.municipalities), top: V.list(gaps.slice(0, 3).map(g => g.gemeinde)) } },
     ],
     charts: [
       dayChart('days', 'rep.ch.days', m),
-      { id: 'ranking', title: 'rep.ch.ranking', kind: 'hbars', unit: 'pct', max: 100, ref: { value: region.adequate, label: key('rep.scope.vgi') }, items: ranking.map(r => ({ label: txt(r.gemeinde), value: r.adequate })) },
+      city ? { id: 'servedDays', title: 'rep.ch.servedDays', kind: 'hbars', unit: 'pct', max: 100, items: M.DAYS.map(d => ({ label: { t: 'day', v: d }, value: m.served[d], day: d })) }
+        : { id: 'ranking', title: 'rep.ch.ranking', kind: 'hbars', unit: 'pct', max: 100, ref: { value: region.adequate, label: key('rep.scope.vgi') }, items: ranking.map(r => ({ label: txt(r.gemeinde), value: r.adequate })) },
     ],
     tables: [
       { id: 'compare', title: 'rep.tbl.compareRegion', columns: [{ key: 'metric', label: 'rep.col.metric', f: 'label' }, { key: 'own', label: 'rep.col.own', f: 'typed' }, { key: 'region', label: 'rep.col.region', f: 'typed' }, { key: 'diff', label: 'rep.col.diff', f: 'typed' }],
@@ -162,10 +172,11 @@ function district(cfg, { o, acc }) {
           cmpRow('per1000_werktag', 'n1', m.per1000.werktag, region.per1000.werktag), cmpRow('per1000_sonntag', 'n1', m.per1000.sonntag, region.per1000.sonntag),
           cmpRow('sunRatio', 'pct', m.ratio.sonntag, region.ratio.sonntag),
           cmpRow('walkLower', 'pct', walk && walk.lower, walkR && walkR.lower), cmpRow('walkUpper', 'pct', walk && walk.upper, walkR && walkR.upper)] },
-      rankingTable(o, cfg.kreis, day),
-      { id: 'gaps', title: 'rep.tbl.gaps', columns: [{ key: 'gemeinde', label: 'rep.col.gemeinde', f: 'text' }, { key: 'without', label: 'rep.col.without', f: 'n' }, { key: 'einwohner', label: 'rep.col.popZensus', f: 'n' }, { key: 'adequate', label: 'rep.col.adequate', f: 'pct' }], rows: gaps },
+      ...(city ? [{ id: 'stops', title: 'rep.tbl.weakStops', columns: [{ key: 'name', label: 'rep.col.halt', f: 'text' }, { key: 'klasse', label: 'rep.col.klasse', f: 'klasse' }, { key: 'werktag', label: 'rep.col.depW', f: 'n' }, { key: 'samstag', label: 'rep.col.depSa', f: 'n' }, { key: 'sonntag', label: 'rep.col.depSo', f: 'n' }], rows: M.weakestStops(o, cityAgs, 10) }]
+        : [rankingTable(o, cfg.kreis, day),
+          { id: 'gaps', title: 'rep.tbl.gaps', columns: [{ key: 'gemeinde', label: 'rep.col.gemeinde', f: 'text' }, { key: 'without', label: 'rep.col.without', f: 'n' }, { key: 'einwohner', label: 'rep.col.popZensus', f: 'n' }, { key: 'adequate', label: 'rep.col.adequate', f: 'pct' }], rows: gaps }]),
     ],
-    notes: [{ key: 'rep.kr.recon', vars: { halts: V.n(m.halts), haltsG: V.n(m.municipalSum.halts), dep: V.n(m.dep.werktag), depG: V.n(m.municipalSum.dep.werktag) } }],
+    notes: city ? [] : [{ key: 'rep.kr.recon', vars: { halts: V.n(m.halts), haltsG: V.n(m.municipalSum.halts), dep: V.n(m.dep.werktag), depG: V.n(m.municipalSum.dep.werktag) } }],
     rules: { m, ranking, parent: { ...region, name: 'VGI' }, walk },
   };
 }
@@ -224,7 +235,7 @@ export function buildReport(cfg, src, { now = new Date() } = {}) {
   if (!src.dq && cfg.type === 'management') missing.push('dq');
   const { rules, m, walk, dq, ...rest } = body;
   return {
-    format: REPORT_FORMAT, version: REPORT_VERSION, type: cfg.type, icon: t.icon,
+    format: REPORT_FORMAT, version: REPORT_VERSION, type: cfg.type, icon: t.icon, titleKey: body.titleKey || `rep.type.${cfg.type}.t`,
     config: { ...cfg }, created: now.toISOString(),
     stands: M.dataStands(src.o, src.acc, src.dq), missing,
     ...rest,

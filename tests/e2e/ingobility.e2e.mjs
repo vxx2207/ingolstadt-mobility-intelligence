@@ -1228,6 +1228,26 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       assert(/tag=sonntag/.test(rp.url()), 'day in the URL');
     });
 
+    await check(`${B}: report configuration keeps fast consecutive inputs and keyboard focus`, async () => {
+      for (let i = 1; i <= 3; i++) {
+        await ropen('#/berichte?typ=kreis');
+        await rp.waitForSelector('#rpKreis');
+        // area and day type directly after each other, without waiting for the re-render
+        await rp.locator('#rpKreis').selectOption('09186');
+        await rp.locator('[data-seg="rpDay"] button[data-v="sonntag"]').click();
+        await rp.waitForFunction(() => /Pfaffenhofen/.test(document.querySelector('.rp-scope')?.textContent || '') && /Sonntag/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 })
+          .catch(() => {});
+        const st = await rp.evaluate(() => ({ hash: location.hash, scope: document.querySelector('.rp-scope')?.textContent }));
+        assert(/kreis=09186/.test(st.hash) && /tag=sonntag/.test(st.hash) && /typ=kreis/.test(st.hash), `run ${i}: ${JSON.stringify(st)}`);
+      }
+      // keyboard: the district list keeps focus after the report is rebuilt
+      await ropen('#/berichte?typ=kreis&kreis=09161');
+      await rp.locator('#rpKreis').focus();
+      await rp.keyboard.press('End');
+      await rp.waitForFunction(() => /kreis=09186/.test(location.hash) && /Pfaffenhofen/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
+      assert(await rp.evaluate(() => document.activeElement?.id) === 'rpKreis', 'focus lost after the area change');
+    });
+
     await check(`${B}: report CSV and JSON exports carry context and configuration`, async () => {
       await ropen('#/berichte?typ=kreis&kreis=09185');
       await rp.waitForSelector('[data-csv="ranking"]');
@@ -1258,7 +1278,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
 
     await check(`${B}: reporting center in English`, async () => {
       await ropen('#/berichte?typ=kreis&kreis=09161&lang=en');
-      await rp.waitForFunction(() => document.querySelector('#rpTitle')?.textContent === 'District report', null, { timeout: 15000 });
+      await rp.waitForFunction(() => document.querySelector('#rpTitle')?.textContent === 'Independent city report', null, { timeout: 15000 });
       const txt = await rp.locator('#rpSheet').innerText();
       assert(/Executive summary/.test(txt) && /Review recommendations/.test(txt) && /2022 census/.test(txt), 'English sections');
       assert(!/Versorgungsquote|Einwohner \(/.test(txt.replace(/Fahrplandaten:.*|Einwohner:.*|Einwohner im Gitter:.*|Grenzwerte:.*|Fußwegnetz:.*|Datenqualität:.*/g, '')), 'German text left in the English report');

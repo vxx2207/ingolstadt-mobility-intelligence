@@ -1,0 +1,1352 @@
+{
+ "format": "ingobility-report",
+ "version": "1.0.0",
+ "type": "kreis",
+ "titleKey": "rep.type.kreis.t",
+ "config": {
+  "type": "kreis",
+  "day": "sonntag",
+  "kreis": "09185",
+  "ags": ""
+ },
+ "created": "2026-12-12T16:13:35.032Z",
+ "stands": {
+  "timetableExport": "2026-12-05",
+  "timetableValidity": [
+   "2026-11-21",
+   "2027-03-31"
+  ],
+  "referenceDays": {
+   "werktag": "2026-12-01",
+   "samstag": "2026-11-28",
+   "sonntag": "2026-11-22"
+  },
+  "exportCreated": "2026-12-10T13:35:58",
+  "census": "2022-05-15",
+  "officialPopulation": "2025-12-31",
+  "osm": "2026-12-10",
+  "accessibilityRun": "48700395146",
+  "dqRun": "2026-12-11T03:53:21"
+ },
+ "missing": [],
+ "scope": {
+  "level": "district",
+  "key": "09185",
+  "name": {
+   "t": "kreis",
+   "v": "09185"
+  }
+ },
+ "kpis": [
+  {
+   "id": "pop",
+   "value": {
+    "v": 96826,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.pop.ctx",
+    "vars": {
+     "official": {
+      "v": 99429,
+      "f": "n"
+     },
+     "date": {
+      "v": "2025-12-31",
+      "f": "date"
+     },
+     "n": {
+      "v": 18,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "mess"
+   ],
+   "ico": "users",
+   "tone": ""
+  },
+  {
+   "id": "adequate",
+   "value": {
+    "v": 83.2,
+    "f": "pct"
+   },
+   "ctx": {
+    "key": "rep.kpi.adequateCmp.ctx",
+    "vars": {
+     "diff": {
+      "v": -3.3999999999999915,
+      "f": "pp"
+     },
+     "region": {
+      "v": 86.6,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "target",
+   "tone": ""
+  },
+  {
+   "id": "without",
+   "value": {
+    "v": 16264,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.withoutK.ctx",
+    "vars": {
+     "below": {
+      "v": 5,
+      "f": "n"
+     },
+     "n": {
+      "v": 18,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "userX",
+   "tone": "warn"
+  },
+  {
+   "id": "depDay",
+   "value": {
+    "v": 444,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.depDay.ctx",
+    "vars": {
+     "day": {
+      "v": "sonntag",
+      "f": "day"
+     },
+     "lines": {
+      "v": 5,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "soll"
+   ],
+   "ico": "bus",
+   "tone": ""
+  },
+  {
+   "id": "per1000",
+   "value": {
+    "v": 4.585545204800363,
+    "f": "n1"
+   },
+   "ctx": {
+    "key": "rep.kpi.per1000.ctx",
+    "vars": {
+     "day": {
+      "v": "sonntag",
+      "f": "day"
+     },
+     "region": {
+      "v": 31.903738162619995,
+      "f": "n1"
+     }
+    }
+   },
+   "dt": [
+    "soll",
+    "abg"
+   ],
+   "ico": "bars",
+   "tone": ""
+  },
+  {
+   "id": "deficit",
+   "value": {
+    "v": 78,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.deficit.ctx",
+    "vars": {
+     "under": {
+      "v": 76,
+      "f": "n"
+     },
+     "none": {
+      "v": 2,
+      "f": "n"
+     },
+     "halts": {
+      "v": 414,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "abg"
+   ],
+   "ico": "pin",
+   "tone": ""
+  }
+ ],
+ "summary": [
+  {
+   "key": "rep.kr.s1",
+   "vars": {
+    "name": {
+     "v": "09185",
+     "f": "kreis"
+    },
+    "pop": {
+     "v": 96826,
+     "f": "n"
+    },
+    "n": {
+     "v": 18,
+     "f": "n"
+    },
+    "halts": {
+     "v": 414,
+     "f": "n"
+    },
+    "w": {
+     "v": 13662,
+     "f": "n"
+    },
+    "per": {
+     "v": 141.09846528824903,
+     "f": "n1"
+    },
+    "perR": {
+     "v": 145.94543165190916,
+     "f": "n1"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s2",
+   "vars": {
+    "adequate": {
+     "v": 83.2,
+     "f": "pct"
+    },
+    "region": {
+     "v": 86.6,
+     "f": "pct"
+    },
+    "diff": {
+     "v": -3.3999999999999915,
+     "f": "pp"
+    },
+    "without": {
+     "v": 16264,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s3",
+   "vars": {
+    "sa": {
+     "v": 30.16395842482799,
+     "f": "pct"
+    },
+    "so": {
+     "v": 3.2498902064119455,
+     "f": "pct"
+    },
+    "soR": {
+     "v": 21.860045772938484,
+     "f": "pct"
+    },
+    "servedSo": {
+     "v": 19.7,
+     "f": "pct"
+    },
+    "noSun": {
+     "v": 384,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s4",
+   "vars": {
+    "below": {
+     "v": 5,
+     "f": "n"
+    },
+    "n": {
+     "v": 18,
+     "f": "n"
+    },
+    "top": {
+     "v": [
+      "Schrobenhausen",
+      "Rennertshofen",
+      "Burgheim"
+     ],
+     "f": "list"
+    }
+   }
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "PR-01",
+   "basis": "leitlinie",
+   "threshold": {
+    "v": 80,
+    "f": "pct"
+   },
+   "facts": {
+    "n": {
+     "v": 5,
+     "f": "n"
+    },
+    "total": {
+     "v": 18,
+     "f": "n"
+    },
+    "list": {
+     "v": [
+      "Gachenbach",
+      "Waidhofen",
+      "Burgheim",
+      "Berg im Gau",
+      "Oberhausen"
+     ],
+     "f": "list"
+    }
+   },
+   "variant": "many"
+  },
+  {
+   "id": "PR-03",
+   "basis": "projekt",
+   "threshold": {
+    "v": 25,
+    "f": "pct"
+   },
+   "facts": {
+    "ratio": {
+     "v": 3.2498902064119455,
+     "f": "pct"
+    },
+    "servedSun": {
+     "v": 19.7,
+     "f": "pct"
+    },
+    "servedWk": {
+     "v": 90,
+     "f": "pct"
+    },
+    "noSun": {
+     "v": 384,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-04",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 76,
+     "f": "n"
+    },
+    "halts": {
+     "v": 414,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-05",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 2,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-06",
+   "basis": "projekt",
+   "threshold": {
+    "v": 10,
+    "f": "pct"
+   },
+   "facts": {
+    "share": {
+     "v": 86.67506661433913,
+     "f": "pct"
+    },
+    "pop": {
+     "v": 83924,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "tables": [
+  {
+   "id": "compare",
+   "title": "rep.tbl.compareRegion",
+   "columns": [
+    {
+     "key": "metric",
+     "label": "rep.col.metric",
+     "f": "label"
+    },
+    {
+     "key": "own",
+     "label": "rep.col.own",
+     "f": "typed"
+    },
+    {
+     "key": "region",
+     "label": "rep.col.region",
+     "f": "typed"
+    },
+    {
+     "key": "diff",
+     "label": "rep.col.diff",
+     "f": "typed"
+    }
+   ],
+   "rows": [
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.adequate"
+     },
+     "own": {
+      "v": 83.2,
+      "f": "pct"
+     },
+     "region": {
+      "v": 86.6,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -3.3999999999999915,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.covered"
+     },
+     "own": {
+      "v": 90,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -2.0999999999999943,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_werktag"
+     },
+     "own": {
+      "v": 90,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -2.0999999999999943,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_samstag"
+     },
+     "own": {
+      "v": 67.5,
+      "f": "pct"
+     },
+     "region": {
+      "v": 76.7,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -9.200000000000003,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_sonntag"
+     },
+     "own": {
+      "v": 19.7,
+      "f": "pct"
+     },
+     "region": {
+      "v": 59.4,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -39.7,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_werktag"
+     },
+     "own": {
+      "v": 141.09846528824903,
+      "f": "n1"
+     },
+     "region": {
+      "v": 145.94543165190916,
+      "f": "n1"
+     },
+     "diff": {
+      "v": null,
+      "f": "text"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_sonntag"
+     },
+     "own": {
+      "v": 4.585545204800363,
+      "f": "n1"
+     },
+     "region": {
+      "v": 31.903738162619995,
+      "f": "n1"
+     },
+     "diff": {
+      "v": null,
+      "f": "text"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.sunRatio"
+     },
+     "own": {
+      "v": 3.2498902064119455,
+      "f": "pct"
+     },
+     "region": {
+      "v": 21.860045772938484,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -18.61015556652654,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkLower"
+     },
+     "own": {
+      "v": 7.916262160989817,
+      "f": "pct"
+     },
+     "region": {
+      "v": 47.45154720983996,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -39.53528504885014,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkUpper"
+     },
+     "own": {
+      "v": 94.59132877532895,
+      "f": "pct"
+     },
+     "region": {
+      "v": 96.64727340450943,
+      "f": "pct"
+     },
+     "diff": {
+      "v": -2.0559446291804875,
+      "f": "pp"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ranking",
+   "title": "rep.tbl.ranking",
+   "day": "sonntag",
+   "columns": [
+    {
+     "key": "gemeinde",
+     "label": "rep.col.gemeinde",
+     "f": "text"
+    },
+    {
+     "key": "einwohner",
+     "label": "rep.col.popZensus",
+     "f": "n"
+    },
+    {
+     "key": "adequate",
+     "label": "rep.col.adequate",
+     "f": "pct"
+    },
+    {
+     "key": "deltaRegion",
+     "label": "rep.col.deltaRegion",
+     "f": "pp"
+    },
+    {
+     "key": "without",
+     "label": "rep.col.without",
+     "f": "n"
+    },
+    {
+     "key": "served",
+     "label": "rep.col.servedDay",
+     "f": "pct",
+     "day": "sonntag"
+    },
+    {
+     "key": "dep",
+     "label": "rep.col.depDay",
+     "f": "n",
+     "day": "sonntag"
+    },
+    {
+     "key": "per1000",
+     "label": "rep.col.per1000Day",
+     "f": "n1",
+     "day": "sonntag"
+    },
+    {
+     "key": "meets80",
+     "label": "rep.col.meets80",
+     "f": "bool"
+    }
+   ],
+   "rows": [
+    {
+     "ags": "09185131",
+     "gemeinde": "Gachenbach",
+     "kreis": "09185",
+     "einwohner": 2589,
+     "adequate": 49.3,
+     "without": 1313,
+     "deltaRegion": -37.3,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": false
+    },
+    {
+     "ags": "09185153",
+     "gemeinde": "Rennertshofen",
+     "kreis": "09185",
+     "einwohner": 4793,
+     "adequate": 58.5,
+     "without": 1989,
+     "deltaRegion": -28.099999999999994,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185166",
+     "gemeinde": "Waidhofen",
+     "kreis": "09185",
+     "einwohner": 2282,
+     "adequate": 58.8,
+     "without": 940,
+     "deltaRegion": -27.799999999999997,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": false
+    },
+    {
+     "ags": "09185123",
+     "gemeinde": "Brunnen",
+     "kreis": "09185",
+     "einwohner": 1771,
+     "adequate": 61.1,
+     "without": 689,
+     "deltaRegion": -25.499999999999993,
+     "served": 34.5,
+     "dep": 39,
+     "per1000": 22.0214568040655,
+     "meets80": true
+    },
+    {
+     "ags": "09185125",
+     "gemeinde": "Burgheim",
+     "kreis": "09185",
+     "einwohner": 4545,
+     "adequate": 64.4,
+     "without": 1619,
+     "deltaRegion": -22.19999999999999,
+     "served": 44.6,
+     "dep": 74,
+     "per1000": 16.281628162816283,
+     "meets80": false
+    },
+    {
+     "ags": "09185116",
+     "gemeinde": "Berg im Gau",
+     "kreis": "09185",
+     "einwohner": 1303,
+     "adequate": 67.9,
+     "without": 418,
+     "deltaRegion": -18.69999999999999,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": false
+    },
+    {
+     "ags": "09185163",
+     "gemeinde": "Königsmoos",
+     "kreis": "09185",
+     "einwohner": 4735,
+     "adequate": 75.4,
+     "without": 1167,
+     "deltaRegion": -11.199999999999989,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185150",
+     "gemeinde": "Oberhausen",
+     "kreis": "09185",
+     "einwohner": 3177,
+     "adequate": 76.9,
+     "without": 735,
+     "deltaRegion": -9.699999999999989,
+     "served": 22.6,
+     "dep": 37,
+     "per1000": 11.64620711362921,
+     "meets80": false
+    },
+    {
+     "ags": "09185113",
+     "gemeinde": "Aresing",
+     "kreis": "09185",
+     "einwohner": 2962,
+     "adequate": 80.1,
+     "without": 590,
+     "deltaRegion": -6.5,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185139",
+     "gemeinde": "Karlshuld",
+     "kreis": "09185",
+     "einwohner": 5907,
+     "adequate": 81.8,
+     "without": 1078,
+     "deltaRegion": -4.799999999999997,
+     "served": 42.5,
+     "dep": 40,
+     "per1000": 6.771626883358727,
+     "meets80": true
+    },
+    {
+     "ags": "09185127",
+     "gemeinde": "Ehekirchen",
+     "kreis": "09185",
+     "einwohner": 3736,
+     "adequate": 83.7,
+     "without": 608,
+     "deltaRegion": -2.8999999999999915,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185118",
+     "gemeinde": "Bergheim",
+     "kreis": "09185",
+     "einwohner": 1954,
+     "adequate": 83.9,
+     "without": 314,
+     "deltaRegion": -2.6999999999999886,
+     "served": 0.3,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185168",
+     "gemeinde": "Weichering",
+     "kreis": "09185",
+     "einwohner": 2408,
+     "adequate": 83.9,
+     "without": 387,
+     "deltaRegion": -2.6999999999999886,
+     "served": 63.9,
+     "dep": 58,
+     "per1000": 24.08637873754153,
+     "meets80": true
+    },
+    {
+     "ags": "09185158",
+     "gemeinde": "Schrobenhausen",
+     "kreis": "09185",
+     "einwohner": 17176,
+     "adequate": 86.4,
+     "without": 2328,
+     "deltaRegion": -0.19999999999998863,
+     "served": 21.3,
+     "dep": 39,
+     "per1000": 2.270610153702841,
+     "meets80": true
+    },
+    {
+     "ags": "09185143",
+     "gemeinde": "Langenmosen",
+     "kreis": "09185",
+     "einwohner": 1585,
+     "adequate": 88.8,
+     "without": 177,
+     "deltaRegion": 2.200000000000003,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185140",
+     "gemeinde": "Karlskron",
+     "kreis": "09185",
+     "einwohner": 4664,
+     "adequate": 91.4,
+     "without": 400,
+     "deltaRegion": 4.800000000000011,
+     "served": 44.9,
+     "dep": 75,
+     "per1000": 16.080617495711834,
+     "meets80": true
+    },
+    {
+     "ags": "09185149",
+     "gemeinde": "Neuburg a.d. Donau",
+     "kreis": "09185",
+     "einwohner": 29628,
+     "adequate": 95,
+     "without": 1496,
+     "deltaRegion": 8.400000000000006,
+     "served": 19.8,
+     "dep": 74,
+     "per1000": 2.497637370055353,
+     "meets80": true
+    },
+    {
+     "ags": "09185157",
+     "gemeinde": "Rohrenfels",
+     "kreis": "09185",
+     "einwohner": 1611,
+     "adequate": 99,
+     "without": 16,
+     "deltaRegion": 12.400000000000006,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    }
+   ]
+  },
+  {
+   "id": "gaps",
+   "title": "rep.tbl.gaps",
+   "columns": [
+    {
+     "key": "gemeinde",
+     "label": "rep.col.gemeinde",
+     "f": "text"
+    },
+    {
+     "key": "without",
+     "label": "rep.col.without",
+     "f": "n"
+    },
+    {
+     "key": "einwohner",
+     "label": "rep.col.popZensus",
+     "f": "n"
+    },
+    {
+     "key": "adequate",
+     "label": "rep.col.adequate",
+     "f": "pct"
+    }
+   ],
+   "rows": [
+    {
+     "ags": "09185158",
+     "gemeinde": "Schrobenhausen",
+     "kreis": "09185",
+     "einwohner": 17176,
+     "adequate": 86.4,
+     "without": 2328,
+     "deltaRegion": -0.19999999999998863,
+     "served": 21.3,
+     "dep": 39,
+     "per1000": 2.270610153702841,
+     "meets80": true
+    },
+    {
+     "ags": "09185153",
+     "gemeinde": "Rennertshofen",
+     "kreis": "09185",
+     "einwohner": 4793,
+     "adequate": 58.5,
+     "without": 1989,
+     "deltaRegion": -28.099999999999994,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185125",
+     "gemeinde": "Burgheim",
+     "kreis": "09185",
+     "einwohner": 4545,
+     "adequate": 64.4,
+     "without": 1619,
+     "deltaRegion": -22.19999999999999,
+     "served": 44.6,
+     "dep": 74,
+     "per1000": 16.281628162816283,
+     "meets80": false
+    },
+    {
+     "ags": "09185149",
+     "gemeinde": "Neuburg a.d. Donau",
+     "kreis": "09185",
+     "einwohner": 29628,
+     "adequate": 95,
+     "without": 1496,
+     "deltaRegion": 8.400000000000006,
+     "served": 19.8,
+     "dep": 74,
+     "per1000": 2.497637370055353,
+     "meets80": true
+    },
+    {
+     "ags": "09185131",
+     "gemeinde": "Gachenbach",
+     "kreis": "09185",
+     "einwohner": 2589,
+     "adequate": 49.3,
+     "without": 1313,
+     "deltaRegion": -37.3,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": false
+    },
+    {
+     "ags": "09185163",
+     "gemeinde": "Königsmoos",
+     "kreis": "09185",
+     "einwohner": 4735,
+     "adequate": 75.4,
+     "without": 1167,
+     "deltaRegion": -11.199999999999989,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": true
+    },
+    {
+     "ags": "09185139",
+     "gemeinde": "Karlshuld",
+     "kreis": "09185",
+     "einwohner": 5907,
+     "adequate": 81.8,
+     "without": 1078,
+     "deltaRegion": -4.799999999999997,
+     "served": 42.5,
+     "dep": 40,
+     "per1000": 6.771626883358727,
+     "meets80": true
+    },
+    {
+     "ags": "09185166",
+     "gemeinde": "Waidhofen",
+     "kreis": "09185",
+     "einwohner": 2282,
+     "adequate": 58.8,
+     "without": 940,
+     "deltaRegion": -27.799999999999997,
+     "served": 0,
+     "dep": 0,
+     "per1000": 0,
+     "meets80": false
+    }
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "id": "days",
+   "title": "rep.ch.days",
+   "kind": "dayBars",
+   "unit": "n",
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 13662,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 4121,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 444,
+     "day": "sonntag"
+    }
+   ]
+  },
+  {
+   "id": "ranking",
+   "title": "rep.ch.ranking",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "ref": {
+    "value": 86.6,
+    "label": {
+     "t": "key",
+     "v": "rep.scope.vgi"
+    }
+   },
+   "items": [
+    {
+     "label": {
+      "t": "text",
+      "v": "Gachenbach"
+     },
+     "value": 49.3
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Rennertshofen"
+     },
+     "value": 58.5
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Waidhofen"
+     },
+     "value": 58.8
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Brunnen"
+     },
+     "value": 61.1
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Burgheim"
+     },
+     "value": 64.4
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Berg im Gau"
+     },
+     "value": 67.9
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Königsmoos"
+     },
+     "value": 75.4
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Oberhausen"
+     },
+     "value": 76.9
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Aresing"
+     },
+     "value": 80.1
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Karlshuld"
+     },
+     "value": 81.8
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Ehekirchen"
+     },
+     "value": 83.7
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Bergheim"
+     },
+     "value": 83.9
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Weichering"
+     },
+     "value": 83.9
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Schrobenhausen"
+     },
+     "value": 86.4
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Langenmosen"
+     },
+     "value": 88.8
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Karlskron"
+     },
+     "value": 91.4
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Neuburg a.d. Donau"
+     },
+     "value": 95
+    },
+    {
+     "label": {
+      "t": "text",
+      "v": "Rohrenfels"
+     },
+     "value": 99
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "key": "rep.kr.recon",
+   "vars": {
+    "halts": {
+     "v": 414,
+     "f": "n"
+    },
+    "haltsG": {
+     "v": 415,
+     "f": "n"
+    },
+    "dep": {
+     "v": 13662,
+     "f": "n"
+    },
+    "depG": {
+     "v": 13681,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "metrics": {
+  "scope": {
+   "halts": 414,
+   "classes": {
+    "erfuellt": 336,
+    "unter_grenzwert": 76,
+    "keine_abfahrt": 2,
+    "nur_bedarf": 0,
+    "defizit": 78
+   },
+   "dep": {
+    "werktag": 13662,
+    "samstag": 4121,
+    "sonntag": 444
+   },
+   "ratio": {
+    "samstag": 30.16395842482799,
+    "sonntag": 3.2498902064119455
+   },
+   "per1000": {
+    "werktag": 141.09846528824903,
+    "samstag": 42.56088240761779,
+    "sonntag": 4.585545204800363
+   },
+   "noSunday": 384,
+   "lines": {
+    "werktag": 70,
+    "samstag": 38,
+    "sonntag": 5
+   },
+   "popZensus": 96826,
+   "level": "district",
+   "key": "09185",
+   "name": "Landkreis Neuburg-Schrobenhausen",
+   "popOfficial": 99429,
+   "popOfficialDate": "2025-12-31",
+   "adequate": 83.2,
+   "covered": 90,
+   "without": 16264,
+   "withoutMild": 7274,
+   "adequateMild": 92.5,
+   "served": {
+    "werktag": 90,
+    "samstag": 67.5,
+    "sonntag": 19.7
+   },
+   "municipalities": 18,
+   "below80": 5,
+   "adequateCheck": 83.20285873628984,
+   "municipalSum": {
+    "halts": 415,
+    "dep": {
+     "werktag": 13681,
+     "samstag": 4123,
+     "sonntag": 436
+    }
+   }
+  },
+  "walk": {
+   "day": "sonntag",
+   "speed": "75",
+   "minutes": 10,
+   "population": 96826,
+   "confirmed": 7665,
+   "unresolved": 83924,
+   "notComputable": 40286,
+   "edgeCritical": 43638,
+   "unreachable": 0,
+   "lower": 7.916262160989817,
+   "upper": 94.59132877532895,
+   "unresolvedShare": 86.67506661433913
+  }
+ },
+ "sources": [
+  "Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet",
+  "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022)",
+  "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+  "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
+  {
+   "key": "rep.src.osm",
+   "vars": {
+    "src": {
+     "v": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+     "f": "text"
+    },
+    "date": {
+     "v": "2026-12-10",
+     "f": "date"
+    },
+    "run": {
+     "v": "48700395146",
+     "f": "text"
+    }
+   }
+  },
+  {
+   "key": "rep.src.dq",
+   "vars": {
+    "run": {
+     "v": "20261211T035321",
+     "f": "text"
+    },
+    "catalog": {
+     "v": "1.3.0",
+     "f": "text"
+    }
+   }
+  }
+ ],
+ "limits": [
+  "rep.lim.soll",
+  "rep.lim.model",
+  "rep.lim.pop",
+  "rep.lim.walk",
+  "rep.lim.rec"
+ ]
+}

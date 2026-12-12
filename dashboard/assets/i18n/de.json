@@ -2133,7 +2133,7 @@
  "rep.col.depW": "Abfahrten Mo–Fr",
  "rep.col.depSa": "Abfahrten Sa",
  "rep.col.depSo": "Abfahrten So",
- "rep.col.per1000W": "Abfahrten Mo–Fr je 1.000 EW",
+ "rep.col.per1000W": "Abfahrten Mo–Fr je 1.000 EW (Zensus 2022)",
  "rep.col.sunRatio": "Sonntag in % Werktag",
  "rep.col.adequate": "Versorgungsquote (Mo–Fr)",
  "rep.col.without": "Ohne ausreichende Versorgung",
@@ -2243,5 +2243,15 @@
  "rep.csv.census": "Bevölkerungsstand",
  "rep.csv.created": "Erstellt",
  "rep.csv.note": "Hinweis",
- "rep.csv.note.v": "Sollfahrplan und Modellwerte; keine gemessenen Fahrten, keine Fahrgastzahlen"
+ "rep.csv.note.v": "Sollfahrplan und Modellwerte; keine gemessenen Fahrten, keine Fahrgastzahlen",
+ "rep.col.per1000WOfficial": "Abfahrten Mo–Fr je 1.000 EW (amtlich 31.12.2025)",
+ "rep.mg.basisNote": "Bezugsgröße je 1.000 Einwohner: Berichte rechnen einheitlich mit dem Zensus-2022-Gitter, weil nur diese Basis auch für Gemeinden vorliegt. Die Spalte „amtlich 31.12.2025“ entspricht dem Diagramm „Verkehrsangebot“ im Executive Dashboard.",
+ "rep.src.osm": "Fußwegnetz: {src}, Stand {date} (Ingobility-Erreichbarkeitslauf {run})",
+ "rep.src.dq": "Datenqualität: Ingobility Data Quality Center, Prüflauf {run}, Regelkatalog {catalog}",
+ "rep.src.note": "Quellenangaben der Datenexporte stehen im Originalwortlaut.",
+ "rep.type.kreis.city": "Bericht kreisfreie Stadt",
+ "rep.kpi.pop.ctxCity": "amtlich {official} (Stand {date}); kreisfreie Stadt",
+ "rep.kpi.withoutCity.ctx": "{share} der Einwohner; Werktagsbezug",
+ "rep.kr.s1City": "{name}: {pop} Einwohner (Zensus 2022), {halts} Haltestellen und {w} Haltestellenabfahrten am Werktag. Das entspricht {per} Abfahrten je 1.000 Einwohner (VGI-Gebiet {perR}).",
+ "rep.kr.s4City": "Als kreisfreie Stadt besteht {name} aus einer Gemeinde; Versorgungslücken zeigen sich auf Haltestellenebene: {under} von {halts} Haltestellen verfehlen den Grenzwert, {none} haben keine Werktagsabfahrt."
 }

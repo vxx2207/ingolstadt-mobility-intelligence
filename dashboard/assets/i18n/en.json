@@ -2133,7 +2133,7 @@
  "rep.col.depW": "Departures Mon–Fri",
  "rep.col.depSa": "Departures Sat",
  "rep.col.depSo": "Departures Sun",
- "rep.col.per1000W": "Departures Mon–Fri per 1,000 res.",
+ "rep.col.per1000W": "Departures Mon–Fri per 1,000 res. (2022 census)",
  "rep.col.sunRatio": "Sunday in % of weekday",
  "rep.col.adequate": "Coverage rate (Mon–Fri)",
  "rep.col.without": "Without adequate service",
@@ -2243,5 +2243,15 @@
  "rep.csv.census": "Population date",
  "rep.csv.created": "Created",
  "rep.csv.note": "Note",
- "rep.csv.note.v": "Timetable and model values; no measured trips, no ridership"
+ "rep.csv.note.v": "Timetable and model values; no measured trips, no ridership",
+ "rep.col.per1000WOfficial": "Departures Mon–Fri per 1,000 res. (official 31 Dec 2025)",
+ "rep.mg.basisNote": "Basis per 1,000 residents: reports use the 2022 census grid throughout because only this basis also exists for municipalities. The column \"official 31 Dec 2025\" matches the \"Service supply\" chart of the executive dashboard.",
+ "rep.src.osm": "Path network: {src}, as of {date} (Ingobility accessibility run {run})",
+ "rep.src.dq": "Data quality: Ingobility Data Quality Center, run {run}, rule catalogue {catalog}",
+ "rep.src.note": "Citations taken from the data exports are given in their original (German) wording.",
+ "rep.type.kreis.city": "Independent city report",
+ "rep.kpi.pop.ctxCity": "official {official} (as of {date}); independent city",
+ "rep.kpi.withoutCity.ctx": "{share} of residents; weekday basis",
+ "rep.kr.s1City": "{name}: {pop} residents (2022 census), {halts} stops and {w} weekday stop departures. That is {per} departures per 1,000 residents (VGI area {perR}).",
+ "rep.kr.s4City": "As an independent city, {name} consists of one municipality; service gaps show at stop level: {under} of {halts} stops miss the limit, {none} have no weekday departure."
 }

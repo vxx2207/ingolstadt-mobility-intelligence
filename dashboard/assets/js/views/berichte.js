@@ -4,7 +4,7 @@
 import { esc, downloadCsv } from '../core/dom.js';
 import { icon, LOGO } from '../core/icons.js';
 import { t, lang } from '../core/i18n.js';
-import { S, DAYS, href, navId, isCurrent } from '../core/state.js';
+import { S, DAYS, href, navId, isCurrent, currentState } from '../core/state.js';
 import { pageHeader, seg, bindSeg, callout, errorBox, skeleton, dtype } from '../core/ui.js';
 import { loadReportSources } from '../report/sources.js';
 import { normalizeConfig, liveTypes } from '../report/config.js';
@@ -19,8 +19,32 @@ let onAfterPrint = null;
 // own gradient id: the sidebar logo (hidden when printing) must not own the gradient the report logo uses
 const REPORT_LOGO = LOGO.replace(/lg-ig/g, 'lg-rp');
 
-const goCfg = ({ typ = S.p.typ || 'management', gem = S.p.gem || '', day = S.day, kreis = S.kreis } = {}) => {
+// Configuration changes are merged into the newest URL state (not into S, which follows the URL only
+// after the router ran), so two fast inputs such as area and day type both survive.
+// A configuration input that arrives after a newer navigation into another module (URL already points
+// elsewhere, router not yet run) must not pull the user back into the report.
+const goCfg = patch => {
+  const u = currentState();
+  if (u.view !== 'berichte') return;
+  const typ = patch.typ ?? (u.p.typ || 'management');
+  const gem = patch.gem ?? (u.p.gem || '');
+  const day = patch.day ?? u.day;
+  const kreis = patch.kreis ?? u.kreis;
   location.hash = href('berichte', { typ: typ === 'management' ? '' : typ, gem: typ === 'gemeinde' ? gem : '' }, { day, kreis });
+};
+// the configuration panel is rebuilt on every change: keep keyboard focus on the same control
+let cfgFocus = null;
+const rememberFocus = root => {
+  const a = document.activeElement;
+  const cfg = root.querySelector('#rpCfg');
+  cfgFocus = a && cfg && cfg.contains(a) ? { id: a.id || null, typ: a.dataset ? a.dataset.typ || null : null, v: a.dataset ? a.dataset.v || null : null } : null;
+};
+const restoreFocus = root => {
+  if (!cfgFocus) return;
+  const f = cfgFocus;
+  cfgFocus = null;
+  const el = f.id ? root.querySelector(`#${f.id}`) : f.typ ? root.querySelector(`.rp-type[data-typ="${f.typ}"]`) : f.v ? root.querySelector(`[data-seg="rpDay"] [data-v="${f.v}"]`) : null;
+  if (el) el.focus({ preventScroll: true });
 };
 
 function downloadJson(name, obj) {
@@ -112,7 +136,7 @@ function recs(m) {
 }
 
 function sheet(m) {
-  const title = t(`rep.type.${m.type}.t`);
+  const title = t(m.titleKey);
   const scope = F.label(m.scope.name) + (m.scope.kreis ? ` · ${t(`kreisShort.${m.scope.kreis}`)}` : '');
   const missing = (m.missing || []).map(x => callout(t(`rep.missing.${x}`), 'warn', 'alert')).join('');
   return `<article class="rp-sheet" id="rpSheet" aria-label="${esc(title)}">
@@ -131,7 +155,8 @@ function sheet(m) {
       <dl class="rp-defs">${m.kpis.map(k => `<div><dt>${t(`rep.kpi.${k.id}`)}</dt><dd>${t(`rep.def.${k.id}`)}</dd></div>`).join('')}</dl>
       <h3>${t('rep.sec.limits')}</h3><ul class="rp-limits">${m.limits.map(l => `<li>${t(l)}</li>`).join('')}</ul>
       <p class="rp-legend">${['soll', 'mess', 'mod', 'abg'].map(d => `${dtype(d)} ${esc(t(`dt.${d}.long`))}`).join('<br>')}</p></section>
-    <section class="rp-sec"><h2>${t('rep.sec.sources')}</h2><ol class="rp-sources">${m.sources.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>
+    <section class="rp-sec"><h2>${t('rep.sec.sources')}</h2><ol class="rp-sources">${m.sources.map(s => `<li>${esc(typeof s === 'string' ? s : F.text(s.key, s.vars))}</li>`).join('')}</ol>
+      <p class="rp-note">${t('rep.src.note')}</p></section>
     <footer class="rp-foot"><span>${t('rep.foot.independent')}</span><span>${t('rep.foot.author')}</span></footer>
   </article>`;
 }
@@ -139,16 +164,19 @@ function sheet(m) {
 // ---- view -------------------------------------------------------------------
 
 function bindActions(root) {
-  root.querySelectorAll('.rp-type').forEach(b => b.addEventListener('click', () => goCfg({ typ: b.dataset.typ })));
+  const cfgRoot = root.querySelector('#rpCfg');
+  const go = patch => { rememberFocus(root); goCfg(patch); };
+  root.querySelectorAll('.rp-type').forEach(b => b.addEventListener('click', () => go({ typ: b.dataset.typ })));
   const ks = root.querySelector('#rpKreis');
-  if (ks) ks.addEventListener('change', () => goCfg({ kreis: ks.value }));
+  if (ks) ks.addEventListener('change', () => go({ kreis: ks.value }));
   const gs = root.querySelector('#rpGem');
-  if (gs) gs.addEventListener('change', () => goCfg({ gem: gs.value }));
-  bindSeg(root, 'rpDay', d => goCfg({ day: d }));
+  if (gs) gs.addEventListener('change', () => go({ gem: gs.value }));
+  bindSeg(root, 'rpDay', d => go({ day: d }));
+  if (cfgRoot) restoreFocus(root);
   const need = fn => () => { if (model) fn(); };
   root.querySelector('#rpPrint').addEventListener('click', need(() => {
     const prev = document.title;
-    document.title = `Ingobility – ${t(`rep.type.${model.type}.t`)} – ${F.label(model.scope.name)}`;
+    document.title = `Ingobility – ${t(model.titleKey)} – ${F.label(model.scope.name)}`;
     onAfterPrint = () => { document.title = prev; window.removeEventListener('afterprint', onAfterPrint); onAfterPrint = null; };
     window.addEventListener('afterprint', onAfterPrint);
     window.print();

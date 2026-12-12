@@ -30,6 +30,7 @@ Ressourcen sie mindestens binden.
 - **Reporting Engine** (`dashboard/assets/js/report/`): reine, in Node getestete Funktionen; die Ansicht rechnet keine Zahl selbst.
 - Dokumentation: [Architektur](docs/reporting/REPORTING-ARCHITECTURE.md), [Kennzahlen](docs/reporting/REPORTING-METRICS.md),
   [Validierung](docs/reporting/REPORTING-VALIDATION.md), [Roadmap](docs/reporting/REPORTING-ROADMAP.md).
+- **Beispielberichte** (PDF, CSV, JSON) für das VGI-Gebiet, Ingolstadt, Neuburg-Schrobenhausen und Schweitenkirchen: [docs/reporting/beispiele](docs/reporting/beispiele/); [Projektsteckbrief](docs/reporting/REPORTING-PROJEKTSTECKBRIEF.md).
 
 ## Ingobility 3.0: Produktauftritt und Designsystem
 

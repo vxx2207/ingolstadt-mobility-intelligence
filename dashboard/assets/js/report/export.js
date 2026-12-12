@@ -32,7 +32,7 @@ function rawCell(col, v, F) {
 function context(model, F) {
   const s = model.stands || {};
   return [
-    [F.text('rep.csv.report'), F.text(`rep.type.${model.type}.t`)],
+    [F.text('rep.csv.report'), F.text(model.titleKey || `rep.type.${model.type}.t`)],
     [F.text('rep.csv.area'), F.label(model.scope && model.scope.name)],
     [F.text('rep.csv.day'), F.label({ t: 'day', v: model.config.day })],
     [F.text('rep.csv.timetable'), s.timetableExport || ''],
@@ -56,6 +56,7 @@ export function tableCsv(model, tableId, F) {
 export function reportJson(model) {
   return {
     format: REPORT_FORMAT, version: REPORT_VERSION,
+    type: model.type, titleKey: model.titleKey,
     config: model.config, created: model.created, stands: model.stands, missing: model.missing,
     scope: model.scope, kpis: model.kpis, summary: model.summary, recommendations: model.recommendations,
     tables: model.tables, charts: model.charts, notes: model.notes || [], metrics: model.metrics,
@@ -75,6 +76,6 @@ export function workbookTables(model, F) {
       columns: tb.columns.map(c => ({ key: c.key, label: F.text(c.label, c.day ? { day: { v: c.day, f: 'day' } } : {}), type: TYPE[c.f] || 'string' })),
       rows: tb.rows.map(r => tb.columns.map(c => rawCell(c, r[c.key], F))),
     })),
-    sources: model.sources,
+    sources: (model.sources || []).map(x => (typeof x === 'string' ? x : F.text(x.key, x.vars))),
   };
 }

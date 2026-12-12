@@ -98,6 +98,13 @@ export function currentLink(h) {
 // Navigate (renders via hashchange).
 export function go(view, params = {}) { location.hash = href(view, params); }
 
+// Newest desired state (URL, including an explicit ?lang=) for views that change global and local
+// parameters together, e.g. the report scope. Falls back to S for legacy links. p is a copy.
+export function currentState() {
+  const u = desired();
+  return { ...u, p: { ...u.p } };
+}
+
 // Change a global filter and re-render the current view (local params and ?lang= kept).
 // Other filters keep their newest value; the last change of the same filter wins.
 export function setGlobal(patch) {

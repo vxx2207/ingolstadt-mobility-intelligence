@@ -207,7 +207,8 @@ t('real data: the day filter changes daily figures only, weekday rates stay', ()
   eq(kv(w, 'adequate'), kv(s, 'adequate')); eq(kv(w, 'without'), kv(s, 'without'));
   eq(kv(w, 'depDay'), real.o.kpis.dep_werktag); eq(kv(s, 'depDay'), real.o.kpis.dep_sonntag);
   ok(kv(w, 'walk')[0] > kv(s, 'walk')[0], 'Sunday walking lower bound is lower');
-  const ks = builds.kreis09161So;
+  // day-dependent columns follow the day type (district with municipalities)
+  const ks = buildReport(normalizeConfig({ type: 'kreis', kreis: '09185', day: 'sonntag' }, real.o).config, real, { now: NOW });
   eq(ks.tables.find(x => x.id === 'ranking').columns.find(c => c.key === 'dep').day, 'sonntag');
 });
 t('real data: known reference values (validated earlier releases)', () => {
@@ -226,7 +227,7 @@ t('real data: every report has summary, KPIs, charts, tables, sources, limits an
   for (const [n, r] of Object.entries(builds)) {
     ok(r.summary.length >= 3 && r.kpis.length >= 5 && r.charts.length >= 2 && r.tables.length >= 2, n);
     ok(r.sources.length >= 4 && r.limits.length >= 5, `${n} sources/limits`);
-    ok(!r.sources.some(s => /^Kartenhintergrund/.test(s)), `${n} lists a map-tile credit without a map`);
+    ok(!r.sources.some(s => typeof s === 'string' && /^Kartenhintergrund/.test(s)), `${n} lists a map-tile credit without a map`);
     ok(r.stands.timetableExport === '2026-12-05' && r.stands.census === '2022-05-15' && r.stands.officialPopulation === '2025-12-31', `${n} stands`);
     for (const tb of r.tables) for (const row of tb.rows) for (const c of tb.columns) ok(c.key in row, `${n}.${tb.id}.${c.key}`);
     for (const lang of ['de', 'en']) {
@@ -259,6 +260,31 @@ t('exports: CSV keeps context columns and raw numbers; JSON round-trips; table i
   ok(wb.sheets.every(s => s.rows.every(x => x.length === s.columns.length)), 'sheet rows');
   let threw = false; try { tableCsv(r, 'nope', F.de); } catch (e) { threw = true; }
   ok(threw, 'unknown table');
+});
+t('real data: district table carries both per-1000 bases; the official one equals the dashboard chart', () => {
+  const rows = builds.management.tables.find(x => x.id === 'districts').rows;
+  for (const k of real.o.kreise) {
+    const r = rows.find(x => x.kreis === k.kreis);
+    near(r.per1000WOfficial, (k.dep_werktag * 1000) / k.einwohner, 1e-9, `${k.kreis} official basis`);
+    near(r.per1000W, (r.depW * 1000) / r.popZensus, 1e-9, `${k.kreis} census basis`);
+  }
+  near(rows.find(x => x.kreis === '09161').per1000WOfficial, 236.9, 0.05, 'Ingolstadt as in the export');
+  ok(builds.management.notes.some(n => n.key === 'rep.mg.basisNote'), 'basis note');
+});
+t('sources: own entries are translated, export citations keep their wording', () => {
+  const own = builds.management.sources.filter(x => typeof x === 'object');
+  eq(own.map(x => x.key).join(), 'rep.src.osm,rep.src.dq');
+  ok(/^Path network/.test(F.en.text(own[0].key, own[0].vars)) && /^Fußwegnetz/.test(F.de.text(own[0].key, own[0].vars)), 'translated');
+  const wb = workbookTables(builds.management, F.en);
+  ok(wb.sources.every(x => typeof x === 'string') && wb.sources.some(x => /^Data quality/.test(x)), 'table interface sources are text');
+});
+t('real data: the independent city gets a city report without a one-row municipality ranking', () => {
+  const r = builds.kreis09161So;
+  eq(r.titleKey, 'rep.type.kreis.city');
+  ok(!r.tables.some(x => x.id === 'ranking' || x.id === 'gaps') && r.tables.some(x => x.id === 'stops'), r.tables.map(x => x.id).join());
+  ok(r.summary.every(x => !/1 Gemeinden|1 municipalities/.test(F.de.text(x.key, x.vars) + F.en.text(x.key, x.vars))), 'no "1 Gemeinden"');
+  eq(builds.kreis09185.titleKey, 'rep.type.kreis.t');
+  ok(builds.kreis09185.tables.some(x => x.id === 'ranking'), 'districts keep the ranking');
 });
 t('reproducible: same configuration and data give an identical report', () => {
   const { config } = normalizeConfig({ type: 'kreis', kreis: '09186' }, real.o);
