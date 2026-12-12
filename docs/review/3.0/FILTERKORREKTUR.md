@@ -71,7 +71,7 @@ werden nicht als Befund gezählt.
 
 ## Nachweis am korrigierten Stand
 
-Protokolle in `messprotokolle/filter/korrigiert/`.
+Protokolle in `messprotokolle/filter/korrigiert/` (Codex-Gesamtreihe in `filter-race-gesamtreihe.json`, der Fall „gleicher Task“ in `filter-race-gleicher-task.json`; das Skript schreibt beide Reihen sonst in dieselbe Datei).
 
 | Probe | verwertbar | Filter verloren | nicht verwertbar |
 |---|---|---|---|
