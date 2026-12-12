@@ -1,0 +1,32 @@
+{
+ "version": "3.0.0",
+ "access": {
+  "day": "werktag",
+  "minutes": 10,
+  "speed_kmh": 4.5,
+  "air_750": 97.7,
+  "walk": 80.9,
+  "upper": 97.9,
+  "cells": 22649,
+  "osm": "2026-12-10",
+  "scope": "vgi"
+ },
+ "cases": [
+  {
+   "id": "nd_sonntag",
+   "line": "430",
+   "trips": 14,
+   "base": 19.7,
+   "scen": 35.4,
+   "newly": 15275
+  },
+  {
+   "id": "gem_takt",
+   "line": "9243",
+   "trips": 4,
+   "base": 20.2,
+   "scen": 61.2,
+   "newly": 2247
+  }
+ ]
+}

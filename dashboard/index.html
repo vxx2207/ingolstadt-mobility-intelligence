@@ -5,31 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ingobility · ÖPNV-Analyse VGI-Gebiet</title>
 <meta name="description" content="Ingobility: Analyse- und Entscheidungsunterstützung für den ÖPNV im Gebiet des Verkehrsverbunds Großraum Ingolstadt. Soll-Fahrplandaten (DELFI-GTFS), Zensus 2022 und Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung. Unabhängiges Analyseprojekt von Velat Isik.">
-<meta name="theme-color" content="#0B192C">
+<meta name="theme-color" content="#0A3E4A">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ingobility · Mobility Intelligence & Decision Support">
 <meta property="og:description" content="Verkehrsangebot, Netzabdeckung und Qualitätskennzahlen im VGI-Gebiet. Unabhängiges Analyseprojekt auf Basis offener Daten.">
 <meta property="og:image" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/og.png">
 <meta property="og:url" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230078BE'/%3E%3Cpath d='M8 22.5 14 14l5.5 3.5 5-8.5' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='22.5' r='2.6' fill='%23fff'/%3E%3Ccircle cx='14' cy='14' r='2.6' fill='%23fff'/%3E%3Ccircle cx='19.5' cy='17.5' r='2.6' fill='%23fff'/%3E%3Ccircle cx='24.5' cy='9' r='3' fill='%23B8D432'/%3E%3C/svg%3E">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script>
+  // The bare project URL opens the entry page; every deep link (#/...) and legacy hash (#tag=...) stays in the app.
+  if (!location.hash && !/[?&]app\b/.test(location.search)) {
+    var l = ''; try { l = localStorage.getItem('ingobility-lang') || ''; } catch (e) { /* storage blocked */ }
+    if (!l) l = (navigator.language || 'de').slice(0, 2);
+    location.replace(l === 'en' ? 'start/en.html' : 'start/');
+  }
+</script>
+<link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/ds.css">
+<noscript><style>.app { display: none; } .skip { display: none; }</style></noscript>
 </head>
 <body>
-<a class="skip" href="#content">Zum Inhalt springen</a>
+<noscript>
+  <main class="nojs" lang="de">
+    <img src="assets/img/logo.svg" alt="" width="56" height="56">
+    <h1>Ingobility · Mobility Intelligence &amp; Decision Support</h1>
+    <p>Die interaktive Analyseplattform benötigt JavaScript. Die Einstiegsseite mit Kennzahlen, Erkenntnissen, Fallstudien und Methodik funktioniert ohne JavaScript.</p>
+    <p class="nojs-links"><a class="nojs-btn" href="start/index.html">Zur Einstiegsseite (Deutsch)</a> <a class="nojs-btn" href="start/en.html" lang="en" hreflang="en">Entry page (English)</a></p>
+    <p lang="en">The interactive platform requires JavaScript; the entry page works without it.</p>
+    <p class="nojs-data">Rohdaten als CSV: <a href="daten/gemeinden.csv">Gemeinden</a> · <a href="daten/haltestellen.csv">Haltestellen</a> · <a href="daten/linien.csv">Linien</a> · <a href="daten/kreise.csv">Kreise</a></p>
+    <p class="nojs-note">Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des Verkehrsverbunds Großraum Ingolstadt (VGI).</p>
+  </main>
+</noscript>
+<a class="skip" id="skip" href="#content">Zum Inhalt springen</a>
 <div class="app" id="app">
   <aside class="sidebar" id="sidebar" aria-label="Hauptnavigation"></aside>
   <div class="main">
     <header class="topbar" id="topbar"></header>
     <div id="simbanner" class="sim-banner" hidden></div>
     <main class="content" id="content" tabindex="-1">
-      <div class="boot" id="boot" role="status" aria-live="polite">
+      <div class="boot" id="boot" role="status" aria-live="polite"><span class="sr-only" id="bootMsg">Ingobility wird geladen …</span>
         <div style="width:min(520px,90%)"><div class="skel skel-line" style="width:40%"></div><div class="skel skel-line" style="width:70%"></div><div class="skel skel-line" style="width:55%"></div></div>
       </div>
     </main>
   </div>
 </div>
-<noscript><p style="padding:24px">Ingobility benötigt JavaScript. Die Rohdaten liegen als CSV im Ordner <a href="daten/">daten/</a>.</p></noscript>
+
 <script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

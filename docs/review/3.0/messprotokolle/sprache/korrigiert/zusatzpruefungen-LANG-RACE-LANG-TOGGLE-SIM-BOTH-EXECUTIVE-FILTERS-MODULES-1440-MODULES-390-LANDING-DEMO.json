@@ -1,0 +1,729 @@
+{
+  "browser": "145.0.7632.6",
+  "reports": [
+    {
+      "id": "LANDING",
+      "status": "bestanden",
+      "evidence": [
+        {
+          "locale": "de-DE",
+          "values": [
+            "493.986",
+            "68",
+            "1.635",
+            "191",
+            "22.649",
+            "72.095"
+          ],
+          "labels": [
+            "Messwert",
+            "Gebiet",
+            "Soll",
+            "Soll",
+            "Messwert",
+            "Soll"
+          ],
+          "insights": "Drei Erkenntnisse Aus den Daten abgeleitet, mit Methode und Grenzen dokumentiert. 01 Am Wochenende dünnt das Angebot stark aus Am Werktag wohnen 92,1 % der Einwohner im Einzugsbereich einer bedienten Haltestelle, am Sonntag 59,4 %. Sonntags gibt es 21,9 % der Werktagsabfahrten. SOLL · MODELL 02 Versorgungslücken sind räumlich konzentriert 66.426 Einwohner (13,4 %) haben werktags keine ausreichend bediente Haltestelle in Gehweite. 10 von 68 Gemeinden sind zu weniger als 80 % erschlossen. MODELL 03 Der Fußweg ist länger als die Luftlinie 97,7 % der Einwohner haben eine bediente Haltestelle in 750 m Luftlinie. Über das Fußwegenetz bestätigt in höchstens 10 Minuten erreichbar: 80,9 %. MODELL · OSM",
+          "studies": "Fallstudien aus dem Szenario-Simulator Hypothetische Maßnahmen auf echten Linien. Ergebnisse modelliert, keine Nachfrage- oder Betriebsprognose. SIMULATION Sonntagsverkehr im Landkreis Neuburg-Schrobenhausen 14 zusätzliche Sonntagsfahrten auf Linie 430, beide Richtungen. 19,7 % → 35,4 % Sonntagserschließung im Landkreis +15.275 Einwohner an einer sonntags bedienten Haltestelle Im Simulator nachrechnen SIMULATION Taktverdichtung in Schweitenkirchen 4 zusätzliche Werktagsfahrten auf Linie 9243. 20,2 % → 61,2 % Versorgungsquote der Gemeinde +2.247 Einwohner mit ausreichender Versorgung (vereinfachte Umlandregel, kein Nachweis von Fahrtenpaaren) Im Simulator nachrechnen",
+          "resources": [
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/space-grotesk-latin-var.woff2",
+              "bytes": 22288
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/inter-latin-var.woff2",
+              "bytes": 48256
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/css/tokens.css",
+              "bytes": 1166
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/start/start.css",
+              "bytes": 3699
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/img/hero/donau-neues-schloss-1920.webp",
+              "bytes": 186392
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/img/logo.svg",
+              "bytes": 979
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/ibm-plex-mono-latin-500.woff2",
+              "bytes": 14904
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/ibm-plex-mono-latin-400.woff2",
+              "bytes": 14648
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/img/region-light.svg",
+              "bytes": 212959
+            }
+          ]
+        },
+        {
+          "locale": "en-GB",
+          "values": [
+            "493,986",
+            "68",
+            "1,635",
+            "191",
+            "22,649",
+            "72,095"
+          ],
+          "labels": [
+            "Measured",
+            "Area",
+            "Planned",
+            "Planned",
+            "Measured",
+            "Planned"
+          ],
+          "insights": "Three insights Derived from the data, with method and limits documented. 01 Service thins out sharply at weekends On weekdays 92.1% of residents live in the catchment of a served stop, on Sundays 59.4%. Sunday has 21.9% of the weekday departures. PLANNED · MODEL 02 Service gaps are spatially concentrated 66,426 residents (13.4%) have no adequately served stop within walking distance on weekdays. 10 of 68 municipalities are below 80% coverage. MODEL 03 The walk is longer than the straight line 97.7% of residents have a served stop within 750 m in a straight line. Confirmed within 10 minutes over the footpath network: 80.9%. MODEL · OSM",
+          "studies": "Case studies from the scenario simulator Hypothetical measures on real lines. Results are modelled, not a demand or operations forecast. SIMULATION Sunday service in the Neuburg-Schrobenhausen district 14 additional Sunday trips on line 430, both directions. 19.7% → 35.4% Sunday coverage in the district +15,275 residents at a stop served on Sundays Recompute in the simulator SIMULATION More frequent service in Schweitenkirchen 4 additional weekday trips on line 9243. 20.2% → 61.2% Coverage rate of the municipality +2,247 residents adequately served (simplified rural rule, no proof of trip pairs) Recompute in the simulator",
+          "resources": [
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/space-grotesk-latin-var.woff2",
+              "bytes": 22288
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/css/tokens.css",
+              "bytes": 1166
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/inter-latin-var.woff2",
+              "bytes": 48256
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/start/start.css",
+              "bytes": 3699
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/img/hero/donau-neues-schloss-1920.webp",
+              "bytes": 186392
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/img/logo.svg",
+              "bytes": 979
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/ibm-plex-mono-latin-500.woff2",
+              "bytes": 14904
+            },
+            {
+              "path": "/ingolstadt-mobility-intelligence/assets/fonts/ibm-plex-mono-latin-400.woff2",
+              "bytes": 14648
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "EXECUTIVE",
+      "status": "bestanden",
+      "evidence": {
+        "got": [
+          "493.986",
+          "1.635",
+          "191",
+          "86,6%"
+        ],
+        "labels": [
+          "Messwert",
+          "Soll",
+          "Soll",
+          "Modell"
+        ],
+        "details": "Versorgungsquote 86,6% 66.426 Einwohner ohne ausreichende Versorgung Haltestelle mit Abfahrt am Stichtag in Gehweite Mo–Fr 92,1 % Sa 76,7 % So 59,4 % Werktag MODELL"
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "MODULES-1440",
+      "status": "bestanden",
+      "evidence": {
+        "links": [
+          {
+            "id": "uebersicht",
+            "status": "live",
+            "title": "ÖPNV – Executive Overview · Planung · Wirkungsanalyse",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "abdeckung",
+            "status": "live",
+            "title": "Netzabdeckung",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "linien",
+            "status": "live",
+            "title": "Liniencontrolling",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "haltestellen",
+            "status": "live",
+            "title": "Haltestellenanalyse",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "gemeinden",
+            "status": "live",
+            "title": "Gemeindevergleich",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "angebot",
+            "status": "live",
+            "title": "Verkehrsangebot",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "erreichbarkeit",
+            "status": "live",
+            "title": "Erreichbarkeit",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "luecken",
+            "status": "live",
+            "title": "Versorgungslücken",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "szenario",
+            "status": "live",
+            "title": "Mobility Scenario Simulator",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "wirtschaftlichkeit",
+            "status": "planned",
+            "title": "Wirtschaftlichkeitsanalyse",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "einnahmen",
+            "status": "planned",
+            "title": "Einnahmeaufteilung",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "echtzeit",
+            "status": "live",
+            "title": "Echtzeit-Monitoring",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "fahrplanaenderungen",
+            "status": "live",
+            "title": "Fahrplanänderungen",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "datenqualitaet",
+            "status": "live",
+            "title": "Data Quality Center",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "stammdaten",
+            "status": "planned",
+            "title": "Stammdatenmanagement",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "methodik",
+            "status": "live",
+            "title": "Methodik",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "quellen",
+            "status": "live",
+            "title": "Datenquellen",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "pipeline",
+            "status": "live",
+            "title": "Datenpipeline",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "architektur",
+            "status": "live",
+            "title": "Systemarchitektur",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "roadmap",
+            "status": "live",
+            "title": "Roadmap",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "id": "projekt",
+            "status": "live",
+            "title": "Über das Projekt",
+            "widths": [
+              1440,
+              1440
+            ]
+          },
+          {
+            "requested": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "hash": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "title": "Gemeindevergleich"
+          },
+          {
+            "requested": "#tag=sonntag&kreis=09185&gem=09185125",
+            "hash": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "title": "Gemeindevergleich"
+          },
+          {
+            "requested": "#/datenqualitaet?tab=explorer&rule=DQ-F11",
+            "hash": "#/datenqualitaet?tab=explorer&rule=DQ-F11",
+            "title": "Data Quality Center"
+          },
+          {
+            "requested": "#/fahrplanaenderungen?tag=sonntag&run=cutover_latest&tab=areas",
+            "hash": "#/fahrplanaenderungen?tag=sonntag&run=cutover_latest&tab=areas",
+            "title": "Fahrplanänderungen"
+          },
+          {
+            "requested": "#/erreichbarkeit?tag=sonntag&tab=areas&sp=60&m=10",
+            "hash": "#/erreichbarkeit?tag=sonntag&tab=areas&sp=60&m=10",
+            "title": "Erreichbarkeit"
+          },
+          {
+            "requested": "#/echtzeit?tab=sources",
+            "hash": "#/echtzeit?tab=sources",
+            "title": "Echtzeit-Monitoring"
+          }
+        ],
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "MODULES-390",
+      "status": "bestanden",
+      "evidence": {
+        "links": [
+          {
+            "id": "uebersicht",
+            "status": "live",
+            "title": "ÖPNV – Executive Overview · Planung · Wirkungsanalyse",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "abdeckung",
+            "status": "live",
+            "title": "Netzabdeckung",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "linien",
+            "status": "live",
+            "title": "Liniencontrolling",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "haltestellen",
+            "status": "live",
+            "title": "Haltestellenanalyse",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "gemeinden",
+            "status": "live",
+            "title": "Gemeindevergleich",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "angebot",
+            "status": "live",
+            "title": "Verkehrsangebot",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "erreichbarkeit",
+            "status": "live",
+            "title": "Erreichbarkeit",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "luecken",
+            "status": "live",
+            "title": "Versorgungslücken",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "szenario",
+            "status": "live",
+            "title": "Mobility Scenario Simulator",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "wirtschaftlichkeit",
+            "status": "planned",
+            "title": "Wirtschaftlichkeitsanalyse",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "einnahmen",
+            "status": "planned",
+            "title": "Einnahmeaufteilung",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "echtzeit",
+            "status": "live",
+            "title": "Echtzeit-Monitoring",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "fahrplanaenderungen",
+            "status": "live",
+            "title": "Fahrplanänderungen",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "datenqualitaet",
+            "status": "live",
+            "title": "Data Quality Center",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "stammdaten",
+            "status": "planned",
+            "title": "Stammdatenmanagement",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "methodik",
+            "status": "live",
+            "title": "Methodik",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "quellen",
+            "status": "live",
+            "title": "Datenquellen",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "pipeline",
+            "status": "live",
+            "title": "Datenpipeline",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "architektur",
+            "status": "live",
+            "title": "Systemarchitektur",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "roadmap",
+            "status": "live",
+            "title": "Roadmap",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "id": "projekt",
+            "status": "live",
+            "title": "Über das Projekt",
+            "widths": [
+              390,
+              390
+            ]
+          },
+          {
+            "requested": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "hash": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "title": "Gemeindevergleich"
+          },
+          {
+            "requested": "#tag=sonntag&kreis=09185&gem=09185125",
+            "hash": "#/gemeinden?tag=sonntag&kreis=09185&sel=09185125",
+            "title": "Gemeindevergleich"
+          },
+          {
+            "requested": "#/datenqualitaet?tab=explorer&rule=DQ-F11",
+            "hash": "#/datenqualitaet?tab=explorer&rule=DQ-F11",
+            "title": "Data Quality Center"
+          },
+          {
+            "requested": "#/fahrplanaenderungen?tag=sonntag&run=cutover_latest&tab=areas",
+            "hash": "#/fahrplanaenderungen?tag=sonntag&run=cutover_latest&tab=areas",
+            "title": "Fahrplanänderungen"
+          },
+          {
+            "requested": "#/erreichbarkeit?tag=sonntag&tab=areas&sp=60&m=10",
+            "hash": "#/erreichbarkeit?tag=sonntag&tab=areas&sp=60&m=10",
+            "title": "Erreichbarkeit"
+          },
+          {
+            "requested": "#/echtzeit?tab=sources",
+            "hash": "#/echtzeit?tab=sources",
+            "title": "Echtzeit-Monitoring"
+          }
+        ],
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "FILTERS",
+      "status": "bestanden",
+      "evidence": [
+        {
+          "speed": 75,
+          "lower": "47,5 %",
+          "upper": "96,6 %",
+          "air": "65,7 %"
+        },
+        {
+          "speed": 60,
+          "lower": "44,7 %",
+          "upper": "93,9 %",
+          "air": "65,7 %"
+        },
+        {
+          "speed": 50,
+          "lower": "41,5 %",
+          "upper": "90,7 %",
+          "air": "65,7 %"
+        }
+      ],
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "DEMO",
+      "status": "bestanden",
+      "evidence": [
+        {
+          "step": 1,
+          "id": "uebersicht",
+          "title": "Die regionale Datenbasis",
+          "text": "493.986 Einwohner in 68 Gemeinden, 1.635 Haltestellen und 191 Linien am Werktag. Grundlage sind der DELFI-Sollfahrplan vom 05.12.2026 und der Zensus 2022 im 100-m-Gitter.",
+          "caseSelection": null
+        },
+        {
+          "step": 2,
+          "id": "angebot",
+          "title": "Werktag und Wochenende",
+          "text": "Am Werktag wohnen 92,1 % der Einwohner im Einzugsbereich einer bedienten Haltestelle, am Sonntag 59,4 %. Sonntags fahren 21,9 % der Werktagsabfahrten.",
+          "caseSelection": null
+        },
+        {
+          "step": 3,
+          "id": "luecken",
+          "title": "Räumliche Versorgungslücken",
+          "text": "66.426 Einwohner haben werktags keine ausreichend bediente Haltestelle in Gehweite. 10 von 68 Gemeinden sind zu weniger als 80 % erschlossen. Die Karte zeigt, wo.",
+          "caseSelection": null
+        },
+        {
+          "step": 4,
+          "id": "erreichbarkeit",
+          "title": "Luftlinie und Fußweg",
+          "text": "97,7 % der Einwohner haben eine bediente Haltestelle in 750 m Luftlinie. Über das OpenStreetMap-Fußwegenetz bestätigt in höchstens 10 Minuten: 80,9 %. Modellierte Netzwege, keine vor Ort bestätigten Gehzeiten.",
+          "caseSelection": null
+        },
+        {
+          "step": 5,
+          "id": "szenario",
+          "title": "Wirkung einer Maßnahme",
+          "text": "Fallstudie im Szenario-Simulator: 14 zusätzliche Sonntagsfahrten auf Linie 430 heben die Sonntagserschließung im Landkreis Neuburg-Schrobenhausen im Modell von 19,7 % auf 35,4 %. Im Simulator lässt sich die Fallstudie über das Auswahlfeld laden und nachrechnen.",
+          "caseSelection": ""
+        },
+        {
+          "step": 6,
+          "id": "datenqualitaet",
+          "title": "Datenqualität und Methodik",
+          "text": "Ein Prüfregelkatalog kontrolliert Stammdaten, Fahrplan, Pipeline, Echtzeit, Fahrplanänderungen und Erreichbarkeit. Jede Kennzahl ist als Soll-, Mess-, Modell- oder Simulationswert gekennzeichnet; Methode und Quellen sind dokumentiert.",
+          "caseSelection": null
+        }
+      ],
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "LANG-RACE",
+      "status": "bestanden",
+      "evidence": {
+        "hash": "#/abdeckung?lang=de",
+        "language": "de",
+        "title": "Netzabdeckung · Ingobility",
+        "heading": "Netzabdeckung",
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "LANG-TOGGLE",
+      "status": "bestanden",
+      "evidence": {
+        "hash": "#/quellen?lang=de",
+        "language": "de",
+        "title": "Datenquellen · Ingobility",
+        "heading": "Datenquellen",
+        "pressed": "de",
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "SIM-BOTH",
+      "status": "bestanden",
+      "evidence": [
+        {
+          "id": "nd_sonntag",
+          "kpis": "Erschließung Sonntag 19,7 % → 35,4 % +15,8 Pp. (+80,3 % relativ) MODELL Versorgungsquote (Werktag) 83,2 % → 83,2 % ±0,0 Pp. MODELL Neu erschlossen (So) 15.275 SZENARIO Neu ausreichend versorgt (Werktag) 0 SZENARIO Zusätzlich bediente Haltestellen (So) 51 SZENARIO Zusätzliche Fahrzeugfahrten 14 So 14 SZENARIO Zusätzliche Haltestellenabfahrten 602 SZENARIO Zusätzliche Fahrzeug-km / Tag ≥ 635 km Näherung: Untergrenze (Luftlinie) · vollständige Fahrten, nicht nur im Gebiet SZENARIO Modellierte Zusatzkosten p. a. – Kostensatz fehlt ANNAHME Kosten je neu erschlossenem Einwohner (VGI-Gebiet) – Kostensatz fehlt · bezogen auf 15.275 neu erschlossene Einwohner im VGI-Gebiet ANNAHME",
+          "maps": 2
+        },
+        {
+          "id": "gem_takt",
+          "kpis": "Erschließung Werktag 76,7 % → 76,7 % ±0,0 Pp. MODELL Versorgungsquote (Werktag) 20,2 % → 61,2 % +40,9 Pp. (+202,3 % relativ) MODELL Neu erschlossen (Mo–Fr) 0 SZENARIO Neu ausreichend versorgt (Werktag) 2.247 SZENARIO Zusätzlich bediente Haltestellen (Mo–Fr) 0 SZENARIO Zusätzliche Fahrzeugfahrten 4 Mo–Fr 4 SZENARIO Zusätzliche Haltestellenabfahrten 68 SZENARIO Zusätzliche Fahrzeug-km / Tag ≥ 88 km Näherung: Untergrenze (Luftlinie) · vollständige Fahrten, nicht nur im Gebiet SZENARIO Modellierte Zusatzkosten p. a. – Kostensatz fehlt ANNAHME Kosten je neu erschlossenem Einwohner (VGI-Gebiet) – Kostensatz fehlt · bezogen auf 0 neu erschlossene Einwohner im VGI-Gebiet ANNAHME",
+          "maps": 2
+        }
+      ],
+      "errors": [],
+      "http": []
+    }
+  ]
+}

@@ -146,6 +146,15 @@ dl-de/by-2-0); die Namensnennungen stehen in `meta.licences` des Pakets und in d
 | Art der Werte | **Modellwert** (modellierte Netzwege, keine vor Ort bestätigten Gehzeiten) |
 | Details | [erreichbarkeit.md](erreichbarkeit.md) |
 
+### A10 Titelfoto (Ingobility 3.0)
+
+| | |
+|---|---|
+| Quelle | Wikimedia Commons, „Donau in Ingolstadt von der Konrad-Adenauer-Brücke 004“, DALIBRI, Aufnahme 19.01.2025 |
+| Lizenz | CC BY-SA 4.0; Namensnennung am Bild auf Einstiegsseite und Dashboard |
+| Bearbeitung | Ausschnitt 2:1, Größen 1920/1280/800 px, WebP/JPEG; die bearbeiteten Dateien stehen ebenfalls unter CC BY-SA 4.0 |
+| Details | `dashboard/assets/img/hero/ATTRIBUTION.txt` |
+
 ## B. Berichte zur Einordnung
 
 ### B1 Beschlussvorlage V0444/17 „Fortschreibung Nahverkehrsplan“

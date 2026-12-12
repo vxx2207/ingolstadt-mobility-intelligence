@@ -39,6 +39,31 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
    VGI-Gebiet zu, ordnet jede Zelle über die Gemeindegrenzen zu und zählt, wie viele Einwohner
    eine ausreichend bediente Haltestelle in Gehweite haben (KD-Baum, Luftlinie, Meter in UTM32).
 
+## Ingobility 3.0: Produktauftritt, Designsystem und Detailmodule
+
+- **Branding:** eigenes Logo, Wortmarke und Favicon; lokale Schriften (OFL); Palette Donau-Petrol, Navy, Terracotta.
+- **Einstiegsseite** `dashboard/start/` (DE/EN):
+  - statisch und aus den Exporten generiert;
+  - Fallstudien mit derselben Simulations-Engine nachgerechnet;
+  - die Projektadresse ohne `#` führt hierher.
+- **Executive Dashboard nach Mockup und Review:**
+  - Hero etwa 30 % niedriger, KPI-Karten etwa 40 % kompakter;
+  - Karte und Erkenntnisse im ersten Bildschirm;
+  - Haltestellen nach drei Kategorien (1.306 erfüllt, 312 unter Grenzwert, 17 ohne Werktagsabfahrt, zusammen 329 mit Versorgungsdefizit).
+- **Detailmodule:**
+  - Modulkopf mit Icon, Kontextleiste, kompakte KPIs, Tabellen, Filter, einklappbare Kartenlegende und geschlossenes Ebenenmenü;
+  - Simulator mit Ergebnishierarchie (zwei Hauptkennzahlen, acht Nebenkennzahlen) und lesbarer Konfiguration;
+  - Datenpipeline ohne Überlauf;
+  - Netzabdeckung: Anteil unter Grenzwert ausdrücklich auf bediente Haltestellen bezogen.
+- **Smartphone:** kompakter Hero, KPI-Karten zweispaltig, Tabreihen mit sichtbarem Scrollhinweis, Kartenlegende unter der Karte.
+- **Korrekturen:**
+  - Kartenaufrufe serialisiert: kein „Style is not done loading“ mehr im Simulator;
+  - Plotly lädt nur für Ansichten mit Diagrammen und erst nach dem ersten Bild;
+  - der Accessibility-Batch startet nicht mehr bei Pushes auf `main`.
+- **README-Zahlen:**
+  - 44 Prüfregeln, davon 42 ausgeführt (24 ohne Befund, 18 mit Befund), 2 nicht ausführbar;
+  - Sonntags-Modell-Obergrenze 96,6 %.
+
 ## Ingobility 2.0: Enterprise-Oberfläche (`dashboard/`)
 
 Die lange, redaktionelle Einzelseite ist durch eine Application Shell ersetzt: dunkle, einklappbare

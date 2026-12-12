@@ -1,0 +1,349 @@
+{
+  "browser": "145.0.7632.6",
+  "results": [
+    {
+      "id": "NAV",
+      "name": "Navigation, Deep Links, Verlauf und Platzhalter",
+      "status": "bestanden",
+      "result": {
+        "liveLinks": 18
+      },
+      "ms": 1797,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "FILTER",
+      "name": "Kreis und zwei Verkehrstage mit Referenzwert",
+      "status": "bestanden",
+      "result": {
+        "hash": "#/uebersicht?tag=sonntag&kreis=09185"
+      },
+      "ms": 1409,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "MAP",
+      "name": "Kartenlayer, Kartenattribution und Auswahl",
+      "status": "bestanden",
+      "ms": 1441,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "TABLE-CSV",
+      "name": "Tabellensuche, Sortierung und CSV-Inhalt",
+      "status": "bestanden",
+      "result": {
+        "file": "ingobility_haltestellen_werktag.csv"
+      },
+      "ms": 1366,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "SIM",
+      "name": "Fachliche Referenz, Szenariospeicher, JSON-Rundlauf",
+      "status": "bestanden",
+      "result": {
+        "weekdayCoverage": "92,1 %",
+        "sundayCase": "19,7 % → 35,4 %",
+        "newResidents": "15.275",
+        "format": "ingobility-scenarios"
+      },
+      "ms": 2189,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "I18N",
+      "name": "Sprachumschaltung, URL und Reload",
+      "status": "bestanden",
+      "result": {
+        "englishSkipLabel": "Skip to content"
+      },
+      "ms": 1518,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "DQ",
+      "name": "Datenqualität, Prüfregel und lokaler JSON-Export",
+      "status": "bestanden",
+      "ms": 1239,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "ACC",
+      "name": "Accessibility-Status, Sonntag, Tabellen und CSV-Kontext",
+      "status": "bestanden",
+      "result": {
+        "scope": "vgi",
+        "file": "ingobility_erreichbarkeit_gemeinden_sonntag_75_10.csv"
+      },
+      "ms": 1566,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "DATA-LOADING",
+      "name": "Verzögerte Daten zeigen benannten Status und werden ersetzt",
+      "status": "bestanden",
+      "result": {
+        "observation": {
+          "message": "Ingobility wird geladen …"
+        },
+        "issue": false
+      },
+      "ms": 319,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "DATA-REQUIRED",
+      "name": "Pflichtdatenfehler und Rollback auf Fehlerzustand",
+      "status": "bestanden",
+      "ms": 84,
+      "pageErrors": [
+        "Error: oepnv_simuliert.json: HTTP 404\n    at loadData (http://127.0.0.1:21701/assets/js/core/data.js:16:17)\n    at async Promise.all (index 1)\n    at async boot (http://127.0.0.1:21701/assets/js/main.js:221:14)"
+      ],
+      "httpErrors": [
+        [
+          "/oepnv.json",
+          404
+        ],
+        [
+          "/oepnv_simuliert.json",
+          404
+        ]
+      ]
+    },
+    {
+      "id": "DATA-OPTIONAL",
+      "name": "Optionale Accessibility-Daten zeigen Leerzustand",
+      "status": "bestanden",
+      "ms": 203,
+      "pageErrors": [],
+      "httpErrors": [
+        [
+          "/acc/acc.json",
+          404
+        ]
+      ]
+    },
+    {
+      "id": "KB-SKIP",
+      "name": "Skip-Link behält Modul und erreicht Hauptinhalt",
+      "status": "bestanden",
+      "result": {
+        "observation": {
+          "initialFocus": "BODY",
+          "hash": "#/linien",
+          "focus": "content",
+          "inContent": true
+        },
+        "issue": false
+      },
+      "ms": 399,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "KB-NAV",
+      "name": "Geschlossene Mobilnavigation ist außerhalb des Tabpfads",
+      "status": "bestanden",
+      "result": {
+        "observation": [
+          {
+            "id": "tbMenu",
+            "link": null,
+            "sidebar": false,
+            "left": 12,
+            "right": 44,
+            "focusVisible": true
+          },
+          {
+            "id": "tbInfo",
+            "link": null,
+            "sidebar": false,
+            "left": 171,
+            "right": 203,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": null,
+            "sidebar": false,
+            "left": 217,
+            "right": 254,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": null,
+            "sidebar": false,
+            "left": 256,
+            "right": 294,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": "https://github.com/vxx2207/ingolstadt-mobility-intelligence/blob/main/docs/quellen.md",
+            "sidebar": false,
+            "left": 33,
+            "right": 305,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": "https://www.opendata-oepnv.de/ht/de/organisation/delfi/startseite",
+            "sidebar": false,
+            "left": 29,
+            "right": 82,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": "https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip",
+            "sidebar": false,
+            "left": 29,
+            "right": 82,
+            "focusVisible": true
+          },
+          {
+            "id": "",
+            "link": "https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip",
+            "sidebar": false,
+            "left": 29,
+            "right": 82,
+            "focusVisible": true
+          }
+        ],
+        "issue": false
+      },
+      "ms": 164,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "KB-DIALOG",
+      "name": "Dialog öffnet per Tastatur, ESC und Fokus-Rückgabe",
+      "status": "bestanden",
+      "ms": 244,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "KB-TABS",
+      "name": "Modultabs unterstützen Pfeilnavigation",
+      "status": "bestanden",
+      "result": {
+        "observation": {
+          "focus": "map",
+          "active": "map",
+          "first": "overview"
+        },
+        "issue": false
+      },
+      "ms": 244,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "LAYOUT-320",
+      "name": "Reflow bei 320 CSS-Pixeln auf vier Routen",
+      "status": "bestanden",
+      "result": {
+        "observation": {
+          "quellen": {
+            "viewport": 320,
+            "document": 320
+          },
+          "pipeline": {
+            "viewport": 320,
+            "document": 320
+          },
+          "erreichbarkeit": {
+            "viewport": 320,
+            "document": 320
+          },
+          "szenario": {
+            "viewport": 320,
+            "document": 320
+          }
+        },
+        "issue": false
+      },
+      "ms": 417,
+      "pageErrors": [],
+      "httpErrors": []
+    },
+    {
+      "id": "CONTRAST",
+      "name": "Stichprobe sichtbarer Beschriftungen mit Vollton-Hintergrund",
+      "status": "bestanden",
+      "result": {
+        "observation": [
+          {
+            "selector": ".kpi-top",
+            "text": "Einwohner im VGI-Gebiet",
+            "fg": "rgb(78, 93, 112)",
+            "bg": "rgb(255, 255, 255)",
+            "size": 12.5,
+            "weight": "600",
+            "ratio": 6.72,
+            "minimum": 4.5,
+            "pass": true
+          },
+          {
+            "selector": ".kpi-foot",
+            "text": "MESSWERT",
+            "fg": "rgb(78, 93, 112)",
+            "bg": "rgb(255, 255, 255)",
+            "size": 11.5,
+            "weight": "400",
+            "ratio": 6.72,
+            "minimum": 4.5,
+            "pass": true
+          },
+          {
+            "selector": ".sb-group > div",
+            "unresolved": true
+          },
+          {
+            "selector": ".sb-link[aria-current]",
+            "unresolved": true
+          },
+          {
+            "selector": "#fDay [aria-pressed=true]",
+            "text": "Werktag",
+            "fg": "rgb(11, 79, 94)",
+            "bg": "rgb(255, 255, 255)",
+            "size": 13,
+            "weight": "600",
+            "ratio": 9.15,
+            "minimum": 4.5,
+            "pass": true
+          },
+          {
+            "selector": "#fLang [aria-pressed=false]",
+            "text": "EN",
+            "fg": "rgb(78, 93, 112)",
+            "bg": "rgb(238, 242, 245)",
+            "size": 13,
+            "weight": "500",
+            "ratio": 5.97,
+            "minimum": 4.5,
+            "pass": true
+          }
+        ],
+        "issue": false
+      },
+      "ms": 258,
+      "pageErrors": [],
+      "httpErrors": []
+    }
+  ]
+}

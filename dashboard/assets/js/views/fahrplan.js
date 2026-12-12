@@ -6,7 +6,7 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, date, lang } from '../core/i18n.js';
-import { S, href, setLocal } from '../core/state.js';
+import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { loadTt, loadDq, loadGeo, kreisShort } from '../core/data.js';
 import { card, pageHeader, badge, callout, kpi, dtype, empty, chart, select } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
@@ -16,7 +16,7 @@ const TABS = ['overview', 'lines', 'stops', 'headways', 'areas', 'deliveries', '
 const CLASSES = ['planned', 'delivery', 'review', 'identity'];
 const CLS_BADGE = { planned: 'info', delivery: 'neutral', review: 'warn', identity: 'warn' };
 // map colours: no green (not an improvement scale); review/identity grey
-const MAPC = { more: '#0078BE', entered: '#003B70', fewer: '#E8913A', left: '#9A3412', review: '#94A3B8' };
+const MAPC = { more: '#0F6275', entered: '#0B4F5E', fewer: '#E8913A', left: '#9A3412', review: '#94A3B8' };
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
 let T = null;          // { tt, dq, run, dt, rep }
 
@@ -46,7 +46,9 @@ function ctxCols({ pair = true, rowClass = false } = {}) {
 }
 
 export async function render(root) {
+  const navAt = navId();   // outdated after a newer navigation
   const [tt, dq] = await Promise.all([loadTt(), loadDq()]);
+  if (!isCurrent(navAt)) return;
   const runs = tt?.runs || [];
   const run = runs.find(r => r.id === S.p.run) || runs[0] || null;
   const dt = S.day;
@@ -142,8 +144,8 @@ function overview(el) {
     </div>`;
   const types = run.by_day_type;
   plot(document.getElementById('ttDays'), [
-    { type: 'bar', name: t(`tt.side.old.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_old_trips), marker: { color: '#9CC9E6' } },
-    { type: 'bar', name: t(`tt.side.new.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_new_trips), marker: { color: '#003B70' },
+    { type: 'bar', name: t(`tt.side.old.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_old_trips), marker: { color: '#9CCFDB' } },
+    { type: 'bar', name: t(`tt.side.new.${kind}`), x: types.map(x => t(`day.${x.day_type}`)), y: types.map(x => x.mean_new_trips), marker: { color: '#0B4F5E' },
       customdata: types.map(x => [x.flagged_days, x.compared_days]), hovertemplate: `%{x}: %{y:,.0f}<br>${t('tt.days.flagged')}: %{customdata[0]} / %{customdata[1]}<extra></extra>` },
   ], { barmode: 'group', yaxis: ax({ title: t('tt.days.y'), tickformat: ',d' }), legend: { orientation: 'h', y: 1.14 },
     annotations: types.map(x => ({ x: t(`day.${x.day_type}`), y: Math.max(x.mean_old_trips, x.mean_new_trips), yshift: 14, showarrow: false,
@@ -220,7 +222,9 @@ async function stopsTab(el) {
   ], { rows, rowKey: 'i', sort: { key: 'dep', dir: 1 }, height: 'h360', dense: true, searchKeys: ['name'], csv: `ingobility_fahrplan_haltestellen_${T.run.id}_${T.dt}.csv`, csvExtra: ctxCols({ rowClass: true }) });
   const geoRows = rows.filter(r => r.lat != null);
   if (!geoRows.length) { document.getElementById('ttMap').innerHTML = empty(t('tt.map.none'), '', 'pin'); return; }
+  const navAt = navId();   // outdated after a newer navigation
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+  if (!isCurrent(navAt)) return;
   const host = document.getElementById('ttMap');
   if (!host) return;
   host.querySelector('.skel')?.remove();
