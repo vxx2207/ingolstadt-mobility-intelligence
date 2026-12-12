@@ -39,6 +39,21 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
    VGI-Gebiet zu, ordnet jede Zelle über die Gemeindegrenzen zu und zählt, wie viele Einwohner
    eine ausreichend bediente Haltestelle in Gehweite haben (KD-Baum, Luftlinie, Meter in UTM32).
 
+## Ingobility 3.1: Reporting Center
+
+- **Neu:** Ansicht „Reporting Center“ (`#/berichte`) mit Management-, Landkreis- und Gemeindebericht;
+  Konfiguration von Typ, Gebiet und Verkehrstag in der URL.
+- **Reporting Engine** in sieben Schichten (`dashboard/assets/js/report/`): Datenbeschaffung, Kennzahlen,
+  Prüfregeln, Konfiguration, Vorlagen, Darstellung/SVG, Export. Details: `docs/reporting/`.
+- **Kennzahlenprüfung:** Die je-1.000-Felder des Exports nutzen auf Kreisebene die amtliche Einwohnerzahl
+  (31.12.2025), auf Gemeindeebene das Zensusgitter (15.05.2022). Das Reporting rechnet alle je-1.000-Werte
+  einheitlich mit dem Zensusgitter und weist den Stand aus. Die Exportdaten selbst sind unverändert.
+- **Druck:** eigenes `@media print` (A4, keine Bedienelemente, keine Umbrüche in Karten und Zeilen).
+- **Exporte:** CSV mit Kontextspalten, JSON mit Konfiguration, Tabellen-Schnittstelle `ingobility-report-tables` 1.0.0.
+- **Version 3.1.0**; Einstiegsseiten mit der neuen Versionsnummer neu erzeugt.
+- **Tests:** `tests/report/engine.test.mjs` (22), `tests/test_reporting.py` (9, mit Python-Gegenrechnung),
+  9 neue Browser-Tests je Browser.
+
 ## Ingobility 3.0: Produktauftritt, Designsystem und Detailmodule
 
 - **Branding:** eigenes Logo, Wortmarke und Favicon; lokale Schriften (OFL); Palette Donau-Petrol, Navy, Terracotta.

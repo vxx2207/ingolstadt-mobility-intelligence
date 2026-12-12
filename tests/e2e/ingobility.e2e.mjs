@@ -1180,6 +1180,113 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       fs.writeFileSync(f, JSON.stringify([...prev, ...FILTER_LOG], null, 1));
     }
   }
+  // ---- Reporting Center (3.1) ------------------------------------------------
+  {
+    const rc = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+    const rp = await rc.newPage();
+    const rerr = [];
+    rp.on('pageerror', e => rerr.push(e.message));
+    rp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) rerr.push(m.text()); });
+    const ropen = async hash => { await rp.goto('about:blank'); await rp.goto(`${base}/index.html${hash}`); await rp.waitForSelector('#rpCfg .rp-type', { timeout: 20000 }); };
+    const kpiText = async id => rp.evaluate(i => { const c = [...document.querySelectorAll('.rp-kpi')].find(k => k.querySelector('.rp-kpi-l span').textContent === i); return c ? c.querySelector('.rp-kpi-v').textContent : null; }, id);
+
+    await check(`${B}: reporting center offers exactly the three implemented report types`, async () => {
+      await ropen('#/berichte');
+      await rp.waitForSelector('#rpSheet', { timeout: 20000 });
+      const types = await rp.locator('.rp-type').evaluateAll(b => b.map(x => x.dataset.typ));
+      assert(types.join() === 'management,kreis,gemeinde', `types ${types}`);
+      assert(await rp.locator('#rpTitle').textContent() === 'Managementbericht', 'management report title');
+      for (const s of ['.rp-summary li', '.rp-kpi', '.rp-fig svg', '.rp-table', '.rp-rec', '.rp-sources li', '.rp-limits li', '.rp-stands > div'])
+        assert(await rp.locator(`#rpSheet ${s}`).count() > 0, `missing ${s}`);
+      assert(/unabhängiges Analyse/.test(await rp.locator('.rp-foot').innerText()), 'independence note');
+      assert(await rp.locator('.sb-link[data-id="berichte"][aria-current="page"], .sb-link.active[data-id="berichte"]').count() === 1, 'sidebar entry');
+    });
+
+    await check(`${B}: area selection builds district and municipality reports`, async () => {
+      await rp.locator('.rp-type[data-typ="kreis"]').click();
+      await rp.waitForSelector('.rp-empty', { timeout: 10000 });   // no silent default area
+      await rp.selectOption('#rpKreis', '09185');
+      await rp.waitForFunction(() => document.querySelector('#rpTitle')?.textContent === 'Landkreisbericht' && /Neuburg/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
+      assert(/[#&?]kreis=09185/.test(rp.url()) && /typ=kreis/.test(rp.url()), `url ${rp.url()}`);
+      assert(await rp.locator('[data-table="ranking"] tbody tr').count() === 18, 'ranking of 18 municipalities');
+      await rp.locator('.rp-type[data-typ="gemeinde"]').click();
+      await rp.waitForSelector('#rpGem', { timeout: 10000 });
+      await rp.selectOption('#rpGem', '09186152');
+      await rp.waitForFunction(() => /Schweitenkirchen/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
+      assert(await kpiText('Versorgungsquote (Mo–Fr)') === '20,2 %', 'municipality coverage rate');
+      assert((await kpiText('Fußweg ≤ 10 min (bestätigt–Obergrenze)')).includes('–'), 'walking range');
+    });
+
+    await check(`${B}: day type changes daily figures but keeps the weekday coverage rate`, async () => {
+      await ropen('#/berichte');
+      await rp.waitForSelector('#rpSheet');
+      const q = await kpiText('Versorgungsquote (Mo–Fr)'), d = await kpiText('Haltestellenabfahrten');
+      await rp.locator('[data-seg="rpDay"] button[data-v="sonntag"]').click();
+      await rp.waitForFunction(() => /Sonntag/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
+      assert(await kpiText('Versorgungsquote (Mo–Fr)') === q, 'coverage rate must stay the weekday value');
+      assert(await kpiText('Haltestellenabfahrten') === '15.760' && d === '72.095', `departures ${d} -> ${await kpiText('Haltestellenabfahrten')}`);
+      assert(/tag=sonntag/.test(rp.url()), 'day in the URL');
+    });
+
+    await check(`${B}: report CSV and JSON exports carry context and configuration`, async () => {
+      await ropen('#/berichte?typ=kreis&kreis=09185');
+      await rp.waitForSelector('[data-csv="ranking"]');
+      const [dl] = await Promise.all([rp.waitForEvent('download'), rp.locator('[data-csv="ranking"]').click()]);
+      assert(dl.suggestedFilename() === 'ingobility_bericht_kreis_ranking.csv', dl.suggestedFilename());
+      const csv = fs.readFileSync(await dl.path(), 'utf8').replace(/^\uFEFF/, '').split('\r\n');
+      assert(csv.length === 19, `rows ${csv.length}`);
+      for (const h of ['Gemeinde', 'Fahrplanstand', 'Bevölkerungsstand', 'Hinweis']) assert(csv[0].includes(h), `CSV header lacks ${h}`);
+      const [dj] = await Promise.all([rp.waitForEvent('download'), rp.locator('#rpJson').click()]);
+      const j = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
+      assert(j.format === 'ingobility-report' && j.config.kreis === '09185' && j.tables.length === 3 && j.stands.census === '2022-05-15', 'report JSON');
+      const [dt] = await Promise.all([rp.waitForEvent('download'), rp.locator('#rpTables').click()]);
+      const w = JSON.parse(fs.readFileSync(await dt.path(), 'utf8'));
+      assert(w.format === 'ingobility-report-tables' && w.sheets.length === 3 && w.sheets.every(s => s.columns.length && s.rows.length), 'table interface');
+    });
+
+    await check(`${B}: print layout shows only the A4 report`, async () => {
+      await ropen('#/berichte?typ=gemeinde&gem=09186152');
+      await rp.waitForSelector('#rpSheet');
+      await rp.emulateMedia({ media: 'print' });
+      for (const s of ['.sidebar', '.topbar', '.rp-config', '.rp-csv', '.ph'])
+        assert(!(await rp.locator(s).first().isVisible()), `${s} visible in print`);
+      assert(await rp.locator('#rpSheet').isVisible(), 'report hidden in print');
+      // the report logo owns its gradient (the sidebar logo is hidden in print)
+      assert(await rp.locator('.rp-brand svg #lg-rp').count() === 1, 'report logo gradient');
+      await rp.emulateMedia({ media: 'screen' });
+    });
+
+    await check(`${B}: reporting center in English`, async () => {
+      await ropen('#/berichte?typ=kreis&kreis=09161&lang=en');
+      await rp.waitForFunction(() => document.querySelector('#rpTitle')?.textContent === 'District report', null, { timeout: 15000 });
+      const txt = await rp.locator('#rpSheet').innerText();
+      assert(/Executive summary/.test(txt) && /Review recommendations/.test(txt) && /2022 census/.test(txt), 'English sections');
+      assert(!/Versorgungsquote|Einwohner \(/.test(txt.replace(/Fahrplandaten:.*|Einwohner:.*|Einwohner im Gitter:.*|Grenzwerte:.*|Fußwegnetz:.*|Datenqualität:.*/g, '')), 'German text left in the English report');
+    });
+
+    await check(`${B}: invalid report links show an error instead of another report`, async () => {
+      await ropen('#/berichte?typ=linien');
+      await rp.waitForSelector('#rpPreview .errbox', { timeout: 10000 });
+      assert(await rp.locator('#rpSheet').count() === 0, 'a report was built for a planned type');
+      await ropen('#/berichte?typ=gemeinde&gem=99999999');
+      await rp.waitForSelector('#rpPreview .errbox', { timeout: 10000 });
+      assert(await rp.locator('#rpSheet').count() === 0, 'a report was built for an unknown municipality');
+    });
+    assert(rerr.length === 0, `reporting page errors: ${rerr.join(' | ')}`);
+    await rc.close();
+  }
+
+  await check(`${B}: missing walking results are reported, not shown as zero`, async () => {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await c.route('**/acc/acc.json*', r => r.fulfill({ status: 404, body: '' }));
+    const p = await c.newPage();
+    await p.goto(`${base}/index.html#/berichte?typ=gemeinde&gem=09186152`);
+    await p.waitForSelector('#rpSheet', { timeout: 20000 });
+    const txt = await p.locator('#rpSheet').innerText();
+    assert(/acc\/acc\.json/.test(txt) && /Keine Fußwegergebnisse verfügbar/.test(txt), 'missing-data notice');
+    assert(!/Fußweg ≤ 10 min \(bestätigt–Obergrenze\)\s*\n\s*0/.test(txt), 'walking shown as zero');
+    await c.close();
+  });
 
   // ---- state consistency: desired state (URL) against rendered state (release fix after the filter retest) ----
   // P1-A: a module link used right after a filter change lost the filter (link built from the rendered state).
@@ -1568,7 +1675,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const p = await c.newPage();
     const routes = ['/start/', '/start/en.html', ...['uebersicht', 'abdeckung', 'linien', 'haltestellen', 'gemeinden', 'angebot', 'erreichbarkeit', 'erreichbarkeit?tab=areas', 'erreichbarkeit?tab=method',
       'erreichbarkeit?tab=quality', 'luecken', 'szenario', 'echtzeit', 'echtzeit?tab=quality', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=quality', 'datenqualitaet', 'datenqualitaet?tab=catalog',
-      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt'].map(r => `/index.html#/${r}`)];
+      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt', 'berichte', 'berichte?typ=kreis&kreis=09185', 'berichte?typ=gemeinde&gem=09186152'].map(r => `/index.html#/${r}`)];
     const over = [];
     // innermost visible-overflow containers that are wider than their box (diagnostics only)
     const culprits = () => [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1)
@@ -1583,7 +1690,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     }
     // 200 % zoom equivalent of 1440 x 900
     await p.setViewportSize({ width: 720, height: 450 });
-    for (const r of ['/start/', '/index.html#/uebersicht', '/index.html#/erreichbarkeit?tab=areas', '/index.html#/szenario']) {
+    for (const r of ['/start/', '/index.html#/uebersicht', '/index.html#/erreichbarkeit?tab=areas', '/index.html#/szenario', '/index.html#/berichte?typ=kreis&kreis=09185']) {
       await p.goto('about:blank'); await p.goto(`${base}${r}`); await p.waitForTimeout(800);
       const wv = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       if (wv > 1) over.push(`720px ${r}: +${wv}px [${await p.evaluate(culprits)}]`);

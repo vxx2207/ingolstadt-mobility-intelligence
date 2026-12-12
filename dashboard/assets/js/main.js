@@ -8,7 +8,7 @@ import { initGlobalBehaviours, openModal, errorBox, dtype } from './core/ui.js';
 import { loadPlotly } from './core/plot.js';
 
 // Views without charts or maps never request Plotly (82 % of the former start payload).
-const TEXT_VIEWS = new Set(['methodik', 'quellen', 'pipeline', 'projekt', 'roadmap', 'roadmap_overview']);
+const TEXT_VIEWS = new Set(['methodik', 'quellen', 'pipeline', 'projekt', 'roadmap', 'roadmap_overview', 'berichte']);
 
 export const REPO = 'https://github.com/vxx2207/ingolstadt-mobility-intelligence';
 let MODS = null;
