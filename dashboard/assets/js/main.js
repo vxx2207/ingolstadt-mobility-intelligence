@@ -88,6 +88,11 @@ function renderTopbar(item) {
   const tb = $('#topbar');
   const f = item.filters || [];
   const sim = D.meta.simuliert;
+  // The top bar is rebuilt on every route. Keep keyboard focus on the same control (e.g. the district
+  // list after a filter change); otherwise focus falls back to the page and the next key press is lost.
+  const ae = document.activeElement;
+  const host = ae && ae !== document.body && tb.contains(ae) ? ae.closest('[id]') : null;
+  const keep = host && tb.contains(host) ? { id: host.id, v: ae.dataset ? ae.dataset.v : undefined } : null;
   tb.innerHTML = `
     <button type="button" class="btn icon ghost tb-menu" id="tbMenu" aria-label="${esc(t('nav.open'))}" aria-controls="sidebar" aria-expanded="false">${icon('menu')}</button>
     <nav class="crumbs" aria-label="${esc(t('nav.breadcrumb'))}">
@@ -132,6 +137,11 @@ function renderTopbar(item) {
     renderSidebar();
     route(true);
   });
+  if (keep) {
+    const el = document.getElementById(keep.id);
+    const target = el && keep.v !== undefined ? el.querySelector(`[data-v="${keep.v}"]`) : el;
+    if (target) target.focus({ preventScroll: true });
+  }
 }
 
 function infoModal() {

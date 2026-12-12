@@ -1,0 +1,878 @@
+{
+  "browser": "145.0.7632.6",
+  "path": "/ingolstadt-mobility-intelligence",
+  "sample": [
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 1,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 1,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 1013,
+        "event_time": 1011.5,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 1030.2000000029802,
+        "event_time": 1030.1000000089407,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 17.2,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 1013,
+            "event_time": 1011.5,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 1030.2000000029802,
+            "event_time": 1030.1000000089407,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 1092,
+            "event_time": 1013.6000000089407,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 1098.7999999970198,
+            "event_time": 1030.6000000089407,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 1,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 2,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 2717.2999999970198,
+        "event_time": 2717,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 2724.2999999970198,
+        "event_time": 2724.2999999970198,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 7,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 2717.2999999970198,
+            "event_time": 2717,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 2724.2999999970198,
+            "event_time": 2724.2999999970198,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 2731.1000000089407,
+            "event_time": 2717.6000000089407,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 2737.1000000089407,
+            "event_time": 2724.5,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 1,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 3,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 4157.20000000298,
+        "event_time": 4156.600000008941,
+        "hash": "#/angebot"
+      },
+      "delay_ms": null,
+      "bothAccepted": false,
+      "trusted": false,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?tag=sonntag",
+        "day": "sonntag",
+        "district": "",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 4157.20000000298,
+            "event_time": 4156.600000008941,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 4165.600000008941,
+            "event_time": 4157.70000000298,
+            "hash": "#/angebot?tag=sonntag"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 1,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 4,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 5262.600000008941,
+        "event_time": 5262,
+        "hash": "#/angebot"
+      },
+      "delay_ms": null,
+      "bothAccepted": false,
+      "trusted": false,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?tag=sonntag",
+        "day": "sonntag",
+        "district": "",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 5262.600000008941,
+            "event_time": 5262,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 5399.5,
+            "event_time": 5263.100000008941,
+            "hash": "#/angebot?tag=sonntag"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 1,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 4406.5999999940395,
+        "event_time": 4404.79999999702,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 4422,
+        "event_time": 4421.79999999702,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 15.4,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 4406.5999999940395,
+            "event_time": 4404.79999999702,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 4422,
+            "event_time": 4421.79999999702,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 4445.5999999940395,
+            "event_time": 4407.29999999702,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 4470.29999999702,
+            "event_time": 4422.5999999940395,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 2,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 7552.899999991059,
+        "event_time": 7552,
+        "hash": "#/angebot"
+      },
+      "delay_ms": null,
+      "bothAccepted": false,
+      "trusted": false,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?tag=sonntag",
+        "day": "sonntag",
+        "district": "",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 7552.899999991059,
+            "event_time": 7552,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 7564.29999999702,
+            "event_time": 7553.5999999940395,
+            "hash": "#/angebot?tag=sonntag"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 3,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 10067,
+        "event_time": 10063.09999999404,
+        "hash": "#/angebot"
+      },
+      "delay_ms": null,
+      "bothAccepted": false,
+      "trusted": false,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?tag=sonntag",
+        "day": "sonntag",
+        "district": "",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 10067,
+            "event_time": 10063.09999999404,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 10106.5,
+            "event_time": 10070.5,
+            "hash": "#/angebot?tag=sonntag"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 4,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 12373.699999988079,
+        "event_time": 12369.199999988079,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 12428.59999999404,
+        "event_time": 12428.09999999404,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 54.9,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 12373.699999988079,
+            "event_time": 12369.199999988079,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 12428.59999999404,
+            "event_time": 12428.09999999404,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 12457.09999999404,
+            "event_time": 12378.59999999404,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 12488.79999999702,
+            "event_time": 12429.89999999106,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 1,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 4177.100000008941,
+        "event_time": 4169.29999999702,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 4183.5,
+        "event_time": 4183.20000000298,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 6.4,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 4177.100000008941,
+            "event_time": 4169.29999999702,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 4183.5,
+            "event_time": 4183.20000000298,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 4197.79999999702,
+            "event_time": 4177.600000008941,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 4210.20000000298,
+            "event_time": 4183.9000000059605,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 2,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 6972.79999999702,
+        "event_time": 6967.600000008941,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 6992.100000008941,
+        "event_time": 6991.70000000298,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 19.3,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 6972.79999999702,
+            "event_time": 6967.600000008941,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 6992.100000008941,
+            "event_time": 6991.70000000298,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 7012.4000000059605,
+            "event_time": 6975,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 7055,
+            "event_time": 6993.600000008941,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 3,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 9626,
+        "event_time": 9623.90000000596,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 9640.60000000894,
+        "event_time": 9640.10000000894,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 14.6,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 9626,
+            "event_time": 9623.90000000596,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 9640.60000000894,
+            "event_time": 9640.10000000894,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 9648.20000000298,
+            "event_time": 9627.79999999702,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 9662.90000000596,
+            "event_time": 9642.70000000298,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 4,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 11170.79999999702,
+        "event_time": 11168,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 11180,
+        "event_time": 11179.90000000596,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 9.2,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 11170.79999999702,
+            "event_time": 11168,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 11180,
+            "event_time": 11179.90000000596,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 11198.20000000298,
+            "event_time": 11171.60000000894,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 11211.20000000298,
+            "event_time": 11180.40000000596,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 5,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 12515.79999999702,
+        "event_time": 12511.79999999702,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 12530.79999999702,
+        "event_time": 12530.40000000596,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 15,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 12515.79999999702,
+            "event_time": 12511.79999999702,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 12530.79999999702,
+            "event_time": 12530.40000000596,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 12537.20000000298,
+            "event_time": 12516.79999999702,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 12548,
+            "event_time": 12532.29999999702,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "trusted-keyboard-queued",
+      "cpu": 4,
+      "order": "day-first",
+      "requested_delay_ms": 0,
+      "blocking_ms": 0,
+      "repetition": 6,
+      "day": {
+        "kind": "day",
+        "value": "sonntag",
+        "trusted": true,
+        "time": 14391.20000000298,
+        "event_time": 14387.29999999702,
+        "hash": "#/angebot"
+      },
+      "district": {
+        "kind": "district",
+        "value": "09186",
+        "trusted": true,
+        "time": 14398.5,
+        "event_time": 14398.5,
+        "hash": "#/angebot?tag=sonntag"
+      },
+      "delay_ms": 7.3,
+      "bothAccepted": true,
+      "trusted": true,
+      "preserved": false,
+      "state": {
+        "hash": "#/angebot?kreis=09186",
+        "day": "werktag",
+        "district": "09186",
+        "nav": "angebot",
+        "busy": null,
+        "events": [
+          {
+            "kind": "day",
+            "value": "sonntag",
+            "trusted": true,
+            "time": 14391.20000000298,
+            "event_time": 14387.29999999702,
+            "hash": "#/angebot"
+          },
+          {
+            "kind": "district",
+            "value": "09186",
+            "trusted": true,
+            "time": 14398.5,
+            "event_time": 14398.5,
+            "hash": "#/angebot?tag=sonntag"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?tag=sonntag",
+            "trusted": true,
+            "time": 14406.5,
+            "event_time": 14393,
+            "hash": "#/angebot?kreis=09186"
+          },
+          {
+            "kind": "hashchange",
+            "value": "#/angebot?kreis=09186",
+            "trusted": true,
+            "time": 14417.40000000596,
+            "event_time": 14398.90000000596,
+            "hash": "#/angebot?kreis=09186"
+          }
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "httpErrors": []
+}

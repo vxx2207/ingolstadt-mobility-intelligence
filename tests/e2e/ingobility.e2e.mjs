@@ -869,15 +869,10 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
           await p.locator('#fLang [data-v=en]').click();
           await h.started;
           await p.locator('#fLang [data-v=de]').click();
-          // each filter step is complete once the view is rendered again (as in the retest probe);
-          // the filter handlers build the next URL from the last rendered state
-          const rendered = () => p.waitForFunction(() => document.querySelector('#content .ph h1') && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 15000 });
+          // the filters follow each other without waiting for the re-render (fixed with the filter release fix)
           await p.locator('#fDay [data-v=sonntag]').click();
-          await p.waitForFunction(() => /tag=sonntag/.test(location.hash) && document.querySelector('#fDay [data-v=sonntag]')?.getAttribute('aria-pressed') === 'true');
-          await rendered();
           await p.locator('#fKreis').selectOption('09186');
-          await p.waitForFunction(() => /kreis=09186/.test(location.hash) && document.querySelector('#fKreis')?.value === '09186');
-          await rendered();
+          await p.waitForFunction(() => /tag=sonntag/.test(location.hash) && /kreis=09186/.test(location.hash));
           await deliver(p, h);
           let bad = await langIssues(p, 'de', 'angebot', /tag=sonntag.*kreis=09186|kreis=09186.*tag=sonntag/);
           assert(bad.length === 0, `after the late EN answer: ${bad.join(', ')}`);
@@ -1001,6 +996,188 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
         assert(bad.length === 0, `retry: ${bad.join(', ')}`);
       } finally { await c.close(); }
     });
+  }
+
+  // ---- global filters: fast inputs keep both filters (release fix after the 3.0 decision) ------
+  {
+    const FILTER_LOG = [];
+    const O = JSON.parse(fs.readFileSync(path.join(ROOT, 'oepnv.json'), 'utf8'));
+    const nf = new Intl.NumberFormat('de-DE');
+    const sunDep = k => nf.format(O.haltestellen.filter(h => !k || h.kreis === k).reduce((a, h) => a + h.dep_sonntag, 0));
+    const DAYDE = { werktag: 'Werktag', samstag: 'Samstag', sonntag: 'Sonntag' };
+    const KREISDE = { '': '', '09185': 'Landkreis Neuburg-Schrobenhausen', '09186': 'Landkreis Pfaffenhofen a.d.Ilm' };
+    const fctx = async (cpu = 1) => {
+      const c = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+      await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+      const p = await c.newPage();
+      // record the two filter inputs: trusted flag and order (both must really be accepted)
+      await p.addInitScript(() => {
+        window.fEvents = [];
+        document.addEventListener('click', e => { const b = e.target.closest('#fDay button[data-v]'); if (b) window.fEvents.push({ k: 'day', v: b.dataset.v, trusted: e.isTrusted }); }, true);
+        document.addEventListener('change', e => { if (e.target.id === 'fKreis') window.fEvents.push({ k: 'kreis', v: e.target.value, trusted: e.isTrusted }); }, true);
+      });
+      if (cpu > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu }); }
+      return { c, p };
+    };
+    const ready = async (p, hash) => {
+      await p.goto('about:blank');
+      await p.goto(`${base}/index.html${hash}`);
+      await p.waitForFunction(() => document.querySelector('#content .ph h1') && !document.querySelector('#content').getAttribute('aria-busy') && document.querySelector('#fDay'), null, { timeout: 20000 });
+      await p.evaluate(() => { window.fEvents = []; });
+    };
+    // URL, active filters, visible filter labels and the displayed data must agree with (day, kreis)
+    const filterIssues = async (p, day, kreis, view = 'angebot') => {
+      const want = (day !== 'werktag' ? `tag=${day}` : '') + (kreis ? `${day !== 'werktag' ? '&' : ''}kreis=${kreis}` : '');
+      await p.waitForFunction(w => location.hash === w && !document.querySelector('#content').getAttribute('aria-busy') && document.querySelector('#content .ph h1'),
+        `#/${view}${want ? '?' + want : ''}`, { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(150);
+      const s = await p.evaluate(() => ({
+        hash: location.hash, day: document.querySelector('#fDay [aria-pressed="true"]')?.dataset.v, dayLabel: document.querySelector('#fDay [aria-pressed="true"]')?.textContent.trim(),
+        kreis: document.querySelector('#fKreis')?.value, kreisLabel: document.querySelector('#fKreis')?.selectedOptions[0]?.textContent.trim(),
+        scope: document.querySelector('#content .ph .scope b')?.textContent.trim(), subs: [...document.querySelectorAll('#content .card-h .sub')].map(x => x.textContent).join(' | '),
+        minis: [...document.querySelectorAll('#content .minis .mini .v')].map(x => x.textContent.trim()), busy: document.querySelector('#content').getAttribute('aria-busy'),
+        events: window.fEvents,
+      }));
+      const bad = [];
+      if (s.hash !== `#/${view}${want ? '?' + want : ''}`) bad.push(`hash=${s.hash}`);
+      if (s.day !== day || s.dayLabel !== DAYDE[day]) bad.push(`day=${s.day}/${s.dayLabel}`);
+      if (s.kreis !== kreis) bad.push(`kreis=${s.kreis}`);
+      if (kreis && s.kreisLabel !== KREISDE[kreis]) bad.push(`kreisLabel=${s.kreisLabel}`);
+      if (view === 'angebot') {
+        if (kreis ? s.scope !== KREISDE[kreis] : s.scope === KREISDE['09186']) bad.push(`scope=${s.scope}`);
+        if (!s.subs.includes(`Takt · ${DAYDE[day]}`)) bad.push('day not shown in the headway chart');
+        if (s.minis[2] !== sunDep(kreis)) bad.push(`Sunday departures shown ${s.minis[2]}, expected ${sunDep(kreis)}`);
+      }
+      if (s.busy) bad.push('busy');
+      return { bad, s };
+    };
+    const accepted = (s, n = 2) => s.events.filter(e => e.trusted).length >= n;
+
+    // fast keyboard and mouse sequences, normal and with 4x CPU throttling; inputs that did not both
+    // reach the page are counted as "not usable" and never as passed
+    const seqs = {
+      'day → district (keyboard: Space, Tab, End)': async p => { await p.locator('#fDay [data-v=sonntag]').focus(); for (const k of ['Space', 'Tab', 'End']) await p.keyboard.press(k); },
+      'district → day (keyboard: End, Shift+Tab, Space)': async p => { await p.locator('#fKreis').focus(); for (const k of ['End', 'Shift+Tab', 'Space']) await p.keyboard.press(k); },
+      'day → district (mouse click, then End on the list)': async p => { const b = await p.locator('#fDay [data-v=sonntag]').boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await p.locator('#fKreis').press('End'); },
+      'district → day (End on the list, then mouse click)': async p => { const b = await p.locator('#fDay [data-v=sonntag]').boundingBox(); await p.locator('#fKreis').press('End'); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); },
+    };
+    for (const cpu of [1, 4]) {
+      for (const [name, run] of Object.entries(seqs)) {
+        // up to 12 attempts until 3 usable runs (both trusted inputs reached the page). Attempts in which the
+        // redrawn top bar dropped the second input (focus or click on the replaced control) are counted
+        // separately as "not usable" and never as passed; at least one usable run per series and three
+        // per sequence and browser (both CPU profiles) are required.
+        await check(`${B}: fast filter input keeps both filters, ${name}, CPU ${cpu}x`, async () => {
+          const { c, p } = await fctx(cpu);
+          const fails = []; let usable = 0, notUsable = 0, attempts = 0;
+          try {
+            while (usable < 3 && attempts < 12) {
+              attempts++;
+              await ready(p, '#/angebot');
+              await run(p);
+              const { bad, s } = await filterIssues(p, 'sonntag', '09186');
+              const row = { browser: B, sequence: name, cpu, attempt: attempts, usable: accepted(s), preserved: bad.length === 0, issues: bad, hash: s.hash, events: s.events };
+              FILTER_LOG.push(row);
+              if (!row.usable) { notUsable++; continue; }
+              usable++;
+              if (bad.length) fails.push(`#${attempts}: ${bad.join(', ')}`);
+            }
+          } finally { await c.close(); }
+          assert(fails.length === 0, `${fails.length}/${usable} usable runs lost a filter: ${fails.join(' ; ')}`);
+          assert(usable >= 1, `no usable run in ${attempts} attempts (${notUsable} not usable)`);
+        });
+      }
+    }
+
+    await check(`${B}: several filter changes before the first hashchange are merged (same task)`, async () => {
+      const { c, p } = await fctx();
+      try {
+        const change = async steps => p.evaluate(st => {
+          for (const [k, v] of st) {
+            if (k === 'day') document.querySelector(`#fDay [data-v=${v}]`).click();
+            else { const s = document.querySelector('#fKreis'); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); }
+          }
+        }, steps);
+        for (const [steps, day, kreis] of [
+          [[['day', 'sonntag'], ['kreis', '09186']], 'sonntag', '09186'],
+          [[['kreis', '09186'], ['day', 'sonntag']], 'sonntag', '09186'],
+          [[['day', 'sonntag'], ['kreis', '09186'], ['day', 'samstag']], 'samstag', '09186'],
+          [[['day', 'sonntag'], ['day', 'samstag']], 'samstag', ''],                     // same filter: last input wins
+          [[['kreis', '09186'], ['kreis', '09185'], ['day', 'sonntag']], 'sonntag', '09185'],
+        ]) {
+          await ready(p, '#/angebot');
+          await change(steps);
+          const { bad } = await filterIssues(p, day, kreis);
+          assert(bad.length === 0, `${JSON.stringify(steps)}: ${bad.join(', ')}`);
+        }
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: resetting single filters, explicit defaults, deep links, reload, back and forward`, async () => {
+      const { c, p } = await fctx();
+      try {
+        await ready(p, '#/angebot?tag=sonntag&kreis=09186');                  // direct deep link
+        let r = await filterIssues(p, 'sonntag', '09186'); assert(r.bad.length === 0, `deep link: ${r.bad.join(', ')}`);
+        await p.reload(); await p.waitForSelector('#content .ph h1');
+        r = await filterIssues(p, 'sonntag', '09186'); assert(r.bad.length === 0, `reload: ${r.bad.join(', ')}`);
+        await p.locator('#fKreis').selectOption('');                           // reset only the district
+        r = await filterIssues(p, 'sonntag', ''); assert(r.bad.length === 0, `district reset: ${r.bad.join(', ')}`);
+        await p.locator('#fKreis').selectOption('09185');
+        r = await filterIssues(p, 'sonntag', '09185'); assert(r.bad.length === 0, `district set: ${r.bad.join(', ')}`);
+        await p.locator('#fDay [data-v=werktag]').click();                     // reset only the day
+        r = await filterIssues(p, 'werktag', '09185'); assert(r.bad.length === 0, `day reset: ${r.bad.join(', ')}`);
+        await p.goBack(); r = await filterIssues(p, 'sonntag', '09185'); assert(r.bad.length === 0, `back: ${r.bad.join(', ')}`);
+        await p.goBack(); r = await filterIssues(p, 'sonntag', ''); assert(r.bad.length === 0, `back 2: ${r.bad.join(', ')}`);
+        await p.goForward(); r = await filterIssues(p, 'sonntag', '09185'); assert(r.bad.length === 0, `forward: ${r.bad.join(', ')}`);
+        await p.locator('#fReset').click();                                    // reset both
+        r = await filterIssues(p, 'werktag', ''); assert(r.bad.length === 0, `reset all: ${r.bad.join(', ')}`);
+        await ready(p, '#/angebot?tag=werktag');                               // explicit default value
+        r = await p.evaluate(() => document.querySelector('#fDay [aria-pressed="true"]')?.dataset.v);
+        assert(r === 'werktag', `explicit default: ${r}`);
+        await p.locator('#fKreis').selectOption('09186');
+        r = await filterIssues(p, 'werktag', '09186'); assert(r.bad.length === 0, `after explicit default: ${r.bad.join(', ')}`);
+      } finally { await c.close(); }
+    });
+
+    await check(`${B}: combined language, filter and module change stays consistent`, async () => {
+      const { c, p } = await fctx();
+      try {
+        await ready(p, '#/angebot?lang=de');
+        let release; const gate = new Promise(r => { release = r; });
+        await c.route('**/assets/i18n/en.json', async r => { await gate; await r.continue(); });
+        await p.locator('#fLang [data-v=en]').click();
+        // language pending, then day, district and module without waiting for any re-render
+        await p.locator('#fDay [data-v=sonntag]').click();
+        await p.locator('#fKreis').selectOption('09186');
+        await p.locator('.sb-link[data-id="gemeinden"]').click();
+        const arriving = p.waitForResponse('**/assets/i18n/en.json'); release(); await arriving;
+        await p.waitForFunction(() => document.querySelector('#content .ph h1')?.textContent.trim() === 'Municipality comparison' && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 15000 })
+          .catch(() => {});
+        const s = await p.evaluate(() => ({ hash: location.hash, lang: document.documentElement.lang, h1: document.querySelector('#content .ph h1')?.textContent.trim(),
+          day: document.querySelector('#fDay [aria-pressed="true"]')?.dataset.v, kreis: document.querySelector('#fKreis')?.value,
+          rows: document.querySelectorAll('#gmTable tbody tr[data-k]').length, depHead: [...document.querySelectorAll('#gmTable th')].map(x => x.textContent).join('|') }));
+        const n = O.gemeinden.filter(g => g.kreis === '09186').length;
+        assert(s.lang === 'en' && s.h1 === 'Municipality comparison', `language/module: ${JSON.stringify(s)}`);
+        assert(/#\/gemeinden\?(tag=sonntag&kreis=09186|kreis=09186&tag=sonntag)/.test(s.hash) && s.day === 'sonntag' && s.kreis === '09186', `filters: ${JSON.stringify(s)}`);
+        assert(s.rows === n && /Sun/.test(s.depHead), `data: ${s.rows} rows (expected ${n}), headers ${s.depHead}`);
+      } finally { await c.close(); }
+    });
+    await check(`${B}: fast filter input: at least three usable runs per sequence, none lost a filter`, async () => {
+      const mine = FILTER_LOG.filter(r => r.browser === B);
+      const bad = [];
+      for (const name of Object.keys(seqs)) {
+        const rows = mine.filter(r => r.sequence === name);
+        const usable = rows.filter(r => r.usable);
+        if (usable.length < 3) bad.push(`${name}: ${usable.length} usable of ${rows.length}`);
+        if (usable.some(r => !r.preserved)) bad.push(`${name}: filter lost`);
+      }
+      assert(bad.length === 0, bad.join(' ; '));
+    });
+    if (process.env.FILTER_LOG) {
+      const f = process.env.FILTER_LOG;
+      const prev = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+      fs.writeFileSync(f, JSON.stringify([...prev, ...FILTER_LOG], null, 1));
+    }
   }
 
   await check(`${B}: no horizontal overflow at 320 CSS px (entry page, dashboard, all modules and tabs)`, async () => {
