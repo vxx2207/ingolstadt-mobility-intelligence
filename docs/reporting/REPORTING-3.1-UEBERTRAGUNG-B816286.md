@@ -1,7 +1,7 @@
 # Reporting 3.1: Übertragung auf den 3.0-Release-Kandidaten `b816286`
 
 Stand: 13.12.2026. **Vorläufiger Integrationskandidat.** Kein Pull Request, kein Merge, keine Freigabe.
-Die Browser-Abnahme steht aus. Sie läuft nicht parallel zu Codex' Browser-Tests der 3.0-Abnahme.
+Browser-Abnahme am 13.12.2026 durchgeführt (siehe unten). PR #17 ist inzwischen vom Projektinhaber gemergt; dieser Branch basiert auf dessen Head `b816286`.
 
 ## Ausgangs- und Zielstand
 
@@ -88,29 +88,29 @@ Fachaussagen zu liefern. Er bleibt eine Option für die Roadmap.
 | BI-Abgleich | 38 von 38 |
 | Datenintegrität | Die sieben Fachdatenpakete sind bytegleich zu `b816286` (Diff leer) |
 
-## Offene Browser-Abnahme (vorbereitet, nicht ausgeführt)
+## Browser-Abnahme (13.12.2026, nach dem Merge von PR #17)
 
-Sie wird erst gestartet, wenn Codex' Browser-Tests an PR #17 abgeschlossen sind. Ablauf, nacheinander:
+Die Läufe fanden nacheinander statt, gegen Commit `b5a590662c1869a5c1944c7d32bf5f49e4ce3a94`. Verwendet wurden
+die Chromium Headless Shell aus Playwright und das installierte Microsoft Edge. Firefox und WebKit sind nicht
+installiert und nicht getestet.
 
-```powershell
-$env:NODE_PATH = "$HOME\.claude\skills\gstack\node_modules"
-node tests/e2e/ingobility.e2e.mjs            # Chromium und Edge: 3.0-Suite, Zustandstests, Reporting-Tests
-```
+| Prüfung | Ergebnis |
+|---|---|
+| Browser-Suite `tests/e2e/ingobility.e2e.mjs`, Chromium und Edge | **218 von 218** bestanden ([Protokoll](messprotokolle-b816286/browser-tests.txt)). Enthalten sind die 3.0-Suite mit den Zustandstests, alle Reporting-Prüfungen und der neue Test „report configuration follows the desired state (module change wins, lang kept)“ |
+| Codex `route-stress.mjs` | 15 von 18. Die drei Fehlschläge betreffen `filter-language`: Die Probe erwartet einen Hash ohne das explizite `lang=de`. Das ist der bekannte Erwartungskonflikt aus 3.0, keine Regression |
+| Codex `route-stress`, Variante mit erhaltenem `lang=de` | 3 von 3 |
+| Codex `audit.mjs LANG-RACE LANG-TOGGLE` | 2 von 2 |
+| Codex `language-stress.mjs` | 12 von 12 |
+| Codex `regression.mjs --strict` (UX) | 17 von 17 |
+| Codex `zeiger.mjs` (P1-A), Chromium und Edge | je 8 von 8 mit erhaltenem Filter |
+| Codex `deeplink.mjs` (P1-B), Chromium und Edge | je 4 von 4 vollständig EN |
+| Codex `angrenzend.mjs states` | alle 9 Folgen konsistent |
 
-Danach folgen die Codex-Prüfskripte aus `filter-retest-pr17/pruefskripte` gegen eine `git archive`-Kopie des
-Branch-Stands. Wie bei 3.0 laufen sie mit `UX_DASHBOARD`, `UX_SHA` und `UX_ENGINE`:
-- `route-stress.mjs`, `language-stress.mjs`, `audit.mjs LANG-RACE LANG-TOGGLE`
-- `regression.mjs --strict`
-- `zeiger.mjs`, `deeplink.mjs`
-- `angrenzend.mjs states`
-
-Erwartung: Die 3.0-Ergebnisse bleiben erhalten. Die Reporting-Prüfungen bestehen, einschließlich des neuen
-Zustandstests.
+Die Ergebnisse entsprechen denen des gemergten 3.0-Stands. Die Reporting-Integration verschlechtert keine
+3.0-Prüfung.
 
 ## Grenzen und Risiken
 
-- Ohne Browser-Lauf ist das Zusammenspiel von Bericht und Zustandsarchitektur nur statisch geprüft: Code-Review,
-  Engine und Python.
 - Die Beispielberichte, PDFs und Screenshots unter `docs/reporting/beispiele` und `docs/reporting/img` stammen vom
   Stand `c799bb8`. Ihre Inhalte sind identisch, denn Engine, Daten und Texte sind unverändert. Die Aufnahmen sind
   aber nicht neu erzeugt.
