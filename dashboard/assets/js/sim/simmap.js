@@ -5,7 +5,7 @@ import { t, fmt } from '../core/i18n.js';
 import { loadPlotly, baseLayout, CONFIG } from '../core/plot.js';
 
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
-export const SIMC = { newly: '#059669', remain: '#111827', served: '#0078BE', unserved: '#94A3B8', hypo: '#7C3AED', up: '#059669' };
+export const SIMC = { newly: '#059669', remain: '#111827', served: '#0F6275', unserved: '#94A3B8', hypo: '#7C3AED', up: '#059669' };
 
 function circle(lat, lon, r, n = 64) {
   const pts = [];
@@ -74,7 +74,21 @@ export class SimMaps {
     return baseLayout({ margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, uirevision: this.view.rev, mapbox });
   }
 
-  async render(r, indicator, keepView = true) {
+  // Renders are serialised: a second Plotly.react on a map whose style is still loading throws
+  // "Style is not done loading" (seen when a case study replaces the initial scenario). Only the
+  // latest pending state is drawn once the previous render has finished.
+  render(r, indicator, keepView = true) {
+    this.next = [r, indicator, keepView];
+    if (!this.busy) {
+      this.busy = (async () => {
+        try { while (this.next) { const args = this.next; this.next = null; await this.draw(...args); } }
+        finally { this.busy = null; }
+      })();
+    }
+    return this.busy;
+  }
+
+  async draw(r, indicator, keepView = true) {
     const Plotly = await loadPlotly();
     const ea = this.a.querySelector('.map'), eb = this.b.querySelector('.map');
     const lay = this.layout(r, keepView);

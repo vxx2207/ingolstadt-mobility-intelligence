@@ -19,17 +19,19 @@ export function loadPlotly() {
   return P;
 }
 
+// Ingobility 3.0 palette: Donau-Petrol, deep navy, terracotta (see assets/css/tokens.css).
+// Names kept for compatibility: navy = dark petrol accent, blue = petrol, sky = light petrol.
 export const C = {
-  navy: '#003B70', blue: '#0078BE', sky: '#5AAEE0', dark: '#0B192C', green: '#76B82A', lime: '#B8D432',
-  text: '#0F172A', muted: '#5B6B7F', border: '#E2E8F0', grid: '#EDF1F5',
-  ok: '#059669', warn: '#D97706', crit: '#DC2626', slate: '#94A3B8',
+  navy: '#0B4F5E', blue: '#0F6275', sky: '#5FB3C6', dark: '#0B192C', green: '#2F8A5B', lime: '#5FC6D8', terra: '#B44B07',
+  text: '#0F172A', muted: '#4E5D70', border: '#E2E8F0', grid: '#EDF1F5',
+  ok: '#047857', warn: '#D97706', crit: '#B91C1C', slate: '#94A3B8',
 };
-// One colour per day type, used everywhere (charts, legends, chips).
-export const DAYC = { werktag: '#003B70', samstag: '#0078BE', sonntag: '#5E9A23' };
-// One colour per district (categorical, colour-vision-deficiency safe).
-export const KREISC = { '09161': '#003B70', '09176': '#0078BE', '09185': '#D97706', '09186': '#059669' };
-// Stop classification on maps: blue/orange contrast instead of green/red.
-export const KLASSEC = { erfuellt: '#0078BE', unter_grenzwert: '#D97706', nur_bedarf: '#7C3AED', keine_abfahrt: '#94A3B8' };
+// One colour per day type, used everywhere (charts, legends, chips): petrol, light petrol, terracotta.
+export const DAYC = { werktag: '#0B4F5E', samstag: '#4FA6BA', sonntag: '#B44B07' };
+// One colour per district (categorical, colour-vision-deficiency safe: dark/light petrol, terracotta, navy).
+export const KREISC = { '09161': '#0F6275', '09176': '#6BB8C9', '09185': '#B44B07', '09186': '#0B192C' };
+// Stop classification on maps: petrol/terracotta contrast instead of green/red.
+export const KLASSEC = { erfuellt: '#0F6275', unter_grenzwert: '#D9772E', nur_bedarf: '#7C5CC4', keine_abfahrt: '#94A3B8' };
 
 const AX = {
   gridcolor: C.grid, linecolor: C.border, zerolinecolor: C.border, color: C.muted,

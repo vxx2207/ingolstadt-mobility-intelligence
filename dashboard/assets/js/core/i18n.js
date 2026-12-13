@@ -1,28 +1,55 @@
 // Internationalisation: flat key dictionaries in assets/i18n/<lang>.json,
 // "{name}" placeholders, locale-aware number and date formatting.
 const cache = {};
-let LANG = 'de';
+let LANG = 'de';          // language that is actually active (texts, formats, html[lang])
+let REQUESTED = 'de';     // language of the newest request, possibly still loading
+let REQ = 0;              // id of the newest language request ("latest request wins")
 let DICT = {};
 let FALLBACK = {};
 
-async function fetchDict(lang) {
+// One shared request per language. A failed request is removed from the cache,
+// so the next attempt fetches again instead of reusing the rejection.
+function fetchDict(lang) {
   if (!cache[lang]) {
-    cache[lang] = fetch(`assets/i18n/${lang}.json`).then(r => {
+    const p = fetch(`assets/i18n/${lang}.json`).then(r => {
       if (!r.ok) throw new Error(`i18n ${lang}: HTTP ${r.status}`);
       return r.json();
     });
+    cache[lang] = p;
+    p.catch(() => { if (cache[lang] === p) delete cache[lang]; });
   }
   return cache[lang];
 }
 
+// Switch the language. The dictionaries are loaded into local variables first;
+// the global state (dictionary, LANG, html[lang], stored choice) changes only if
+// this is still the newest request. Returns true when this request was applied,
+// false when a newer request superseded it (the caller must then not re-render).
+// A failure of the newest request leaves the previous language fully active.
 export async function setLang(lang) {
-  LANG = lang === 'en' ? 'en' : 'de';
-  FALLBACK = await fetchDict('de');
-  DICT = LANG === 'de' ? FALLBACK : await fetchDict(LANG);
-  document.documentElement.lang = LANG;
-  try { localStorage.setItem('ingobility-lang', LANG); } catch (e) { /* private mode */ }
+  const want = lang === 'en' ? 'en' : 'de';
+  const id = ++REQ;
+  REQUESTED = want;
+  let fb, dict;
+  try {
+    fb = await fetchDict('de');
+    dict = want === 'de' ? fb : await fetchDict(want);
+  } catch (e) {
+    if (id !== REQ) return false;
+    REQUESTED = LANG;               // nothing pending any more; the active language stays
+    throw e;
+  }
+  if (id !== REQ) return false;
+  FALLBACK = fb;
+  DICT = dict;
+  LANG = want;
+  document.documentElement.lang = want;
+  try { localStorage.setItem('ingobility-lang', want); } catch (e) { /* private mode */ }
+  return true;
 }
 
+// newest requested language (differs from lang() while a request is loading)
+export const requestedLang = () => REQUESTED;
 export const lang = () => LANG;
 export const locale = () => (LANG === 'de' ? 'de-DE' : 'en-GB');
 

@@ -21,10 +21,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
       - run: |
           pip install -r requirements.txt
           pip install -e .
           python -m ingomob.cli run-all
+      # The static entry page (dashboard/start/) and its facts.json are generated from the exports.
+      # After every data-changing step and before the upload they must match the data being published;
+      # a mismatch stops the deployment. Nothing is regenerated or committed here.
+      - name: Check entry page against the published exports
+        run: node scripts/build_landing.mjs --check
+      - name: Check the artefact contains the entry page
+        run: test -f dashboard/start/index.html && test -f dashboard/start/en.html && test -f dashboard/start/facts.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard

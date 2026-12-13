@@ -27,7 +27,7 @@ jede Zelle mit genau einem Status.
 |---|---:|---:|---:|---:|
 | Werktag (01.12.2026) | 80,9 % | 97,9 % | 82.340 | 1.426 |
 | Samstag (28.11.2026) | 65,8 % | 96,1 % | 113.945 | 35.669 |
-| Sonntag (22.11.2026) | 47,5 % | 96,7 % | 145.538 | 97.482 |
+| Sonntag (22.11.2026) | 47,5 % | 96,6 % | 145.538 | 97.482 |
 
 Werktag nach Landkreis (Untergrenze / Obergrenze / Luftlinie ≤ 750 m): Ingolstadt 81,3 / 99,9 /
 100,0 %, Eichstätt 85,3 / 98,2 / 99,0 %, Neuburg-Schrobenhausen 83,7 / 96,5 / 95,7 %,

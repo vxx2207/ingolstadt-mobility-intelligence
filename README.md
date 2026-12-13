@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml/badge.svg)](https://github.com/vxx2207/ingolstadt-mobility-intelligence/actions/workflows/ci.yml)
 
-**[Anwendung öffnen](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Szenario-Simulator](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/szenario) · [Simulation Engine](docs/simulation_engine.md) · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md) · [Grenzen](docs/limitations.md)
+**[Einstiegsseite](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)** · [Analyseplattform](https://vxx2207.github.io/ingolstadt-mobility-intelligence/index.html#/uebersicht) · [Geführte Demo](https://vxx2207.github.io/ingolstadt-mobility-intelligence/index.html#/uebersicht?demo=1) · [Szenario-Simulator](https://vxx2207.github.io/ingolstadt-mobility-intelligence/#/szenario) · [Simulation Engine](docs/simulation_engine.md) · [Bericht](reports/oepnv_bericht.md) · [Erkenntnisse](docs/erkenntnisse.md) · [Quellen](docs/quellen.md) · [Grenzen](docs/limitations.md)
 
 [![Ingobility: Executive Dashboard](docs/img/ingobility_executive.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
 
@@ -18,6 +18,34 @@ Ressourcen sie mindestens binden.
 
 > Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des VGI.
 
+## Ingobility 3.0: Produktauftritt und Designsystem
+
+[![Ingobility: Einstiegsseite](docs/img/ingobility_einstieg.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
+
+- **Einstiegsseite** (`dashboard/start/`, Deutsch und Englisch):
+  - Kennzahlen mit Datenstand und Definition, Regionalkarte, drei Erkenntnisse, zwei Fallstudien, Datenbasis und Architektur.
+  - Erzeugt mit `node scripts/build_landing.mjs` aus den echten Exporten; ein Test prüft, dass sie dem aktuellen Datenstand entspricht.
+  - Funktioniert ohne JavaScript und lädt weder Plotly noch Fahrplandaten (350 KB am Desktop, 190 KB auf dem Smartphone).
+- **Executive Dashboard:**
+  - kompakter Hero mit Titelfoto und vier priorisierten Kennzahlen;
+  - die Karte als Zentrum, mit Ring „Einwohner nach Versorgung“;
+  - Erkenntnisse als Schlüsselzahlen; Luftlinie gegen Fußweg.
+- **Navigation:** sechs fachliche Gruppen. Alle bisherigen URLs und Deep Links bleiben gültig.
+- **Designsystem** (`assets/css/tokens.css`, `assets/css/ds.css`):
+  - Donau-Petrol, Navy und Terracotta;
+  - Space Grotesk, Inter und IBM Plex Mono lokal (SIL OFL);
+  - einheitliche Modulköpfe, Kontextleisten, KPI-Karten, Tabellen, Tabs und Karten in allen Modulen.
+- **Geführte Demo:** sechs Schritte über echte Ergebnisse, jederzeit überspringbar.
+- **Barrierefreiheit:**
+  - Skip-Link ohne Routenwechsel, mobile Navigation mit `inert` und Escape;
+  - Tabs mit Pfeiltasten, angesagter Ladezustand, AA-Kontrast der Navigation.
+  - Keine Konformitätsbehauptung; geprüft mit automatisierten Stichproben.
+- **Titelfoto:** „Donau mit Neuem Schloss“ von DALIBRI, CC BY-SA 4.0, Wikimedia Commons, Ausschnitt; Namensnennung am Bild.
+- **Prüfung:**
+  - Regressionsprüfungen aus dem UX-Audit 17 von 17 (vorher 12);
+  - Browser-Tests in Chromium und Edge;
+  - Abnahme-Screenshots in `docs/review/3.0/`.
+
 ## Funktionsumfang
 
 | Bereich | Module | Status |
@@ -26,7 +54,7 @@ Ressourcen sie mindestens binden.
 | Verkehrsanalyse | Netzabdeckung, Liniencontrolling, Haltestellenanalyse, Gemeindevergleich, Verkehrsangebot | umgesetzt |
 | Strategische Planung | Szenario-Simulator (Taktverdichtung, Wochenendverkehr, Betriebszeiten, neue Haltestellen, Kostenmodell, Szenarienvergleich, Sensitivität, Budgetheuristik, zwei Fallstudien), Versorgungslücken | umgesetzt |
 | Verkehrsanalyse | Echtzeit-Monitoring (GTFS-Realtime auf Anforderung: Prognosen, Ausfallmeldungen, Abdeckung, Quellenvergleich, Karte, Prüfregeln) | umgesetzt |
-| Datenmanagement | Data Quality Center (40 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Fahrplanänderungen (Vergleich von Fahrplanausgaben und Betriebstagen), Datenpipeline | umgesetzt |
+| Datenmanagement | Data Quality Center (44 Prüfregeln, Fehler-Explorer, Karte, Entwicklung, lokales Maßnahmenmanagement), Fahrplanänderungen (Vergleich von Fahrplanausgaben und Betriebstagen), Datenpipeline | umgesetzt |
 | Projekt & System | Methodik, Datenquellen, Systemarchitektur | umgesetzt |
 | Verkehrsanalyse | Erreichbarkeit (Fußwege zu Haltestellen über das OSM-Netz, alle 68 Gemeinden, Werktag/Samstag/Sonntag) | umgesetzt |
 | Folgephasen | Stammdatenmanagement (4), multimodale Erreichbarkeit (Accessibility II), Wirtschaftlichkeit und Einnahmeaufteilung (7) | in der Architektur vorbereitet, nicht implementiert; nur auf der Seite *Roadmap*, nicht in der Hauptnavigation |
@@ -69,7 +97,7 @@ Datenquelle, Empfehlung und Einschränkungen; die vollständige Liste mit dem le
   Versorgungsdefizite. Kein aggregierter Qualitätsscore.
 - **Nicht ausführbar ist nicht bestanden:** Regeln ohne Daten oder ohne definierte Prüfung erscheinen
   als „nicht ausführbar“, etwa die Abrufunterbrechungen (DQ-R07) bei Erfassung auf Anforderung.
-- **Ergebnisse des letzten Laufs:** 38 von 40 Regeln ausgeführt (darunter 5 Echtzeitregeln seit 2.3 und 4 Regeln zu Fahrplanänderungen seit 2.6), 23 ohne Befund. Unter anderem erkannt:
+- **Ergebnisse des letzten Laufs:** 42 von 44 Regeln ausgeführt, davon 24 ohne Befund und 18 mit Befund; 2 nicht ausführbar (DQ-R04 Prognosesprünge brauchen mindestens zwei Feed-Stände, DQ-R07 Abrufunterbrechungen nur bei dauerhafter Aufzeichnung). Unter anderem erkannt:
   - Verdacht auf Lieferlücke: Beim Unternehmen „Landkreis Neuburg-Schrobenhausen“ liegen 93 auffällige
     Verkehrstage innerhalb von 108 Kalendertagen (14.12.2026 bis 31.03.2027) mit 0 Fahrten je Tag,
     bei sonst 24 bis 155 (90-%-Quantil gleicher Wochentage); ähnlich DB Fernverkehr ab 19.03.2027.
@@ -99,7 +127,7 @@ GitHub-Runner (`.github/workflows/accessibility.yml`), nicht lokal.
   (4,5 km/h); die konservative Modell-Obergrenze, die alle ungeklärten Zellen als erreichbar zählt,
   liegt bei 97,9 % (keine Prognose). In Luftlinie liegen
   97,7 % innerhalb 750 m; der Fußweg ist im Median 1,34-mal so lang wie die Luftlinie.
-- **Wochenende:** weniger bediente Steige, längere Wege, mehr ungeklärte Zellen (Sonntag 47,5 % bis 96,7 %).
+- **Wochenende:** weniger bediente Steige, längere Wege, mehr ungeklärte Zellen (Sonntag 47,5 % bis 96,6 %).
 - **Modellwerte:** modellierte Netzwege, keine vor Ort bestätigten Gehzeiten. OSM-Daten
   © OpenStreetMap-Mitwirkende, ODbL 1.0; veröffentlicht werden nur Aggregate.
 

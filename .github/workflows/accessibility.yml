@@ -2,7 +2,9 @@
 #
 # Manual only. No schedule. Two ways to start a run:
 #   * workflow_dispatch (Actions tab, available once this file is on the default branch)
-#   * a commit that changes data/accessibility/run-request.json ({"scope": "sample" | "full"})
+#   * a commit that changes data/accessibility/run-request.json ({"scope": "sample" | "full"}) on a feature branch.
+#     Pushes to main never start a run: a merge that carries run-request.json would otherwise recompute
+#     on main (Ingobility 3.0). On main, start runs only via workflow_dispatch.
 # Runs on a free GitHub-hosted runner (public repository), one job at a time. The developer laptop
 # never computes the full area. Results: aggregates only (dashboard/acc/), a run report with resource
 # measurements (data/accessibility/runs/). OSM data (c) OpenStreetMap contributors, ODbL 1.0.
@@ -17,6 +19,8 @@ on:
         options: [sample, full]
         default: sample
   push:
+    branches-ignore:
+      - main
     paths:
       - data/accessibility/run-request.json
 

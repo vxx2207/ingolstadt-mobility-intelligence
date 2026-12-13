@@ -53,6 +53,7 @@ const P = {
   code: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5"/>',
   flask: '<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>',
   share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  play: '<polygon points="6 3 20 12 6 21 6 3"/>',
   flag: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 };
@@ -63,11 +64,11 @@ export function icon(name, cls = '') {
 }
 
 // Ingobility mark: three connected stops on a line (network + data path) in a tile.
-export const LOGO = `<svg class="logo" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-  <rect width="32" height="32" rx="7" fill="#0078BE"/>
-  <path d="M8 22.5 L14 14 L19.5 17.5 L24.5 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="8" cy="22.5" r="2.6" fill="#fff"/>
-  <circle cx="14" cy="14" r="2.6" fill="#fff"/>
-  <circle cx="19.5" cy="17.5" r="2.6" fill="#fff"/>
-  <circle cx="24.5" cy="9" r="3" fill="#B8D432"/>
+export const LOGO = `<svg class="logo" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+  <defs><linearGradient id="lg-ig" x1="8" y1="4" x2="40" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1A8096"/><stop offset="1" stop-color="#0B4654"/></linearGradient></defs>
+  <circle cx="24" cy="24" r="23" fill="url(#lg-ig)" stroke="#fff" stroke-opacity=".14"/>
+  <circle cx="24" cy="24" r="17.5" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="2.2 3"/>
+  <path d="M12.5 31.5 H18 L26.5 18.5 H33" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12.5" cy="31.5" r="3.1" fill="#fff"/><circle cx="22.2" cy="25" r="2.4" fill="#fff"/>
+  <circle cx="33.5" cy="18.5" r="4.3" fill="#B44B07" stroke="#fff" stroke-width="2"/>
 </svg>`;

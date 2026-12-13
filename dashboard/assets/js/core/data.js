@@ -66,6 +66,14 @@ export function loadAcc() {
   return accPromise;
 }
 
+// Small summary written with the entry page (scripts/build_landing.mjs): accessibility headline values
+// and case study results, so the overview and the demo do not have to load the large exports.
+let factsPromise = null;
+export function loadFacts() {
+  if (!factsPromise) factsPromise = fetchJson('start/facts.json', 8000);
+  return factsPromise;
+}
+
 // Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
 export function loadQa() {
   if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);

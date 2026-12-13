@@ -1,0 +1,32 @@
+{
+  "browser": "145.0.7632.6",
+  "reports": [
+    {
+      "id": "LANG-RACE",
+      "status": "bestanden",
+      "evidence": {
+        "hash": "#/abdeckung?lang=de",
+        "language": "de",
+        "title": "Netzabdeckung · Ingobility",
+        "heading": "Netzabdeckung",
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    },
+    {
+      "id": "LANG-TOGGLE",
+      "status": "bestanden",
+      "evidence": {
+        "hash": "#/quellen?lang=de",
+        "language": "de",
+        "title": "Datenquellen · Ingobility",
+        "heading": "Datenquellen",
+        "pressed": "de",
+        "issue": false
+      },
+      "errors": [],
+      "http": []
+    }
+  ]
+}

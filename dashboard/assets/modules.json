@@ -1,5 +1,5 @@
 {
-  "version": "2.7.0",
+  "version": "3.0.0",
   "default": "uebersicht",
   "groups": [
     {
@@ -18,7 +18,7 @@
       ]
     },
     {
-      "id": "analysis",
+      "id": "network",
       "items": [
         {
           "id": "abdeckung",
@@ -69,7 +69,12 @@
             "tag",
             "kreis"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "items": [
         {
           "id": "erreichbarkeit",
           "icon": "target",
@@ -81,12 +86,13 @@
           ]
         },
         {
-          "id": "echtzeit",
-          "icon": "radio",
+          "id": "luecken",
+          "icon": "alert",
           "status": "live",
-          "phase": 3,
-          "view": "echtzeit",
-          "filters": []
+          "view": "luecken",
+          "filters": [
+            "kreis"
+          ]
         }
       ]
     },
@@ -100,15 +106,6 @@
           "phase": 2,
           "view": "simulator",
           "filters": []
-        },
-        {
-          "id": "luecken",
-          "icon": "alert",
-          "status": "live",
-          "view": "luecken",
-          "filters": [
-            "kreis"
-          ]
         },
         {
           "id": "wirtschaftlichkeit",
@@ -129,21 +126,14 @@
       ]
     },
     {
-      "id": "data",
+      "id": "operations",
       "items": [
         {
-          "id": "datenqualitaet",
-          "icon": "shield",
+          "id": "echtzeit",
+          "icon": "radio",
           "status": "live",
-          "view": "datenqualitaet",
-          "filters": []
-        },
-        {
-          "id": "stammdaten",
-          "icon": "database",
-          "status": "planned",
-          "phase": 4,
-          "view": "roadmap",
+          "phase": 3,
+          "view": "echtzeit",
           "filters": []
         },
         {
@@ -157,10 +147,18 @@
           ]
         },
         {
-          "id": "pipeline",
-          "icon": "workflow",
+          "id": "datenqualitaet",
+          "icon": "shield",
           "status": "live",
-          "view": "pipeline",
+          "view": "datenqualitaet",
+          "filters": []
+        },
+        {
+          "id": "stammdaten",
+          "icon": "database",
+          "status": "planned",
+          "phase": 4,
+          "view": "roadmap",
           "filters": []
         }
       ]
@@ -180,6 +178,13 @@
           "icon": "library",
           "status": "live",
           "view": "quellen",
+          "filters": []
+        },
+        {
+          "id": "pipeline",
+          "icon": "workflow",
+          "status": "live",
+          "view": "pipeline",
           "filters": []
         },
         {

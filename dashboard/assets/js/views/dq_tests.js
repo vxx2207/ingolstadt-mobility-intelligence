@@ -1,6 +1,7 @@
 // Data Quality Center, tab "Tests & reconciliation": automated test report, browser-side
 // consistency checks of the export, feed coverage, source age, timetable reconciliation
 // and known limitations (the pre-2.4 Data Quality Center, kept unchanged).
+import { navId, isCurrent } from '../core/state.js';
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, date } from '../core/i18n.js';
@@ -71,7 +72,9 @@ export async function renderTests(root) {
   const fg = feedGap();
   const ab = abgleichSummary();
   const checks = dataChecks();
+  const navAt = navId();   // outdated after a newer navigation
   const qa = await loadQa();
+  if (!isCurrent(navAt)) return;
   const okC = checks.filter(c => c.status === 'ok').length;
   const age = (s) => Math.round((new Date(String(D.meta.erzeugt).slice(0, 10)) - new Date(String(s).slice(0, 10))) / 86400000);
   const sources = [
