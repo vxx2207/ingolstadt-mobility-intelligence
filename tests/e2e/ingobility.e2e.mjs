@@ -1181,6 +1181,96 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     }
   }
 
+  // ---- Multi-Source Validation Center (3.4) ----------------------------------------------------
+  {
+    const mc = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, locale: 'de-DE' });
+    await mc.route('**/tile.openstreetmap.org/**', r => r.abort());
+    const mp = await mc.newPage();
+    const merr = [];
+    mp.on('pageerror', e => merr.push(e.message));
+    mp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) merr.push(m.text()); });
+    const mopen = async hash => { await mp.goto('about:blank'); await mp.goto(`${base}/index.html${hash}`); await mp.waitForSelector('#msvTab', { timeout: 20000 }); await mp.waitForFunction(() => !document.querySelector('#content').getAttribute('aria-busy')); };
+    const tabText = async () => mp.locator('#msvTab').innerText();
+
+    await check(`${B}: source validation overview shows the pilot figures without a score`, async () => {
+      await mopen('#/quellenabgleich');
+      assert(await mp.locator('#msvTabs [role="tab"]').count() === 7, 'seven sections');
+      const txt = await tabText();
+      for (const s of ['48', '06.12.2026 – 19.12.2026', '1.076']) assert(txt.includes(s), `overview lacks ${s}`);
+      const labels = await mp.locator('#msvTab .kpi .lbl').allInnerTexts();
+      assert(labels.length === 6 && !labels.some(l => /score|quote|ampel/i.test(l)), `no score tile: ${labels.join(' | ')}`);
+      assert(await mp.locator('#fDay, #fKreis').count() === 0, 'global filters do not apply to the six analysis days');
+      assert(await mp.locator('.sb-link[data-id="quellenabgleich"][aria-current="page"]').count() === 1, 'sidebar entry');
+    });
+
+    await check(`${B}: source validation case studies (Neuburg-Schrobenhausen, line 664) in German and English`, async () => {
+      await mopen('#/quellenabgleich?tab=neuburg');
+      let txt = await tabText();
+      for (const s of ['155', '121', '34', '78,1 %', 'Omnibus2', 'Was er nicht belegt']) assert(txt.includes(s), `Neuburg lacks ${s}`);
+      await mopen('#/quellenabgleich?tab=line664');
+      txt = await tabText();
+      assert(await mp.locator('#msv664 tbody tr').count() === 8, '664 rows');
+      assert(/unbekannt/.test(txt) && /mvv-19-664-2_3/.test(txt), 'unknown departures and route id change');
+      await mopen('#/quellenabgleich?tab=neuburg&lang=en');
+      await mp.waitForFunction(() => document.documentElement.lang === 'en' && /Recovery rate/.test(document.querySelector('#msvTab')?.innerText || ''), null, { timeout: 15000 });
+      txt = await tabText();
+      assert(txt.includes('78.1%') && /What it does not evidence/.test(txt), 'English case study');
+    });
+
+    await check(`${B}: source validation review log filters, drilldown and CSV/JSON export`, async () => {
+      await mopen('#/quellenabgleich?tab=protocol&lang=de');
+      await mp.locator('#msvRule').selectOption('AGENCY_ID_MIGRATION_SUSPECTED');
+      await mp.waitForFunction(() => /rule=AGENCY_ID_MIGRATION_SUSPECTED/.test(location.hash) && document.querySelectorAll('#msvProt tbody tr[data-k]').length === 2, null, { timeout: 10000 });
+      assert(/lang=de/.test(await mp.evaluate(() => location.hash)), 'explicit language kept in the URL');
+      assert(/2 von 1\.140/.test(await tabText()), 'count of represented findings');
+      await mp.locator('#msvProt tbody tr[data-k]').first().click();
+      await mp.waitForFunction(() => /sel=f\d+/.test(location.hash) && /denominator/.test(document.querySelector('#msvDet')?.innerText || ''), null, { timeout: 10000 });
+      const [dc] = await Promise.all([mp.waitForEvent('download'), mp.locator('#msvProt [data-csv]').click()]);
+      assert(dc.suggestedFilename() === 'ingobility_msv_pruefprotokoll.csv', dc.suggestedFilename());
+      const csv = fs.readFileSync(await dc.path(), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+      assert(csv.length === 3 && /Evidenz/.test(csv[0]) && /rule_id/.test(csv[0]), `CSV ${csv.length}: ${csv[0]}`);
+      const [dj] = await Promise.all([mp.waitForEvent('download'), mp.locator('#msvJson').click()]);
+      const j = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
+      assert(j.format === 'ingobility-msv-protocol/1' && j.findings_represented === 2 && j.filters.rule === 'AGENCY_ID_MIGRATION_SUSPECTED', 'JSON export');
+    });
+
+    await check(`${B}: source validation keeps the state contract (deep link, module change, language, back)`, async () => {
+      await mopen('#/quellenabgleich?tab=protocol&rule=CALENDAR_CUTOFF&lang=en');
+      await mp.waitForFunction(() => document.documentElement.lang === 'en' && document.querySelectorAll('#msvProt tbody tr[data-k]').length === 13, null, { timeout: 15000 });
+      assert(await mp.locator('#msvTabs [data-tab="protocol"][aria-selected="true"]').count() === 1, 'deep-linked tab');
+      // a filter change and a module link before the first hashchange: the module wins, local params stay behind
+      await mp.evaluate(() => { const s = document.querySelector('#msvSrc'); s.value = 'avv'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('.sb-link[data-id="quellen"]').click(); });
+      await mp.waitForFunction(() => document.querySelector('#content .ph h1')?.textContent.trim() === 'Data sources' && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 15000 });
+      const h = await mp.evaluate(() => location.hash);
+      assert(/^#\/quellen\?lang=en$/.test(h), `module change: ${h}`);
+      await mp.goBack();
+      await mp.waitForSelector('#msvProt', { timeout: 15000 });
+      const back = await mp.evaluate(() => location.hash);
+      assert(/tab=protocol/.test(back) && /lang=en/.test(back), `back: ${back}`);
+    });
+
+    await check(`${B}: source validation tabs follow the keyboard (arrows) and the URL`, async () => {
+      await mopen('#/quellenabgleich');
+      await mp.locator('#msvTabs [data-tab="overview"]').focus();
+      await mp.keyboard.press('ArrowRight');
+      await mp.waitForFunction(() => /tab=sources/.test(location.hash) && document.querySelector('#msvMx tbody tr'), null, { timeout: 10000 });
+      assert(await mp.evaluate(() => document.activeElement?.dataset.tab) === 'sources', 'focus on the selected tab');
+      assert(await mp.locator('#msvMx tbody tr').count() === 48, '48 comparison pairs');
+    });
+
+    await check(`${B}: missing source validation export shows an error with the export command`, async () => {
+      const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      await c.route('**/msv/msv.json*', r => r.fulfill({ status: 404, body: '' }));
+      const p = await c.newPage();
+      await p.goto(`${base}/index.html#/quellenabgleich`);
+      await p.waitForSelector('#msvBody .errbox', { timeout: 20000 });
+      assert(/msv_export\.py/.test(await p.locator('#msvBody').innerText()), 'export command');
+      await c.close();
+    });
+    assert(merr.length === 0, `source validation page errors: ${merr.join(' | ')}`);
+    await mc.close();
+  }
+
   // ---- state consistency: desired state (URL) against rendered state (release fix after the filter retest) ----
   // P1-A: a module link used right after a filter change lost the filter (link built from the rendered state).
   // P1-B: a filter change while an EN deep link loaded dropped ?lang=, and the late dictionary was applied
@@ -1568,7 +1658,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const p = await c.newPage();
     const routes = ['/start/', '/start/en.html', ...['uebersicht', 'abdeckung', 'linien', 'haltestellen', 'gemeinden', 'angebot', 'erreichbarkeit', 'erreichbarkeit?tab=areas', 'erreichbarkeit?tab=method',
       'erreichbarkeit?tab=quality', 'luecken', 'szenario', 'echtzeit', 'echtzeit?tab=quality', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=quality', 'datenqualitaet', 'datenqualitaet?tab=catalog',
-      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt'].map(r => `/index.html#/${r}`)];
+      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt', 'quellenabgleich', 'quellenabgleich?tab=sources', 'quellenabgleich?tab=protocol', 'quellenabgleich?tab=neuburg'].map(r => `/index.html#/${r}`)];
     const over = [];
     // innermost visible-overflow containers that are wider than their box (diagnostics only)
     const culprits = () => [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1)

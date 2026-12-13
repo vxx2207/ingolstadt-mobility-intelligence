@@ -147,6 +147,13 @@
           ]
         },
         {
+          "id": "quellenabgleich",
+          "icon": "layers",
+          "status": "live",
+          "view": "quellenabgleich",
+          "filters": []
+        },
+        {
           "id": "datenqualitaet",
           "icon": "shield",
           "status": "live",

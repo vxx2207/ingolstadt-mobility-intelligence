@@ -1,0 +1,21 @@
+/* Multi-Source Validation Center (3.4): only what the shared design system does not cover. */
+.msv-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.5; }
+.msv-h3 { font-size: 13px; margin: 14px 0 4px; color: var(--ink); }
+.msv-dl { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+.msv-dl dt { color: var(--text-2); font-weight: 600; overflow-wrap: anywhere; }
+.msv-dl dd { margin: 0; overflow-wrap: anywhere; }
+.msv-bars { display: grid; gap: 10px; margin-bottom: 12px; }
+.msv-bar { display: grid; grid-template-columns: minmax(110px, 160px) 1fr 56px; align-items: center; gap: 10px; font-size: 13px; }
+.msv-bar-t { height: 14px; background: var(--surface-2); border-radius: var(--r-sm); overflow: hidden; }
+.msv-bar-t i { display: block; height: 100%; }
+.msv-bar-t i.b-all { background: var(--petrol-300); }
+.msv-bar-t i.b-ok { background: var(--petrol); }
+.msv-bar-t i.b-open { background: var(--terra); }
+.msv-bar .num { text-align: right; font-variant-numeric: tabular-nums; }
+.msv-lic { margin-top: 10px; font-size: 12.5px; }
+@media (max-width: 640px) {
+  .msv-dl { grid-template-columns: 1fr; }
+  .msv-bar { grid-template-columns: 1fr 48px; }
+  .msv-bar-l { grid-column: 1 / -1; }
+}
+@media print { .msv-bar-t { border: 1px solid var(--border); } }
