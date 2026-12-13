@@ -13,8 +13,8 @@ const TEXT_VIEWS = new Set(['methodik', 'quellen', 'pipeline', 'projekt', 'roadm
 export const REPO = 'https://github.com/vxx2207/ingolstadt-mobility-intelligence';
 let MODS = null;
 let current = null;          // { id, mod }
-let shownView = '';          // view of the last completed render
 let shownLang = '';          // language of the rendered shell, top bar and view
+let moveDue = false;         // a module change whose route has not finished yet (focus and scroll pending)
 const viewCache = {};
 
 function items() { return MODS.groups.flatMap(g => g.items.map(i => ({ ...i, group: g.id }))); }
@@ -163,15 +163,19 @@ function infoModal() {
 // never waits for a dictionary: until it arrives the page shows the language that is active.
 function requestLang(want, onFail) {
   setLang(want).then(applied => {
-    if (applied && lang() !== shownLang) { shellTexts(); renderSidebar(); route(); }
+    if (applied && lang() !== shownLang) { shellTexts(); renderSidebar(); route({ relocalize: true }); }
   }, err => { console.error(err); if (onFail) onFail(); });
 }
 
-async function route() {
+async function route({ relocalize = false } = {}) {
   const nav = nextNav();                 // this navigation; any later call makes it outdated
   const live = () => isCurrent(nav);
-  const prev = shownView;
+  const prev = S.view;
   const { lang: urlLang } = parseHash(MODS.default);
+  // a module change moves focus and scroll once its view is shown; a re-render for a new language
+  // only takes over such a move if it overtook the module change before it finished
+  const moved = relocalize ? moveDue : !!prev && prev !== S.view;
+  moveDue = moved;
   // an explicit ?lang= wins over the active language and over a request that is still loading
   const want = urlLang ? (urlLang === 'en' ? 'en' : 'de') : '';
   if (want && want !== requestedLang()) requestLang(want);
@@ -209,8 +213,8 @@ async function route() {
   }
   if (!live()) return;                   // only the current navigation ends the loading state and moves focus
   content.removeAttribute('aria-busy');
-  shownView = S.view;
-  if (prev && prev !== S.view) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
+  moveDue = false;
+  if (moved) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
   if (S.p.demo === '1') import('./core/demo.js').then(m2 => m2.startDemo()).catch(err => console.error(err));
 }
 

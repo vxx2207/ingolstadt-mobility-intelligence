@@ -1225,7 +1225,9 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       let release, seen;
       const gate = new Promise(r => { release = r; }), started = new Promise(r => { seen = r; });
       await c.route(glob, async r => { seen(); await gate; await r.continue(); });
-      return { release, started: Promise.race([started, new Promise((_, f) => setTimeout(() => f(new Error(`no request for ${glob}`)), 8000))]) };
+      const st = Promise.race([started, new Promise((_, f) => setTimeout(() => f(new Error(`no request for ${glob}`)), 8000))]);
+      st.catch(() => {});                // reported where awaited, never as an unhandled rejection
+      return { release, started: st };
     };
     const center = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
     // want: { view, day, kreis, lang, explicit (true: URL carries lang=<lang>, false: no lang), svc }
@@ -1512,6 +1514,44 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
         await p.mouse.click(...l);
         const { bad } = await stateIssues(p, { view: 'gemeinden', day: 'werktag', kreis: '', lang: 'de', explicit: false });
         assert(bad.length === 0, bad.join(', '));
+      } finally { await c.close(); }
+    });
+
+    // focus: a module change moves focus to the content once its view is shown, also when it was
+    // overtaken; a re-render for a new language keeps the focus on the language buttons, and takes
+    // over a module change it overtook (found by the Codex probe route-stress "original-sequence")
+    await check(`${B}: state: focus follows module changes, not language re-renders`, async () => {
+      const { c, p } = await sctx();
+      try {
+        // neither intermediate view may finish: its data / its module is held
+        let held = await shold(c, '**/acc/acc.json*');
+        const heldView = await shold(c, '**/views/angebot.js');
+        await p.goto(`${base}/index.html#/quellen`);
+        await p.waitForFunction(() => document.querySelector('#content .ph h1') && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 20000 });
+        await p.evaluate(() => { location.hash = '#/erreichbarkeit?tag=sonntag'; });
+        await held.started;
+        await p.evaluate(() => { location.hash = '#/angebot?tag=samstag&kreis=09186'; });
+        await p.locator('.sb-link[data-id=angebot][aria-current=page]').waitFor();
+        await heldView.started;
+        await p.evaluate(() => { location.hash = '#/quellen'; });
+        await p.waitForFunction(() => location.hash === '#/quellen' && document.querySelector('#content .ph h1')?.textContent.trim() === 'Datenquellen' && !document.querySelector('#content').getAttribute('aria-busy'));
+        let f = await p.evaluate(() => document.activeElement.id);
+        held.release(); heldView.release();
+        assert(f === 'content', `back on the first module after overtaken changes: focus on ${f}`);
+        await c.unroute('**/acc/acc.json*'); await c.unroute('**/views/angebot.js');
+        await sready(p, '#/angebot');
+        await p.locator('#fLang [data-v=en]').click();
+        let r = await stateIssues(p, { view: 'angebot', day: 'werktag', kreis: '', lang: 'en', explicit: false });
+        f = await p.evaluate(() => ({ id: document.activeElement.closest('[id]')?.id, v: document.activeElement.dataset.v, y: scrollY }));
+        assert(r.bad.length === 0 && f.id === 'fLang' && f.v === 'en', `language switch: ${r.bad.join(', ')} focus ${JSON.stringify(f)}`);
+        held = await shold(c, '**/assets/i18n/en.json');
+        await sready(p, '#/angebot?lang=de');
+        await p.evaluate(() => { location.hash = '#/gemeinden?lang=en'; });
+        await held.started;
+        const a = p.waitForResponse('**/assets/i18n/en.json'); held.release(); await a;
+        r = await stateIssues(p, { view: 'gemeinden', day: 'werktag', kreis: '', lang: 'en', explicit: true });
+        f = await p.evaluate(() => document.activeElement.id);
+        assert(r.bad.length === 0 && f === 'content', `module change with a new language: ${r.bad.join(', ')} focus on ${f}`);
       } finally { await c.close(); }
     });
 
