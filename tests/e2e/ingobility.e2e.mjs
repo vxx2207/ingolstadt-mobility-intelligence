@@ -1284,6 +1284,23 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       assert(!/Versorgungsquote|Einwohner \(/.test(txt.replace(/Fahrplandaten:.*|Einwohner:.*|Einwohner im Gitter:.*|Grenzwerte:.*|Fußwegnetz:.*|Datenqualität:.*/g, '')), 'German text left in the English report');
     });
 
+    // state contract (3.0 release fix): a report input after a newer module change does not pull the user
+    // back into the report; configuration changes keep an explicit ?lang= and the global filters
+    await check(`${B}: report configuration follows the desired state (module change wins, lang kept)`, async () => {
+      await ropen('#/berichte?typ=kreis&kreis=09185&lang=de');
+      await rp.waitForSelector('#rpSheet');
+      await rp.evaluate(() => { document.querySelector('.sb-link[data-id="gemeinden"]').click(); document.querySelector('[data-seg="rpDay"] button[data-v="sonntag"]').click(); });
+      await rp.waitForFunction(() => document.querySelector('#content .ph h1')?.textContent.trim() === 'Gemeindevergleich' && !document.querySelector('#content').getAttribute('aria-busy'), null, { timeout: 15000 });
+      await rp.waitForTimeout(300);
+      let h = await rp.evaluate(() => location.hash);
+      assert(/^#\/gemeinden\?/.test(h) && /kreis=09185/.test(h) && /lang=de/.test(h) && !/typ=/.test(h), `module change lost: ${h}`);
+      await ropen('#/berichte?typ=kreis&kreis=09185&lang=de');
+      await rp.locator('[data-seg="rpDay"] button[data-v="samstag"]').click();
+      await rp.waitForFunction(() => /Samstag/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
+      h = await rp.evaluate(() => location.hash);
+      assert(/typ=kreis/.test(h) && /kreis=09185/.test(h) && /tag=samstag/.test(h) && /lang=de/.test(h), `report configuration: ${h}`);
+    });
+
     await check(`${B}: invalid report links show an error instead of another report`, async () => {
       await ropen('#/berichte?typ=linien');
       await rp.waitForSelector('#rpPreview .errbox', { timeout: 10000 });
