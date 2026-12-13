@@ -51,8 +51,10 @@ Seite belegt. Die simulierten Teile sind sichtbar abgetrennt.
 - **Druck:** eigenes `@media print` (A4, keine Bedienelemente, keine Umbrüche in Karten und Zeilen).
 - **Exporte:** CSV mit Kontextspalten, JSON mit Konfiguration, Tabellen-Schnittstelle `ingobility-report-tables` 1.0.0.
 - **Version 3.1.0**; Einstiegsseiten mit der neuen Versionsnummer neu erzeugt.
-- **Tests:** `tests/report/engine.test.mjs` (22), `tests/test_reporting.py` (9, mit Python-Gegenrechnung),
-  9 neue Browser-Tests je Browser.
+- **Tests:** `tests/report/engine.test.mjs` (25), `tests/test_reporting.py` (9, mit Python-Gegenrechnung),
+  10 neue Browser-Tests je Browser (darunter der Zustandsvertrag der Berichtskonfiguration).
+- **Übertragung auf 3.0 (`b816286`):** Berichtskonfiguration folgt dem gewünschten Zustand der URL; Details in
+  `docs/reporting/REPORTING-3.1-UEBERTRAGUNG-B816286.md`.
 
 ## Ingobility 3.0: Produktauftritt, Designsystem und Detailmodule
 
