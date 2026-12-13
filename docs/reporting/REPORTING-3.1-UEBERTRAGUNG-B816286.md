@@ -109,6 +109,32 @@ installiert und nicht getestet.
 Die Ergebnisse entsprechen denen des gemergten 3.0-Stands. Die Reporting-Integration verschlechtert keine
 3.0-Prüfung.
 
+## Kontrolle der Beispielberichte (13.12.2026, ohne Browser)
+
+`scripts/report_examples.mjs` lief mit `NO_BROWSER=1` und dem ursprünglichen Erstellungszeitpunkt
+(`REPORT_DATE=2026-12-12T16:13:35.032Z`) in einer `git archive`-Kopie dieses Branches. Die Datenartefakte aller vier
+Beispielberichte wurden neu erzeugt und mit den committeten Dateien verglichen:
+
+| Bericht | `bericht.json` | `tabellen.json` | CSV | `README.md` |
+|---|---|---|---|---|
+| 01 VGI-Gebiet (Management) | identisch | identisch | 3 von 3 identisch | identisch |
+| 02 Stadt Ingolstadt | identisch | identisch | 2 von 2 identisch | identisch |
+| 03 Landkreis Neuburg-Schrobenhausen (Sonntag) | identisch | identisch | 3 von 3 identisch | identisch |
+| 04 Gemeinde Schweitenkirchen | identisch | identisch | 2 von 2 identisch | identisch |
+
+Bei den CSV-Dateien unterscheiden sich nur die Zeilenenden des Windows-Checkouts.
+
+**Fachliche Aussagen der Beispielbeschreibungen gegen `oepnv.json` geprüft:**
+
+- Schweitenkirchen hat die niedrigste Versorgungsquote aller Gemeinden: 20,2 %, die nächste liegt bei 49,3 %.
+- Neuburg-Schrobenhausen hat das geringste Sonntagsangebot im Verhältnis zum Werktag: 3,2 %. Zum Vergleich:
+  Pfaffenhofen 17,4 %, Eichstätt 16,1 %, Ingolstadt 33,3 %.
+
+Der BI-Abgleich (38 von 38) steht oben.
+
+Nicht neu erzeugt sind `bericht.pdf` und `bericht.png`, denn dafür wäre ein Browser nötig. Sie stammen vom inhaltsgleichen
+Stand `c799bb8`.
+
 ## Grenzen und Risiken
 
 - Die Beispielberichte, PDFs und Screenshots unter `docs/reporting/beispiele` und `docs/reporting/img` stammen vom
