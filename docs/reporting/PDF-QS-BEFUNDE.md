@@ -66,4 +66,15 @@ Die Befunde 10 bis 12 sind nicht umgesetzt:
 **Datenartefakte:** JSON, CSV und Tabellen-JSON unterscheiden sich nur im Erstellungszeitpunkt und in den geänderten
 Beschriftungen und Einschränkungen; kein Zahlenwert hat sich geändert.
 
-**Nicht geprüft:** die gesamte Browser-Suite auf diesem Branch.
+## Browser-Regression vor der Übernahme in PR #18
+
+| Lauf | Ergebnis |
+|---|---|
+| Gezielte Suite (`E2E_ONLY="report\|language\|deep link\|state\|print\|export\|320 CSS px\|smartphone\|bare URL"`), Chromium und Edge | 112 von 114. Die 2 Fehlschläge waren ein Testfehler: Die Prüfung „area selection“ suchte die KPI-Kachel noch unter der alten Beschriftung „bestätigt–Obergrenze“. Korrigiert, ebenso die Negativprüfung „walking shown as zero“, die sonst ins Leere gelaufen wäre |
+| Wiederholung Reporting-Prüfungen und 320 px nach der Korrektur | 22 von 22 |
+
+Die geänderten Tabellen wurden in der Bildschirmansicht geprüft: Desktop 1360 px und mobil 390 px, Deutsch und
+Englisch. Die Seite ist nirgends breiter als das Fenster. Breite Tabellen scrollen wie bisher in ihrem Container.
+
+Dabei fiel auf: Durch die längere Zeilenbeschriftung brachen in der Vergleichstabelle auf dem Desktop Werte wie
+„83,2 %“ um. Korrigiert: Zahlenzellen brechen nicht mehr um (`.rp-table td.n`). In den PDFs galt das schon vorher.

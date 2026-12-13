@@ -1214,7 +1214,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       await rp.selectOption('#rpGem', '09186152');
       await rp.waitForFunction(() => /Schweitenkirchen/.test(document.querySelector('.rp-scope')?.textContent || ''), null, { timeout: 15000 });
       assert(await kpiText('Versorgungsquote (Mo–Fr)') === '20,2 %', 'municipality coverage rate');
-      assert((await kpiText('Fußweg ≤ 10 min (bestätigt–Obergrenze)')).includes('–'), 'walking range');
+      assert((await kpiText('Fußweg ≤ 10 min (bestätigt–ungeschärfte Obergrenze)')).includes('–'), 'walking range');
     });
 
     await check(`${B}: day type changes daily figures but keeps the weekday coverage rate`, async () => {
@@ -1321,7 +1321,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     await p.waitForSelector('#rpSheet', { timeout: 20000 });
     const txt = await p.locator('#rpSheet').innerText();
     assert(/acc\/acc\.json/.test(txt) && /Keine Fußwegergebnisse verfügbar/.test(txt), 'missing-data notice');
-    assert(!/Fußweg ≤ 10 min \(bestätigt–Obergrenze\)\s*\n\s*0/.test(txt), 'walking shown as zero');
+    assert(!/Fußweg ≤ 10 min \(bestätigt–ungeschärfte Obergrenze\)\s*\n\s*0/.test(txt), 'walking shown as zero');
     await c.close();
   });
 

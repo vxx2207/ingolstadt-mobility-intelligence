@@ -68,6 +68,7 @@
 .rp-tbl-h h3 { margin: 6px 0; }
 .rp-table th { font-size: 11px; vertical-align: bottom; }
 .rp-table td { font-size: 12px; }
+.rp-table td.n { white-space: nowrap; }   /* values like "83,2 %" never break */
 .rp-recs { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: rec; }
 .rp-rec { border: 1px solid var(--border); border-left: 3px solid var(--petrol); border-radius: 6px; padding: 10px 12px; }
 .rp-rec-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
