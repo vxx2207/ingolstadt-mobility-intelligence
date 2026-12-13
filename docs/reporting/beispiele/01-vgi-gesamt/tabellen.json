@@ -1,0 +1,459 @@
+{
+ "format": "ingobility-report-tables",
+ "version": "1.0.0",
+ "lang": "de",
+ "report": {
+  "type": "management",
+  "config": {
+   "type": "management",
+   "day": "werktag",
+   "kreis": "",
+   "ags": ""
+  },
+  "created": "2026-12-13T17:23:50.776Z",
+  "stands": {
+   "timetableExport": "2026-12-05",
+   "timetableValidity": [
+    "2026-11-21",
+    "2027-03-31"
+   ],
+   "referenceDays": {
+    "werktag": "2026-12-01",
+    "samstag": "2026-11-28",
+    "sonntag": "2026-11-22"
+   },
+   "exportCreated": "2026-12-10T13:35:58",
+   "census": "2022-05-15",
+   "officialPopulation": "2025-12-31",
+   "osm": "2026-12-10",
+   "accessibilityRun": "48700395146",
+   "dqRun": "2026-12-11T03:53:21"
+  }
+ },
+ "sheets": [
+  {
+   "name": "districts",
+   "title": "Gebietsvergleich",
+   "columns": [
+    {
+     "key": "kreis",
+     "label": "Gebiet",
+     "type": "string"
+    },
+    {
+     "key": "popZensus",
+     "label": "Einwohner (Zensus 2022)",
+     "type": "integer"
+    },
+    {
+     "key": "popOfficial",
+     "label": "Einwohner amtlich (31.12.2025)",
+     "type": "integer"
+    },
+    {
+     "key": "halts",
+     "label": "Haltestellen",
+     "type": "integer"
+    },
+    {
+     "key": "defizit",
+     "label": "mit Defizit",
+     "type": "integer"
+    },
+    {
+     "key": "depW",
+     "label": "Abfahrten Mo–Fr",
+     "type": "integer"
+    },
+    {
+     "key": "depSa",
+     "label": "Abfahrten Sa",
+     "type": "integer"
+    },
+    {
+     "key": "depSo",
+     "label": "Abfahrten So",
+     "type": "integer"
+    },
+    {
+     "key": "per1000W",
+     "label": "Abfahrten Mo–Fr je 1.000 EW (Zensus 2022)",
+     "type": "number"
+    },
+    {
+     "key": "per1000WOfficial",
+     "label": "Abfahrten Mo–Fr je 1.000 EW (amtlich 31.12.2025)",
+     "type": "number"
+    },
+    {
+     "key": "sunRatio",
+     "label": "Sonntag in % Werktag",
+     "type": "percent"
+    },
+    {
+     "key": "adequate",
+     "label": "Versorgungsquote (Mo–Fr)",
+     "type": "percent"
+    },
+    {
+     "key": "without",
+     "label": "Ohne ausreichende Versorgung",
+     "type": "integer"
+    },
+    {
+     "key": "servedSo",
+     "label": "Erschlossen So",
+     "type": "percent"
+    }
+   ],
+   "rows": [
+    [
+     "Ingolstadt",
+     136447,
+     140799,
+     299,
+     55,
+     33351,
+     22153,
+     11092,
+     244.42,
+     236.87,
+     33.26,
+     89,
+     14960,
+     89.8
+    ],
+    [
+     "Lkr. Eichstätt",
+     133160,
+     135982,
+     498,
+     102,
+     11340,
+     3299,
+     1827,
+     85.16,
+     83.39,
+     16.11,
+     89.6,
+     13882,
+     58.6
+    ],
+    [
+     "Lkr. Neuburg-Schrobenhausen",
+     96826,
+     99429,
+     414,
+     78,
+     13662,
+     4121,
+     444,
+     141.1,
+     137.4,
+     3.25,
+     83.2,
+     16264,
+     19.7
+    ],
+    [
+     "Lkr. Pfaffenhofen",
+     127553,
+     131079,
+     424,
+     94,
+     13742,
+     3642,
+     2397,
+     107.74,
+     104.84,
+     17.44,
+     83.3,
+     21320,
+     57.9
+    ]
+   ]
+  },
+  {
+   "name": "lowest",
+   "title": "Gemeinden mit der niedrigsten Versorgungsquote",
+   "columns": [
+    {
+     "key": "gemeinde",
+     "label": "Gemeinde",
+     "type": "string"
+    },
+    {
+     "key": "kreis",
+     "label": "Gebiet",
+     "type": "string"
+    },
+    {
+     "key": "einwohner",
+     "label": "Einwohner (Zensus 2022)",
+     "type": "integer"
+    },
+    {
+     "key": "adequate",
+     "label": "Versorgungsquote (Mo–Fr)",
+     "type": "percent"
+    },
+    {
+     "key": "deltaRegion",
+     "label": "Abweichung VGI",
+     "type": "percentage_points"
+    },
+    {
+     "key": "without",
+     "label": "Ohne ausreichende Versorgung",
+     "type": "integer"
+    },
+    {
+     "key": "served",
+     "label": "Erschlossen (Werktag)",
+     "type": "percent"
+    },
+    {
+     "key": "dep",
+     "label": "Abfahrten (Werktag)",
+     "type": "integer"
+    },
+    {
+     "key": "per1000",
+     "label": "je 1.000 EW (Werktag)",
+     "type": "number"
+    },
+    {
+     "key": "meets80",
+     "label": "≥ 80 % erschlossen (Mo–Fr)",
+     "type": "boolean"
+    }
+   ],
+   "rows": [
+    [
+     "Schweitenkirchen",
+     "Lkr. Pfaffenhofen",
+     5489,
+     20.2,
+     -66.4,
+     4378,
+     76.7,
+     74,
+     13.48,
+     0
+    ],
+    [
+     "Gachenbach",
+     "Lkr. Neuburg-Schrobenhausen",
+     2589,
+     49.3,
+     -37.3,
+     1313,
+     73.1,
+     38,
+     14.68,
+     0
+    ],
+    [
+     "Hohenwart",
+     "Lkr. Pfaffenhofen",
+     4730,
+     50.6,
+     -36,
+     2336,
+     65.1,
+     89,
+     18.82,
+     0
+    ],
+    [
+     "Rennertshofen",
+     "Lkr. Neuburg-Schrobenhausen",
+     4793,
+     58.5,
+     -28.1,
+     1989,
+     97.7,
+     133,
+     27.75,
+     1
+    ],
+    [
+     "Waidhofen",
+     "Lkr. Neuburg-Schrobenhausen",
+     2282,
+     58.8,
+     -27.8,
+     940,
+     58.8,
+     60,
+     26.29,
+     0
+    ],
+    [
+     "Brunnen",
+     "Lkr. Neuburg-Schrobenhausen",
+     1771,
+     61.1,
+     -25.5,
+     689,
+     97.6,
+     113,
+     63.81,
+     1
+    ],
+    [
+     "Ilmmünster",
+     "Lkr. Pfaffenhofen",
+     2210,
+     62.9,
+     -23.7,
+     821,
+     70.4,
+     96,
+     43.44,
+     0
+    ],
+    [
+     "Burgheim",
+     "Lkr. Neuburg-Schrobenhausen",
+     4545,
+     64.4,
+     -22.2,
+     1619,
+     76.8,
+     182,
+     40.04,
+     0
+    ],
+    [
+     "Scheyern",
+     "Lkr. Pfaffenhofen",
+     4675,
+     65.8,
+     -20.8,
+     1597,
+     74.8,
+     104,
+     22.25,
+     0
+    ],
+    [
+     "Berg im Gau",
+     "Lkr. Neuburg-Schrobenhausen",
+     1303,
+     67.9,
+     -18.7,
+     418,
+     67.9,
+     50,
+     38.37,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "dq",
+   "title": "Datenqualität: Regeln mit Befund (Warnung oder kritisch)",
+   "columns": [
+    {
+     "key": "id",
+     "label": "Regel",
+     "type": "string"
+    },
+    {
+     "key": "title",
+     "label": "Prüfung",
+     "type": "string"
+    },
+    {
+     "key": "kind",
+     "label": "Art",
+     "type": "string"
+    },
+    {
+     "key": "severity",
+     "label": "Schweregrad",
+     "type": "string"
+    },
+    {
+     "key": "findings",
+     "label": "Befunde",
+     "type": "integer"
+    }
+   ],
+   "rows": [
+    [
+     "DQ-F11",
+     "Verdacht auf Lücken in der Fahrplanlieferung",
+     "Auffälligkeit",
+     "kritisch",
+     24
+    ],
+    [
+     "DQ-F07",
+     "Unplausible Geschwindigkeiten zwischen Haltestellen",
+     "Auffälligkeit",
+     "Warnung",
+     177
+    ],
+    [
+     "DQ-A02",
+     "Ungeklärte Erreichbarkeit",
+     "Auffälligkeit",
+     "Warnung",
+     119
+    ],
+    [
+     "DQ-F05",
+     "Ungewöhnliche Taktlücken",
+     "Auffälligkeit",
+     "Warnung",
+     49
+    ],
+    [
+     "DQ-S07",
+     "Inkonsistente DHID-Kennungen",
+     "Prüfhinweis",
+     "Warnung",
+     26
+    ],
+    [
+     "DQ-F08",
+     "Widersprüchliche Linien- und Richtungsangaben",
+     "Prüfhinweis",
+     "Warnung",
+     15
+    ],
+    [
+     "DQ-C01",
+     "Mutmaßliche Lieferlücken zwischen Fahrplanständen",
+     "Auffälligkeit",
+     "Warnung",
+     9
+    ],
+    [
+     "DQ-S04",
+     "Verwaiste Datensätze",
+     "Prüfhinweis",
+     "Warnung",
+     1
+    ],
+    [
+     "DQ-R03",
+     "Fehlende Echtzeitabdeckung",
+     "Auffälligkeit",
+     "Warnung",
+     1
+    ]
+   ]
+  }
+ ],
+ "sources": [
+  "Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet",
+  "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022)",
+  "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+  "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
+  "Fußwegnetz: © OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright), Stand 10.12.2026 (Ingobility-Erreichbarkeitslauf 48700395146)",
+  "Datenqualität: Ingobility Data Quality Center, Prüflauf 20261211T035321, Regelkatalog 1.3.0"
+ ]
+}

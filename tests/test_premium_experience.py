@@ -75,7 +75,7 @@ def test_branding_assets_and_version():
     for f in ("logo.svg", "favicon.svg", "wordmark.svg"):
         svg = _read(f"assets/img/{f}")
         assert svg.startswith("<svg") and "#B44B07" in svg
-    assert json.loads(_read("assets/modules.json"))["version"] == "3.0.0"
+    assert json.loads(_read("assets/modules.json"))["version"] == "3.1.0"
     index = _read("index.html")
     assert "assets/img/favicon.svg" in index and "assets/css/ds.css" in index
     assert "vendor/plotly" not in index, "Plotly must load on demand, not in the shell"
@@ -85,7 +85,7 @@ def test_navigation_groups_follow_the_3_0_structure():
     mods = json.loads(_read("assets/modules.json"))
     assert [g["id"] for g in mods["groups"]] == ["overview", "network", "access", "planning", "operations", "project"]
     ids = [i["id"] for g in mods["groups"] for i in g["items"]]
-    assert len(ids) == len(set(ids)) == 21
+    assert len(ids) == len(set(ids)) == 22     # 3.1: Reporting Center
     planned = {i["id"] for g in mods["groups"] for i in g["items"] if i["status"] == "planned"}
     assert planned == {"wirtschaftlichkeit", "einnahmen", "stammdaten"}
 

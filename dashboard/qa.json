@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-12T16:01:47",
- "commit": "9e44a1b+",
+ "generated": "2026-12-12T17:24:39",
+ "commit": "050c131+",
  "python": "3.12.10",
  "platform": "Windows",
- "total": 233,
- "passed": 232,
+ "total": 242,
+ "passed": 241,
  "failed": 0,
  "skipped": 1,
- "duration_s": 526.4,
+ "duration_s": 636.4,
  "files": [
   {
    "file": "test_accessibility_batch.py",
@@ -139,6 +139,13 @@
    "file": "test_realtime.py",
    "tests": 27,
    "passed": 27,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "test_reporting.py",
+   "tests": 9,
+   "passed": 9,
    "failed": 0,
    "skipped": 0
   },

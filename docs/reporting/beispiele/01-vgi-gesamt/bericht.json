@@ -1,0 +1,1133 @@
+{
+ "format": "ingobility-report",
+ "version": "1.0.0",
+ "type": "management",
+ "titleKey": "rep.type.management.t",
+ "config": {
+  "type": "management",
+  "day": "werktag",
+  "kreis": "",
+  "ags": ""
+ },
+ "created": "2026-12-13T17:23:50.776Z",
+ "stands": {
+  "timetableExport": "2026-12-05",
+  "timetableValidity": [
+   "2026-11-21",
+   "2027-03-31"
+  ],
+  "referenceDays": {
+   "werktag": "2026-12-01",
+   "samstag": "2026-11-28",
+   "sonntag": "2026-11-22"
+  },
+  "exportCreated": "2026-12-10T13:35:58",
+  "census": "2022-05-15",
+  "officialPopulation": "2025-12-31",
+  "osm": "2026-12-10",
+  "accessibilityRun": "48700395146",
+  "dqRun": "2026-12-11T03:53:21"
+ },
+ "missing": [],
+ "scope": {
+  "level": "region",
+  "key": "vgi",
+  "name": {
+   "t": "key",
+   "v": "rep.scope.vgi"
+  }
+ },
+ "kpis": [
+  {
+   "id": "adequate",
+   "value": {
+    "v": 86.6,
+    "f": "pct"
+   },
+   "ctx": {
+    "key": "rep.kpi.adequate.ctx",
+    "vars": {
+     "mild": {
+      "v": 95.5,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "target",
+   "tone": ""
+  },
+  {
+   "id": "without",
+   "value": {
+    "v": 66426,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.without.ctx",
+    "vars": {
+     "pop": {
+      "v": 493986,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "userX",
+   "tone": "warn"
+  },
+  {
+   "id": "depDay",
+   "value": {
+    "v": 72095,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.depDay.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "lines": {
+      "v": 191,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "soll"
+   ],
+   "ico": "bus",
+   "tone": ""
+  },
+  {
+   "id": "sunRatio",
+   "value": {
+    "v": 21.860045772938484,
+    "f": "pct"
+   },
+   "ctx": {
+    "key": "rep.kpi.sunRatio.ctx",
+    "vars": {
+     "sa": {
+      "v": 46.071156113461406,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "soll",
+    "abg"
+   ],
+   "ico": "calendar",
+   "tone": ""
+  },
+  {
+   "id": "deficit",
+   "value": {
+    "v": 329,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.deficit.ctx",
+    "vars": {
+     "under": {
+      "v": 312,
+      "f": "n"
+     },
+     "none": {
+      "v": 17,
+      "f": "n"
+     },
+     "halts": {
+      "v": 1635,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "abg"
+   ],
+   "ico": "pin",
+   "tone": ""
+  },
+  {
+   "id": "walk",
+   "value": {
+    "v": [
+     80.94723332240184,
+     97.90439405165328
+    ],
+    "f": "pctRange"
+   },
+   "ctx": {
+    "key": "rep.kpi.walk.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "unres": {
+      "v": 16.957160729251438,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "users",
+   "tone": ""
+  }
+ ],
+ "summary": [
+  {
+   "key": "rep.mg.s1",
+   "vars": {
+    "pop": {
+     "v": 493986,
+     "f": "n"
+    },
+    "n": {
+     "v": 68,
+     "f": "n"
+    },
+    "adequate": {
+     "v": 86.6,
+     "f": "pct"
+    },
+    "without": {
+     "v": 66426,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.mg.s2",
+   "vars": {
+    "w": {
+     "v": 72095,
+     "f": "n"
+    },
+    "sa": {
+     "v": 33215,
+     "f": "n"
+    },
+    "so": {
+     "v": 15760,
+     "f": "n"
+    },
+    "ratio": {
+     "v": 21.860045772938484,
+     "f": "pct"
+    },
+    "servedW": {
+     "v": 92.1,
+     "f": "pct"
+    },
+    "servedSo": {
+     "v": 59.4,
+     "f": "pct"
+    }
+   }
+  },
+  {
+   "key": "rep.mg.s3",
+   "vars": {
+    "high": {
+     "v": "09176",
+     "f": "kreis"
+    },
+    "highQ": {
+     "v": 89.6,
+     "f": "pct"
+    },
+    "low": {
+     "v": "09185",
+     "f": "kreis"
+    },
+    "lowQ": {
+     "v": 83.2,
+     "f": "pct"
+    },
+    "sun": {
+     "v": "09185",
+     "f": "kreis"
+    },
+    "sunR": {
+     "v": 3.2498902064119455,
+     "f": "pct"
+    }
+   }
+  },
+  {
+   "key": "rep.mg.s4",
+   "vars": {
+    "rules": {
+     "v": 44,
+     "f": "n"
+    },
+    "passed": {
+     "v": 24,
+     "f": "n"
+    },
+    "findings": {
+     "v": 18,
+     "f": "n"
+    },
+    "nx": {
+     "v": 2,
+     "f": "n"
+    },
+    "crit": {
+     "v": 1,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "PR-01",
+   "basis": "leitlinie",
+   "threshold": {
+    "v": 80,
+    "f": "pct"
+   },
+   "facts": {
+    "n": {
+     "v": 10,
+     "f": "n"
+    },
+    "total": {
+     "v": 68,
+     "f": "n"
+    },
+    "list": {
+     "v": [
+      "Schweitenkirchen",
+      "Gachenbach",
+      "Hohenwart",
+      "Waidhofen",
+      "Ilmmünster"
+     ],
+     "f": "list"
+    }
+   },
+   "variant": "many"
+  },
+  {
+   "id": "PR-03",
+   "basis": "projekt",
+   "threshold": {
+    "v": 25,
+    "f": "pct"
+   },
+   "facts": {
+    "ratio": {
+     "v": 21.860045772938484,
+     "f": "pct"
+    },
+    "servedSun": {
+     "v": 59.4,
+     "f": "pct"
+    },
+    "servedWk": {
+     "v": 92.1,
+     "f": "pct"
+    },
+    "noSun": {
+     "v": 1048,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-04",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 312,
+     "f": "n"
+    },
+    "halts": {
+     "v": 1635,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-05",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 17,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-06",
+   "basis": "projekt",
+   "threshold": {
+    "v": 10,
+    "f": "pct"
+   },
+   "facts": {
+    "share": {
+     "v": 16.957160729251438,
+     "f": "pct"
+    },
+    "pop": {
+     "v": 83766,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-07",
+   "basis": "dq",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 1,
+     "f": "n"
+    },
+    "ids": {
+     "v": [
+      "DQ-F11"
+     ],
+     "f": "list"
+    }
+   }
+  }
+ ],
+ "tables": [
+  {
+   "id": "districts",
+   "title": "rep.tbl.districts",
+   "columns": [
+    {
+     "key": "kreis",
+     "label": "rep.col.kreis",
+     "f": "kreis"
+    },
+    {
+     "key": "popZensus",
+     "label": "rep.col.popZensus",
+     "f": "n"
+    },
+    {
+     "key": "popOfficial",
+     "label": "rep.col.popOfficial",
+     "f": "n"
+    },
+    {
+     "key": "halts",
+     "label": "rep.col.halts",
+     "f": "n"
+    },
+    {
+     "key": "defizit",
+     "label": "rep.col.defizit",
+     "f": "n"
+    },
+    {
+     "key": "depW",
+     "label": "rep.col.depW",
+     "f": "n"
+    },
+    {
+     "key": "depSa",
+     "label": "rep.col.depSa",
+     "f": "n"
+    },
+    {
+     "key": "depSo",
+     "label": "rep.col.depSo",
+     "f": "n"
+    },
+    {
+     "key": "per1000W",
+     "label": "rep.col.per1000W",
+     "f": "n1"
+    },
+    {
+     "key": "per1000WOfficial",
+     "label": "rep.col.per1000WOfficial",
+     "f": "n1"
+    },
+    {
+     "key": "sunRatio",
+     "label": "rep.col.sunRatio",
+     "f": "pct"
+    },
+    {
+     "key": "adequate",
+     "label": "rep.col.adequate",
+     "f": "pct"
+    },
+    {
+     "key": "without",
+     "label": "rep.col.without",
+     "f": "n"
+    },
+    {
+     "key": "servedSo",
+     "label": "rep.col.servedSo",
+     "f": "pct"
+    }
+   ],
+   "rows": [
+    {
+     "kreis": "09161",
+     "popZensus": 136447,
+     "popOfficial": 140799,
+     "halts": 299,
+     "defizit": 55,
+     "depW": 33351,
+     "depSa": 22153,
+     "depSo": 11092,
+     "per1000W": 244.42457510974958,
+     "per1000WOfficial": 236.86958003963096,
+     "sunRatio": 33.258373062276995,
+     "adequate": 89,
+     "without": 14960,
+     "servedSo": 89.8
+    },
+    {
+     "kreis": "09176",
+     "popZensus": 133160,
+     "popOfficial": 135982,
+     "halts": 498,
+     "defizit": 102,
+     "depW": 11340,
+     "depSa": 3299,
+     "depSo": 1827,
+     "per1000W": 85.16070892159807,
+     "per1000WOfficial": 83.39339030165758,
+     "sunRatio": 16.11111111111111,
+     "adequate": 89.6,
+     "without": 13882,
+     "servedSo": 58.6
+    },
+    {
+     "kreis": "09185",
+     "popZensus": 96826,
+     "popOfficial": 99429,
+     "halts": 414,
+     "defizit": 78,
+     "depW": 13662,
+     "depSa": 4121,
+     "depSo": 444,
+     "per1000W": 141.09846528824903,
+     "per1000WOfficial": 137.40458015267177,
+     "sunRatio": 3.2498902064119455,
+     "adequate": 83.2,
+     "without": 16264,
+     "servedSo": 19.7
+    },
+    {
+     "kreis": "09186",
+     "popZensus": 127553,
+     "popOfficial": 131079,
+     "halts": 424,
+     "defizit": 94,
+     "depW": 13742,
+     "depSa": 3642,
+     "depSo": 2397,
+     "per1000W": 107.73560794336471,
+     "per1000WOfficial": 104.83754071971865,
+     "sunRatio": 17.442875855042935,
+     "adequate": 83.3,
+     "without": 21320,
+     "servedSo": 57.9
+    }
+   ]
+  },
+  {
+   "id": "lowest",
+   "title": "rep.tbl.lowest",
+   "day": "werktag",
+   "columns": [
+    {
+     "key": "gemeinde",
+     "label": "rep.col.gemeinde",
+     "f": "text"
+    },
+    {
+     "key": "kreis",
+     "label": "rep.col.kreis",
+     "f": "kreis"
+    },
+    {
+     "key": "einwohner",
+     "label": "rep.col.popZensus",
+     "f": "n"
+    },
+    {
+     "key": "adequate",
+     "label": "rep.col.adequate",
+     "f": "pct"
+    },
+    {
+     "key": "deltaRegion",
+     "label": "rep.col.deltaRegion",
+     "f": "pp"
+    },
+    {
+     "key": "without",
+     "label": "rep.col.without",
+     "f": "n"
+    },
+    {
+     "key": "served",
+     "label": "rep.col.servedDay",
+     "f": "pct",
+     "day": "werktag"
+    },
+    {
+     "key": "dep",
+     "label": "rep.col.depDay",
+     "f": "n",
+     "day": "werktag"
+    },
+    {
+     "key": "per1000",
+     "label": "rep.col.per1000Day",
+     "f": "n1",
+     "day": "werktag"
+    },
+    {
+     "key": "meets80",
+     "label": "rep.col.meets80",
+     "f": "bool"
+    }
+   ],
+   "rows": [
+    {
+     "ags": "09186152",
+     "gemeinde": "Schweitenkirchen",
+     "kreis": "09186",
+     "einwohner": 5489,
+     "adequate": 20.2,
+     "without": 4378,
+     "deltaRegion": -66.39999999999999,
+     "served": 76.7,
+     "dep": 74,
+     "per1000": 13.481508471488432,
+     "meets80": false
+    },
+    {
+     "ags": "09185131",
+     "gemeinde": "Gachenbach",
+     "kreis": "09185",
+     "einwohner": 2589,
+     "adequate": 49.3,
+     "without": 1313,
+     "deltaRegion": -37.3,
+     "served": 73.1,
+     "dep": 38,
+     "per1000": 14.677481653147934,
+     "meets80": false
+    },
+    {
+     "ags": "09186128",
+     "gemeinde": "Hohenwart",
+     "kreis": "09186",
+     "einwohner": 4730,
+     "adequate": 50.6,
+     "without": 2336,
+     "deltaRegion": -35.99999999999999,
+     "served": 65.1,
+     "dep": 89,
+     "per1000": 18.816067653276956,
+     "meets80": false
+    },
+    {
+     "ags": "09185153",
+     "gemeinde": "Rennertshofen",
+     "kreis": "09185",
+     "einwohner": 4793,
+     "adequate": 58.5,
+     "without": 1989,
+     "deltaRegion": -28.099999999999994,
+     "served": 97.7,
+     "dep": 133,
+     "per1000": 27.748800333820153,
+     "meets80": true
+    },
+    {
+     "ags": "09185166",
+     "gemeinde": "Waidhofen",
+     "kreis": "09185",
+     "einwohner": 2282,
+     "adequate": 58.8,
+     "without": 940,
+     "deltaRegion": -27.799999999999997,
+     "served": 58.8,
+     "dep": 60,
+     "per1000": 26.292725679228745,
+     "meets80": false
+    },
+    {
+     "ags": "09185123",
+     "gemeinde": "Brunnen",
+     "kreis": "09185",
+     "einwohner": 1771,
+     "adequate": 61.1,
+     "without": 689,
+     "deltaRegion": -25.499999999999993,
+     "served": 97.6,
+     "dep": 113,
+     "per1000": 63.80575945793337,
+     "meets80": true
+    },
+    {
+     "ags": "09186130",
+     "gemeinde": "Ilmmünster",
+     "kreis": "09186",
+     "einwohner": 2210,
+     "adequate": 62.9,
+     "without": 821,
+     "deltaRegion": -23.699999999999996,
+     "served": 70.4,
+     "dep": 96,
+     "per1000": 43.43891402714932,
+     "meets80": false
+    },
+    {
+     "ags": "09185125",
+     "gemeinde": "Burgheim",
+     "kreis": "09185",
+     "einwohner": 4545,
+     "adequate": 64.4,
+     "without": 1619,
+     "deltaRegion": -22.19999999999999,
+     "served": 76.8,
+     "dep": 182,
+     "per1000": 40.044004400440045,
+     "meets80": false
+    },
+    {
+     "ags": "09186151",
+     "gemeinde": "Scheyern",
+     "kreis": "09186",
+     "einwohner": 4675,
+     "adequate": 65.8,
+     "without": 1597,
+     "deltaRegion": -20.799999999999997,
+     "served": 74.8,
+     "dep": 104,
+     "per1000": 22.245989304812834,
+     "meets80": false
+    },
+    {
+     "ags": "09185116",
+     "gemeinde": "Berg im Gau",
+     "kreis": "09185",
+     "einwohner": 1303,
+     "adequate": 67.9,
+     "without": 418,
+     "deltaRegion": -18.69999999999999,
+     "served": 67.9,
+     "dep": 50,
+     "per1000": 38.37298541826554,
+     "meets80": false
+    }
+   ]
+  },
+  {
+   "id": "dq",
+   "title": "rep.tbl.dq",
+   "columns": [
+    {
+     "key": "id",
+     "label": "rep.col.rule",
+     "f": "text"
+    },
+    {
+     "key": "title",
+     "label": "rep.col.ruleTitle",
+     "f": "i18nText"
+    },
+    {
+     "key": "kind",
+     "label": "rep.col.kind",
+     "f": "dqKind"
+    },
+    {
+     "key": "severity",
+     "label": "rep.col.severity",
+     "f": "dqSev"
+    },
+    {
+     "key": "findings",
+     "label": "rep.col.findings",
+     "f": "n"
+    }
+   ],
+   "rows": [
+    {
+     "id": "DQ-F11",
+     "title": {
+      "de": "Verdacht auf Lücken in der Fahrplanlieferung",
+      "en": "Suspected gaps in the timetable delivery"
+     },
+     "kind": "anomaly",
+     "severity": "critical",
+     "findings": 24
+    },
+    {
+     "id": "DQ-F07",
+     "title": {
+      "de": "Unplausible Geschwindigkeiten zwischen Haltestellen",
+      "en": "Implausible speeds between stops"
+     },
+     "kind": "anomaly",
+     "severity": "warning",
+     "findings": 177
+    },
+    {
+     "id": "DQ-A02",
+     "title": {
+      "de": "Ungeklärte Erreichbarkeit",
+      "en": "Unresolved accessibility"
+     },
+     "kind": "anomaly",
+     "severity": "warning",
+     "findings": 119
+    },
+    {
+     "id": "DQ-F05",
+     "title": {
+      "de": "Ungewöhnliche Taktlücken",
+      "en": "Unusual headway gaps"
+     },
+     "kind": "anomaly",
+     "severity": "warning",
+     "findings": 49
+    },
+    {
+     "id": "DQ-S07",
+     "title": {
+      "de": "Inkonsistente DHID-Kennungen",
+      "en": "Inconsistent DHID identifiers"
+     },
+     "kind": "review",
+     "severity": "warning",
+     "findings": 26
+    },
+    {
+     "id": "DQ-F08",
+     "title": {
+      "de": "Widersprüchliche Linien- und Richtungsangaben",
+      "en": "Contradictory line and direction data"
+     },
+     "kind": "review",
+     "severity": "warning",
+     "findings": 15
+    },
+    {
+     "id": "DQ-C01",
+     "title": {
+      "de": "Mutmaßliche Lieferlücken zwischen Fahrplanständen",
+      "en": "Suspected delivery gaps between timetable editions"
+     },
+     "kind": "anomaly",
+     "severity": "warning",
+     "findings": 9
+    },
+    {
+     "id": "DQ-S04",
+     "title": {
+      "de": "Verwaiste Datensätze",
+      "en": "Orphaned records"
+     },
+     "kind": "review",
+     "severity": "warning",
+     "findings": 1
+    },
+    {
+     "id": "DQ-R03",
+     "title": {
+      "de": "Fehlende Echtzeitabdeckung",
+      "en": "Missing realtime coverage"
+     },
+     "kind": "anomaly",
+     "severity": "warning",
+     "findings": 1
+    }
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "id": "districtDays",
+   "title": "rep.ch.districtDays",
+   "kind": "groupedBars",
+   "unit": "n",
+   "series": [
+    "werktag",
+    "samstag",
+    "sonntag"
+   ],
+   "groups": [
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09161"
+     },
+     "values": [
+      33351,
+      22153,
+      11092
+     ]
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09176"
+     },
+     "values": [
+      11340,
+      3299,
+      1827
+     ]
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09185"
+     },
+     "values": [
+      13662,
+      4121,
+      444
+     ]
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09186"
+     },
+     "values": [
+      13742,
+      3642,
+      2397
+     ]
+    }
+   ]
+  },
+  {
+   "id": "districtAdequate",
+   "title": "rep.ch.districtAdequate",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "ref": {
+    "value": 86.6,
+    "label": {
+     "t": "key",
+     "v": "rep.scope.vgi"
+    }
+   },
+   "items": [
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09161"
+     },
+     "value": 89
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09176"
+     },
+     "value": 89.6
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09185"
+     },
+     "value": 83.2
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09186"
+     },
+     "value": 83.3
+    }
+   ]
+  },
+  {
+   "id": "servedDays",
+   "title": "rep.ch.servedDays",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 92.1,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 76.7,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 59.4,
+     "day": "sonntag"
+    }
+   ]
+  }
+ ],
+ "notes": [
+  {
+   "key": "rep.mg.basisNote",
+   "vars": {}
+  }
+ ],
+ "metrics": {
+  "scope": {
+   "halts": 1635,
+   "classes": {
+    "erfuellt": 1306,
+    "unter_grenzwert": 312,
+    "keine_abfahrt": 17,
+    "nur_bedarf": 0,
+    "defizit": 329
+   },
+   "dep": {
+    "werktag": 72095,
+    "samstag": 33215,
+    "sonntag": 15760
+   },
+   "ratio": {
+    "samstag": 46.071156113461406,
+    "sonntag": 21.860045772938484
+   },
+   "per1000": {
+    "werktag": 145.94543165190916,
+    "samstag": 67.23874765681619,
+    "sonntag": 31.903738162619995
+   },
+   "noSunday": 1048,
+   "lines": {
+    "werktag": 191,
+    "samstag": 106,
+    "sonntag": 56
+   },
+   "popZensus": 493986,
+   "level": "region",
+   "popOfficial": 507289,
+   "adequate": 86.6,
+   "covered": 92.1,
+   "without": 66426,
+   "withoutMild": 22108,
+   "adequateMild": 95.5,
+   "served": {
+    "werktag": 92.1,
+    "samstag": 76.7,
+    "sonntag": 59.4
+   },
+   "municipalities": 68,
+   "below80": 10,
+   "adequateCheck": 86.55306020818404
+  },
+  "walk": {
+   "day": "werktag",
+   "speed": "75",
+   "minutes": 10,
+   "population": 493986,
+   "confirmed": 399868,
+   "unresolved": 83766,
+   "notComputable": 82340,
+   "edgeCritical": 1426,
+   "unreachable": 0,
+   "lower": 80.94723332240184,
+   "upper": 97.90439405165328,
+   "unresolvedShare": 16.957160729251438
+  },
+  "dq": {
+   "counts": {
+    "passed": 24,
+    "findings": 18,
+    "not_executable": 2,
+    "error": 0
+   },
+   "rules": 44,
+   "critical": [
+    "DQ-F11"
+   ]
+  }
+ },
+ "sources": [
+  "Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet",
+  "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022)",
+  "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+  "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
+  {
+   "key": "rep.src.osm",
+   "vars": {
+    "src": {
+     "v": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+     "f": "text"
+    },
+    "date": {
+     "v": "2026-12-10",
+     "f": "date"
+    },
+    "run": {
+     "v": "48700395146",
+     "f": "text"
+    }
+   }
+  },
+  {
+   "key": "rep.src.dq",
+   "vars": {
+    "run": {
+     "v": "20261211T035321",
+     "f": "text"
+    },
+    "catalog": {
+     "v": "1.3.0",
+     "f": "text"
+    }
+   }
+  }
+ ],
+ "limits": [
+  "rep.lim.soll",
+  "rep.lim.stichtag",
+  "rep.lim.flexi",
+  "rep.lim.model",
+  "rep.lim.pop",
+  "rep.lim.walk",
+  "rep.lim.rec",
+  "rep.lim.dq"
+ ]
+}

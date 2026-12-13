@@ -18,6 +18,20 @@ Ressourcen sie mindestens binden.
 
 > Unabhängiges Analyseprojekt von Velat Isik. Kein Produkt und keine Veröffentlichung des VGI.
 
+## Ingobility 3.1: Reporting Center (in Entwicklung)
+
+[![Reporting Center: Landkreisbericht](docs/reporting/img/report_kreis_1920.png)](docs/reporting/REPORTING-ARCHITECTURE.md)
+
+- **Drei Berichtstypen:** Managementbericht (VGI-Gebiet), Landkreisbericht, Gemeindesteckbrief.
+- **Inhalt je Bericht:** Executive Summary, Kennzahlen mit Datentyp, Diagramme, Tabellen,
+  regelbasierte Prüfempfehlungen (Beobachtung und Empfehlung getrennt), Methodik, Quellen, getrennte Datenstände.
+- **Ausgabe:** A4-Druck und PDF über den Browser, CSV je Tabelle mit Kontextspalten, Bericht als JSON,
+  Tabellen-Schnittstelle für ein Excel/BI-Toolkit.
+- **Reporting Engine** (`dashboard/assets/js/report/`): reine, in Node getestete Funktionen; die Ansicht rechnet keine Zahl selbst.
+- Dokumentation: [Architektur](docs/reporting/REPORTING-ARCHITECTURE.md), [Kennzahlen](docs/reporting/REPORTING-METRICS.md),
+  [Validierung](docs/reporting/REPORTING-VALIDATION.md), [Roadmap](docs/reporting/REPORTING-ROADMAP.md).
+- **Beispielberichte** (PDF, CSV, JSON) für das VGI-Gebiet, Ingolstadt, Neuburg-Schrobenhausen und Schweitenkirchen: [docs/reporting/beispiele](docs/reporting/beispiele/); [Projektsteckbrief](docs/reporting/REPORTING-PROJEKTSTECKBRIEF.md).
+
 ## Ingobility 3.0: Produktauftritt und Designsystem
 
 [![Ingobility: Einstiegsseite](docs/img/ingobility_einstieg.png)](https://vxx2207.github.io/ingolstadt-mobility-intelligence/)
