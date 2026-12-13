@@ -82,6 +82,7 @@
 .rp-defs dd { margin: 0; color: var(--text-2); }
 .rp-limits, .rp-sources { margin: 0; padding-left: 18px; display: grid; gap: 5px; font-size: 12.5px; line-height: 1.45; }
 .rp-legend { font-size: 11.5px; line-height: 1.9; color: var(--text-2); margin: 12px 0 0; }
+.rp-leg-i { display: block; }
 .rp-foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 18px; padding-top: 10px; border-top: 2px solid var(--ink); font-size: 11px; color: var(--text-2); }
 
 @media (max-width: 1180px) {
@@ -123,9 +124,16 @@
   .rp-table { table-layout: auto; }
   .rp-table th, .rp-table td { font-size: 7.5pt; padding: 3px 4px; white-space: normal !important; }
   .rp-table td.n { white-space: nowrap !important; }
+  .rp-table.rp-wide { table-layout: fixed; }   /* many columns: fit the A4 width instead of shrinking the page */
+  .rp-table.rp-wide th:first-child { width: 17%; }
+  .rp-table th { hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+  .rp-table th { font-size: 6.8pt; padding: 3px 3px; }
+  .rp-table td { padding: 3px 3px; }
   .rp-sources, .rp-limits { break-inside: auto; }
   .rp-sources li, .rp-limits li { break-inside: avoid; }
   .rp-foot { break-inside: avoid; }
+  .rp-sec > h2 + p { break-after: avoid; page-break-after: avoid; }
+  .rp-leg-i { break-inside: avoid; page-break-inside: avoid; }
   .badge { border: 1px solid #94A3B8 !important; }
   a { color: inherit; text-decoration: none; }
 }

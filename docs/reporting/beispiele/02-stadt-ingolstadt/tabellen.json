@@ -10,7 +10,7 @@
    "kreis": "09161",
    "ags": ""
   },
-  "created": "2026-12-12T16:13:35.032Z",
+  "created": "2026-12-13T17:23:50.776Z",
   "stands": {
    "timetableExport": "2026-12-05",
    "timetableValidity": [
@@ -106,13 +106,13 @@
      11.4
     ],
     [
-     "Fußweg ≤ 10 min, bestätigt (Modell)",
+     "Fußweg ≤ 10 min, bestätigt (Werktag, Modell)",
      81.28,
      80.95,
      0.34
     ],
     [
-     "Fußweg ≤ 10 min, Modell-Obergrenze",
+     "Fußweg ≤ 10 min, ungeschärfte Modell-Obergrenze (Werktag)",
      99.92,
      97.9,
      2.02

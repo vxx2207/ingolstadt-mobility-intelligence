@@ -10,7 +10,7 @@
    "kreis": "09185",
    "ags": ""
   },
-  "created": "2026-12-12T16:13:35.032Z",
+  "created": "2026-12-13T17:23:50.776Z",
   "stands": {
    "timetableExport": "2026-12-05",
    "timetableValidity": [
@@ -106,13 +106,13 @@
      -18.61
     ],
     [
-     "Fußweg ≤ 10 min, bestätigt (Modell)",
+     "Fußweg ≤ 10 min, bestätigt (Sonntag, Modell)",
      7.92,
      47.45,
      -39.54
     ],
     [
-     "Fußweg ≤ 10 min, Modell-Obergrenze",
+     "Fußweg ≤ 10 min, ungeschärfte Modell-Obergrenze (Sonntag)",
      94.59,
      96.65,
      -2.06
@@ -165,7 +165,7 @@
     },
     {
      "key": "meets80",
-     "label": "≥ 80 % erschlossen",
+     "label": "≥ 80 % erschlossen (Mo–Fr)",
      "type": "boolean"
     }
    ],

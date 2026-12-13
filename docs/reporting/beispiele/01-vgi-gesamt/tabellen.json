@@ -10,7 +10,7 @@
    "kreis": "",
    "ags": ""
   },
-  "created": "2026-12-12T16:13:35.032Z",
+  "created": "2026-12-13T17:23:50.776Z",
   "stands": {
    "timetableExport": "2026-12-05",
    "timetableValidity": [
@@ -224,7 +224,7 @@
     },
     {
      "key": "meets80",
-     "label": "≥ 80 % erschlossen",
+     "label": "≥ 80 % erschlossen (Mo–Fr)",
      "type": "boolean"
     }
    ],

@@ -9,7 +9,7 @@
   "kreis": "09186",
   "ags": "09186152"
  },
- "created": "2026-12-12T16:13:35.032Z",
+ "created": "2026-12-13T17:23:50.776Z",
  "stands": {
   "timetableExport": "2026-12-05",
   "timetableValidity": [
@@ -580,7 +580,13 @@
     {
      "metric": {
       "t": "key",
-      "v": "rep.cmp.walkLower"
+      "v": "rep.cmp.walkLower",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
      },
      "own": {
       "v": 75.80615777008562,
@@ -598,7 +604,13 @@
     {
      "metric": {
       "t": "key",
-      "v": "rep.cmp.walkUpper"
+      "v": "rep.cmp.walkUpper",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
      },
      "own": {
       "v": 92.87666241574057,
@@ -918,6 +930,8 @@
  ],
  "limits": [
   "rep.lim.soll",
+  "rep.lim.stichtag",
+  "rep.lim.flexi",
   "rep.lim.model",
   "rep.lim.pop",
   "rep.lim.walk",

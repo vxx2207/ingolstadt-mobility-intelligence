@@ -10,6 +10,8 @@ import { REPORT_FORMAT, REPORT_VERSION, typeById } from './config.js';
 const kr = k => ({ t: 'kreis', v: k });
 const txt = v => ({ t: 'text', v });
 const key = v => ({ t: 'key', v });
+// key label with a traffic-day placeholder {day}, resolved by the formatter
+const dayKey = (v, day) => ({ t: 'key', v, vars: { day: { t: 'day', v: day } } });
 
 // KPI card: label key, typed value, optional context (key + vars), data type badge(s)
 const kpi = (id, value, { ctx = null, dt = [], ico = 'bars', tone = '' } = {}) => ({ id, value, ctx, dt, ico, tone });
@@ -171,7 +173,7 @@ function district(cfg, { o, acc }) {
           ...M.DAYS.map(d => cmpRow(`served_${d}`, 'pct', m.served[d], region.served[d])),
           cmpRow('per1000_werktag', 'n1', m.per1000.werktag, region.per1000.werktag), cmpRow('per1000_sonntag', 'n1', m.per1000.sonntag, region.per1000.sonntag),
           cmpRow('sunRatio', 'pct', m.ratio.sonntag, region.ratio.sonntag),
-          cmpRow('walkLower', 'pct', walk && walk.lower, walkR && walkR.lower), cmpRow('walkUpper', 'pct', walk && walk.upper, walkR && walkR.upper)] },
+          { ...cmpRow('walkLower', 'pct', walk && walk.lower, walkR && walkR.lower), metric: dayKey('rep.cmp.walkLower', day) }, { ...cmpRow('walkUpper', 'pct', walk && walk.upper, walkR && walkR.upper), metric: dayKey('rep.cmp.walkUpper', day) }] },
       ...(city ? [{ id: 'stops', title: 'rep.tbl.weakStops', columns: [{ key: 'name', label: 'rep.col.halt', f: 'text' }, { key: 'klasse', label: 'rep.col.klasse', f: 'klasse' }, { key: 'werktag', label: 'rep.col.depW', f: 'n' }, { key: 'samstag', label: 'rep.col.depSa', f: 'n' }, { key: 'sonntag', label: 'rep.col.depSo', f: 'n' }], rows: M.weakestStops(o, cityAgs, 10) }]
         : [rankingTable(o, cfg.kreis, day),
           { id: 'gaps', title: 'rep.tbl.gaps', columns: [{ key: 'gemeinde', label: 'rep.col.gemeinde', f: 'text' }, { key: 'without', label: 'rep.col.without', f: 'n' }, { key: 'einwohner', label: 'rep.col.popZensus', f: 'n' }, { key: 'adequate', label: 'rep.col.adequate', f: 'pct' }], rows: gaps }]),
@@ -216,7 +218,7 @@ function municipality(cfg, { o, acc }) {
         rows: [row('adequate', 'pct', m.adequate, k.adequate, region.adequate), row('covered', 'pct', m.covered, k.covered, region.covered),
           ...M.DAYS.map(d => row(`served_${d}`, 'pct', m.served[d], k.served[d], region.served[d])),
           ...M.DAYS.map(d => row(`per1000_${d}`, 'n1', m.per1000[d], k.per1000[d], region.per1000[d])),
-          row('walkLower', 'pct', walk && walk.lower, walkK && walkK.lower, walkR && walkR.lower), row('walkUpper', 'pct', walk && walk.upper, walkK && walkK.upper, walkR && walkR.upper)] },
+          { ...row('walkLower', 'pct', walk && walk.lower, walkK && walkK.lower, walkR && walkR.lower), metric: dayKey('rep.cmp.walkLower', day) }, { ...row('walkUpper', 'pct', walk && walk.upper, walkK && walkK.upper, walkR && walkR.upper), metric: dayKey('rep.cmp.walkUpper', day) }] },
       { id: 'stops', title: 'rep.tbl.weakStops', columns: [{ key: 'name', label: 'rep.col.halt', f: 'text' }, { key: 'klasse', label: 'rep.col.klasse', f: 'klasse' }, { key: 'werktag', label: 'rep.col.depW', f: 'n' }, { key: 'samstag', label: 'rep.col.depSa', f: 'n' }, { key: 'sonntag', label: 'rep.col.depSo', f: 'n' }], rows: M.weakestStops(o, cfg.ags, 8) },
     ],
     rules: { m, parent: { ...k, name: k.name }, walk },
@@ -241,7 +243,7 @@ export function buildReport(cfg, src, { now = new Date() } = {}) {
     ...rest,
     recommendations: evaluateRules(rules),
     sources: sourcesOf(src.o, src.acc, src.dq),
-    limits: ['rep.lim.soll', 'rep.lim.model', 'rep.lim.pop', 'rep.lim.walk', 'rep.lim.rec', ...(cfg.type === 'management' ? ['rep.lim.dq'] : [])],
+    limits: ['rep.lim.soll', 'rep.lim.stichtag', 'rep.lim.flexi', 'rep.lim.model', 'rep.lim.pop', 'rep.lim.walk', 'rep.lim.rec', ...(cfg.type === 'management' ? ['rep.lim.dq'] : [])],
     // the raw metrics behind the report, for the JSON export and tests
     metrics: { scope: m, walk: walk || null, ...(dq ? { dq: { counts: dq.counts, rules: dq.rules, critical: dq.critical.map(r => r.id) } } : {}) },
   };

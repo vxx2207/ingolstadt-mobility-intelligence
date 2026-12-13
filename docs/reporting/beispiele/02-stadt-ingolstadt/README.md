@@ -10,7 +10,7 @@ Oberzentrum mit dem dichtesten Angebot; Vergleich mit dem Gesamtgebiet und Gemei
 | Gebiet | Ingolstadt |
 | Verkehrstag | Werktag |
 | Link in der Anwendung | `index.html#/berichte?typ=kreis&kreis=09161&lang=de` |
-| Erstellt | 2026-12-12T16:13:35.032Z |
+| Erstellt | 2026-12-13T17:23:50.776Z |
 
 ## Datenstände
 
@@ -59,6 +59,8 @@ Oberzentrum mit dem dichtesten Angebot; Vergleich mit dem Gesamtgebiet und Gemei
 ## Methodische Grenzen
 
 - Alle Angebotskennzahlen sind Planwerte aus dem Sollfahrplan (DELFI-GTFS, Stichtage). Es gibt keine gemessenen Fahrten, keine Pünktlichkeitswerte und keine Fahrgastzahlen.
+- Angebots- und Versorgungswerte gelten nur für die angegebenen Stichtage. Spätere Fahrplanänderungen, etwa zum Fahrplanwechsel im Dezember, sind nicht enthalten.
+- Bedarfsverkehre (Rufbus, VGI-Flexi) sind im Sollfahrplan nur teilweise enthalten und werden nicht als Abfahrten gezählt; das Angebot im Umland, besonders am Wochenende, kann unterschätzt sein.
 - Versorgungs- und Erschließungsquoten sind Modellwerte nach festgelegten Regeln (Radius, Grenzwert, Luftlinie ab Zellmittelpunkt) und beschreiben keine gemessene Versorgungsqualität.
 - Quoten und Kennzahlen je 1.000 Einwohner beruhen auf dem Zensus 2022 (Stand 15.05.2022). Die amtliche Einwohnerzahl (Stand 31.12.2025) wird nur ergänzend ausgewiesen.
 - Fußwege sind modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Luftlinien- und Fußwegwerte werden nicht vermischt.

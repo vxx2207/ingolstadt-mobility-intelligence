@@ -31,7 +31,7 @@ export const EXAMPLES = [
   { slug: '03-landkreis-neuburg-schrobenhausen', title: 'Landkreis Neuburg-Schrobenhausen', raw: { type: 'kreis', kreis: '09185', day: 'sonntag' }, hash: '#/berichte?typ=kreis&kreis=09185&tag=sonntag&lang=de',
     why: 'Geringstes Sonntagsangebot im VGI-Gebiet (3,2 % des Werktags); Bericht mit Verkehrstag Sonntag, Werktagskennzahlen bleiben gekennzeichnet.' },
   { slug: '04-gemeinde-schweitenkirchen', title: 'Gemeinde Schweitenkirchen', raw: { type: 'gemeinde', ags: '09186152', day: 'werktag' }, hash: '#/berichte?typ=gemeinde&gem=09186152&lang=de',
-    why: 'Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergrenze: zeigt den Unterschied zwischen Radius-Modell, Bedienungsgrenzwert und Fußwegmodell.' },
+    why: 'Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergrenze: zeigt den Unterschied zwischen Radius-Modell, Bedienungsgrenzwert und Fußwegmodell. Historischer Stand: Werktag-Stichtag 01.12.2026, also vor der Verlängerung der MVV-Linie 664 zum Fahrplanwechsel am 13.12.2026; der Bericht zeigt nicht das Angebot danach.' },
 ];
 
 function csvText(header, rows) {

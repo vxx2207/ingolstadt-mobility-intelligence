@@ -10,7 +10,7 @@ Managementüberblick über alle 68 Gemeinden: Versorgung, Verkehrstage, regional
 | Gebiet | VGI-Gebiet gesamt |
 | Verkehrstag | Werktag |
 | Link in der Anwendung | `index.html#/berichte?lang=de` |
-| Erstellt | 2026-12-12T16:13:35.032Z |
+| Erstellt | 2026-12-13T17:23:50.776Z |
 
 ## Datenstände
 
@@ -32,7 +32,7 @@ Managementüberblick über alle 68 Gemeinden: Versorgung, Verkehrstage, regional
 | Haltestellenabfahrten | 72.095 | Soll | Summe der regulären Abfahrten an allen Haltestellen des Gebiets am Stichtag des gewählten Verkehrstags (Sollfahrplan). Eine Busfahrt zählt an jeder bedienten Haltestelle. |
 | Sonntagsangebot | 21,9 % | Soll, Abgeleitet | Sonntagsabfahrten in Prozent der Werktagsabfahrten derselben Haltestellen (Sollfahrplan, Stichtage). |
 | Haltestellen mit Versorgungsdefizit | 329 | Abgeleitet | Haltestellen, die am Werktag den mildesten anwendbaren Grenzwert der Leitlinie verfehlen (unter Grenzwert) oder keine reguläre Abfahrt haben. |
-| Fußweg ≤ 10 min (bestätigt–Obergrenze) | 80,9–97,9 % | Modell | Anteil der Einwohner mit einem bedienten Steig in höchstens 10 Minuten Fußweg bei 4,5 km/h über das OSM-Wegenetz (Modell). Bestätigt = im Modell sicher; Obergrenze = einschließlich aller ungeklärten Fälle, keine Prognose. |
+| Fußweg ≤ 10 min (bestätigt–ungeschärfte Obergrenze) | 80,9–97,9 % | Modell | Anteil der Einwohner mit einem bedienten Steig in höchstens 10 Minuten Fußweg bei 4,5 km/h über das OSM-Wegenetz (Modell). Bestätigt = im Modell sicher; Obergrenze = ungeschärft: zählt alle ungeklärten Einwohner als erreichbar und kann deshalb weit über dem tatsächlichen Wert liegen; keine Prognose. |
 
 ## Executive Summary
 
@@ -65,6 +65,8 @@ Managementüberblick über alle 68 Gemeinden: Versorgung, Verkehrstage, regional
 ## Methodische Grenzen
 
 - Alle Angebotskennzahlen sind Planwerte aus dem Sollfahrplan (DELFI-GTFS, Stichtage). Es gibt keine gemessenen Fahrten, keine Pünktlichkeitswerte und keine Fahrgastzahlen.
+- Angebots- und Versorgungswerte gelten nur für die angegebenen Stichtage. Spätere Fahrplanänderungen, etwa zum Fahrplanwechsel im Dezember, sind nicht enthalten.
+- Bedarfsverkehre (Rufbus, VGI-Flexi) sind im Sollfahrplan nur teilweise enthalten und werden nicht als Abfahrten gezählt; das Angebot im Umland, besonders am Wochenende, kann unterschätzt sein.
 - Versorgungs- und Erschließungsquoten sind Modellwerte nach festgelegten Regeln (Radius, Grenzwert, Luftlinie ab Zellmittelpunkt) und beschreiben keine gemessene Versorgungsqualität.
 - Quoten und Kennzahlen je 1.000 Einwohner beruhen auf dem Zensus 2022 (Stand 15.05.2022). Die amtliche Einwohnerzahl (Stand 31.12.2025) wird nur ergänzend ausgewiesen.
 - Fußwege sind modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Luftlinien- und Fußwegwerte werden nicht vermischt.

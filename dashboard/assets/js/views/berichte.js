@@ -117,7 +117,7 @@ function tableHtml(tb) {
   const numeric = c => ['n', 'n1', 'pct', 'pp', 'typed'].includes(c.f);
   return `<div class="rp-tbl" data-table="${tb.id}">
     <div class="rp-tbl-h"><h3>${t(tb.title)}</h3><button type="button" class="btn sm ghost rp-csv" data-csv="${tb.id}">${icon('download', 'sm')}CSV</button></div>
-    <div class="tbl-scroll auto"><table class="tbl dense rp-table"><thead><tr>${tb.columns.map(c => `<th class="${numeric(c) ? 'n' : ''}" scope="col">${esc(colLabel(c))}</th>`).join('')}</tr></thead>
+    <div class="tbl-scroll auto"><table class="tbl dense rp-table${tb.columns.length >= 12 ? ' rp-wide' : ''}"><thead><tr>${tb.columns.map(c => `<th class="${numeric(c) ? 'n' : ''}" scope="col">${esc(colLabel(c))}</th>`).join('')}</tr></thead>
     <tbody>${tb.rows.length ? tb.rows.map(r => `<tr>${tb.columns.map(c => `<td class="${numeric(c) ? 'n num' : ''}">${esc(F.cell(c, r[c.key]))}</td>`).join('')}</tr>`).join('')
       : `<tr><td colspan="${tb.columns.length}" class="muted">${t('rep.tbl.empty')}</td></tr>`}</tbody></table></div></div>`;
 }
@@ -154,7 +154,7 @@ function sheet(m) {
     <section class="rp-sec"><h2>${t('rep.sec.method')}</h2>
       <dl class="rp-defs">${m.kpis.map(k => `<div><dt>${t(`rep.kpi.${k.id}`)}</dt><dd>${t(`rep.def.${k.id}`)}</dd></div>`).join('')}</dl>
       <h3>${t('rep.sec.limits')}</h3><ul class="rp-limits">${m.limits.map(l => `<li>${t(l)}</li>`).join('')}</ul>
-      <p class="rp-legend">${['soll', 'mess', 'mod', 'abg'].map(d => `${dtype(d)} ${esc(t(`dt.${d}.long`))}`).join('<br>')}</p></section>
+      <p class="rp-legend">${['soll', 'mess', 'mod', 'abg'].map(d => `<span class="rp-leg-i">${dtype(d)} ${esc(t(`dt.${d}.long`))}</span>`).join('')}</p></section>
     <section class="rp-sec"><h2>${t('rep.sec.sources')}</h2><ol class="rp-sources">${m.sources.map(s => `<li>${esc(typeof s === 'string' ? s : F.text(s.key, s.vars))}</li>`).join('')}</ol>
       <p class="rp-note">${t('rep.src.note')}</p></section>
     <footer class="rp-foot"><span>${t('rep.foot.independent')}</span><span>${t('rep.foot.author')}</span></footer>

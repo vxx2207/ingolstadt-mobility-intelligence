@@ -9,7 +9,7 @@
   "kreis": "",
   "ags": ""
  },
- "created": "2026-12-12T16:13:35.032Z",
+ "created": "2026-12-13T17:23:50.776Z",
  "stands": {
   "timetableExport": "2026-12-05",
   "timetableValidity": [
@@ -1122,6 +1122,8 @@
  ],
  "limits": [
   "rep.lim.soll",
+  "rep.lim.stichtag",
+  "rep.lim.flexi",
   "rep.lim.model",
   "rep.lim.pop",
   "rep.lim.walk",

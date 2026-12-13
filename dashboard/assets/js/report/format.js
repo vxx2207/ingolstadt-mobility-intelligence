@@ -27,7 +27,7 @@ export function createFormat({ lang = 'de', t = k => k } = {}) {
     if (typeof l === 'string') return t(l);
     if (l.t === 'kreis') return t(`kreisShort.${l.v}`);
     if (l.t === 'day') return t(`day.${l.v}`);
-    if (l.t === 'key') return t(l.v);
+    if (l.t === 'key') return t(l.v).replace(/\{(\w+)\}/g, (m, n) => (l.vars && l.vars[n] ? label(l.vars[n]) : m));
     return String(l.v ?? '');
   }
 

@@ -1,6 +1,6 @@
 # Beispielbericht: Gemeinde Schweitenkirchen
 
-Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergrenze: zeigt den Unterschied zwischen Radius-Modell, Bedienungsgrenzwert und Fußwegmodell.
+Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergrenze: zeigt den Unterschied zwischen Radius-Modell, Bedienungsgrenzwert und Fußwegmodell. Historischer Stand: Werktag-Stichtag 01.12.2026, also vor der Verlängerung der MVV-Linie 664 zum Fahrplanwechsel am 13.12.2026; der Bericht zeigt nicht das Angebot danach.
 
 ## Konfiguration
 
@@ -10,7 +10,7 @@ Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergren
 | Gebiet | Schweitenkirchen |
 | Verkehrstag | Werktag |
 | Link in der Anwendung | `index.html#/berichte?typ=gemeinde&gem=09186152&lang=de` |
-| Erstellt | 2026-12-12T16:13:35.032Z |
+| Erstellt | 2026-12-13T17:23:50.776Z |
 
 ## Datenstände
 
@@ -31,14 +31,14 @@ Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergren
 | Haltestellen im Gemeindegebiet | 23 | Soll, Abgeleitet | Haltestellen im Gemeindegebiet (räumliche Zuordnung über die Gemeindefläche) mit ihrer Werktagseinstufung nach der Leitlinie. |
 | Abfahrten am Werktag | 74 | Soll | Haltestellenabfahrten im Gemeindegebiet am Werktag-Stichtag; Samstag und Sonntag zum Vergleich. |
 | Abfahrten je 1.000 Einwohner | 13,5 | Soll, Abgeleitet | Haltestellenabfahrten des gewählten Verkehrstags je 1.000 Einwohner, einheitlich auf Basis des Zensus-2022-Gitters (Stand 15.05.2022). |
-| Fußweg ≤ 10 min (bestätigt–Obergrenze) | 75,8–92,9 % | Modell | Anteil der Einwohner mit einem bedienten Steig in höchstens 10 Minuten Fußweg bei 4,5 km/h über das OSM-Wegenetz (Modell). Bestätigt = im Modell sicher; Obergrenze = einschließlich aller ungeklärten Fälle, keine Prognose. |
+| Fußweg ≤ 10 min (bestätigt–ungeschärfte Obergrenze) | 75,8–92,9 % | Modell | Anteil der Einwohner mit einem bedienten Steig in höchstens 10 Minuten Fußweg bei 4,5 km/h über das OSM-Wegenetz (Modell). Bestätigt = im Modell sicher; Obergrenze = ungeschärft: zählt alle ungeklärten Einwohner als erreichbar und kann deshalb weit über dem tatsächlichen Wert liegen; keine Prognose. |
 
 ## Executive Summary
 
 - Schweitenkirchen (Lkr. Pfaffenhofen): 5.489 Einwohner (Zensus 2022), 23 Haltestellen im Gemeindegebiet, 4 Linien am Werktag.
 - Versorgungsquote 20,2 %, Erschließung 76,7 %: Die Gemeinde liegt unter 80 % Erschließung. Nicht ausreichend versorgt sind 4.378 Einwohner (Landkreis 83,3 %, VGI-Gebiet 86,6 %).
 - Haltestellenabfahrten: 74 am Werktag, 6 am Samstag, 0 am Sonntag. Erschlossen sind sonntags 0,0 % der Einwohner (Werktag 76,7 %).
-- Fußweg (Modell, Werktag, höchstens 10 min bei 4,5 km/h): bestätigt 75,8 %, Modell-Obergrenze 92,9 %; für 937 Einwohner ist die Erreichbarkeit ungeklärt.
+- Fußweg (Modell, Werktag, höchstens 10 min bei 4,5 km/h): bestätigt 75,8 %, ungeschärfte Modell-Obergrenze 92,9 %; für 937 Einwohner ist die Erreichbarkeit ungeklärt.
 
 ## Prüfempfehlungen (regelbasiert)
 
@@ -63,6 +63,8 @@ Niedrigste Versorgungsquote aller Gemeinden (20,2 %) bei hoher Fußweg-Untergren
 ## Methodische Grenzen
 
 - Alle Angebotskennzahlen sind Planwerte aus dem Sollfahrplan (DELFI-GTFS, Stichtage). Es gibt keine gemessenen Fahrten, keine Pünktlichkeitswerte und keine Fahrgastzahlen.
+- Angebots- und Versorgungswerte gelten nur für die angegebenen Stichtage. Spätere Fahrplanänderungen, etwa zum Fahrplanwechsel im Dezember, sind nicht enthalten.
+- Bedarfsverkehre (Rufbus, VGI-Flexi) sind im Sollfahrplan nur teilweise enthalten und werden nicht als Abfahrten gezählt; das Angebot im Umland, besonders am Wochenende, kann unterschätzt sein.
 - Versorgungs- und Erschließungsquoten sind Modellwerte nach festgelegten Regeln (Radius, Grenzwert, Luftlinie ab Zellmittelpunkt) und beschreiben keine gemessene Versorgungsqualität.
 - Quoten und Kennzahlen je 1.000 Einwohner beruhen auf dem Zensus 2022 (Stand 15.05.2022). Die amtliche Einwohnerzahl (Stand 31.12.2025) wird nur ergänzend ausgewiesen.
 - Fußwege sind modellierte Netzwege aus OpenStreetMap, keine vor Ort bestätigten Gehzeiten. Luftlinien- und Fußwegwerte werden nicht vermischt.
