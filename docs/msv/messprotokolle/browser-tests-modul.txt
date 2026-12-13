@@ -1,0 +1,19 @@
+PASS  chromium: source validation overview shows the pilot figures without a score  (219 ms)
+PASS  chromium: source validation case studies (Neuburg-Schrobenhausen, line 664) in German and English  (412 ms)
+PASS  chromium: source validation review log filters, drilldown and CSV/JSON export  (468 ms)
+PASS  chromium: source validation keeps the state contract (deep link, module change, language, back)  (177 ms)
+PASS  chromium: source validation tabs follow the keyboard (arrows) and the URL  (160 ms)
+PASS  chromium: missing source validation export shows an error with the export command  (195 ms)
+PASS  chromium: no horizontal overflow at 320 CSS px (entry page, dashboard, all modules and tabs)  (23275 ms)
+PASS  edge: source validation overview shows the pilot figures without a score  (1145 ms)
+PASS  edge: source validation case studies (Neuburg-Schrobenhausen, line 664) in German and English  (505 ms)
+PASS  edge: source validation review log filters, drilldown and CSV/JSON export  (485 ms)
+PASS  edge: source validation keeps the state contract (deep link, module change, language, back)  (226 ms)
+PASS  edge: source validation tabs follow the keyboard (arrows) and the URL  (192 ms)
+PASS  edge: missing source validation export shows an error with the export command  (1213 ms)
+PASS  edge: no horizontal overflow at 320 CSS px (entry page, dashboard, all modules and tabs)  (25276 ms)
+14 passed, 0 failed
+chromium: tested
+edge: tested
+firefox: not available (browser not installed)
+webkit: not available (browser not installed)

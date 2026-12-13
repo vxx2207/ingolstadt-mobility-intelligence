@@ -85,7 +85,7 @@ def test_navigation_groups_follow_the_3_0_structure():
     mods = json.loads(_read("assets/modules.json"))
     assert [g["id"] for g in mods["groups"]] == ["overview", "network", "access", "planning", "operations", "project"]
     ids = [i["id"] for g in mods["groups"] for i in g["items"]]
-    assert len(ids) == len(set(ids)) == 21
+    assert len(ids) == len(set(ids)) == 22
     planned = {i["id"] for g in mods["groups"] for i in g["items"] if i["status"] == "planned"}
     assert planned == {"wirtschaftlichkeit", "einnahmen", "stammdaten"}
 
