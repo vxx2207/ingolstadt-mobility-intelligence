@@ -2287,5 +2287,10 @@
  "msv.lic.endorse": "Independent analytics project. Not a publication or endorsement of the transport associations or data providers named; no trademarks are used. Data are reproduced without warranty.",
  "msv.lic.money": "Non-monetised, independent portfolio and analytics project: no advertising, no paid features, no revenue and no sale of data.",
  "msv.lic.money.short": "Independent, non-monetised project.",
- "msv.lic.unc": "Open licensing question: the VGI/INVG terms name CC BY-SA 3.0 DE and at the same time provision “for non-commercial use”; they do not address passing on derived excerpts. This uncertainty is known and documented. On notice from the data providers the VGI parts will be removed."
+ "msv.lic.unc": "Open licensing question: the VGI/INVG terms name CC BY-SA 3.0 DE and at the same time provision “for non-commercial use”; they do not address passing on derived excerpts. This uncertainty is known and documented. On notice from the data providers the VGI parts will be removed.",
+ "msv.csv.licence": "Licence of the comparison data",
+ "msv.csv.attribution": "Attribution",
+ "msv.lic.link.source": "data source",
+ "msv.lic.link.terms": "licence and terms",
+ "msv.lic.min.list": "VGI trip and object IDs, VGI stop names and VGI route IDs"
 }

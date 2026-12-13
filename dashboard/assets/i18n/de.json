@@ -2287,5 +2287,10 @@
  "msv.lic.endorse": "Unabhängiges Analyseprojekt. Keine Veröffentlichung und keine Billigung der genannten Verbünde oder Datenanbieter; es werden keine Marken verwendet. Die Daten werden ohne Gewähr wiedergegeben.",
  "msv.lic.money": "Nicht monetarisiertes, unabhängiges Portfolio- und Analyseprojekt: keine Werbung, keine Bezahlfunktionen, keine Einnahmen und kein Verkauf von Daten.",
  "msv.lic.money.short": "Unabhängiges, nicht monetarisiertes Projekt.",
- "msv.lic.unc": "Offene Lizenzfrage: Die VGI/INVG-Bedingungen nennen CC BY-SA 3.0 DE und zugleich eine Bereitstellung „zur nicht kommerziellen Nutzung“; die Weitergabe abgeleiteter Auszüge regeln sie nicht. Diese Unsicherheit ist bekannt und dokumentiert. Auf Hinweis der Datenanbieter werden die VGI-Anteile entfernt."
+ "msv.lic.unc": "Offene Lizenzfrage: Die VGI/INVG-Bedingungen nennen CC BY-SA 3.0 DE und zugleich eine Bereitstellung „zur nicht kommerziellen Nutzung“; die Weitergabe abgeleiteter Auszüge regeln sie nicht. Diese Unsicherheit ist bekannt und dokumentiert. Auf Hinweis der Datenanbieter werden die VGI-Anteile entfernt.",
+ "msv.csv.licence": "Lizenz der Vergleichsdaten",
+ "msv.csv.attribution": "Namensnennung",
+ "msv.lic.link.source": "Datenquelle",
+ "msv.lic.link.terms": "Lizenz und Bedingungen",
+ "msv.lic.min.list": "VGI-Fahrt- und Objekt-IDs, VGI-Haltestellennamen und VGI-Routen-IDs"
 }

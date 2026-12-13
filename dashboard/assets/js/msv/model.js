@@ -206,6 +206,7 @@ export function exportJson(M, rows, filters) {
     evidence: M.meta.evidence,
     analysis_dates: M.meta.analysis_dates,
     input_sha256: M.meta.input_sha256,
+    licence: M.meta.licence || null,
     findings_represented: findingsIn(rows),
     rows: rows.map(r => r.raw),
   };

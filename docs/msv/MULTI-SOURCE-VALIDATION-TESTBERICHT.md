@@ -93,8 +93,35 @@ Browserfenster nutzt:
 | `ruff`, `node --check` | ohne Befund |
 | Pilot | 36 von 36 Prüfsummen, unverändert |
 
-Die Modulprüfungen im Browser (`E2E_ONLY="source validation|320 CSS px"`) sollen vor einem PR erneut laufen. Ihre
-Erwartungen zu Zahlen und Bereichen gelten unverändert; die Lizenzkarte ist neu und dort noch nicht geprüft.
+Die Browserprüfung dazu folgt im nächsten Abschnitt.
+
+## Browser-Abnahme der öffentlichen Fassung (13.12.2026)
+
+Geprüft wurde der öffentliche Kandidat `183b7ad` (PR #19), nachdem Codex fertig war. Vor dem Lauf liefen keine anderen
+Test-Browser. Die Prüfung fand vier Mängel, die in diesem Nachtrag behoben sind:
+
+| Befund | Korrektur |
+|---|---|
+| Die Lizenzkarte nannte Quellen ohne Links | Jede Quelle hat jetzt einen Link auf die Anbieterseite und auf die Lizenz (`https`, neues Fenster, `rel=noopener`) |
+| Die CSV-Exporte enthielten keine Lizenzangabe | Alle Tabellen-CSVs tragen die Spalten Lizenz und Namensnennung |
+| Der JSON-Export enthielt keinen Lizenzblock | `licence` mit Datensatzlizenz (CC BY-SA 3.0 DE) und sechs Namensnennungen |
+| Die englische Lizenzkarte zeigte die Minimierungsliste auf Deutsch, Absätze hatten keinen Abstand | Text kommt jetzt aus i18n, Abstände per CSS |
+
+| Lauf | Ergebnis |
+|---|---|
+| Neue Browserprüfung „Lizenzkarte, Namensnennungs-Links und Lizenzmetadaten in Exporten (DE, EN, mobil)“ und Modulblock (`E2E_ONLY="source validation"`) | **14 von 14**, Chromium und Edge. Der erste Lauf scheiterte nur an einer falschen Großschreibung in der Testerwartung |
+| 320-px-Prüfung, erweitert um die Ansichten `line664` und `method` | bestanden |
+| Gesamte Browser-Suite | **210 von 212** ([Protokoll](messprotokolle/browser-tests-oeffentlich.txt)). Die 2 Fehlschläge sind die Edge-Zeitmessung „fast filter input“ unter vierfacher CPU-Drosselung: Es kam kein auswertbarer Lauf zustande, ein Filter ging dabei nicht verloren. Diese Prüfung betrifft die Filter des Dashboards, nicht das Modul |
+| Wiederholung `E2E_ONLY="fast filter"` | 16 von 18: wieder nur die Folge „Bezirk → Tag (End, dann Mausklick)“ in Edge ohne auswertbaren Lauf, kein verlorener Filter |
+| Gegenprobe: dieselbe Prüfung auf dem unveränderten Reporting-Stand `7e29e11` (ohne Modul) | 13 von 18: dieselbe Folge scheitert dort in Chromium und Edge, obwohl dieser Stand zuvor 218 von 218 bestand. Die Fehlschläge hängen also von Zeitverhalten und Last des Testrechners ab, nicht vom Modul |
+| Rechenschicht / `test_msv` / `test_frontend` / `test_premium_experience` / `ruff` | 12 von 12 / bestanden / bestanden / bestanden / ohne Befund |
+
+Durchgesehen wurden die Bildschirmfotos der Lizenzkarte auf Deutsch, auf Englisch und mobil (390 px), des
+Überblicks und beider Fallstudien:
+- **Neuburg-Schrobenhausen:** 155 / 121 / 34 Fahrten, 78,1 %
+- **Linie 664:** vier Stufen, „unbekannt“ bei fehlenden Abfahrten
+
+Alle 48 Vergleichspaare und alle 1.140 Hinweise werden angezeigt.
 
 ## Nicht geprüft
 

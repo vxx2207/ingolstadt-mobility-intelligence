@@ -35,6 +35,15 @@ const sevBadge = s => (s ? badge(SEV_BADGE[s] || 'neutral', t(`msv.sev.${s}`)) :
 const clsBadge = c => badge(CLS_BADGE[c] || 'neutral', t(`msv.cls.${c}`));
 const pairTxt = r => (r.right ? `${src(r.left)} ↔ ${src(r.right)}` : src(r.left));
 const dateTxt = (a, b) => (b && b !== a ? `${date(a)} → ${date(b)}` : date(a));
+// every CSV carries the licence of the comparison data and the attribution of the sources
+const licCols = () => {
+  const l = M && M.meta.licence;
+  if (!l) return [];
+  return [
+    { label: t('msv.csv.licence'), value: () => l.dataset },
+    { label: t('msv.csv.attribution'), value: () => l.attributions.map(x => `${x.text} (${x.licence})`).join(' | ') },
+  ];
+};
 
 export async function render(root) {
   const navAt = navId();
@@ -99,7 +108,7 @@ function overview(el) {
     { key: 'feed_version', label: t('msv.col.version'), render: r => esc(r.feed_version || t('msv.unknown')) },
     { key: 'window', label: t('msv.col.window'), render: r => (r.window ? `${date(r.window[0])} – ${date(r.window[1])}` : t('msv.unknown')), value: r => (r.window || []).join(' – ') },
     { key: 'daysWithin', label: t('msv.col.daysWithin'), num: true, render: r => `${fmt(r.daysWithin)} / ${fmt(r.days)}` },
-  ], { rows: model.sourceRows(M), search: false, dense: true, csv: 'ingobility_msv_quellen.csv' });
+  ], { rows: model.sourceRows(M), search: false, dense: true, csv: 'ingobility_msv_quellen.csv', csvExtra: licCols() });
 }
 
 // ------------------------------------------------------------------ source comparison
@@ -126,7 +135,7 @@ function sources(el) {
     { key: 'left_trip_match_share', label: t('msv.col.share'), num: true, render: r => (model.isNum(r.left_trip_match_share) ? pct(r.left_trip_match_share * 100, 1) : t('msv.unknown')) },
     { key: 'matched_stations', label: t('msv.col.stations'), num: true, render: r => num(r.matched_stations) },
     { key: 'matched_routes', label: t('msv.col.routes'), num: true, render: r => num(r.matched_routes) },
-  ], { rows, rowKey: 'k', height: 'h640', dense: true, csv: 'ingobility_msv_vergleichspaare.csv', placeholder: t('msv.search') });
+  ], { rows, rowKey: 'k', height: 'h640', dense: true, csv: 'ingobility_msv_vergleichspaare.csv', csvExtra: licCols(), placeholder: t('msv.search') });
   el.querySelector('#msvCmp').addEventListener('change', e => { setLocal({ cmp: e.target.value }); sources(el); });
 }
 
@@ -177,7 +186,7 @@ function neuburg(el) {
     { key: 'right_trip', label: t('msv.nb.col.new') },
     { key: 'agency', label: t('msv.nb.col.agency') },
     { key: 'old_direction_id', label: t('msv.nb.col.dir'), render: r => `${esc(r.old_direction_id)} → ${esc(r.new_direction_id)}` },
-  ], { rows: nb.examples, search: false, dense: true, csv: 'ingobility_msv_neuburg_beispiele.csv' });
+  ], { rows: nb.examples, search: false, dense: true, csv: 'ingobility_msv_neuburg_beispiele.csv', csvExtra: licCols() });
 }
 
 // ------------------------------------------------------------------ case study 664
@@ -201,7 +210,7 @@ function line664(el) {
     { key: 'agency', label: t('msv.nb.col.agency') },
     { key: 'trips', label: t('msv.col.tripsOne'), num: true, render: r => num(r.trips) },
     { key: 'departures', label: t('msv.col.dep'), num: true, render: r => num(r.departures), tip: t('msv.col.dep.tip') },
-  ], { rows: c.rows, search: false, dense: true, csv: 'ingobility_msv_linie_664.csv' });
+  ], { rows: c.rows, search: false, dense: true, csv: 'ingobility_msv_linie_664.csv', csvExtra: licCols() });
 }
 
 // ------------------------------------------------------------------ protocol, drilldown and export
@@ -238,6 +247,7 @@ function protocol(el) {
       { label: 'object', value: r => r.object || '' },
       { label: 'grouped', value: r => (r.grouped ? 'yes' : 'no') },
       { label: t('msv.csv.evidence'), value: () => t('msv.csv.evidence.v') },
+      ...licCols(),
     ],
   });
   const re = () => protocol(el);
@@ -285,7 +295,7 @@ function method(el) {
     { key: 'pickup_available', label: t('msv.col.pickup'), render: r => (r.pickup_available ? t('msv.yes') : t('msv.no')) },
     { key: 'licence', label: t('msv.col.licence'), render: r => esc((r.register && r.register.lizenz) || t('msv.unknown')), value: r => (r.register && r.register.lizenz) || '' },
     { key: 'sha', label: 'SHA-256', render: r => `<code title="${esc(r.archive_sha256 || (r.register && r.register.sha256) || '')}">${esc(String(r.archive_sha256 || (r.register && r.register.sha256) || '–').slice(0, 12))}…</code>`, value: r => r.archive_sha256 || (r.register && r.register.sha256) || '' },
-  ], { rows: M.sources, search: false, dense: true, csv: 'ingobility_msv_quellenregister.csv' });
+  ], { rows: M.sources, search: false, dense: true, csv: 'ingobility_msv_quellenregister.csv', csvExtra: licCols() });
   new DataTable(el.querySelector('#msvRules'), [
     { key: 'id', label: t('msv.col.rule'), render: r => `<code>${r.id}</code>` },
     { key: 'change_class', label: t('msv.col.cls'), render: r => clsBadge(r.change_class), value: r => r.change_class },
@@ -305,11 +315,17 @@ function licenceCard() {
   const l = M.meta.licence;
   if (!l) return '';
   return card({ title: t('msv.lic.t'), sub: t('msv.lic.s', { lic: esc(l.dataset) }), body: `
-    <ul class="msv-list">${l.attributions.map(a => `<li><b>${esc(src(a.source))}:</b> ${esc(a.text)} · ${esc(a.licence)}</li>`).join('')}</ul>
+    <ul class="msv-list">${l.attributions.map(a => {
+      const reg = (M.sources.find(x => x.id === a.source) || {}).register || {};
+      const links = [[reg.anbieter_seite, t('msv.lic.link.source')], [reg.lizenz_url, t('msv.lic.link.terms')]]
+        .filter(([u]) => u && /^https:\/\//.test(u))
+        .map(([u, lbl]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${lbl}</a>`).join(' · ');
+      return `<li><b>${esc(src(a.source))}:</b> ${esc(a.text)} · ${esc(a.licence)}${links ? ` · ${links}` : ''}</li>`;
+    }).join('')}</ul>
     ${l.non_commercial ? `<p>${t('msv.lic.nc')}</p>` : ''}
     <p>${t('msv.lic.money')}</p>
     ${l.uncertainty ? `<p>${t('msv.lic.unc')}</p>` : ''}
-    ${l.minimised.length ? `<p>${t('msv.lic.min', { list: esc(l.minimised.join(', ')) })}</p>` : ''}
+    ${l.minimised.length ? `<p>${t('msv.lic.min', { list: t('msv.lic.min.list') })}</p>` : ''}
     <p class="muted">${t('msv.lic.endorse')}</p>` });
 }
 

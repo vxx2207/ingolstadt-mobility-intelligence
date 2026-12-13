@@ -13,6 +13,9 @@
 .msv-bar-t i.b-open { background: var(--terra); }
 .msv-bar .num { text-align: right; font-variant-numeric: tabular-nums; }
 .msv-lic { margin-top: 10px; font-size: 12.5px; }
+/* paragraphs inside module cards keep a visible gap (card bodies reset margins) */
+#msvTab .card-b > p, #msvTab .card-b > ul + p { margin: 10px 0 0; line-height: 1.55; }
+#msvTab .card-b > p:first-child { margin-top: 0; }
 @media (max-width: 640px) {
   .msv-dl { grid-template-columns: 1fr; }
   .msv-bar { grid-template-columns: 1fr 48px; }

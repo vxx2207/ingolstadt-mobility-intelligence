@@ -1258,6 +1258,34 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       assert(await mp.locator('#msvMx tbody tr').count() === 48, '48 comparison pairs');
     });
 
+    await check(`${B}: source validation licence card, attribution links and licence metadata in exports (DE, EN, mobile)`, async () => {
+      await mopen('#/quellenabgleich?tab=method&lang=de');
+      let card = await mp.locator('#msvTab .card').first().innerText();
+      for (const s of ['Lizenz und Namensnennung', 'CC BY-SA 3.0 DE', 'Nicht monetarisiertes', 'Offene Lizenzfrage', 'DELFI e.V.', 'gtfs.de', 'INVG', 'Münchner Verkehrs- und Tarifverbund', 'Augsburger Verkehrs- und Tarifverbund'])
+        assert(card.includes(s), `licence card DE lacks ${s}`);
+      const links = await mp.locator('#msvTab .card').first().locator('a[href^="https://"]').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.target, x.rel]));
+      assert(links.some(([h]) => h === 'https://www.vgi.de/Nutzungsbedingungen_GTFS') && links.length >= 10, `licence links ${links.length}`);
+      assert(links.every(([, tg, rel]) => tg === '_blank' && /noopener/.test(rel)), 'external links open safely');
+      assert(/CC BY-SA 3\.0 DE/.test(await mp.locator('#msvTab').innerText()), 'licence visible');
+      const [dc] = await Promise.all([mp.waitForEvent('download'), mp.locator('#msvReg [data-csv]').click()]);
+      const csv = fs.readFileSync(await dc.path(), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+      assert(csv.length === 7 && /Lizenz der Vergleichsdaten/.test(csv[0]) && /Namensnennung/.test(csv[0]) && csv.slice(1).every(l => /CC BY-SA 3\.0 DE/.test(l)), `register CSV: ${csv[0]}`);
+      await mopen('#/quellenabgleich?tab=protocol&lang=de');
+      assert(/1\.140 von 1\.140/.test(await tabText()), 'all 1,140 findings represented');
+      const [dj] = await Promise.all([mp.waitForEvent('download'), mp.locator('#msvJson').click()]);
+      const j = JSON.parse(fs.readFileSync(await dj.path(), 'utf8'));
+      assert(j.findings_represented === 1140 && j.licence && j.licence.dataset === 'CC BY-SA 3.0 DE' && j.licence.attributions.length === 6 && /keine Einnahmen/.test(j.licence.not_monetised), 'JSON licence metadata');
+      await mopen('#/quellenabgleich?tab=method&lang=en');
+      await mp.waitForFunction(() => document.documentElement.lang === 'en' && /Licence and attribution/.test(document.querySelector('#msvTab')?.innerText || ''), null, { timeout: 15000 });
+      card = await mp.locator('#msvTab .card').first().innerText();
+      for (const s of ['Licence and attribution', 'Non-monetised', 'Open licensing question', 'licence and terms']) assert(card.includes(s), `licence card EN lacks ${s}`);
+      await mp.setViewportSize({ width: 390, height: 844 });
+      await mopen('#/quellenabgleich?tab=method&lang=de');
+      const w = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert(w <= 1 && await mp.locator('#msvTab .card').first().isVisible(), `mobile overflow ${w}px`);
+      await mp.setViewportSize({ width: 1440, height: 900 });
+    });
+
     await check(`${B}: missing source validation export shows an error with the export command`, async () => {
       const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       await c.route('**/msv/msv.json*', r => r.fulfill({ status: 404, body: '' }));
@@ -1658,7 +1686,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const p = await c.newPage();
     const routes = ['/start/', '/start/en.html', ...['uebersicht', 'abdeckung', 'linien', 'haltestellen', 'gemeinden', 'angebot', 'erreichbarkeit', 'erreichbarkeit?tab=areas', 'erreichbarkeit?tab=method',
       'erreichbarkeit?tab=quality', 'luecken', 'szenario', 'echtzeit', 'echtzeit?tab=quality', 'fahrplanaenderungen', 'fahrplanaenderungen?tab=quality', 'datenqualitaet', 'datenqualitaet?tab=catalog',
-      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt', 'quellenabgleich', 'quellenabgleich?tab=sources', 'quellenabgleich?tab=protocol', 'quellenabgleich?tab=neuburg'].map(r => `/index.html#/${r}`)];
+      'datenqualitaet?tab=actions', 'pipeline', 'methodik', 'quellen', 'architektur', 'roadmap', 'projekt', 'quellenabgleich', 'quellenabgleich?tab=sources', 'quellenabgleich?tab=protocol', 'quellenabgleich?tab=neuburg', 'quellenabgleich?tab=line664', 'quellenabgleich?tab=method'].map(r => `/index.html#/${r}`)];
     const over = [];
     // innermost visible-overflow containers that are wider than their box (diagnostics only)
     const culprits = () => [...document.querySelectorAll('body *')].filter(e => getComputedStyle(e).overflowX === 'visible' && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1)
