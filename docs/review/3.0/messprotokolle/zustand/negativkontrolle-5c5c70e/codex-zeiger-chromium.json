@@ -1,0 +1,755 @@
+{
+  "sha": "5c5c70ed1dd2e71172a4c68495a6eeb67815dcb7",
+  "engine": "chromium",
+  "browser": "145.0.7632.6",
+  "rows": [
+    {
+      "kind": "day",
+      "i": 0,
+      "control": true,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot?tag=sonntag",
+        "active": "sonntag"
+      },
+      "after": {
+        "hash": "#/gemeinden?tag=sonntag",
+        "events": [
+          {
+            "event": "mousedown",
+            "ms": 1059.2000000178814,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden?tag=sonntag",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 1060.800000011921,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden?tag=sonntag",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 1060.9000000059605,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden?tag=sonntag",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 1062.4000000059605,
+            "hash": "#/gemeinden?tag=sonntag",
+            "href": "#/gemeinden?tag=sonntag",
+            "trusted": true
+          }
+        ],
+        "day": "sonntag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung So",
+          "Abfahrten So",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "day",
+      "i": 1,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "sonntag"
+      },
+      "after": {
+        "hash": "#/gemeinden",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 2142.2000000178814,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 2143.300000011921,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "x": 0,
+            "y": 0,
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 2145.300000011921,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 2145.600000023842,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 2145.7000000178814,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2148.5,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2178.2000000178814,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": false,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "day",
+      "i": 2,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "sonntag"
+      },
+      "after": {
+        "hash": "#/gemeinden",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 3092.9000000059605,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 3093.4000000059605,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "x": 0,
+            "y": 0,
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 3095.2000000178814,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 3095.300000011921,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 3095.4000000059605,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 3100.4000000059605,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 3152.9000000059605,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": false,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "day",
+      "i": 3,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "sonntag"
+      },
+      "after": {
+        "hash": "#/gemeinden",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 3989.300000011921,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 3989.800000011921,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "sonntag",
+            "value": "",
+            "x": 0,
+            "y": 0,
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 3991.7000000178814,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 3992,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 3992,
+            "hash": "#/angebot?tag=sonntag",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 3997.800000011921,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 4036.9000000059605,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": false,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "district",
+      "i": 0,
+      "control": true,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot?kreis=09186",
+        "active": "fKreis"
+      },
+      "after": {
+        "hash": "#/gemeinden?kreis=09186",
+        "events": [
+          {
+            "event": "mousedown",
+            "ms": 358.5,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 359.09999999403954,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 359.19999998807907,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 372.80000001192093,
+            "hash": "#/gemeinden?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "09186",
+        "rows": 19,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "district",
+      "i": 1,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "fKreis"
+      },
+      "after": {
+        "hash": "#/gemeinden?kreis=09186",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 1491.4000000059605,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "change",
+            "ms": 1492.0999999940395,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "09186",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 1494.0999999940395,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 1500.699999988079,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 1501,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 1501.0999999940395,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 1505.800000011921,
+            "hash": "#/gemeinden?kreis=09186",
+            "href": "#/gemeinden?kreis=09186",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "09186",
+        "rows": 19,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": true,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "district",
+      "i": 2,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "fKreis"
+      },
+      "after": {
+        "hash": "#/gemeinden",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 2083.0999999940395,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "change",
+            "ms": 2083.699999988079,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "09186",
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 2086.199999988079,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 2086.5999999940395,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 2086.699999988079,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2090,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2119.300000011921,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": false,
+      "errors": [],
+      "httpErrors": []
+    },
+    {
+      "kind": "district",
+      "i": 3,
+      "control": false,
+      "before": {
+        "x": 134,
+        "y": 278.15625,
+        "hover": true,
+        "target": "gemeinden",
+        "hash": "#/angebot",
+        "active": "fKreis"
+      },
+      "after": {
+        "hash": "#/gemeinden",
+        "events": [
+          {
+            "event": "keydown",
+            "ms": 2847.699999988079,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "",
+            "trusted": true
+          },
+          {
+            "event": "change",
+            "ms": 2848.300000011921,
+            "hash": "#/angebot",
+            "href": "#/gemeinden",
+            "target": "fKreis",
+            "value": "09186",
+            "trusted": true
+          },
+          {
+            "event": "mousedown",
+            "ms": 2850.800000011921,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "mouseup",
+            "ms": 2851.199999988079,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "click",
+            "ms": 2851.300000011921,
+            "hash": "#/angebot?kreis=09186",
+            "href": "#/gemeinden",
+            "target": "gemeinden",
+            "x": 134,
+            "y": 278,
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2853,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          },
+          {
+            "event": "hashchange",
+            "ms": 2887.5,
+            "hash": "#/gemeinden",
+            "href": "#/gemeinden",
+            "trusted": true
+          }
+        ],
+        "day": "werktag",
+        "district": "",
+        "rows": 68,
+        "headers": [
+          "Gemeinde",
+          "Kreis",
+          "Einwohner",
+          "Versorgungsquote (Mo–Fr)▲",
+          "Abw. zum VGI-Ø",
+          "Ohne ausreichende Versorgung (Mo–Fr)",
+          "Erschließung Mo–Fr",
+          "Abfahrten Mo–Fr",
+          "Abf. je 1.000 EW (Mo–Fr)",
+          "≥ 80 % erschlossen"
+        ],
+        "active": "content"
+      },
+      "preserved": false,
+      "errors": [],
+      "httpErrors": []
+    }
+  ]
+}

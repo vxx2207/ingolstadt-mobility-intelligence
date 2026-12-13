@@ -2,7 +2,7 @@
 import { $, esc } from './core/dom.js';
 import { icon, LOGO } from './core/icons.js';
 import { setLang, lang, requestedLang, t, date } from './core/i18n.js';
-import { S, parseHash, href, setGlobal, DAYS, KREISE, nextNav, isCurrent } from './core/state.js';
+import { S, parseHash, href, currentLink, setGlobal, setUrlLang, DAYS, KREISE, nextNav, isCurrent } from './core/state.js';
 import { D, loadData, kreisName } from './core/data.js';
 import { initGlobalBehaviours, openModal, errorBox, dtype } from './core/ui.js';
 import { loadPlotly } from './core/plot.js';
@@ -13,6 +13,8 @@ const TEXT_VIEWS = new Set(['methodik', 'quellen', 'pipeline', 'projekt', 'roadm
 export const REPO = 'https://github.com/vxx2207/ingolstadt-mobility-intelligence';
 let MODS = null;
 let current = null;          // { id, mod }
+let shownView = '';          // view of the last completed render
+let shownLang = '';          // language of the rendered shell, top bar and view
 const viewCache = {};
 
 function items() { return MODS.groups.flatMap(g => g.items.map(i => ({ ...i, group: g.id }))); }
@@ -121,25 +123,22 @@ function renderTopbar(item) {
   const fr = $('#fReset');
   if (fr) fr.addEventListener('click', () => setGlobal({ day: 'werktag', kreis: '' }));
   $('#tbInfo').addEventListener('click', infoModal);
-  $('#fLang').addEventListener('click', async e => {
+  $('#fLang').addEventListener('click', e => {
     const b = e.target.closest('button[data-v]');
     // the shown language only needs no action if no other language is still loading;
     // otherwise this click must overtake the pending request
     if (!b || (b.dataset.v === lang() && requestedLang() === lang())) return;
-    let applied = false;
-    try { applied = await setLang(b.dataset.v); } catch (err) { console.error(err); return; }
-    if (!applied) return;                        // a newer language request took over
-    // a ?lang= parameter of a deep link follows the explicit choice (it would switch back otherwise)
-    const [path, qs = ''] = location.hash.split('?');
-    const q = new URLSearchParams(qs);
-    if (q.has('lang') && q.get('lang') !== b.dataset.v) { q.set('lang', b.dataset.v); history.replaceState(null, '', `${path}?${q}`); }
-    shellTexts();
-    renderSidebar();
-    route(true);
+    const want = b.dataset.v;
+    // a ?lang= of the URL follows the choice at once: filters and links used while the dictionary
+    // loads keep it, and the router does not switch back. A failed request restores the URL.
+    const before = setUrlLang(want);
+    requestLang(want, () => { if (before && before !== want) setUrlLang(lang()); });
   });
   if (keep) {
     const el = document.getElementById(keep.id);
-    const target = el && keep.v !== undefined ? el.querySelector(`[data-v="${keep.v}"]`) : el;
+    let target = el && keep.v !== undefined ? el.querySelector(`[data-v="${keep.v}"]`) : el;
+    // the reset button disappears once nothing is filtered: focus stays in the filter group
+    if (!target && keep.id === 'fReset') target = $('#fDay [aria-pressed="true"]') || $('#fKreis');
     if (target) target.focus({ preventScroll: true });
   }
 }
@@ -158,20 +157,27 @@ function infoModal() {
 }
 
 // ---------- router ----------
-async function route(force = false) {
+// Language requests (?lang= of a URL or the language buttons). setLang applies only the newest request;
+// whichever navigation is current when it is applied is rendered again, so dictionary, html[lang],
+// stored choice, buttons, navigation, title and content always show the same language. The router
+// never waits for a dictionary: until it arrives the page shows the language that is active.
+function requestLang(want, onFail) {
+  setLang(want).then(applied => {
+    if (applied && lang() !== shownLang) { shellTexts(); renderSidebar(); route(); }
+  }, err => { console.error(err); if (onFail) onFail(); });
+}
+
+async function route() {
   const nav = nextNav();                 // this navigation; any later call makes it outdated
   const live = () => isCurrent(nav);
-  const prev = S.view;
+  const prev = shownView;
   const { lang: urlLang } = parseHash(MODS.default);
   // an explicit ?lang= wins over the active language and over a request that is still loading
-  if (urlLang && (urlLang !== lang() || requestedLang() !== lang())) {
-    let applied = false;
-    try { applied = await setLang(urlLang); } catch (err) { console.error(err); }
-    if (!live()) return;
-    if (applied) { shellTexts(); renderSidebar(); }
-  }
+  const want = urlLang ? (urlLang === 'en' ? 'en' : 'de') : '';
+  if (want && want !== requestedLang()) requestLang(want);
   let item = moduleById(S.view);
   if (!item) { history.replaceState(null, '', href(MODS.default, {})); parseHash(MODS.default); item = moduleById(S.view); }
+  shownLang = lang();
   updateSidebar(item);
   renderTopbar(item);
   document.title = `${t(`nav.${item.id}`)} · Ingobility`;
@@ -203,7 +209,8 @@ async function route(force = false) {
   }
   if (!live()) return;                   // only the current navigation ends the loading state and moves focus
   content.removeAttribute('aria-busy');
-  if (prev && prev !== S.view && !force) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
+  shownView = S.view;
+  if (prev && prev !== S.view) { window.scrollTo(0, 0); if (!document.documentElement.classList.contains('demo-on')) content.focus({ preventScroll: true }); }
   if (S.p.demo === '1') import('./core/demo.js').then(m2 => m2.startDemo()).catch(err => console.error(err));
 }
 
@@ -227,6 +234,15 @@ async function boot() {
   $('#skip').addEventListener('click', e => { e.preventDefault(); const c = $('#content'); c.focus(); c.scrollIntoView({ block: 'start' }); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#app').classList.contains('nav-open')) setNav(false, true); });
   MOBILE.addEventListener('change', syncNav);
+  // App links keep their target, but take day, district and ?lang= from the URL right before they are
+  // used: a filter chosen after the last render is then never lost by a fast module change.
+  const freshLink = e => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href^="#/"]') : null;
+    if (!a) return;
+    const h = currentLink(a.getAttribute('href'));
+    if (h !== a.getAttribute('href')) a.setAttribute('href', h);
+  };
+  for (const ev of ['mousedown', 'click', 'auxclick', 'contextmenu', 'dragstart', 'focusin', 'mouseover']) document.addEventListener(ev, freshLink, true);
   try {
     [MODS] = await Promise.all([fetch('assets/modules.json').then(r => r.json()), loadData()]);
   } catch (err) {

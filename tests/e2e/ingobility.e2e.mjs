@@ -32,6 +32,7 @@ function serve() {
 const results = [];
 let failures = 0;
 async function check(name, fn) {
+  if (process.env.E2E_ONLY && !new RegExp(process.env.E2E_ONLY).test(name)) return;   // focused runs
   const t0 = Date.now();
   try { await fn(); results.push(['PASS', name, Date.now() - t0]); }
   catch (e) { failures++; results.push(['FAIL', `${name}: ${e.message.split('\n')[0]}`, Date.now() - t0]); if (process.env.E2E_SHOTS && globalThis.__page) await globalThis.__page.screenshot({ path: path.join(process.env.E2E_SHOTS, `${results.length}.png`) }).catch(() => {}); }
@@ -1177,6 +1178,347 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
       const f = process.env.FILTER_LOG;
       const prev = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
       fs.writeFileSync(f, JSON.stringify([...prev, ...FILTER_LOG], null, 1));
+    }
+  }
+
+  // ---- state consistency: desired state (URL) against rendered state (release fix after the filter retest) ----
+  // P1-A: a module link used right after a filter change lost the filter (link built from the rendered state).
+  // P1-B: a filter change while an EN deep link loaded dropped ?lang=, and the late dictionary was applied
+  // without a re-render (dictionary EN, page DE). Every check compares URL, active filters, requested and
+  // active language, visible texts and the displayed data. Inputs that did not reach the page as trusted
+  // events are counted as not usable and never as passed.
+  {
+    const STATE_LOG = [];
+    const O = JSON.parse(fs.readFileSync(path.join(ROOT, 'oepnv.json'), 'utf8'));
+    const nGem = k => O.gemeinden.filter(g => !k || g.kreis === k).length;
+    const H1 = { de: { angebot: 'Verkehrsangebot', gemeinden: 'Gemeindevergleich' }, en: { angebot: 'Service supply', gemeinden: 'Municipality comparison' } };
+    const sctx = async (cpu = 1) => {
+      const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'de-DE' });
+      await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+      const p = await c.newPage();
+      const perr = [];
+      p.on('pageerror', e => { if (!/Mapbox error/i.test(e.message)) perr.push(e.message); });
+      await p.addInitScript(() => {
+        window.inputs = [];
+        const log = (k, v, e) => window.inputs.push({ k, v, trusted: e.isTrusted, hash: location.hash, t: Math.round(performance.now()) });
+        document.addEventListener('click', e => {
+          const b = e.target.closest && e.target.closest('#fDay button[data-v], #fLang button[data-v], [data-seg=svc] button[data-v], a.sb-link, #fReset');
+          if (!b) return;
+          const k = b.closest('#fDay') ? 'day' : b.closest('#fLang') ? 'lang' : b.closest('[data-seg]') ? 'svc' : b.id === 'fReset' ? 'reset' : 'module';
+          log(k, b.dataset.v || b.dataset.id || '', e);
+        }, true);
+        document.addEventListener('change', e => { if (e.target.id === 'fKreis') log('kreis', e.target.value, e); }, true);
+      });
+      if (cpu > 1) { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu }); }
+      return { c, p, perr };
+    };
+    // every attempt starts like a fresh German browser context (no stored language choice)
+    const sready = async (p, hash) => {
+      await p.goto(`${base}/assets/modules.json`);
+      await p.evaluate(() => localStorage.clear());
+      await p.goto(`${base}/index.html${hash}`);
+      await p.waitForFunction(() => document.querySelector('#content .ph h1') && !document.querySelector('#content').getAttribute('aria-busy') && document.querySelector('#fDay'), null, { timeout: 20000 });
+      await p.evaluate(() => { window.inputs = []; });
+    };
+    // hold the next responses for a file until released
+    const shold = async (c, glob) => {
+      let release, seen;
+      const gate = new Promise(r => { release = r; }), started = new Promise(r => { seen = r; });
+      await c.route(glob, async r => { seen(); await gate; await r.continue(); });
+      return { release, started: Promise.race([started, new Promise((_, f) => setTimeout(() => f(new Error(`no request for ${glob}`)), 8000))]) };
+    };
+    const center = async (p, sel) => { const b = await p.locator(sel).first().boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    // want: { view, day, kreis, lang, explicit (true: URL carries lang=<lang>, false: no lang), svc }
+    const stateIssues = async (p, want) => {
+      await p.waitForFunction(w => {
+        const h1 = document.querySelector('#content .ph h1')?.textContent.trim();
+        return location.hash.startsWith(`#/${w.view}`) && h1 === w.h1 && !document.querySelector('#content').getAttribute('aria-busy') && document.documentElement.lang === w.lang;
+      }, { ...want, h1: H1[want.lang][want.view] }, { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(200);
+      const s = await p.evaluate(async w => {
+        const i18n = await import(new URL('assets/js/core/i18n.js', location.href));
+        const q = x => document.querySelector(x);
+        return {
+          hash: location.hash, dict: i18n.lang(), requested: i18n.requestedLang(), html: document.documentElement.lang,
+          stored: localStorage.getItem('ingobility-lang'), pressedLang: q('#fLang [aria-pressed="true"]')?.dataset.v,
+          day: q('#fDay [aria-pressed="true"]')?.dataset.v, kreis: q('#fKreis')?.value, nav: q('.sb-link[aria-current="page"]')?.dataset.id,
+          navLabel: q('.sb-link[aria-current="page"] .lbl')?.textContent.trim(), expectedNav: i18n.t(`nav.${w.view}`),
+          title: document.title, h1: q('#content .ph h1')?.textContent.trim(), skip: q('#skip')?.textContent.trim(), expectedSkip: i18n.t('nav.skip'),
+          busy: q('#content').getAttribute('aria-busy'), hosts: document.querySelectorAll('#content > .view-host').length,
+          rows: document.querySelectorAll('#gmTable tbody tr[data-k]').length, heads: [...document.querySelectorAll('#gmTable thead th')].map(x => x.textContent.trim()),
+          dayShort: ['werktag', 'samstag', 'sonntag'].map(d => i18n.t(`dayShort.${d}`)),
+          subs: [...document.querySelectorAll('#content .card-h .sub')].map(x => x.textContent).join(' | '), caption: i18n.t('ag.takt.s', { day: i18n.t(`day.${w.day}`) }),
+          svc: q('[data-seg=svc] [aria-pressed="true"]')?.dataset.v, inputs: window.inputs,
+        };
+      }, want);
+      const u = new URLSearchParams(s.hash.split('?')[1] || '');
+      const bad = [];
+      if (!s.hash.startsWith(`#/${want.view}`)) bad.push(`view in URL ${s.hash}`);
+      if ((u.get('tag') || 'werktag') !== want.day || (u.get('kreis') || '') !== want.kreis) bad.push(`filters in URL ${s.hash}`);
+      if (want.explicit === true && u.get('lang') !== want.lang) bad.push(`lang in URL ${s.hash}`);
+      if (want.explicit === false && u.has('lang')) bad.push(`unexpected lang in URL ${s.hash}`);
+      if (want.svc !== undefined && (u.get('svc') || '') !== want.svc) bad.push(`svc in URL ${s.hash}`);
+      if (s.day !== want.day) bad.push(`day button ${s.day}`);
+      if (s.kreis !== want.kreis) bad.push(`district list ${s.kreis}`);
+      for (const k of ['dict', 'requested', 'html', 'stored', 'pressedLang']) if (s[k] !== want.lang) bad.push(`${k}=${s[k]}`);
+      if (s.nav !== want.view || s.navLabel !== s.expectedNav) bad.push(`navigation ${s.nav}/${s.navLabel}`);
+      if (s.h1 !== H1[want.lang][want.view] || !s.title.startsWith(H1[want.lang][want.view])) bad.push(`h1/title ${s.h1}/${s.title}`);
+      if (s.skip !== s.expectedSkip) bad.push(`skip link ${s.skip}`);
+      if (s.busy || s.hosts !== 1) bad.push(`busy=${s.busy} hosts=${s.hosts}`);
+      if (want.view === 'gemeinden') {
+        if (s.rows !== nGem(want.kreis)) bad.push(`${s.rows} municipalities, expected ${nGem(want.kreis)}`);
+        // columns that follow the day filter (the weekday-only columns carry the day in brackets)
+        const di = ['werktag', 'samstag', 'sonntag'].indexOf(want.day);
+        const dayCols = s.heads.filter(h => !/\(.*\)/.test(h) && s.dayShort.some(d => h.includes(d)));
+        if (dayCols.length < 2 || dayCols.some(h => !h.includes(s.dayShort[di]))) bad.push(`day columns ${dayCols.join('|')}`);
+      }
+      if (want.view === 'angebot' && !s.subs.includes(s.caption)) bad.push(`headway caption without "${s.caption}"`);
+      if (want.svc !== undefined && (s.svc || 'per1000') !== (want.svc || 'per1000')) bad.push(`svc button ${s.svc}`);
+      return { bad, s };
+    };
+    const trusted = (s, n) => s.inputs.filter(e => e.trusted).length >= n;
+    // repeat a real-input sequence until `need` usable runs; every usable run must keep the full state
+    const series = async (name, { cpu = 1, start = '#/angebot', need = 2, max = 6, inputs = 2, setup, run, want, after }) => {
+      const { c, p, perr } = await sctx(cpu);
+      const fails = []; let usable = 0, attempts = 0;
+      try {
+        while (usable < need && attempts < max) {
+          attempts++;
+          if (setup) await setup(c, p, 'before');
+          await sready(p, start);
+          const ctl = setup ? await setup(c, p, 'ready') : {};
+          await run(p, ctl || {});
+          const { bad, s } = await stateIssues(p, want);
+          const ok = trusted(s, inputs);
+          STATE_LOG.push({ browser: B, name, cpu, attempt: attempts, usable: ok, preserved: bad.length === 0, issues: bad, hash: s.hash, inputs: s.inputs });
+          if (!ok) continue;
+          usable++;
+          if (bad.length) fails.push(`#${attempts}: ${bad.join(', ')}`);
+          else if (after) { const more = await after(p); if (more.length) fails.push(`#${attempts} afterwards: ${more.join(', ')}`); }
+          if (setup) await setup(c, p, 'after');
+        }
+      } finally { await c.close(); }
+      assert(fails.length === 0, `${fails.length}/${usable} usable runs inconsistent: ${fails.join(' ; ')}`);
+      assert(usable >= 1, `no usable run in ${attempts} attempts`);
+      assert(perr.length === 0, `page errors: ${perr.join(' | ')}`);
+    };
+    // delayed EN dictionary for one attempt (routes are removed again after the attempt)
+    const enHeld = async (c, p, phase) => {
+      if (phase === 'before') { await c.unrouteAll({ behavior: 'ignoreErrors' }); await c.route('**/tile.openstreetmap.org/**', r => r.abort()); return; }
+      if (phase === 'ready') return shold(c, '**/assets/i18n/en.json');
+    };
+    // release the held dictionary; if the language input never reached the page there is no request, the
+    // attempt then counts as not usable (trusted inputs) instead of failing here
+    const releaseEN = async (p, ctl) => {
+      const asked = await ctl.started.then(() => true, () => false);
+      const a = asked ? p.waitForResponse('**/assets/i18n/en.json') : null;
+      ctl.release(); if (a) await a;
+    };
+
+    // P1-A, exact retest procedure: pointer already on "Gemeindevergleich", Space on Sunday / End on the
+    // district list, then the click. Also back, forward and reload afterwards.
+    for (const cpu of [1, 4]) {
+      for (const [kind, focus, key, want] of [
+        ['day', '#fDay [data-v=sonntag]', 'Space', { view: 'gemeinden', day: 'sonntag', kreis: '', lang: 'de', explicit: false }],
+        ['district', '#fKreis', 'End', { view: 'gemeinden', day: 'werktag', kreis: '09186', lang: 'de', explicit: false }],
+      ]) {
+        await check(`${B}: state: module link right after a ${kind} change keeps the filter (pointer on the link), CPU ${cpu}x`, () => series(`P1-A ${kind}`, {
+          cpu, need: 3,
+          run: async p => { const [x, y] = await center(p, '.sb-link[data-id="gemeinden"]'); await p.mouse.move(x, y); await p.locator(focus).focus(); await p.keyboard.press(key); await p.mouse.click(x, y); },
+          want,
+          after: async p => {
+            const bad = [];
+            await p.goBack();
+            let r = await stateIssues(p, { ...want, view: 'angebot' }); if (r.bad.length) bad.push(`back: ${r.bad.join(', ')}`);
+            await p.goForward();
+            r = await stateIssues(p, want); if (r.bad.length) bad.push(`forward: ${r.bad.join(', ')}`);
+            await p.reload();
+            r = await stateIssues(p, want); if (r.bad.length) bad.push(`reload: ${r.bad.join(', ')}`);
+            return bad;
+          },
+        }));
+      }
+    }
+
+    // P1-B, exact retest procedure: EN deep link in the open app while en.json is held, Sunday clicked,
+    // then the dictionary released. The shared URL must still open in English in a fresh German context.
+    await check(`${B}: state: filter change while an EN deep link loads ends fully in English, link keeps lang=en`, async () => {
+      const want = { view: 'gemeinden', day: 'sonntag', kreis: '09186', lang: 'en', explicit: true };
+      await series('P1-B', {
+        need: 3, inputs: 1, setup: enHeld,
+        run: async (p, ctl) => {
+          await p.evaluate(() => { location.hash = '#/gemeinden?lang=en&kreis=09186'; });
+          await ctl.started;
+          await p.locator('#fDay [data-v=sonntag]').click();
+          await releaseEN(p, ctl);
+        },
+        want,
+        after: async p => {
+          const link = p.url();
+          const { c, p: q } = await sctx();
+          try {
+            await q.goto(link);
+            const r = await stateIssues(q, want);
+            return r.bad.map(b => `shared link: ${b}`);
+          } finally { await c.close(); }
+        },
+      });
+    });
+
+    // the eleven combinations of the state matrix with real mouse and keyboard input
+    const click = async (p, sel) => { const [x, y] = await center(p, sel); await p.mouse.click(x, y); };
+    const MATRIX = [
+      ['day → district', { run: async p => { await p.locator('#fDay [data-v=sonntag]').focus(); for (const k of ['Space', 'Tab', 'End']) await p.keyboard.press(k); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '09186', lang: 'de', explicit: false } }],
+      ['district → day', { run: async p => { await p.locator('#fKreis').focus(); for (const k of ['End', 'Shift+Tab', 'Space']) await p.keyboard.press(k); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '09186', lang: 'de', explicit: false } }],
+      ['day → module', { run: async p => { const l = await center(p, '.sb-link[data-id="gemeinden"]'); await click(p, '#fDay [data-v=samstag]'); await p.mouse.click(...l); },
+        want: { view: 'gemeinden', day: 'samstag', kreis: '', lang: 'de', explicit: false } }],
+      ['district → module', { run: async p => { const l = await center(p, '.sb-link[data-id="gemeinden"]'); await p.locator('#fKreis').focus(); await p.keyboard.press('End'); await p.mouse.click(...l); },
+        want: { view: 'gemeinden', day: 'werktag', kreis: '09186', lang: 'de', explicit: false } }],
+      ['module → global filter', { run: async p => { const d = await center(p, '#fDay [data-v=sonntag]'); await click(p, '.sb-link[data-id="gemeinden"]'); await p.mouse.click(...d); },
+        want: { view: 'gemeinden', day: 'sonntag', kreis: '', lang: 'de', explicit: false } }],
+      ['global filter → local parameter', { run: async p => { const v = await center(p, '[data-seg=svc] button[data-v=abs]'); await click(p, '#fDay [data-v=sonntag]'); await p.mouse.click(...v); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '', lang: 'de', explicit: false, svc: 'abs' } }],
+      ['local parameter → global filter', { run: async p => { const d = await center(p, '#fDay [data-v=sonntag]'); await click(p, '[data-seg=svc] button[data-v=abs]'); await p.mouse.click(...d); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '', lang: 'de', explicit: false, svc: 'abs' } }],
+      ['language → global filter', { start: '#/angebot?lang=de', setup: enHeld, inputs: 2,
+        run: async (p, ctl) => { await click(p, '#fLang [data-v=en]'); await ctl.started; await click(p, '#fDay [data-v=sonntag]'); await releaseEN(p, ctl); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '', lang: 'en', explicit: true } }],
+      ['global filter → language', { setup: enHeld,
+        run: async (p, ctl) => { const e = await center(p, '#fLang [data-v=en]'); await click(p, '#fDay [data-v=sonntag]'); await p.mouse.click(...e); await releaseEN(p, ctl); },
+        want: { view: 'angebot', day: 'sonntag', kreis: '', lang: 'en', explicit: false } }],
+      ['language → module', { setup: enHeld,
+        run: async (p, ctl) => { const l = await center(p, '.sb-link[data-id="gemeinden"]'); await click(p, '#fLang [data-v=en]'); await p.mouse.click(...l); await releaseEN(p, ctl); },
+        want: { view: 'gemeinden', day: 'werktag', kreis: '', lang: 'en', explicit: false } }],
+      ['module → language', { start: '#/angebot?lang=de&kreis=09186', setup: enHeld,
+        run: async (p, ctl) => { const e = await center(p, '#fLang [data-v=en]'); await click(p, '.sb-link[data-id="gemeinden"]'); await p.mouse.click(...e); await releaseEN(p, ctl); },
+        want: { view: 'gemeinden', day: 'werktag', kreis: '09186', lang: 'en', explicit: true } }],
+    ];
+    for (const [name, spec] of MATRIX) await check(`${B}: state matrix: ${name}`, () => series(name, spec));
+
+    // several actions inside one task, i.e. certainly before the first hashchange (links and go())
+    await check(`${B}: state: several actions before the first hashchange (filters, link, go(), language)`, async () => {
+      const { c, p, perr } = await sctx();
+      try {
+        const cases = [
+          [async () => p.evaluate(() => { document.querySelector('#fDay [data-v=sonntag]').click(); const s = document.querySelector('#fKreis'); s.value = '09186'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('.sb-link[data-id="gemeinden"]').click(); }),
+            { view: 'gemeinden', day: 'sonntag', kreis: '09186', lang: 'de', explicit: false }],
+          [async () => p.evaluate(async () => { const st = await import(new URL('assets/js/core/state.js', location.href)); st.setGlobal({ day: 'samstag' }); st.setGlobal({ day: 'sonntag' }); st.go('gemeinden'); }),
+            { view: 'gemeinden', day: 'sonntag', kreis: '', lang: 'de', explicit: false }],
+          [async () => p.evaluate(() => { document.querySelector('.sb-link[data-id="gemeinden"]').click(); document.querySelector('#fDay [data-v=sonntag]').click(); }),
+            { view: 'gemeinden', day: 'sonntag', kreis: '', lang: 'de', explicit: false }],
+          [async () => p.evaluate(async () => { const st = await import(new URL('assets/js/core/state.js', location.href)); st.setGlobal({ kreis: '09186' }); st.setGlobal({ kreis: '' }); document.querySelector('.sb-link[data-id="gemeinden"]').click(); }),
+            { view: 'gemeinden', day: 'werktag', kreis: '', lang: 'de', explicit: false }],
+        ];
+        for (const [i, [act, want]] of cases.entries()) {
+          await sready(p, '#/angebot');
+          await act();
+          const { bad } = await stateIssues(p, want);
+          assert(bad.length === 0, `case ${i + 1}: ${bad.join(', ')}`);
+        }
+        // language, filter and module in one task with a held dictionary
+        const h = await shold(c, '**/assets/i18n/en.json');
+        await sready(p, '#/angebot?lang=de');
+        await p.evaluate(() => { document.querySelector('#fLang [data-v=en]').click(); document.querySelector('#fDay [data-v=sonntag]').click(); document.querySelector('.sb-link[data-id="gemeinden"]').click(); });
+        await releaseEN(p, h);
+        const { bad } = await stateIssues(p, { view: 'gemeinden', day: 'sonntag', kreis: '', lang: 'en', explicit: true });
+        assert(bad.length === 0, `language case: ${bad.join(', ')}`);
+        assert(perr.length === 0, perr.join(' | '));
+      } finally { await c.close(); }
+    });
+
+    // native link functions: modified click opens the newest state in a new tab; context menu, middle
+    // click, focus and hover expose it before the hashchange; the visible page is not changed by them
+    await check(`${B}: state: new tab, context menu, middle click and focus use the newest filters`, async () => {
+      const { c, p } = await sctx();
+      try {
+        await sready(p, '#/angebot');
+        const l = await center(p, '.sb-link[data-id="gemeinden"]');
+        await p.mouse.move(...l);
+        await p.locator('#fDay [data-v=sonntag]').focus();
+        const opened = c.waitForEvent('page');
+        await p.keyboard.press('Space');
+        await p.keyboard.down('Control'); await p.mouse.click(...l); await p.keyboard.up('Control');
+        const tab = await opened;
+        await tab.waitForURL(/#\/gemeinden/, { timeout: 10000 }).catch(() => {});
+        assert(/#\/gemeinden\?tag=sonntag$/.test(tab.url()), `new tab: ${tab.url()}`);
+        await tab.close();
+        await p.waitForFunction(() => location.hash === '#/angebot?tag=sonntag');
+        const seen = await p.evaluate(() => {
+          const a = document.querySelector('.sb-link[data-id="linien"]'), out = {};
+          for (const [ev, v] of [['contextmenu', 'samstag'], ['auxclick', 'sonntag'], ['focusin', 'samstag']]) {
+            document.querySelector(`#fDay [data-v=${v}]`).click();              // URL changed, router not yet run
+            a.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, button: ev === 'auxclick' ? 1 : 2 }));
+            out[ev] = a.getAttribute('href');
+          }
+          return out;
+        });
+        assert(seen.contextmenu === '#/linien?tag=samstag' && seen.auxclick === '#/linien?tag=sonntag' && seen.focusin === '#/linien?tag=samstag', JSON.stringify(seen));
+        const { bad } = await stateIssues(p, { view: 'angebot', day: 'samstag', kreis: '', lang: 'de', explicit: false });
+        assert(bad.length === 0, bad.join(', '));
+      } finally { await c.close(); }
+    });
+
+    // a delayed data response of the target view and a failed dictionary request
+    await check(`${B}: state: delayed view data and a failed dictionary keep filters and language consistent`, async () => {
+      const { c, p, perr } = await sctx();
+      try {
+        await c.route('**/gemeinden.geojson*', async r => { await new Promise(res => setTimeout(res, 1500)); await r.continue(); });
+        await sready(p, '#/angebot');
+        const l = await center(p, '.sb-link[data-id="gemeinden"]');
+        await p.mouse.move(...l);
+        await p.locator('#fKreis').focus();
+        await p.keyboard.press('End');
+        await p.mouse.click(...l);
+        await p.waitForTimeout(1800);
+        let r = await stateIssues(p, { view: 'gemeinden', day: 'werktag', kreis: '09186', lang: 'de', explicit: false });
+        assert(r.bad.length === 0, `delayed data: ${r.bad.join(', ')}`);
+        let fail = true;
+        await c.route('**/assets/i18n/en.json', rt => (fail ? rt.fulfill({ status: 503, body: '' }) : rt.continue()));
+        await sready(p, '#/angebot?lang=de');
+        await click(p, '#fLang [data-v=en]');
+        await click(p, '#fDay [data-v=sonntag]');
+        await p.waitForTimeout(800);
+        r = await stateIssues(p, { view: 'angebot', day: 'sonntag', kreis: '', lang: 'de', explicit: true });
+        assert(r.bad.length === 0, `after the failed request: ${r.bad.join(', ')}`);
+        fail = false;
+        await click(p, '#fLang [data-v=en]');
+        r = await stateIssues(p, { view: 'angebot', day: 'sonntag', kreis: '', lang: 'en', explicit: true });
+        assert(r.bad.length === 0, `retry: ${r.bad.join(', ')}`);
+        assert(perr.length === 0, perr.join(' | '));
+      } finally { await c.close(); }
+    });
+
+    // full reset by keyboard keeps the focus in the filter group (P2) and a module change right after it
+    // opens the target without the old filters
+    await check(`${B}: state: full reset keeps focus in the filter group, module change afterwards is unfiltered`, async () => {
+      const { c, p } = await sctx();
+      try {
+        await sready(p, '#/angebot?tag=sonntag&kreis=09186');
+        await p.locator('#fReset').focus();
+        await p.keyboard.press('Space');
+        await p.waitForFunction(() => location.hash === '#/angebot' && !document.querySelector('#fReset') && !document.querySelector('#content').getAttribute('aria-busy'));
+        const f = await p.evaluate(() => ({ id: document.activeElement.closest('[id]')?.id, v: document.activeElement.dataset.v }));
+        assert(f.id === 'fDay' && f.v === 'werktag', `focus after reset: ${JSON.stringify(f)}`);
+        await p.keyboard.press('Tab');
+        const next = await p.evaluate(() => document.activeElement.closest('#fDay, #fKreis') ? document.activeElement.dataset.v || document.activeElement.id : document.activeElement.outerHTML.slice(0, 60));
+        assert(next === 'samstag', `Tab after reset leaves the filter group: ${next}`);
+        await sready(p, '#/angebot?tag=sonntag&kreis=09186');
+        const l = await center(p, '.sb-link[data-id="gemeinden"]');
+        await p.mouse.move(...l);
+        await p.locator('#fReset').focus();
+        await p.keyboard.press('Space');
+        await p.mouse.click(...l);
+        const { bad } = await stateIssues(p, { view: 'gemeinden', day: 'werktag', kreis: '', lang: 'de', explicit: false });
+        assert(bad.length === 0, bad.join(', '));
+      } finally { await c.close(); }
+    });
+
+    if (process.env.STATE_LOG) {
+      const f = process.env.STATE_LOG;
+      const prev = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : [];
+      fs.writeFileSync(f, JSON.stringify([...prev, ...STATE_LOG], null, 1));
     }
   }
 
