@@ -1,10 +1,11 @@
-// Roadmap: implemented scope (phase 1) and the prepared, not yet implemented
-// modules of later phases. Planned modules live here instead of the main navigation.
+// Roadmap: implemented scope (phase 1 and the live modules of later phases) and the prepared,
+// not yet implemented modules. The implemented phases are read from the module registry. Planned modules live here instead of the main navigation.
 import { icon } from '../core/icons.js';
 import { t } from '../core/i18n.js';
 import { href } from '../core/state.js';
 import { card, pageHeader, badge, callout } from '../core/ui.js';
 import { allModules } from '../main.js';
+import { phaseState } from './common.js';
 
 export async function render(root) {
   const mods = allModules();
@@ -13,9 +14,11 @@ export async function render(root) {
   const planned = mods.filter(m => m.status === 'planned').sort((a, b) => a.phase - b.phase || a.id.localeCompare(b.id));
   const phases = [...new Set(planned.map(m => m.phase))];
   const list = (id, k) => t(`rd.${id}.${k}`).split('|').map(s => s.trim()).filter(Boolean);
+  const ps = phaseState(mods);
+  const done = ps.list(ps.done), plan = ps.list(ps.planned);
   root.innerHTML = `
-    ${pageHeader({ title: t('nav.roadmap'), sub: t('ro.sub'), right: `${badge('ok', t('ro.phase1Done'))}${badge('planned', t('ro.nPlanned', { n: planned.length }))}` })}
-    <div style="margin-bottom:16px">${callout(t('ro.note'), 'neutral', 'info')}</div>
+    ${pageHeader({ title: t('nav.roadmap'), sub: t('ro.sub'), right: `${badge('ok', t('ro.phase1Done', { done }))}${badge('planned', t('ro.nPlanned', { n: planned.length }))}` })}
+    <div style="margin-bottom:16px" id="roNote">${callout(t('ro.note', { done, planned: plan }), 'neutral', 'info')}</div>
     <div class="grid">
       <div class="c4 x-c4">${card({ title: `${t('pr.phase', { n: 1 })} · ${t('ro.p1')}`, sub: t('ro.p1s'), badges: badge('ok', t('pr.done')), bodyCls: 'flush',
         body: `<div class="road-live">${live.map(m => `<a class="road-mod" href="${href(m.id)}">${icon(m.icon, 'sm')}<span><b>${t(`nav.${m.id}`)}</b><span>${t(`mod.${m.id}`)}</span></span></a>`).join('')}</div>` })}</div>

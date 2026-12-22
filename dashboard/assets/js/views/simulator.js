@@ -4,7 +4,8 @@
 import { esc } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, locale, date } from '../core/i18n.js';
-import { D, loadGeo, kreisShort, kreisName } from '../core/data.js';
+import { loadError } from '../core/ui.js';
+import { D, loadSim, loadGeo, kreisShort, kreisName } from '../core/data.js';
 import { card, pageHeader, dtype, chart, callout, tip, badge, openModal } from '../core/ui.js';
 import { plot, ax, C, DAYC } from '../core/plot.js';
 import { navId, isCurrent } from '../core/state.js';
@@ -77,6 +78,9 @@ function patternLabel(p) {
   const n = d => p.starts[d].length;
   return `→ ${p.headsign || '?'} · ${p.halts.length} ${t('sim.halts')} · ${t('dayShort.werktag')} ${n('werktag')} / ${t('dayShort.samstag')} ${n('samstag')} / ${t('dayShort.sonntag')} ${n('sonntag')}`;
 }
+// Lines on offer for the chosen area. With a municipality chosen, each line carries the number of its stops
+// in that municipality (all directions and variants, each stop once) and the lines come in that order, so
+// the line that serves the municipality most is offered first. Only the order and the label change.
 function routeOptions(sc) {
   const pkg = S.pkg, h = pkg.halts;
   const kIdx = sc.kreis ? pkg.kreise.indexOf(sc.kreis) : -1, gIdx = sc.gem ? pkg.gemeinden.indexOf(sc.gem) : -1;
@@ -85,10 +89,14 @@ function routeOptions(sc) {
     if (p.rail) continue;
     if (kIdx >= 0 && !p.halts.some(i => h.k[i] === kIdx)) continue;
     if (gIdx >= 0 && !p.halts.some(i => h.g[i] === gIdx)) continue;
-    if (!routes.has(p.route)) routes.set(p.route, { route: p.route, line: p.line, agency: p.agency });
+    if (!routes.has(p.route)) routes.set(p.route, { route: p.route, line: p.line, agency: p.agency, stops: new Set() });
+    if (gIdx >= 0) p.halts.forEach(i => { if (h.g[i] === gIdx) routes.get(p.route).stops.add(i); });
   }
-  return [...routes.values()].sort((a, b) => String(a.line).localeCompare(String(b.line), 'de', { numeric: true }));
+  const byLine = (a, b) => String(a.line).localeCompare(String(b.line), 'de', { numeric: true });
+  return [...routes.values()].map(({ stops, ...r }) => (gIdx >= 0 ? { ...r, inGem: stops.size } : r))
+    .sort((a, b) => (gIdx >= 0 ? b.inGem - a.inGem : 0) || byLine(a, b));
 }
+const routeLabel = r => `${esc(r.line)}${r.inGem != null ? ` · ${t(r.inGem === 1 ? 'sim.route.inGem1' : 'sim.route.inGem', { n: fmt(r.inGem) })}` : ''} · ${esc(r.agency || '')}`;
 const patternsOf = route => S.pkg.patterns.filter(p => p.route === route && !p.rail);
 function twinOf(p) {
   const c = S.pkg.patterns.filter(q => q.route === p.route && q.dir !== p.dir && !q.rail);
@@ -201,17 +209,18 @@ export async function render(root) {
   root.innerHTML = `
     ${pageHeader({ title: t('sim.title'), sub: t('sim.sub'), right: `<button type="button" class="btn sm" id="simMethodBtn">${icon('book', 'sm')}${t('sim.method.open')}</button>` })}
     <div class="sim-banner-status" role="status">${icon('flask')}<b>${t('sim.status')}</b><span>${t('sim.statusX')}</span></div>
+    <div id="simIntro"></div>
     <div class="sim-layout">
       <aside class="sim-config card" id="simConfig" aria-label="${esc(t('sim.config'))}"><div class="card-b">${'<div class="skel skel-line"></div>'.repeat(8)}</div></aside>
       <div class="sim-main stack">
         <div id="simToast" aria-live="polite"></div>
         <div id="simNotes"></div>
-        <div class="kpis compact sim-kpis" id="simKpis">${'<article class="card kpi"><div class="skel skel-line"></div><div class="skel skel-line"></div></article>'.repeat(6)}</div>
+        <div class="kpis compact sim-kpis" id="simKpis" tabindex="-1">${'<article class="card kpi"><div class="skel skel-line"></div><div class="skel skel-line"></div></article>'.repeat(6)}</div>
         ${card({ title: t('sim.map.t'), sub: t('sim.map.s'), info: t('sim.map.tip'), fs: true, bodyCls: 'flush', badges: dtype('szen'), acts: `<div class="seg" role="group" id="simInd"></div>`,
-          body: `<div class="sim-maps"><div class="sim-map-col"><div class="sim-map-h">${t('sim.map.base')}</div><div id="simMapA"><div class="map h440"></div></div></div>
-            <div class="sim-map-col"><div class="sim-map-h">${t('sim.map.scen')} <span id="simPlaceHint" class="badge info" hidden>${t('sim.stop.placeHint')}</span></div><div id="simMapB"><div class="map h440"></div></div></div></div>
+          body: `<div class="sim-maps"><div class="sim-map-col"><div class="sim-map-h">${t('sim.map.base')}</div><div id="simMapA"><div class="map h440" role="img" aria-label="${esc(t('sim.map.aria.base'))}"></div></div></div>
+            <div class="sim-map-col"><div class="sim-map-h">${t('sim.map.scen')} <span id="simPlaceHint" class="badge info" hidden>${t('sim.stop.placeHint')}</span></div><div id="simMapB"><div class="map h440" role="img" aria-label="${esc(t('sim.map.aria.scen'))}"></div></div></div></div>
             <div class="sim-legend" id="simLegend"></div>` })}
-        <div class="card"><div class="tabs-bar" role="tablist" id="simTabs"></div><div id="simTab" class="card-b"></div></div>
+        <div class="card"><div class="tabs-bar" role="tablist" id="simTabs" aria-label="${esc(t('sim.tabs'))}"></div><div id="simTab" class="card-b"></div></div>
       </div>
     </div>`;
   document.getElementById('simMethodBtn').addEventListener('click', methodModal);
@@ -219,9 +228,10 @@ export async function render(root) {
   if (!url) { root.querySelector('.sim-layout').innerHTML = callout(t('sim.err.noPackage'), 'warn', 'alert'); return; }
   const navAt = navId();   // an outdated simulator render must not replace the module state of the current one
   try {
-    const [pkg, geo] = await Promise.all([fetch(url).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }), loadGeo()]);
+    const [pkg, geo] = await Promise.all([loadSim(url), loadGeo()]);
     if (!isCurrent(navAt)) return;
-    const client = createSimClient(url);
+    if (!pkg) { root.querySelector('.sim-layout').innerHTML = loadError(url); return; }
+    const client = createSimClient(pkg);
     S = { pkg, geo, client, sc: null, sel: null, res: null, indicator: 'day', tab: 'impact', parts: null, cmp: {}, busy: false,
       byKey: new Map(pkg.patterns.map(p => [p.key, p])) };
     const draft = store.get(DRAFT, null);
@@ -238,10 +248,11 @@ export async function render(root) {
     renderConfig(); renderTabs(); recalc(true);
   } catch (e) {
     if (!isCurrent(navAt)) return;
+    S?.client?.terminate();
     root.querySelector('.sim-layout').innerHTML = callout(`${t('sim.err.load')} (${esc(e.message)})`, 'warn', 'alert');
   }
 }
-export function destroy() { if (S && S.client) S.client.terminate(); S = null; }
+export function destroy() { clearTimeout(timer); S?.client?.terminate(); S = null; }
 
 function fitView() {
   const pkg = S.pkg, h = pkg.halts, sc = S.sc;
@@ -287,6 +298,7 @@ function renderConfig() {
         <div class="sim-m-acts"><button type="button" class="btn icon sm ghost" data-act="dup" title="${esc(t('sim.m.dup'))}" aria-label="${esc(t('sim.m.dup'))}">${icon('layers', 'sm')}</button>
         <button type="button" class="btn icon sm ghost" data-act="del" title="${esc(t('sim.m.del'))}" aria-label="${esc(t('sim.m.del'))}">${icon('x', 'sm')}</button></div></div>`).join('') : `<p class="note">${t('sim.m.empty')}</p>`}</div>
       <div class="sim-add">${['freq', 'weekend', 'hours', 'stop'].map(ty => `<button type="button" class="btn sm" data-add="${ty}">${icon(ty === 'stop' ? 'pin' : ty === 'hours' ? 'clock' : ty === 'weekend' ? 'calendar' : 'route', 'sm')}${t(`sim.type.${ty}`)}</button>`).join('')}</div>
+      <p class="note" id="simNoNewLine">${t('sim.noNewLine')}</p>
     </section>
     <section id="simEditor">${editorHtml()}</section>
     <section>${costHtml()}</section>
@@ -333,7 +345,7 @@ function editorHtml() {
            ${[15, 20, 30, 60, 120].includes(+m.headway) ? '' : `<label>${t('sim.headwayCustom')}<input class="input" data-f="headway" inputmode="numeric" value="${m.headway}"></label>`}`
     : `<label>${t('sim.trips')}<input class="input" data-f="trips" inputmode="numeric" value="${m.trips}"></label>`}`;
   return `${head}<div class="sim-form">
-    <label>${t('col.line')}<select class="select" data-f="route">${routes.map(r => `<option value="${esc(r.route)}" ${m.route === r.route ? 'selected' : ''}>${esc(r.line)} · ${esc(r.agency || '')}</option>`).join('')}</select></label>
+    <label>${t('col.line')}${S.sc.gem ? ` ${tip(t('sim.route.order'))}` : ''}<select class="select" data-f="route">${routes.map(r => `<option value="${esc(r.route)}" ${m.route === r.route ? 'selected' : ''}>${routeLabel(r)}</option>`).join('')}</select></label>
     <label>${t('sim.pattern')} ${tip(t('sim.pattern.tip'))}<select class="select" data-f="pattern">${pats.map(q => `<option value="${q.id}" ${m.pattern === q.id ? 'selected' : ''}>${esc(patternLabel(q))}</option>`).join('')}</select></label>
     ${p ? `<p class="note">${t('sim.pattern.info', { km: fmt(p.km, 1), min: fmt(p.dur / 60) })}${p.km_complete ? '' : ` <span class="badge warn">${t('sim.kmLower')}</span>`}</p>` : ''}
     ${m.type === 'weekend' ? `<label class="check"><input type="checkbox" data-f="both" ${m.both ? 'checked' : ''} ${tw ? '' : 'disabled'}>${t('sim.bothDirs')}${tw ? ` (→ ${esc(tw.headsign || '')})` : ''}</label>` : ''}
@@ -454,6 +466,32 @@ function loadCase(id) {
   S.sc = sc; S.sel = null; S.maps.view = null; S.tab = 'case'; persist(); renderConfig(); renderTabs(); recalc(true);
 }
 
+// 4.0: without any measure 8 of 10 key figures would show only 0 or "–". The page then offers a start
+// with two buttons instead: the example loads the existing case study nd_sonntag (only on click, never
+// automatically; saved scenarios stay untouched), "own scenario" leads to the inputs.
+const EXAMPLE = 'nd_sonntag';
+const isEmpty = () => !S.sc.measures.length;
+function renderIntro() {
+  const el = document.getElementById('simIntro');
+  if (!el) return;
+  if (!isEmpty()) { el.innerHTML = ''; return; }
+  const ex = (S.pkg.cases || []).find(c => c.id === EXAMPLE);
+  el.innerHTML = `<section class="card sim-intro" aria-labelledby="simIntroH"><div class="card-b">
+    <h2 id="simIntroH">${t('sim.intro.t')}</h2>
+    <p>${ex ? t('sim.intro.x', { case: esc(t(`sim.case.${ex.id}.t`, { gemeinde: ex.gemeinde || '' })) }) : t('sim.intro.xOwn')}</p>
+    <div class="sim-intro-acts">${ex ? `<button type="button" class="btn primary" id="simExample">${icon('play', 'sm')}${t('sim.intro.ex')}</button>` : ''}
+      <button type="button" class="btn" id="simOwn">${icon('plus', 'sm')}${t('sim.intro.own')}</button></div>
+    <p class="note">${t('sim.intro.keep')}</p></div></section>`;
+  const exb = document.getElementById('simExample');
+  if (exb) exb.addEventListener('click', () => { S.focusKpis = true; loadCase(EXAMPLE); });
+  document.getElementById('simOwn').addEventListener('click', () => {
+    const first = document.querySelector('#simConfig [data-add]') || document.getElementById('simName');
+    if (!first) return;
+    first.scrollIntoView({ block: 'center' });
+    first.focus({ preventScroll: true });
+  });
+}
+
 // ------------------------------------------------------------------ calculation
 let timer = null;
 function recalc(now = false) {
@@ -468,7 +506,12 @@ async function run() {
     const r = await S.client.request('evaluate', payload(S.sc));
     if (!r || !S) return;                      // superseded by a newer request
     S.res = r; S.parts = null;
-    renderNotes(); renderKpis(); renderMaps(); renderTab();
+    renderNotes(); renderIntro(); renderKpis(); renderMaps(); renderTab();
+    if (S.focusKpis && !isEmpty()) {
+      S.focusKpis = false;
+      const kp = document.getElementById('simKpis');
+      if (kp) { kp.scrollIntoView({ block: 'start' }); kp.focus({ preventScroll: true }); }
+    }
   } catch (e) {
     notify(`${t('sim.err.calc')}: ${e.message}`, 'warn');
   } finally { k?.classList.remove('busy'); }
@@ -533,15 +576,16 @@ function renderKpis() {
     kcard({ ico: 'userX', label: t('sim.k.newly', { day: t(`dayShort.${day}`) }), info: t('sim.k.newly.tip'), base: null, scen: r.dayInd.newly }),
     kcard({ ico: 'checkCircle', label: t('sim.k.newlyAdequate'), info: t('sim.k.newlyAdequate.tip'), base: null, scen: r.adequate.newly }),
     kcard({ ico: 'pin', label: t('sim.k.halts', { day: t(`dayShort.${day}`) }), info: t('sim.k.halts.tip'), base: null, scen: r.halts.newServed.length + r.halts.newServedExtra }),
-    kcard({ ico: 'bus', label: t('sim.k.trips'), info: t('sim.k.trips.tip'), base: null, scen: sumD(r.res.addTrips), note: DAYS.filter(d => r.res.addTrips[d]).map(d => `${t(`dayShort.${d}`)} ${r.res.addTrips[d]}`).join(' · ') }),
-    kcard({ ico: 'activity', label: t('sim.k.dep'), info: t('sim.k.dep.tip'), base: null, scen: sumD(r.res.addDep) }),
+    kcard({ ico: 'bus', label: t('sim.k.tripsTile'), info: t('sim.k.trips.tip'), base: null, scen: sumD(r.res.addTrips), note: DAYS.filter(d => r.res.addTrips[d]).map(d => `${t(`dayShort.${d}`)} ${r.res.addTrips[d]}`).join(' · ') }),
+    kcard({ ico: 'activity', label: t('sim.k.depTile'), info: t('sim.k.dep.tip'), base: null, scen: sumD(r.res.addDep) }),
     kcard({ ico: 'route', label: t('sim.k.km'), info: t('sim.k.km.tip'), base: null, scen: Math.round(kmSum), txt: kmSum > 0 ? `≥ ${fmt(Math.round(kmSum))} km` : null, unit: ' km',
       note: [kmSum > 0 ? t('sim.kmLowerShort') : '', r.res.kmUnknown ? t('sim.kmUnknownShort', { n: r.res.kmUnknown }) : '', scoped ? t('sim.allTrips') : ''].filter(Boolean).join(' · ') }),
     kcard({ ico: 'coins', label: t('sim.k.cost'), info: t('sim.k.cost.tip'), base: null, scen: ca.v, txt: ca.txt, kind: 'eur', dt: 'ann', note: [ca.note, scoped && ca.v != null ? t('sim.allTrips') : ''].filter(Boolean).join(' · ') }),
     kcard({ ico: 'coins', label: t('sim.k.perResident'), info: t('sim.k.perResident.tip'), base: null, scen: cr.v, txt: cr.txt, kind: 'eur', dt: 'ann',
       note: [cr.note, scoped && r.vgi ? t('sim.perVgi', { n: fmt(r.vgi.day) }) : ''].filter(Boolean).join(' · ') }),
   ];
-  document.getElementById('simKpis').innerHTML = cards.join('');
+  // empty scenario: only the two baseline figures; the start above replaces the eight empty ones
+  document.getElementById('simKpis').innerHTML = (isEmpty() ? cards.slice(0, 2) : cards).join('');
 }
 
 function renderMaps() {
@@ -570,7 +614,16 @@ const TABS = ['impact', 'costs', 'compare', 'sensitivity', 'budget', 'case', 'me
 function renderTabs() {
   const bar = document.getElementById('simTabs');
   if (!bar) return;
-  bar.innerHTML = TABS.filter(x => x !== 'case' || S.sc.caseId).map(x => `<button type="button" role="tab" aria-selected="${S.tab === x}" data-tab="${x}">${t(`sim.tab.${x}`)}</button>`).join('');
+  const tabs = TABS.filter(x => x !== 'case' || S.sc.caseId);
+  const have = [...bar.querySelectorAll('button[data-tab]')];
+  // Same set of tabs: only switch the state, so the focused button stays in place (keyboard users keep their position).
+  if (have.length === tabs.length && have.every((b, i) => b.dataset.tab === tabs[i])) {
+    have.forEach(b => b.setAttribute('aria-selected', String(S.tab === b.dataset.tab)));
+  } else {
+    const hadFocus = bar.contains(document.activeElement);
+    bar.innerHTML = tabs.map(x => `<button type="button" role="tab" aria-selected="${S.tab === x}" data-tab="${x}">${t(`sim.tab.${x}`)}</button>`).join('');
+    if (hadFocus) bar.querySelector(`[data-tab="${S.tab}"]`)?.focus();
+  }
   bar.onclick = e => { const b = e.target.closest('button[data-tab]'); if (b) { S.tab = b.dataset.tab; renderTabs(); renderTab(); } };
 }
 function renderTab() {
@@ -751,6 +804,7 @@ async function compare(entries) {
     if (e.sc.measures.some(m => m.invalid)) invalid.push(e.name);
     // the worker handles "cmp_*" like evaluate
     res.push(await S.client.request(`cmp_${e0.id}`, payload(e.sc)) || null);
+    if (!out.isConnected) return;
   }
   const sameDay = new Set(entries.map(e => `${e.sc.day}|${e.sc.minDep}|${e.sc.radii}`)).size === 1;
   const sameScope = new Set(entries.map(e => `${e.sc.kreis}|${e.sc.gem}`)).size === 1;
@@ -840,6 +894,7 @@ async function tabBudget(el) {
     if (!r) return;
     if (r.iso.length && r.iso.every(x => x.need.length)) { out.innerHTML = callout(t('sim.bud.missing'), 'warn', 'alert'); return; }
     const parts = await S.client.request('parts', payload(S.sc));
+    if (!parts || !out.isConnected) return;
     const day = S.sc.day;
     const eng = S.sc.measures.filter(m => m.active && !m.invalid);      // same order as the engine's active measures
     const pre = r.lowerBound ? '≥ ' : '';

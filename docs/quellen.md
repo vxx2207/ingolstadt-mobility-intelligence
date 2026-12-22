@@ -76,10 +76,14 @@ Die Tabellen C 4 und C 5 wurden zusätzlich als Bild gelesen, weil die Texterken
 |---|---|
 | Titel | Ergebnisse des Zensus 2022, Tabelle „Bevölkerungszahlen in Gitterzellen“ (100 m, 1 km, 10 km); Shapefile „Verwaltungsgrenzen mit Stand 15. Mai 2022 (UTM32)“ (VG250) |
 | Herausgeber | Statistische Ämter des Bundes und der Länder (Destatis); Grenzen: VG250 des BKG, Stand 15.05.2022 |
-| Jahr | Version 2 vom 30.09.2024 (Datensatzbeschreibung, Impressum); Grenzen 2023 |
+| Jahr | Version 2 vom 30.09.2024 (Datensatzbeschreibung, Impressum); Grenzen mit Archivzeitstempel 2023 und letztem belegtem Bezug 2026 |
 | URL | <https://www.destatis.de/static/DE/zensus/gitterdaten/Zensus2022_Bevoelkerungszahl.zip> (18,5 MB); <https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip> (64,3 MB); Übersicht: <https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Zensus2022/_inhalt.html> |
-| Lizenz | Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0) laut Datensatzbeschreibung, Blatt „Erläuterungen“; Grenzen © BKG |
+| Lizenz | Datenlizenz Deutschland – Namensnennung – Version 2.0 (dl-de/by-2-0) laut Datensatzbeschreibung, Blatt „Erläuterungen“; Grenzen [© GeoBasis-DE / BKG (2026) (Daten verändert)](https://www.bkg.bund.de/) · [dl-de/by-2-0](https://www.govdata.de/dl-de/by-2-0) · [Destatis](https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip) |
 | Art der Werte | **Messwert** (Zensus, Stichtag 15.05.2022). Zellen ohne Einwohner fehlen; „–“ = genau null oder aus Geheimhaltungsgründen auf null gesetzt |
+
+Die Gemeindegrenzen VG250 haben den Gebietsstand **15.05.2022**. Die regionale Verarbeitung umfasst Zuschnitt, Vereinfachung, Umprojektion und Rundung. Das Jahr 2026 bezeichnet den letzten belegten Bezug des identischen Destatis-Archivs am **14.12.2026**. Der ursprüngliche Downloadzeitpunkt bleibt unbekannt. Die Zuordnung der Einwohner wurde unverändert übernommen.
+
+Das [Destatis-Archiv](https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip) enthält `EPSG_25832/VG250_GEM.shp`. Die mitgelieferte Produktdokumentation `vg250.pdf` erläutert den Vermerk auf Seite 21 in Abschnitt 7. SHA-256 des ZIP-Archivs `a47c8344386db1cd3697b367a2d392bdd5677de6a6245e42c60482f651fabde0`.
 
 Verwendet: 22.649 bewohnte 100-m-Zellen in 68 Gemeinden des VGI-Gebiets, zusammen 493.986 Einwohner
 (Ingolstadt 136.447, Lkr. Eichstätt 133.160, Lkr. Neuburg-Schrobenhausen 96.826, Lkr. Pfaffenhofen

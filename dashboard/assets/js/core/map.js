@@ -5,15 +5,23 @@ import { esc } from './dom.js';
 import { icon } from './icons.js';
 import { t, fmt, pct } from './i18n.js';
 import { D, loadGeo, gem as getGem, kreisShort } from './data.js';
-import { loadPlotly, baseLayout, CONFIG, KLASSEC, C } from './plot.js';
+import { onRemove, loadPlotly, baseLayout, CONFIG, KLASSEC, C, MAPC, chartTheme } from './plot.js';
 
 const OSM = ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'];
+// Base map: the same OpenStreetMap raster in both modes. Light: white ground, tiles at 38 % opacity.
+// Dark: dark ground with desaturated, dimmed tiles, so areas and markers keep their contrast (no other tile provider).
+function baseMap(osm) {
+  if (chartTheme !== 'dark') return { style: 'white-bg', layers: osm ? [{ sourcetype: 'raster', source: OSM, below: 'traces', opacity: 0.38 }] : [] };
+  const layers = [{ id: 'ground', type: 'background', paint: { 'background-color': '#0B1520' } }];
+  if (osm) layers.push({ id: 'osm', type: 'raster', source: 'osm', paint: { 'raster-opacity': 0.55, 'raster-saturation': -0.85, 'raster-brightness-max': 0.42, 'raster-contrast': 0.08 } });
+  return { style: { version: 8, sources: osm ? { osm: { type: 'raster', tiles: OSM, tileSize: 256 } } : {}, layers }, layers: [] };
+}
 const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CCFDB', h => h > 0 && h <= 10], ['mid', '#0F6275', h => h > 10 && h <= 50], ['hi', '#0B4F5E', h => h > 50]];
 // Coverage classes for the choropleth: a self-defined classification (not an
 // official standard). Orange below 80 %, blue from 80 % (orientation value).
 export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CCFDB'], [90, 100.01, '#0F6275']];
 const CHORO = QCLASSES.flatMap(([a, b, c]) => [[a / 100, c], [Math.min(b, 100) / 100, c]]);
-const GAPC = '#111827';
+const GAPC = () => MAPC.gap;   // gap cells: dark in light mode, light in dark mode
 let uid = 0;
 
 // Web-mercator zoom at which a bounding box fits into w x h pixels (512 px tiles).
@@ -65,6 +73,7 @@ export class MapPanel {
         }, 120);
       });
       this.ro.observe(this.el);
+      onRemove(this.el, () => { clearTimeout(tm); this.ro.disconnect(); this.next = null; });
     }
   }
 
@@ -80,7 +89,12 @@ export class MapPanel {
     if (!this.busy) {
       this.busy = (async () => {
         try { while (this.next) { const [st, o] = this.next; this.next = null; await this.draw(st, o); } }
-        finally { this.busy = null; }
+        catch (e) {
+          if (this.el.isConnected) {
+            this.el.setAttribute('role', 'alert');
+            this.el.textContent = t('ui.unavailable');
+          }
+        } finally { this.busy = null; }
       })();
     }
     return this.busy;
@@ -88,7 +102,10 @@ export class MapPanel {
 
   async draw(state, { keepView = false } = {}) {
     this.state = state;
+    this.el.setAttribute('aria-label', [t('map.aria'), this.el.closest('.card')?.querySelector('h2')?.innerText,
+      state.day && t('day.' + state.day), state.kreis && t('kreis.' + state.kreis)].filter(Boolean).join(' · '));
     const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
+    if (!this.el.isConnected) return;
     this.geoMissing = !geo;
     const st = state;
     const tr = [];
@@ -100,7 +117,7 @@ export class MapPanel {
       tr.push({
         type: 'choroplethmapbox', geojson: geo, featureidkey: 'properties.ags',
         locations: gs.map(g => g.ags), z: gs.map(g => g.anteil_ausreichend_pct_nvp), zmin: 0, zmax: 100, colorscale: CHORO, showscale: false,
-        marker: { opacity: this.layers.cells ? 0.4 : 0.72, line: { width: gs.map(g => (g.ags === st.gem ? 3 : 0.6)), color: gs.map(g => (g.ags === st.gem ? C.navy : '#FFFFFF')) } },
+        marker: { opacity: this.layers.cells ? 0.4 : 0.72, line: { width: gs.map(g => (g.ags === st.gem ? 3 : 0.6)), color: gs.map(g => (g.ags === st.gem ? C.navy : MAPC.line)) } },
         customdata: gs.map(g => [g.ags, g.gemeinde, kreisShort(g.kreis), fmt(g.einwohner_zensus), pct(g.anteil_ausreichend_pct_nvp), fmt(g.ohne_ausreichende_haltestelle_nvp)]),
         hovertemplate: `<b>%{customdata[1]}</b> · %{customdata[2]}<br>${t('map.hv.quote')}: %{customdata[4]}<br>${t('map.hv.ew')}: %{customdata[3]}<br>${t('map.hv.ohne')}: %{customdata[5]}<extra></extra>`,
         name: 'gem',
@@ -109,13 +126,13 @@ export class MapPanel {
       // outline only, keeps orientation when the choropleth is off
       tr.push({ type: 'choroplethmapbox', geojson: geo, featureidkey: 'properties.ags', locations: (D.gemeinden || []).filter(g => !kreisSel || g.kreis === kreisSel).map(g => g.ags),
         z: (D.gemeinden || []).filter(g => !kreisSel || g.kreis === kreisSel).map(() => 0), colorscale: [[0, 'rgba(0,0,0,0)'], [1, 'rgba(0,0,0,0)']], showscale: false,
-        marker: { line: { width: 0.6, color: '#94A3B8' } }, hoverinfo: 'skip', name: 'outline' });
+        marker: { line: { width: 0.6, color: MAPC.outline } }, hoverinfo: 'skip', name: 'outline' });
     }
     // 2 residential cells without adequate stop
     if (this.layers.cells && (D.zellen_ohne || []).length) {
       const z = D.zellen_ohne.filter(c => (!st.gem || c[3] === st.gem) && (!kreisSel || String(c[3]).startsWith(kreisSel)));
       tr.push({ type: 'scattermapbox', mode: 'markers', lat: z.map(c => c[0]), lon: z.map(c => c[1]),
-        marker: { size: z.map(c => Math.max(4, Math.min(11, 2.5 + Math.sqrt(c[2])))), color: GAPC, opacity: 0.72 },
+        marker: { size: z.map(c => Math.max(4, Math.min(11, 2.5 + Math.sqrt(c[2])))), color: GAPC(), opacity: 0.72 },
         customdata: z.map(c => [fmt(c[2]), (getGem(c[3]) || {}).gemeinde || '']),
         hovertemplate: `<b>${t('map.hv.cell')}</b><br>%{customdata[1]}<br>${t('map.hv.ew')}: %{customdata[0]}<extra></extra>`, name: 'cells' });
     }
@@ -131,7 +148,7 @@ export class MapPanel {
         tr.push({ type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
           marker: { size: 19, color: C.navy, opacity: 0.95 }, hoverinfo: 'skip', name: 'rail' },
         { type: 'scattermapbox', mode: 'markers', lat: rail.map(h => h.lat), lon: rail.map(h => h.lon), visible: vis,
-          marker: { size: 13, color: '#FFFFFF', opacity: 1 }, hoverinfo: 'skip', name: 'rail2' });
+          marker: { size: 13, color: MAPC.rail, opacity: 1 }, hoverinfo: 'skip', name: 'rail2' });
       }
       const groups = (st.day || 'werktag') === 'werktag'
         ? Object.keys(KLASSEC).map(k => [k, KLASSEC[k], hs.filter(h => h.klasse_key === k)])
@@ -152,7 +169,7 @@ export class MapPanel {
       }
     }
     // camera
-    let mapbox = { style: 'white-bg', layers: this.layers.osm ? [{ sourcetype: 'raster', source: OSM, below: 'traces', opacity: 0.38 }] : [] };
+    let mapbox = baseMap(this.layers.osm);
     let uirev = this.uirev || 'init';
     if (!keepView) {
       const pts = st.focus || (st.halt ? D.haltestellen.filter(h => h.halt_id === st.halt) : null) || (st.gem || kreisSel ? hs : null);
@@ -180,7 +197,10 @@ export class MapPanel {
     this.traces = tr;
     this.bind(Plotly);
     this.legend();
-    await Promise.race([drawn, new Promise(r => setTimeout(r, 8000))]);
+    // A tile that fails to load rejects the render promise ("Mapbox error."), but the data layers still work.
+    // Only real drawing errors may replace the map with the error message.
+    const tileError = e => { if (!/mapbox error/i.test(String((e && e.message) || e))) throw e; };
+    await Promise.race([drawn.catch(tileError), new Promise(r => setTimeout(r, 8000))]);
   }
 
   bind(Plotly) {
@@ -227,7 +247,7 @@ export class MapPanel {
         : DAYBINS.map(([k, col]) => `<div class="li"><span class="sw" style="background:${col}"></span>${t(`map.bin.${k}`)}</div>`).join('');
       if (this.layers.rail) h += `<div class="li"><span class="sw" style="background:#fff;border:3px solid ${C.navy}"></span>${t('map.ly.rail')}</div>`;
     }
-    if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${GAPC}"></span>${t('map.lg.cells')}</div>`;
+    if (this.layers.cells) h += `<div class="li" style="margin-top:4px"><span class="sw" style="background:${GAPC()}"></span>${t('map.lg.cells')}</div>`;
     const lg = this.wrap.querySelector('.map-legend');
     if (this.lgOpen === undefined) this.lgOpen = (this.el.clientWidth || 800) >= 640;
     lg.innerHTML = h ? `<button type="button" class="lg-t" aria-expanded="${this.lgOpen}">${t('map.legend')}${icon('chevDown', 'sm')}</button><div class="lg-b"${this.lgOpen ? '' : ' hidden'}>${h}</div>` : '';

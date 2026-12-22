@@ -171,9 +171,19 @@ def write(doc: dict, out: Path) -> list[Path]:
         for r in doc["reasons"]:
             w.writerow({**r, **ctx})
     files.append(path)
+    # VG250, reference 15 May 2022. Recheck the year when replacing the archive (docs/quellen.md).
+    boundary_note = (
+        "VG250 · 15.05.2022 · © GeoBasis-DE / BKG (2026) (Daten verändert) · "
+        "https://www.bkg.bund.de/ · dl-de/by-2-0 · "
+        "https://www.govdata.de/dl-de/by-2-0 · "
+        "https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip"
+    )
     (out / "ATTRIBUTION.txt").write_text(
         "Ingobility Haltestellenerreichbarkeit (dashboard/acc/)\n\n"
-        + "".join(f"- {a}\n" for a in doc["meta"]["attribution"])
+        + "".join(
+            "- " + a.replace("VG250 © BKG, dl-de/by-2-0", boundary_note) + "\n"
+            for a in doc["meta"]["attribution"]
+        )
         + "\nDie Werte sind Aggregate aus modellierten Fußwegen im OpenStreetMap-Netz (Produced Work nach ODbL 1.0).\n"
         "Methode, Fußprofil, Eingaben (mit SHA-256) und OSM-Stand: docs/erreichbarkeit.md und data/accessibility/.\n"
         "Modellierte Netzwege, keine vor Ort bestätigten Gehzeiten.\n", encoding="utf-8")

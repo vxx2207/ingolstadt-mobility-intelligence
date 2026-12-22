@@ -1,0 +1,10 @@
+[
+ {"name":"parallel","old":[["13086","A"],["14577","B"]],"new":[["14577","C"]],"expect":"parallel"},
+ {"name":"two_targets","old":[["13086","A"]],"new":[["14577","B"],["99999","C"]],"expect":"many_targets"},
+ {"name":"short","old":[["13086","ONE"]],"new":[["14577","A"]],"expect":"insufficient"},
+ {"name":"first_observed","old":[["13086","A"]],"new":[["14577","A"]],"expect":"first_observed"},
+ {"name":"platform","old":[["13086","A"]],"new":[["14577","B"]],"expect":"first_observed","raw_equal":false},
+ {"name":"ambiguous_cohort","old":[["13086","A"],["13086","B"]],"new":[["14577","C"]],"expect":"many_old"},
+ {"name":"different_time","old":[["13086","A"]],"new":[["14577","LATE"]],"expect":"no_target"},
+ {"name":"reversed","old":[["13086","A"]],"new":[["14577","REV"]],"expect":"no_target"}
+]

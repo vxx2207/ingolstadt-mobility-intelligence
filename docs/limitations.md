@@ -37,6 +37,26 @@ Vor jedem Zitat einer Zahl lesen.
 8. **Werks- und Schulhaltestellen** (z. B. Audi-Tore, Schulzentren) erscheinen oft als „unter
    Grenzwert“, weil sie nur zu Schicht- oder Schulzeiten bedient werden. Das ist für ihren Zweck
    ausreichend und kein Versorgungsproblem der Wohnbevölkerung.
+9. **Mehrfach gelistete Fahrten zählen mit.** Der Fahrplan führt manche Fahrten unter mehreren Linien-IDs. Der Stadtbus
+   Neuburg steht zum Beispiel als Linie 1 bis 5 und noch einmal als 401 bis 405 im Datensatz. Doppelte Abfahrten werden
+   nur innerhalb derselben Linien-ID entfernt, auch die Prüfregel DQ-F10 sucht nur dort. Am Werktag sind 437 der 4.522
+   Fahrten solche Wiederholungen, am Samstag 149 von 1.942, am Sonntag keine. Die Nachtkarte zeigt ihre Linien ohne
+   Wiederholungen, alle anderen Kennzahlen zählen sie mit:
+
+   | Kennzahl | veröffentlicht | ohne Wiederholungen |
+   |---|---:|---:|
+   | Abfahrten am Werktag, VGI-Gebiet | 72.095 | 66.507 |
+   | Abfahrten am Samstag, VGI-Gebiet | 33.215 | 31.420 |
+   | Abfahrten am Werktag, Landkreis Neuburg-Schrobenhausen | 13.662 | 8.165 |
+   | Abfahrten je 1.000 Einwohner, Landkreis Neuburg-Schrobenhausen | 137,4 | 82,1 |
+   | Sonntag in % des Werktags, Landkreis Neuburg-Schrobenhausen | 3,2 % | 5,4 % |
+   | Abfahrten am Werktag, Neuburg a.d. Donau | 7.452 | 3.594 |
+   | Versorgungsquote, VGI-Gebiet | 86,6 % | 86,2 % |
+   | Versorgungsquote, Landkreis Neuburg-Schrobenhausen | 83,2 % | 81,5 % |
+   | Einwohner ohne ausreichende Versorgung | 66.426 | 68.161 |
+
+   20 von 1.635 Haltestellen bekämen eine andere Einstufung. Die Erschließung (92,1 / 76,7 / 59,4 %) und alle
+   Sonntagsabfahrten bleiben gleich. Rechenweg: `scripts/linien/wiederholungen.py`.
 
 ## Szenario-Simulator (2.2)
 

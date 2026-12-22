@@ -3,8 +3,9 @@
 import { t } from './i18n.js';
 
 export let D = null;
-let geoPromise = null;
-let qaPromise = null;
+// How far the published figures would move without the trips the timetable lists more than once
+// (scripts/linien/wiederholungen.py). Only for notes, no figure is changed. null: file missing, the notes stay general.
+export let R = null;
 const IDX = {};
 
 export async function loadData() {
@@ -19,66 +20,44 @@ export async function loadData() {
   throw lastErr || new Error('no data');
 }
 
-// fetch with a time limit: optional resources must never block a view
-function fetchJson(url, ms = 8000) {
-  const ctl = 'AbortController' in window ? new AbortController() : null;
-  const tm = ctl ? setTimeout(() => ctl.abort(), ms) : null;
-  return fetch(url, { cache: 'no-cache', signal: ctl ? ctl.signal : undefined })
-    .then(r => (r.ok ? r.json() : null)).catch(() => null).finally(() => tm && clearTimeout(tm));
+// Session-only, in-flight deduplication. Never retain failed promises as valid empty data.
+const resources = new Map();
+const failures = new Map();
+export const failureFor = path => failures.get(path);
+
+export function fetchJson(url, ms = 8000, valid = data => data != null) {
+  if (resources.has(url)) return resources.get(url);
+  const controller = new AbortController();
+  const tm = setTimeout(() => controller.abort(), ms);
+  const request = Promise.resolve().then(async () => {
+    const response = await fetch(url, { cache: 'no-cache', signal: controller.signal });
+    if (!response.ok) throw Object.assign(new Error('HTTP ' + response.status), { status: response.status });
+    const value = await response.json();
+    if (!valid(value)) throw new SyntaxError('Invalid data shape');
+    failures.delete(url);
+    return value;
+  }).catch(error => {
+    resources.delete(url);
+    failures.set(url, error.status === 404 ? 'ui.missing' : error instanceof SyntaxError ? 'ui.invalid' : 'ui.unavailable');
+    return null;
+  }).finally(() => clearTimeout(tm));
+  resources.set(url, request);
+  return request;
 }
 
-export function loadGeo() {
-  if (!geoPromise) {
-    geoPromise = D && D.meta.gemeindegrenzen ? fetchJson(D.meta.gemeindegrenzen, 15000) : Promise.resolve(null);
-  }
-  return geoPromise;
-}
-
-// Data Quality Center: last quality run and run history (written by `ingomob dq`).
-let dqPromise = null, dqHistPromise = null;
-export function loadDq() {
-  if (!dqPromise) dqPromise = fetchJson('dq/dq.json', 15000);
-  return dqPromise;
-}
-export function loadDqHistory() {
-  if (!dqHistPromise) dqHistPromise = fetchJson('dq/history.json', 10000);
-  return dqHistPromise;
-}
-
-// Realtime monitoring (2.3): aggregates of the on-demand collection (written by `ingomob rt-export`).
-let rtPromise = null;
-export function loadRt() {
-  if (!rtPromise) rtPromise = fetchJson('rt/rt.json', 15000);
-  return rtPromise;
-}
-
-// Timetable Change Intelligence (2.6): comparison of archived editions (written by `ingomob tt-export`).
-let ttPromise = null;
-export function loadTt() {
-  if (!ttPromise) ttPromise = fetchJson('tt/tt.json', 20000);
-  return ttPromise;
-}
-
-// Accessibility Intelligence I (2.7): aggregates of the GitHub-Actions batch (dashboard/acc/).
-let accPromise = null;
-export function loadAcc() {
-  if (!accPromise) accPromise = fetchJson('acc/acc.json', 20000);
-  return accPromise;
-}
-
-// Small summary written with the entry page (scripts/build_landing.mjs): accessibility headline values
-// and case study results, so the overview and the demo do not have to load the large exports.
-let factsPromise = null;
-export function loadFacts() {
-  if (!factsPromise) factsPromise = fetchJson('start/facts.json', 8000);
-  return factsPromise;
-}
-
-// Snapshot of the last test-suite run (written by scripts/qa_snapshot.py).
-export function loadQa() {
-  if (!qaPromise) qaPromise = fetchJson('qa.json', 6000);
-  return qaPromise;
-}
+export const loadGeo = () => D?.meta.gemeindegrenzen
+  ? fetchJson(D.meta.gemeindegrenzen, 15000, x => Array.isArray(x?.features)) : Promise.resolve(null);
+export const loadDq = () => fetchJson('dq/dq.json', 15000,
+  x => x?.meta && ['catalog', 'results', 'findings'].every(k => Array.isArray(x[k])));
+export const loadDqHistory = () => fetchJson('dq/history.json', 10000, x => Array.isArray(x?.runs));
+export const loadRt = () => fetchJson('rt/rt.json', 15000, x => Array.isArray(x?.sources));
+export const loadTt = () => fetchJson('tt/tt.json', 20000, x => Array.isArray(x?.runs));
+export const loadAcc = () => fetchJson('acc/acc.json', 20000, x => x?.meta && Array.isArray(x.areas));
+export const loadFacts = () => fetchJson('start/facts.json');
+export const loadRepeats = () => fetchJson('stadt/wiederholungen.json', 3000,
+  x => ['abfahrten', 'quote', 'wiederholt'].every(k => Array.isArray(x?.[k])) && x.kreise && x.gemeinden).then(x => { R = x; });
+export const loadQa = () => fetchJson('qa.json');
+export const loadSim = url => fetchJson(url, 30000, x => x?.meta && Array.isArray(x.patterns));
 
 function buildIndex() {
   IDX.line = new Map(D.linien.map(l => [l.id, l]));

@@ -51,3 +51,92 @@
   --sh-3: 0 24px 48px -20px rgba(11, 25, 44, .35);
   --focus-ring: 0 0 0 2px #fff, 0 0 0 4px var(--petrol);
 }
+
+/* ==========================================================================
+   Ingobility 4.0 role tokens (light and dark)
+   Three levels: base values above (brand palette) · role tokens below · component tokens in ds.css.
+   Views and components use role tokens; the 3.0 names stay for the static entry page and are
+   re-pointed to these roles inside the app (ds.css, section 7.1).
+   Contrast (relative luminance, WCAG formula) is documented in the 4.0 design package, 02-KOMPONENTEN.md.
+   ========================================================================== */
+:root {
+  --slate-25: #FAFBFC; --slate-50: #F5F7F9; --slate-100: #EEF1F4; --slate-200: #E3E8EE; --slate-300: #CBD5DF;
+  --slate-400: #8696A7; --slate-500: #5E6C7B; --slate-600: #4A5868; --slate-700: #364352;
+  --petrol-200: #C7E1E7; --petrol-950: #072630;
+
+  /* spacing (4 px grid), radii, type scale, motion, layers, layout */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --r-xs: 4px; --r-md: 8px; --r-full: 999px;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px; --fs-3xl: 30px;
+  --dur-fast: 120ms; --dur-base: 160ms; --ease: cubic-bezier(.2, .7, .2, 1);
+  --z-sticky: 20; --z-nav: 30; --z-overlay: 40; --z-popover: 50; --z-dialog: 60;
+  --header-h: 56px; --header-h-mobile: 48px; --contextbar-h: 48px; --nav-w: 248px; --nav-w-collapsed: 64px;
+}
+
+/* The report is always white paper, including print from a dark dashboard. */
+:root, .rp-sheet {
+  /* role tokens · light */
+  --bg-canvas: var(--slate-50);
+  --bg-surface: #FFFFFF;
+  --bg-subtle: var(--slate-25);
+  --bg-muted: var(--slate-100);
+  --bg-selected: #E8F2F4;
+  --bg-overlay: rgba(255, 255, 255, .96);
+  --fg-default: #0B192C;        /* 17.0:1 on white */
+  --fg-muted: var(--slate-600); /* 7.27:1 */
+  --fg-subtle: var(--slate-500);/* 5.38:1 on white, 5.01:1 on canvas */
+  --fg-on-accent: #FFFFFF;
+  --fg-link: #0F6275;           /* 6.94:1 */
+  --border-default: var(--slate-200);
+  --border-control: var(--slate-400);  /* inputs and controls, 3.03:1 */
+  --accent: #0F6275; --accent-hover: #0B4F5E; --accent-subtle: #E8F2F4; --accent-fg: #0B4F5E;
+  --emphasis: #B44B07;          /* 5.32:1 */
+  --shadow-1: 0 1px 2px rgba(11, 25, 44, .05);
+  --shadow-float: 0 12px 32px -12px rgba(11, 25, 44, .28), 0 2px 6px rgba(11, 25, 44, .08);
+  --ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px #0F6275;
+
+  /* status: text on its own surface >= 6:1 */
+  --ok-fg: #05684B;   --ok-sf: #E8F6EF;   --ok-line: #9BD9BD;
+  --warn-fg: #8A4206; --warn-sf: #FFF3E3; --warn-line: #F5C58A;
+  --crit-fg: #A51C1C; --crit-sf: #FCEBEB; --crit-line: #F2B3B3;
+  --info-fg: #0F6275; --info-sf: #E8F2F4; --info-line: #A9D2DB;
+  --neutral-fg: #475467; --neutral-sf: #EEF1F4; --neutral-line: #CBD5DF;
+
+  /* value types: label text, colour only as an addition */
+  --vt-soll: #0F6275; --vt-mess: #05684B; --vt-modell: #4B4FA8; --vt-abg: #475467; --vt-prognose: #7A3E9D; --vt-sim: #B44B07;
+
+  /* charts */
+  --chart-grid: #E9EDF2; --chart-axis: #5E6C7B; --chart-label: #4A5868; --chart-track: #EEF1F4;
+
+  /* navigation: dark in both modes */
+  --nav-bg: #0A3440; --nav-fg: #DCEAEE; --nav-fg-muted: #A7CAD3;
+  --nav-hover: rgba(255, 255, 255, .06); --nav-active: rgba(255, 255, 255, .11); --nav-mark: #F0A06A;
+  --nav-line: rgba(255, 255, 255, .08);
+  --nav-ring: 0 0 0 2px #0A3440, 0 0 0 4px #FFFFFF;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0B1520; --bg-surface: #111D29; --bg-subtle: #16232F; --bg-muted: #1B2A37; --bg-selected: #0F2A31;
+  --bg-overlay: rgba(17, 29, 41, .96);
+  --fg-default: #E6EDF3;  /* 14.4:1 on surface */
+  --fg-muted: #A9B6C3;    /* 8.25:1 */
+  --fg-subtle: #8E9CAA;   /* 6.08:1 */
+  --fg-on-accent: #072630;
+  --fg-link: #5CC0D2;     /* 8.06:1 */
+  --border-default: #22303D; --border-control: #5B6B7C;  /* 3.12:1 */
+  --accent: #5CC0D2; --accent-hover: #7FD0DE; --accent-subtle: #0F2A31; --accent-fg: #7FD0DE;
+  --emphasis: #F0A06A;    /* 8.07:1 */
+  --shadow-1: 0 0 0 1px rgba(0, 0, 0, .2);
+  --shadow-float: 0 16px 40px -12px rgba(0, 0, 0, .6), 0 0 0 1px #22303D;
+  --ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px #5CC0D2;
+  --ok-fg: #5DD3A1;   --ok-sf: #0F2A22;   --ok-line: #1E5A45;
+  --warn-fg: #F5B266; --warn-sf: #2E2110; --warn-line: #6B4A1C;
+  --crit-fg: #FF8A8A; --crit-sf: #331616; --crit-line: #6E2B2B;
+  --info-fg: #7FD0DE; --info-sf: #0F2A31; --info-line: #1F5561;
+  --neutral-fg: #B7C3CF; --neutral-sf: #1B2A37; --neutral-line: #33424F;
+  --vt-soll: #7FD0DE; --vt-mess: #5DD3A1; --vt-modell: #A9ADF2; --vt-abg: #B7C3CF; --vt-prognose: #D6A6F0; --vt-sim: #F0A06A;
+  --chart-grid: #22303D; --chart-axis: #8E9CAA; --chart-label: #A9B6C3; --chart-track: #1B2A37;
+  --nav-bg: #071E26; --nav-ring: 0 0 0 2px #071E26, 0 0 0 4px #FFFFFF;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 0ms; --dur-base: 0ms; } }

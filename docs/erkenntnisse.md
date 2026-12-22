@@ -15,8 +15,11 @@ Herleitung: [`reports/oepnv_bericht.md`](../reports/oepnv_bericht.md).*
 | Sonntag in % des Werktags | 33 % | 17 % | 16 % | **3 %** |
 | bediente Haltestellen ohne Sonntagsabfahrt | 19 % | 67 % | 67 % | **93 %** |
 
-Werktags ist das Umland nicht durchweg schwach (Neuburg-Schrobenhausen hat je Einwohner mehr
-Abfahrten als Eichstätt). Der Unterschied zur Stadt liegt vor allem am Wochenende: Im Landkreis
+**Zu Neuburg-Schrobenhausen:** Der Fahrplan listet dort viele Fahrten mehrfach, vor allem den Stadtbus
+Neuburg. Ohne diese Wiederholungen wären es werktags 82,1 Abfahrten je 1.000 Einwohner, also etwa so viele
+wie in Eichstätt (83,1), und der Sonntag käme auf 5 % des Werktags. Es bliebe der niedrigste Wert.
+
+Besonders groß ist der Unterschied zur Stadt am Wochenende: Im Landkreis
 Neuburg-Schrobenhausen haben 384 von 412 werktags bedienten Haltestellen sonntags keine Abfahrt.
 
 Auch wer werktags in Gehweite einer Haltestelle wohnt, ist im Umland seltener gut bedient: Mit den
@@ -30,7 +33,8 @@ Sonntagsangebot kann höher sein. Einwohner sind vom Zensus 2022, Entfernungen L
 Haltestellen außerhalb des VGI-Gebiets zählen nicht mit, und mit den mildesten Radien der Leitlinie
 verfehlen nur 2 Gemeinden die 80 %. Abfahrten je Einwohner zählen jede Fahrt an jeder Haltestelle,
 also Angebotsdichte, nicht Erreichbarkeit. Das hohe Werktagsangebot im Umland enthält viel
-Schülerverkehr (Stichtag ist ein Schultag).
+Schülerverkehr (Stichtag ist ein Schultag). Mehrfach gelistete Fahrten zählen mit; ohne sie hätten in
+Neuburg-Schrobenhausen 81,5 % statt 83,2 % der Einwohner eine ausreichend bediente Haltestelle in Gehweite.
 
 ## 2. In Ingolstadt fahren nur drei Linien im 15-Minuten-Takt
 

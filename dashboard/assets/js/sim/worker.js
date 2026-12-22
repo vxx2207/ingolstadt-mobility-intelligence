@@ -1,4 +1,4 @@
-// Web Worker: loads the simulator package once and runs the engine off the
+// Web Worker: receives the cached simulator package and runs the engine off the
 // main thread. Messages: {id, kind, payload} -> {id, ok, result | error}.
 import * as E from './engine.js';
 import { run } from './runner.js';
@@ -11,9 +11,7 @@ self.onmessage = async (ev) => {
     let result;
     if (kind === 'init') {
       const t0 = performance.now();
-      const r = await fetch(payload.url);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      ctx = E.prepare(await r.json());
+      ctx = E.prepare(payload.pkg);
       result = { ms: performance.now() - t0 };
     } else {
       if (!ctx) throw new Error('not initialised');

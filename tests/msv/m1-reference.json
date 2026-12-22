@@ -1,0 +1,46 @@
+{
+  "window": [
+    "2026-12-07",
+    "2026-12-14"
+  ],
+  "district": "09185",
+  "from_agency": "13086",
+  "to_agency": "14577",
+  "unit": "normalized district profiles per DELFI edition",
+  "editions": {
+    "delfi_nov": {
+      "cohort": 155,
+      "found": 121,
+      "parallel": 121,
+      "first_observed": 0,
+      "no_target": 33,
+      "insufficient": 1,
+      "open": 34,
+      "rate_percent": 78.1,
+      "many_targets": 0,
+      "many_old": 0,
+      "global_two": 121,
+      "target_one": 121,
+      "raw_equal": 0,
+      "arrival_equal": 121,
+      "target_id_preexisting": 73
+    },
+    "delfi_dec": {
+      "cohort": 155,
+      "found": 121,
+      "parallel": 121,
+      "first_observed": 0,
+      "no_target": 33,
+      "insufficient": 1,
+      "open": 34,
+      "rate_percent": 78.1,
+      "many_targets": 0,
+      "many_old": 0,
+      "global_two": 121,
+      "target_one": 121,
+      "raw_equal": 0,
+      "arrival_equal": 121,
+      "target_id_preexisting": 58
+    }
+  }
+}

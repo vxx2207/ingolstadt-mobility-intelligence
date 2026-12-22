@@ -2,7 +2,7 @@
 
 # Verification report — IngoMobility v2
 
-Second review pass, conducted at senior-data-engineer / recruiter level.
+Second review pass, conducted from a senior data engineering perspective.
 Everything below was executed from a **freshly extracted archive**, not from the working copy.
 
 ---

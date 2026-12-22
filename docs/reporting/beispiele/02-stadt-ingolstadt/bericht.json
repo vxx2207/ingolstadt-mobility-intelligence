@@ -1,0 +1,904 @@
+{
+ "format": "ingobility-report",
+ "version": "1.0.0",
+ "type": "kreis",
+ "titleKey": "rep.type.kreis.city",
+ "config": {
+  "type": "kreis",
+  "day": "werktag",
+  "kreis": "09161",
+  "ags": ""
+ },
+ "created": "2026-12-22T10:06:28.284Z",
+ "stands": {
+  "timetableExport": "2026-12-05",
+  "timetableValidity": [
+   "2026-11-21",
+   "2027-03-31"
+  ],
+  "referenceDays": {
+   "werktag": "2026-12-01",
+   "samstag": "2026-11-28",
+   "sonntag": "2026-11-22"
+  },
+  "exportCreated": "2026-12-10T13:35:58",
+  "census": "2022-05-15",
+  "officialPopulation": "2025-12-31",
+  "osm": "2026-12-10",
+  "accessibilityRun": "48700395146",
+  "dqRun": "2026-12-11T03:53:21"
+ },
+ "missing": [],
+ "scope": {
+  "level": "district",
+  "key": "09161",
+  "name": {
+   "t": "kreis",
+   "v": "09161"
+  }
+ },
+ "kpis": [
+  {
+   "id": "pop",
+   "value": {
+    "v": 136447,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.pop.ctxCity",
+    "vars": {
+     "official": {
+      "v": 140799,
+      "f": "n"
+     },
+     "date": {
+      "v": "2025-12-31",
+      "f": "date"
+     }
+    }
+   },
+   "dt": [
+    "mess"
+   ],
+   "ico": "users",
+   "tone": ""
+  },
+  {
+   "id": "adequate",
+   "value": {
+    "v": 89,
+    "f": "pct"
+   },
+   "ctx": {
+    "key": "rep.kpi.adequateCmp.ctx",
+    "vars": {
+     "diff": {
+      "v": 2.4000000000000057,
+      "f": "pp"
+     },
+     "region": {
+      "v": 86.6,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "target",
+   "tone": ""
+  },
+  {
+   "id": "without",
+   "value": {
+    "v": 14960,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.withoutCity.ctx",
+    "vars": {
+     "share": {
+      "v": 10.963964029989667,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "userX",
+   "tone": "warn"
+  },
+  {
+   "id": "depDay",
+   "value": {
+    "v": 33351,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.depDay.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "lines": {
+      "v": 73,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "soll"
+   ],
+   "ico": "bus",
+   "tone": ""
+  },
+  {
+   "id": "per1000",
+   "value": {
+    "v": 244.42457510974958,
+    "f": "n1"
+   },
+   "ctx": {
+    "key": "rep.kpi.per1000.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "region": {
+      "v": 145.94543165190916,
+      "f": "n1"
+     }
+    }
+   },
+   "dt": [
+    "soll",
+    "abg"
+   ],
+   "ico": "bars",
+   "tone": ""
+  },
+  {
+   "id": "deficit",
+   "value": {
+    "v": 55,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.deficit.ctx",
+    "vars": {
+     "under": {
+      "v": 55,
+      "f": "n"
+     },
+     "none": {
+      "v": 0,
+      "f": "n"
+     },
+     "halts": {
+      "v": 299,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "abg"
+   ],
+   "ico": "pin",
+   "tone": ""
+  }
+ ],
+ "summary": [
+  {
+   "key": "rep.kr.s1City",
+   "vars": {
+    "name": {
+     "v": "09161",
+     "f": "kreis"
+    },
+    "pop": {
+     "v": 136447,
+     "f": "n"
+    },
+    "n": {
+     "v": 1,
+     "f": "n"
+    },
+    "halts": {
+     "v": 299,
+     "f": "n"
+    },
+    "w": {
+     "v": 33351,
+     "f": "n"
+    },
+    "per": {
+     "v": 244.42457510974958,
+     "f": "n1"
+    },
+    "perR": {
+     "v": 145.94543165190916,
+     "f": "n1"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s2",
+   "vars": {
+    "adequate": {
+     "v": 89,
+     "f": "pct"
+    },
+    "region": {
+     "v": 86.6,
+     "f": "pct"
+    },
+    "diff": {
+     "v": 2.4000000000000057,
+     "f": "pp"
+    },
+    "without": {
+     "v": 14960,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s3",
+   "vars": {
+    "sa": {
+     "v": 66.42379538844412,
+     "f": "pct"
+    },
+    "so": {
+     "v": 33.258373062276995,
+     "f": "pct"
+    },
+    "soR": {
+     "v": 21.860045772938484,
+     "f": "pct"
+    },
+    "servedSo": {
+     "v": 89.8,
+     "f": "pct"
+    },
+    "noSun": {
+     "v": 56,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.kr.s4City",
+   "vars": {
+    "name": {
+     "v": "09161",
+     "f": "kreis"
+    },
+    "under": {
+     "v": 55,
+     "f": "n"
+    },
+    "none": {
+     "v": 0,
+     "f": "n"
+    },
+    "halts": {
+     "v": 299,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "PR-04",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 55,
+     "f": "n"
+    },
+    "halts": {
+     "v": 299,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-06",
+   "basis": "projekt",
+   "threshold": {
+    "v": 10,
+    "f": "pct"
+   },
+   "facts": {
+    "share": {
+     "v": 18.64020462157468,
+     "f": "pct"
+    },
+    "pop": {
+     "v": 25434,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "tables": [
+  {
+   "id": "compare",
+   "title": "rep.tbl.compareRegion",
+   "columns": [
+    {
+     "key": "metric",
+     "label": "rep.col.metric",
+     "f": "label"
+    },
+    {
+     "key": "own",
+     "label": "rep.col.own",
+     "f": "typed"
+    },
+    {
+     "key": "region",
+     "label": "rep.col.region",
+     "f": "typed"
+    },
+    {
+     "key": "diff",
+     "label": "rep.col.diff",
+     "f": "typed"
+    }
+   ],
+   "rows": [
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.adequate"
+     },
+     "own": {
+      "v": 89,
+      "f": "pct"
+     },
+     "region": {
+      "v": 86.6,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 2.4000000000000057,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.covered"
+     },
+     "own": {
+      "v": 94.2,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 2.1000000000000085,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_werktag"
+     },
+     "own": {
+      "v": 94.2,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 2.1000000000000085,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_samstag"
+     },
+     "own": {
+      "v": 90.3,
+      "f": "pct"
+     },
+     "region": {
+      "v": 76.7,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 13.599999999999994,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_sonntag"
+     },
+     "own": {
+      "v": 89.8,
+      "f": "pct"
+     },
+     "region": {
+      "v": 59.4,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 30.4,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_werktag"
+     },
+     "own": {
+      "v": 244.42457510974958,
+      "f": "n1"
+     },
+     "region": {
+      "v": 145.94543165190916,
+      "f": "n1"
+     },
+     "diff": {
+      "v": null,
+      "f": "text"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_sonntag"
+     },
+     "own": {
+      "v": 81.29163704588595,
+      "f": "n1"
+     },
+     "region": {
+      "v": 31.903738162619995,
+      "f": "n1"
+     },
+     "diff": {
+      "v": null,
+      "f": "text"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.sunRatio"
+     },
+     "own": {
+      "v": 33.258373062276995,
+      "f": "pct"
+     },
+     "region": {
+      "v": 21.860045772938484,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 11.39832728933851,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkLower",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
+     },
+     "own": {
+      "v": 81.28430819292473,
+      "f": "pct"
+     },
+     "region": {
+      "v": 80.94723332240184,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 0.33707487052288343,
+      "f": "pp"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkUpper",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
+     },
+     "own": {
+      "v": 99.92451281449941,
+      "f": "pct"
+     },
+     "region": {
+      "v": 97.90439405165328,
+      "f": "pct"
+     },
+     "diff": {
+      "v": 2.020118762846124,
+      "f": "pp"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stops",
+   "title": "rep.tbl.weakStops",
+   "columns": [
+    {
+     "key": "name",
+     "label": "rep.col.halt",
+     "f": "text"
+    },
+    {
+     "key": "klasse",
+     "label": "rep.col.klasse",
+     "f": "klasse"
+    },
+    {
+     "key": "werktag",
+     "label": "rep.col.depW",
+     "f": "n"
+    },
+    {
+     "key": "samstag",
+     "label": "rep.col.depSa",
+     "f": "n"
+    },
+    {
+     "key": "sonntag",
+     "label": "rep.col.depSo",
+     "f": "n"
+    }
+   ],
+   "rows": [
+    {
+     "id": "de:09161:1588",
+     "name": "Halbritterstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 1,
+     "samstag": 3,
+     "sonntag": 3
+    },
+    {
+     "id": "de:09161:331",
+     "name": "Hundsbergerstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 1,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:1626",
+     "name": "Liegnitzer Straße",
+     "klasse": "unter_grenzwert",
+     "werktag": 1,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:79",
+     "name": "Aventinstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:1489",
+     "name": "Handwerkerhof",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:1608",
+     "name": "Käthe-Kruse-Straße",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:564",
+     "name": "Osnabrücker Straße",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:8062",
+     "name": "Schölnhammerstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:259",
+     "name": "Grundnerstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 3,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09161:8034",
+     "name": "Peringerstraße",
+     "klasse": "unter_grenzwert",
+     "werktag": 3,
+     "samstag": 0,
+     "sonntag": 0
+    }
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "id": "days",
+   "title": "rep.ch.days",
+   "kind": "dayBars",
+   "unit": "n",
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 33351,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 22153,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 11092,
+     "day": "sonntag"
+    }
+   ]
+  },
+  {
+   "id": "servedDays",
+   "title": "rep.ch.servedDays",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 94.2,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 90.3,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 89.8,
+     "day": "sonntag"
+    }
+   ]
+  }
+ ],
+ "notes": [],
+ "metrics": {
+  "scope": {
+   "halts": 299,
+   "classes": {
+    "erfuellt": 244,
+    "unter_grenzwert": 55,
+    "keine_abfahrt": 0,
+    "nur_bedarf": 0,
+    "defizit": 55
+   },
+   "dep": {
+    "werktag": 33351,
+    "samstag": 22153,
+    "sonntag": 11092
+   },
+   "ratio": {
+    "samstag": 66.42379538844412,
+    "sonntag": 33.258373062276995
+   },
+   "per1000": {
+    "werktag": 244.42457510974958,
+    "samstag": 162.356079649974,
+    "sonntag": 81.29163704588595
+   },
+   "noSunday": 56,
+   "status": {
+    "departures": {
+     "werktag": {
+      "state": "complete",
+      "known": 299,
+      "missing": 0,
+      "total": 33351
+     },
+     "samstag": {
+      "state": "complete",
+      "known": 299,
+      "missing": 0,
+      "total": 22153
+     },
+     "sonntag": {
+      "state": "complete",
+      "known": 299,
+      "missing": 0,
+      "total": 11092
+     }
+    },
+    "noSunday": {
+     "state": "complete",
+     "known": 299,
+     "missing": 0,
+     "total": 56
+    },
+    "population": "complete",
+    "per1000": {
+     "werktag": "complete",
+     "samstag": "complete",
+     "sonntag": "complete"
+    },
+    "ratio": {
+     "samstag": "complete",
+     "sonntag": "complete"
+    }
+   },
+   "lines": {
+    "werktag": 73,
+    "samstag": 55,
+    "sonntag": 48
+   },
+   "popZensus": 136447,
+   "level": "district",
+   "key": "09161",
+   "name": "Ingolstadt (kreisfreie Stadt)",
+   "popOfficial": 140799,
+   "popOfficialDate": "2025-12-31",
+   "adequate": 89,
+   "covered": 94.2,
+   "without": 14960,
+   "withoutMild": 588,
+   "adequateMild": 99.6,
+   "served": {
+    "werktag": 94.2,
+    "samstag": 90.3,
+    "sonntag": 89.8
+   },
+   "municipalities": 1,
+   "below80": 0,
+   "adequateCheck": 89.03603597001033,
+   "groupStatus": {
+    "below80": {
+     "state": "complete",
+     "known": 1,
+     "missing": 0,
+     "total": 0
+    },
+    "adequateCheck": {
+     "state": "complete",
+     "known": 1,
+     "missing": 0
+    }
+   },
+   "municipalSum": {
+    "halts": 300,
+    "dep": {
+     "werktag": 33415,
+     "samstag": 22207,
+     "sonntag": 11114
+    }
+   }
+  },
+  "walk": {
+   "day": "werktag",
+   "speed": "75",
+   "minutes": 10,
+   "population": 136447,
+   "confirmed": 110910,
+   "unresolved": 25434,
+   "notComputable": 25434,
+   "edgeCritical": 0,
+   "unreachable": 0,
+   "lower": 81.28430819292473,
+   "upper": 99.92451281449941,
+   "unresolvedShare": 18.64020462157468
+  }
+ },
+ "sources": [
+  "Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet",
+  "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022)",
+  "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+  "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
+  "VG250 · 15.05.2022 · © GeoBasis-DE / BKG (2026) (Daten verändert) · https://www.bkg.bund.de · dl-de/by-2-0 · https://www.govdata.de/dl-de/by-2-0 · https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip",
+  {
+   "key": "rep.src.osm",
+   "vars": {
+    "src": {
+     "v": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+     "f": "text"
+    },
+    "date": {
+     "v": "2026-12-10",
+     "f": "date"
+    },
+    "run": {
+     "v": "48700395146",
+     "f": "text"
+    }
+   }
+  },
+  {
+   "key": "rep.src.dq",
+   "vars": {
+    "run": {
+     "v": "20261211T035321",
+     "f": "text"
+    },
+    "catalog": {
+     "v": "1.3.0",
+     "f": "text"
+    }
+   }
+  }
+ ],
+ "limits": [
+  "rep.lim.soll",
+  "rep.lim.stichtag",
+  "rep.lim.repeat",
+  "rep.lim.flexi",
+  "rep.lim.model",
+  "rep.lim.pop",
+  "rep.lim.walk",
+  "rep.lim.rec"
+ ]
+}

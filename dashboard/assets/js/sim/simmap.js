@@ -90,6 +90,7 @@ export class SimMaps {
 
   async draw(r, indicator, keepView = true) {
     const Plotly = await loadPlotly();
+    if (!this.a.isConnected || !this.b.isConnected) return;
     const ea = this.a.querySelector('.map'), eb = this.b.querySelector('.map');
     const lay = this.layout(r, keepView);
     const cfg = { ...CONFIG, scrollZoom: true, displayModeBar: 'hover', modeBarButtonsToRemove: [...CONFIG.modeBarButtonsToRemove, 'toImage'] };
@@ -98,14 +99,19 @@ export class SimMaps {
     this.bind(Plotly, ea, eb);
     // blocked map tiles can reject the render promise; the traces and the click hook still work
     await Promise.race([Promise.all([pa, pb]).catch(() => {}), new Promise(res => setTimeout(res, 8000))]);
-    this.hookClick(eb);
+    if (eb.isConnected) this.hookClick(eb);
+    // The map library names every map canvas "Map" (English, twice); name each after its side.
+    for (const [el, key] of [[ea, 'sim.map.aria.base'], [eb, 'sim.map.aria.scen']]) {
+      const canvas = el._fullLayout?.mapbox?._subplot?.map?.getCanvas();
+      if (canvas) canvas.setAttribute('aria-label', t(key));
+    }
   }
 
   bind(Plotly, ea, eb) {
     if (this.bound) return;
     this.bound = true;
     const sync = (from, to) => from.on('plotly_relayout', ev => {
-      if (this.syncing || ev['mapbox.center'] === undefined && ev['mapbox.zoom'] === undefined) return;
+      if (!from.isConnected || !to.isConnected || this.syncing || ev['mapbox.center'] === undefined && ev['mapbox.zoom'] === undefined) return;
       const m = from._fullLayout.mapbox;
       this.view = { center: { ...m.center }, zoom: m.zoom, rev: this.view?.rev || 'v' };
       this.syncing = true;

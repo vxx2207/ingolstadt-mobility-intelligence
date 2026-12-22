@@ -7,7 +7,7 @@ import { card, pageHeader, dtype, chart, callout, cellbar, badge } from '../core
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
 import { plot, ax } from '../core/plot.js';
-import { scopeChip, mini } from './common.js';
+import { scopeChip, mini, answer } from './common.js';
 
 export async function render(root) {
   const e = D.einwohner;
@@ -18,6 +18,7 @@ export async function render(root) {
   const mild = gs.reduce((a, g) => a + g.ohne_ausreichende_haltestelle_mild, 0);
   root.innerHTML = `
     ${pageHeader({ title: t('nav.luecken'), sub: t('lu.sub'), right: `${scopeChip()}${dtype('mod')}` })}
+    ${gs.length ? answer(t('ans.lu', { n: fmt(ohne) })) : ''}
     <div class="minis" style="margin-bottom:16px">
       ${mini(fmt(ohne), t('lu.k.ohne'))}${mini(fmt(mild), t('lu.k.mild'))}${mini(fmt(cells.length), t('lu.k.cells'))}
       ${mini(fmt(gs.filter(g => !g.erschliessung_80pct_nvp).length), t('gm.k.80'))}${mini(fmt(gs.filter(g => g.ohne_ausreichende_haltestelle_nvp > 0).length), t('lu.k.gems'))}
@@ -47,6 +48,6 @@ export async function render(root) {
     { key: 'share', label: t('lu.share'), num: true, value: r => 100 - r.anteil_ausreichend_pct_nvp, render: r => pct(100 - r.anteil_ausreichend_pct_nvp) },
     { key: 'ohne_ausreichende_haltestelle_mild', label: t('lu.mildCol'), num: true, render: r => fmt(r.ohne_ausreichende_haltestelle_mild) },
     { key: 'anteil_erschlossen_pct_nvp', label: t('col.ersch'), num: true, render: r => pct(r.anteil_erschlossen_pct_nvp) },
-    { key: 'erschliessung_80pct_nvp', label: t('gm.80'), value: r => (r.erschliessung_80pct_nvp ? 1 : 0), render: r => (r.erschliessung_80pct_nvp ? badge('ok', t('gm.yes')) : badge('warn', t('gm.no'))) },
+    { key: 'erschliessung_80pct_nvp', label: t('gm.80col'), csvLabel: t('gm.80'), value: r => (r.erschliessung_80pct_nvp ? 1 : 0), render: r => (r.erschliessung_80pct_nvp ? badge('ok', t('gm.yes')) : badge('warn', t('gm.no'))) },
   ], { rows: gs, rowKey: 'ags', sort: { key: 'ohne_ausreichende_haltestelle_nvp', dir: -1 }, height: 'h640', csv: 'ingobility_versorgungsluecken.csv', placeholder: t('ex.rank.search'), searchKeys: ['gemeinde', r => kreisTiny(r.kreis)] });
 }

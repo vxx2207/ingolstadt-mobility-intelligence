@@ -242,9 +242,19 @@ def write(doc: dict, full: dict, out_dir: Path) -> list[Path]:
                 for r in rows:
                     w.writerow({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v for k, v in r.items()})
             files.append(path)
+    # VG250, reference 15 May 2022. Recheck the year when replacing the archive (docs/quellen.md).
+    boundary_note = (
+        "VG250 · 15.05.2022 · © GeoBasis-DE / BKG (2026) (Daten verändert) · "
+        "https://www.bkg.bund.de/ · dl-de/by-2-0 · "
+        "https://www.govdata.de/dl-de/by-2-0 · "
+        "https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip"
+    )
     (out_dir / "LIZENZ.txt").write_text(
         "Ingobility Fahrplanänderungen (dashboard/tt/)\n\nLizenz der abgeleiteten Daten: CC BY 4.0\n\nQuellen:\n"
-        + "".join(f"- {a}\n" for a in LICENCE["attribution"])
+        + "".join(
+            "- " + a.replace("VG250 © BKG, dl-de/by-2-0", boundary_note) + "\n"
+            for a in LICENCE["attribution"]
+        )
         + f"\nÄnderungen: {LICENCE['changes']}\nAlle Werte sind Sollfahrplandaten, keine gefahrene Leistung.\n", encoding="utf-8")
     files.append(out_dir / "LIZENZ.txt")
     return files

@@ -332,7 +332,8 @@ mit mindestens {MIN_DEP_FOR_TAKT} Abfahrten in diesem Zeitraum (sonst „Einzelf
 
 Einwohner: Messwert (amtliche Fortschreibung). Abfahrten: Planwert. Eine Fahrt zählt an jeder
 Haltestelle, an der sie abfährt; Abfahrten je 1.000 Einwohner messen also Angebotsdichte, nicht
-Erreichbarkeit.
+Erreichbarkeit. Listet der Fahrplan eine Fahrt unter mehreren Linien-IDs, zählt jede Auflistung
+(siehe `docs/limitations.md`, Punkt 9).
 
 ## Takt der Buslinien mit Referenzhaltestelle in Ingolstadt (Normalwerktag, 06-21 Uhr, je Richtung)
 

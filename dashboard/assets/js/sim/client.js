@@ -1,7 +1,7 @@
 // Client for the simulation worker with stale-request handling and an
 // in-page fallback when module workers are unavailable.
-export function createSimClient(url) {
-  let worker = null, seq = 0, fallback = null;
+export function createSimClient(pkg) {
+  let worker = null, seq = 0, fallback = null, closed = false;
   const pending = new Map(), latest = {};
   const start = () => {
     try {
@@ -14,7 +14,7 @@ export function createSimClient(url) {
   async function viaFallback(kind, payload) {
     if (!fallback) {
       const [E, W] = await Promise.all([import('./engine.js'), import('./runner.js')]);
-      const pkg = await (await fetch(url)).json();
+      if (closed) return null;
       fallback = { E, W, ctx: E.prepare(pkg) };
     }
     if (kind === 'init') return { ms: 0 };
@@ -23,13 +23,20 @@ export function createSimClient(url) {
   return {
     // kind: request type; returns null when a newer request of the same kind superseded it
     async request(kind, payload) {
+      if (closed) return null;
       const id = ++seq; latest[kind] = id;
       let result;
       if (!worker) result = await viaFallback(kind, payload);
       else result = await new Promise((res, rej) => { pending.set(id, { res, rej }); worker.postMessage({ id, kind, payload }); });
-      return latest[kind] === id || kind === 'init' ? result : null;
+      return !closed && (latest[kind] === id || kind === 'init') ? result : null;
     },
-    init() { return this.request('init', { url: new URL(url, location.href).href }); },
-    terminate() { if (worker) worker.terminate(); worker = null; },
+    init() { return this.request('init', { pkg }); },
+    terminate() {
+      closed = true;
+      worker?.terminate();
+      for (const p of pending.values()) p.res(null);
+      pending.clear();
+      worker = fallback = null;
+    },
   };
 }

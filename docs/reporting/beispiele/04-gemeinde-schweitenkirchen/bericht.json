@@ -1,0 +1,984 @@
+{
+ "format": "ingobility-report",
+ "version": "1.0.0",
+ "type": "gemeinde",
+ "titleKey": "rep.type.gemeinde.t",
+ "config": {
+  "type": "gemeinde",
+  "day": "werktag",
+  "kreis": "09186",
+  "ags": "09186152"
+ },
+ "created": "2026-12-22T10:06:28.284Z",
+ "stands": {
+  "timetableExport": "2026-12-05",
+  "timetableValidity": [
+   "2026-11-21",
+   "2027-03-31"
+  ],
+  "referenceDays": {
+   "werktag": "2026-12-01",
+   "samstag": "2026-11-28",
+   "sonntag": "2026-11-22"
+  },
+  "exportCreated": "2026-12-10T13:35:58",
+  "census": "2022-05-15",
+  "officialPopulation": "2025-12-31",
+  "osm": "2026-12-10",
+  "accessibilityRun": "48700395146",
+  "dqRun": "2026-12-11T03:53:21"
+ },
+ "missing": [],
+ "scope": {
+  "level": "municipality",
+  "key": "09186152",
+  "name": {
+   "t": "text",
+   "v": "Schweitenkirchen"
+  },
+  "kreis": "09186"
+ },
+ "kpis": [
+  {
+   "id": "popG",
+   "value": {
+    "v": 5489,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.popG.ctx",
+    "vars": {
+     "kreis": {
+      "v": "09186",
+      "f": "kreis"
+     }
+    }
+   },
+   "dt": [
+    "mess"
+   ],
+   "ico": "users",
+   "tone": ""
+  },
+  {
+   "id": "adequate",
+   "value": {
+    "v": 20.2,
+    "f": "pct"
+   },
+   "ctx": {
+    "key": "rep.kpi.adequateG.ctx",
+    "vars": {
+     "covered": {
+      "v": 76.7,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 83.3,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "target",
+   "tone": "warn"
+  },
+  {
+   "id": "haltsG",
+   "value": {
+    "v": 23,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.haltsG.ctx",
+    "vars": {
+     "under": {
+      "v": 18,
+      "f": "n"
+     },
+     "none": {
+      "v": 2,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "soll",
+    "abg"
+   ],
+   "ico": "pin",
+   "tone": ""
+  },
+  {
+   "id": "depW",
+   "value": {
+    "v": 74,
+    "f": "n"
+   },
+   "ctx": {
+    "key": "rep.kpi.depW.ctx",
+    "vars": {
+     "sa": {
+      "v": 6,
+      "f": "n"
+     },
+     "so": {
+      "v": 0,
+      "f": "n"
+     }
+    }
+   },
+   "dt": [
+    "soll"
+   ],
+   "ico": "bus",
+   "tone": ""
+  },
+  {
+   "id": "per1000",
+   "value": {
+    "v": 13.481508471488432,
+    "f": "n1"
+   },
+   "ctx": {
+    "key": "rep.kpi.per1000.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "region": {
+      "v": 145.94543165190916,
+      "f": "n1"
+     }
+    }
+   },
+   "dt": [
+    "soll",
+    "abg"
+   ],
+   "ico": "bars",
+   "tone": ""
+  },
+  {
+   "id": "walk",
+   "value": {
+    "v": [
+     75.80615777008562,
+     92.87666241574057
+    ],
+    "f": "pctRange"
+   },
+   "ctx": {
+    "key": "rep.kpi.walk.ctx",
+    "vars": {
+     "day": {
+      "v": "werktag",
+      "f": "day"
+     },
+     "unres": {
+      "v": 17.070504645654946,
+      "f": "pct"
+     }
+    }
+   },
+   "dt": [
+    "mod"
+   ],
+   "ico": "users",
+   "tone": ""
+  }
+ ],
+ "summary": [
+  {
+   "key": "rep.gm.historical664",
+   "vars": {}
+  },
+  {
+   "key": "rep.gm.s1",
+   "vars": {
+    "name": {
+     "v": "Schweitenkirchen",
+     "f": "text"
+    },
+    "kreis": {
+     "v": "09186",
+     "f": "kreis"
+    },
+    "pop": {
+     "v": 5489,
+     "f": "n"
+    },
+    "halts": {
+     "v": 23,
+     "f": "n"
+    },
+    "lines": {
+     "v": 4,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "key": "rep.gm.s2no",
+   "vars": {
+    "adequate": {
+     "v": 20.2,
+     "f": "pct"
+    },
+    "covered": {
+     "v": 76.7,
+     "f": "pct"
+    },
+    "without": {
+     "v": 4378,
+     "f": "n"
+    },
+    "kreisQ": {
+     "v": 83.3,
+     "f": "pct"
+    },
+    "region": {
+     "v": 86.6,
+     "f": "pct"
+    }
+   }
+  },
+  {
+   "key": "rep.gm.s3",
+   "vars": {
+    "w": {
+     "v": 74,
+     "f": "n"
+    },
+    "sa": {
+     "v": 6,
+     "f": "n"
+    },
+    "so": {
+     "v": 0,
+     "f": "n"
+    },
+    "servedSo": {
+     "v": 0,
+     "f": "pct"
+    },
+    "servedW": {
+     "v": 76.7,
+     "f": "pct"
+    }
+   }
+  },
+  {
+   "key": "rep.gm.s4",
+   "vars": {
+    "lo": {
+     "v": 75.80615777008562,
+     "f": "pct"
+    },
+    "hi": {
+     "v": 92.87666241574057,
+     "f": "pct"
+    },
+    "unres": {
+     "v": 937,
+     "f": "n"
+    },
+    "day": {
+     "v": "werktag",
+     "f": "day"
+    }
+   }
+  }
+ ],
+ "recommendations": [
+  {
+   "id": "PR-01",
+   "basis": "leitlinie",
+   "threshold": {
+    "v": 80,
+    "f": "pct"
+   },
+   "facts": {
+    "covered": {
+     "v": 76.7,
+     "f": "pct"
+    },
+    "name": {
+     "v": "Schweitenkirchen",
+     "f": "text"
+    }
+   },
+   "variant": "single"
+  },
+  {
+   "id": "PR-02",
+   "basis": "projekt",
+   "threshold": {
+    "v": -5,
+    "f": "pp"
+   },
+   "facts": {
+    "own": {
+     "v": 20.2,
+     "f": "pct"
+    },
+    "parent": {
+     "v": 83.3,
+     "f": "pct"
+    },
+    "diff": {
+     "v": -63.099999999999994,
+     "f": "pp"
+    },
+    "parentName": {
+     "v": "Landkreis Pfaffenhofen a.d.Ilm",
+     "f": "text"
+    }
+   }
+  },
+  {
+   "id": "PR-03",
+   "basis": "projekt",
+   "threshold": {
+    "v": 25,
+    "f": "pct"
+   },
+   "facts": {
+    "ratio": {
+     "v": 0,
+     "f": "pct"
+    },
+    "servedSun": {
+     "v": 0,
+     "f": "pct"
+    },
+    "servedWk": {
+     "v": 76.7,
+     "f": "pct"
+    },
+    "noSun": {
+     "v": 21,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-04",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 18,
+     "f": "n"
+    },
+    "halts": {
+     "v": 23,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-05",
+   "basis": "leitlinie",
+   "threshold": null,
+   "facts": {
+    "n": {
+     "v": 2,
+     "f": "n"
+    }
+   }
+  },
+  {
+   "id": "PR-06",
+   "basis": "projekt",
+   "threshold": {
+    "v": 10,
+    "f": "pct"
+   },
+   "facts": {
+    "share": {
+     "v": 17.070504645654946,
+     "f": "pct"
+    },
+    "pop": {
+     "v": 937,
+     "f": "n"
+    }
+   }
+  }
+ ],
+ "tables": [
+  {
+   "id": "compare",
+   "title": "rep.tbl.compareAll",
+   "columns": [
+    {
+     "key": "metric",
+     "label": "rep.col.metric",
+     "f": "label"
+    },
+    {
+     "key": "own",
+     "label": "rep.col.own",
+     "f": "typed"
+    },
+    {
+     "key": "kreis",
+     "label": "rep.col.kreisCmp",
+     "f": "typed"
+    },
+    {
+     "key": "region",
+     "label": "rep.col.region",
+     "f": "typed"
+    }
+   ],
+   "rows": [
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.adequate"
+     },
+     "own": {
+      "v": 20.2,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 83.3,
+      "f": "pct"
+     },
+     "region": {
+      "v": 86.6,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.covered"
+     },
+     "own": {
+      "v": 76.7,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 89.8,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_werktag"
+     },
+     "own": {
+      "v": 76.7,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 89.8,
+      "f": "pct"
+     },
+     "region": {
+      "v": 92.1,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_samstag"
+     },
+     "own": {
+      "v": 8.5,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 70.9,
+      "f": "pct"
+     },
+     "region": {
+      "v": 76.7,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.served_sonntag"
+     },
+     "own": {
+      "v": 0,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 57.9,
+      "f": "pct"
+     },
+     "region": {
+      "v": 59.4,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_werktag"
+     },
+     "own": {
+      "v": 13.481508471488432,
+      "f": "n1"
+     },
+     "kreis": {
+      "v": 107.73560794336471,
+      "f": "n1"
+     },
+     "region": {
+      "v": 145.94543165190916,
+      "f": "n1"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_samstag"
+     },
+     "own": {
+      "v": 1.093095281472035,
+      "f": "n1"
+     },
+     "kreis": {
+      "v": 28.552836859971933,
+      "f": "n1"
+     },
+     "region": {
+      "v": 67.23874765681619,
+      "f": "n1"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.per1000_sonntag"
+     },
+     "own": {
+      "v": 0,
+      "f": "n1"
+     },
+     "kreis": {
+      "v": 18.79218834523688,
+      "f": "n1"
+     },
+     "region": {
+      "v": 31.903738162619995,
+      "f": "n1"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkLower",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
+     },
+     "own": {
+      "v": 75.80615777008562,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 73.95200426489382,
+      "f": "pct"
+     },
+     "region": {
+      "v": 80.94723332240184,
+      "f": "pct"
+     }
+    },
+    {
+     "metric": {
+      "t": "key",
+      "v": "rep.cmp.walkUpper",
+      "vars": {
+       "day": {
+        "t": "day",
+        "v": "werktag"
+       }
+      }
+     },
+     "own": {
+      "v": 92.87666241574057,
+      "f": "pct"
+     },
+     "kreis": {
+      "v": 96.4885184981929,
+      "f": "pct"
+     },
+     "region": {
+      "v": 97.90439405165328,
+      "f": "pct"
+     }
+    }
+   ]
+  },
+  {
+   "id": "stops",
+   "title": "rep.tbl.weakStops",
+   "columns": [
+    {
+     "key": "name",
+     "label": "rep.col.halt",
+     "f": "text"
+    },
+    {
+     "key": "klasse",
+     "label": "rep.col.klasse",
+     "f": "klasse"
+    },
+    {
+     "key": "werktag",
+     "label": "rep.col.depW",
+     "f": "n"
+    },
+    {
+     "key": "samstag",
+     "label": "rep.col.depSa",
+     "f": "n"
+    },
+    {
+     "key": "sonntag",
+     "label": "rep.col.depSo",
+     "f": "n"
+    }
+   ],
+   "rows": [
+    {
+     "id": "de:09186:8439",
+     "name": "Holzhäuseln",
+     "klasse": "unter_grenzwert",
+     "werktag": 1,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8514",
+     "name": "Auer Straße",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8440",
+     "name": "Gundelshausen",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8435",
+     "name": "Holzhausen",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8434",
+     "name": "Loipersdorf",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8437",
+     "name": "Maibaum",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:8433",
+     "name": "Niederthann",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    },
+    {
+     "id": "de:09186:90273",
+     "name": "Oberthann",
+     "klasse": "unter_grenzwert",
+     "werktag": 2,
+     "samstag": 0,
+     "sonntag": 0
+    }
+   ]
+  }
+ ],
+ "charts": [
+  {
+   "id": "cmpAdequate",
+   "title": "rep.ch.cmpAdequate",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "items": [
+    {
+     "label": {
+      "t": "text",
+      "v": "Schweitenkirchen"
+     },
+     "value": 20.2,
+     "strong": true
+    },
+    {
+     "label": {
+      "t": "kreis",
+      "v": "09186"
+     },
+     "value": 83.3
+    },
+    {
+     "label": {
+      "t": "key",
+      "v": "rep.scope.vgi"
+     },
+     "value": 86.6
+    }
+   ]
+  },
+  {
+   "id": "servedDays",
+   "title": "rep.ch.servedDaysG",
+   "kind": "hbars",
+   "unit": "pct",
+   "max": 100,
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 76.7,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 8.5,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 0,
+     "day": "sonntag"
+    }
+   ]
+  },
+  {
+   "id": "days",
+   "title": "rep.ch.days",
+   "kind": "dayBars",
+   "unit": "n",
+   "items": [
+    {
+     "label": {
+      "t": "day",
+      "v": "werktag"
+     },
+     "value": 74,
+     "day": "werktag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "samstag"
+     },
+     "value": 6,
+     "day": "samstag"
+    },
+    {
+     "label": {
+      "t": "day",
+      "v": "sonntag"
+     },
+     "value": 0,
+     "day": "sonntag"
+    }
+   ]
+  }
+ ],
+ "notes": [],
+ "metrics": {
+  "scope": {
+   "halts": 23,
+   "classes": {
+    "erfuellt": 3,
+    "unter_grenzwert": 18,
+    "keine_abfahrt": 2,
+    "nur_bedarf": 0,
+    "defizit": 20
+   },
+   "dep": {
+    "werktag": 74,
+    "samstag": 6,
+    "sonntag": 0
+   },
+   "ratio": {
+    "samstag": 8.108108108108109,
+    "sonntag": 0
+   },
+   "per1000": {
+    "werktag": 13.481508471488432,
+    "samstag": 1.093095281472035,
+    "sonntag": 0
+   },
+   "noSunday": 21,
+   "status": {
+    "departures": {
+     "werktag": {
+      "state": "complete",
+      "known": 23,
+      "missing": 0,
+      "total": 74
+     },
+     "samstag": {
+      "state": "complete",
+      "known": 23,
+      "missing": 0,
+      "total": 6
+     },
+     "sonntag": {
+      "state": "complete",
+      "known": 23,
+      "missing": 0,
+      "total": 0
+     }
+    },
+    "noSunday": {
+     "state": "complete",
+     "known": 23,
+     "missing": 0,
+     "total": 21
+    },
+    "population": "complete",
+    "per1000": {
+     "werktag": "complete",
+     "samstag": "complete",
+     "sonntag": "complete"
+    },
+    "ratio": {
+     "samstag": "complete",
+     "sonntag": "complete"
+    }
+   },
+   "lines": {
+    "werktag": 4,
+    "samstag": 1,
+    "sonntag": 0
+   },
+   "popZensus": 5489,
+   "level": "municipality",
+   "key": "09186152",
+   "name": "Schweitenkirchen",
+   "kreis": "09186",
+   "adequate": 20.2,
+   "covered": 76.7,
+   "without": 4378,
+   "withoutMild": 4278,
+   "adequateMild": 22.1,
+   "served": {
+    "werktag": 76.7,
+    "samstag": 8.5,
+    "sonntag": 0
+   },
+   "meets80": false,
+   "record": {
+    "halts": 23,
+    "served": 21,
+    "under": 18,
+    "noSunday": 23
+   }
+  },
+  "walk": {
+   "day": "werktag",
+   "speed": "75",
+   "minutes": 10,
+   "population": 5489,
+   "confirmed": 4161,
+   "unresolved": 937,
+   "notComputable": 815,
+   "edgeCritical": 122,
+   "unreachable": 0,
+   "lower": 75.80615777008562,
+   "upper": 92.87666241574057,
+   "unresolvedShare": 17.070504645654946
+  }
+ },
+ "sources": [
+  "Fahrplandaten: DELFI e.V., Deutschlandweite Sollfahrplandaten (GTFS), Export 05.12.2026, Lizenz CC BY - zugeschnitten auf das VGI-Gebiet",
+  "Einwohner: Bayerisches Landesamt für Statistik, Statistischer Bericht A1210C 202500 (Stand 31.12.2025, Basis Zensus 2022)",
+  "Grenzwerte: Leitlinie zur Nahverkehrsplanung in Bayern (StMWVT, 1998), Anhang C",
+  "Einwohner im Gitter: Zensus 2022, Statistische Ämter des Bundes und der Länder, dl-de/by-2-0; Gemeindegrenzen VG250 (Stand 15.05.2022), © BKG",
+  "VG250 · 15.05.2022 · © GeoBasis-DE / BKG (2026) (Daten verändert) · https://www.bkg.bund.de · dl-de/by-2-0 · https://www.govdata.de/dl-de/by-2-0 · https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip",
+  {
+   "key": "rep.src.osm",
+   "vars": {
+    "src": {
+     "v": "© OpenStreetMap-Mitwirkende, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+     "f": "text"
+    },
+    "date": {
+     "v": "2026-12-10",
+     "f": "date"
+    },
+    "run": {
+     "v": "48700395146",
+     "f": "text"
+    }
+   }
+  },
+  {
+   "key": "rep.src.dq",
+   "vars": {
+    "run": {
+     "v": "20261211T035321",
+     "f": "text"
+    },
+    "catalog": {
+     "v": "1.3.0",
+     "f": "text"
+    }
+   }
+  }
+ ],
+ "limits": [
+  "rep.lim.soll",
+  "rep.lim.stichtag",
+  "rep.lim.repeat",
+  "rep.lim.flexi",
+  "rep.lim.model",
+  "rep.lim.pop",
+  "rep.lim.walk",
+  "rep.lim.rec"
+ ]
+}

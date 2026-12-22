@@ -75,7 +75,7 @@ function taktChart() {
     shapes: [lim.stadt_kern_grenzwert_min, lim.stadt_grenzwert_min].map(v => ({ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: v, y1: v, line: { color: v === lim.stadt_grenzwert_min ? C.warn : C.navy, dash: 'dot', width: 1.4 } })),
     annotations: [[lim.stadt_kern_grenzwert_min, t('ln.ann15')], [lim.stadt_grenzwert_min, t('ln.ann40')]].map(([v, txt]) => ({ xref: 'paper', x: 0.005, y: v, yanchor: 'bottom', xanchor: 'left', text: txt, showarrow: false, font: { size: 10.5, color: C.muted } })) })
     .then(() => {
-      if (el.dataset.bound) return;
+      if (!el.isConnected || el.dataset.bound) return;
       el.dataset.bound = '1';
       el.on && el.on('plotly_click', ev => { const p = ev.points && ev.points[0]; if (p) select_(p.customdata[1]); });
     });

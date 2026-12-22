@@ -1,0 +1,165 @@
+/* Nachtkarte (views/nachtkarte.js): always the night palette, in the light and in the dark theme.
+   Two layouts, chosen in the view by the space it has: "side" (map with the panel on the right, search on top,
+   questions and sources below) and "stack" (search, map, panel, questions and sources one after the other).
+   Text never lies on other text: the panel, search and the bottom block have their own areas, names on the map
+   are only shown where they touch none of them. */
+#content:has(> .view-host > .nk) { padding: 0; max-width: none; }
+.nk {
+  --night: #0b161c; --ink: #f5f0e4; --dim: #9db0b5; --line: #2a434c; --lamp: #ffc66e; --rot: #ff8a6b; --pan: min(372px, 34%);
+  position: relative; background: var(--night); color: var(--ink); min-height: var(--nk-h, 560px); font-size: 16px; line-height: 1.4;
+}
+.nk button, .nk input { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
+.nk button { cursor: pointer; text-align: left; }
+.nk a { color: inherit; }
+.nk :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; border-radius: 4px; }
+.nk-laden { padding: 24px; color: var(--dim); }
+.nk-map { position: relative; overflow: hidden; background: var(--night); }
+.nk-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+.nk-gl.an { cursor: pointer; }
+.nk-gl:active { cursor: grabbing; }
+.nk-ov { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.nk-ov span { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 14.5px; line-height: 19px; font-weight: 600; color: #fff; opacity: 0;
+  text-shadow: 0 0 7px var(--night), 0 0 3px var(--night), 0 0 2px var(--night); }
+.nk-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--ink); color: var(--night); padding: 7px 12px; border-radius: 5px; font-size: 15px; line-height: 1.25; opacity: 0; transition: opacity .12s; white-space: nowrap; z-index: 3; }
+.nk-tip b { display: block; font-weight: 600; }
+
+/* search */
+.nk-oben { display: flex; gap: 12px; align-items: center; }
+.nk-such { position: relative; width: min(300px, 100%); }
+.nk-such input { width: 100%; background: #11212ae8; border-radius: 11px; padding: 10px 14px 10px 42px; font-size: 16px; border: 1px solid var(--line); }
+.nk-such input::placeholder { color: var(--dim); }
+.nk-such svg { position: absolute; left: 13px; top: 50%; translate: 0 -50%; width: 19px; height: 19px; stroke: var(--dim); fill: none; stroke-width: 2; pointer-events: none; }
+#nkTreffer { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: #15262e; border-radius: 11px; overflow: hidden; z-index: 4; box-shadow: 0 8px 24px #0008; }
+#nkTreffer [role=option] { padding: 10px 14px; font-size: 16px; cursor: pointer; }
+#nkTreffer [role=option][aria-selected=true], #nkTreffer [role=option]:hover { background: var(--lamp); color: var(--night); }
+#nkTreffer [aria-disabled=true] { cursor: default; color: var(--dim); background: none; }
+
+/* panel */
+.nk-weg { font-size: 15px; color: var(--dim); min-height: 38px; display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.nk-weg button { color: var(--lamp); padding: 2px 0; }
+.nk-weg button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nk-blatt { display: flex; gap: 8px; margin-left: auto; }
+.nk-weg .nk-blatt button { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); text-align: center; font-size: 20px; line-height: 1; background: var(--night); color: var(--ink); text-decoration: none; }
+.nk-blatt button:hover { border-color: var(--lamp); }
+.nk-ort h2 { font-weight: 600; font-size: clamp(26px, 2.6vw, 44px); line-height: 1.05; overflow-wrap: break-word; hyphens: auto; margin: 0; color: var(--ink); }
+.nk-leute { display: flex; gap: 3.2%; margin: 14px 0 10px; max-width: 330px; }
+.nk-leute svg { flex: 1; min-width: 0; height: auto; }
+.nk-satz { font-size: clamp(17px, 1.4vw, 22px); line-height: 1.3; margin: 0; }
+.nk-satz em { font-style: normal; color: var(--lamp); font-weight: 600; }
+.nk-satz em.n { color: var(--rot); }
+.nk-klein { display: block; font-size: 15px; line-height: 1.42; color: #c3cfd1; margin-top: 8px; }
+.nk-tage { display: grid; grid-template-columns: auto 1fr auto; gap: 7px 12px; align-items: center; margin-top: 12px; font-size: 15px; color: var(--dim); }
+.nk-tage i { height: 9px; border-radius: 5px; background: #1d343d; overflow: hidden; display: block; }
+.nk-tage i u { display: block; height: 100%; background: #7d6a45; border-radius: 5px; transition: width .6s cubic-bezier(.3, .7, .2, 1); }
+.nk-tage .an { color: var(--ink); }
+.nk-tage .an + i u { background: var(--lamp); }
+.nk-tage span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
+.nk-tun { margin-top: 14px; display: grid; gap: 8px; }
+.nk-tun a { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 10px; border: 1.5px solid var(--line); background: #0b161ca0; text-decoration: none; transition: border-color .15s; }
+.nk-tun a:hover { border-color: var(--lamp); }
+.nk-tun a:first-child { background: var(--lamp); border-color: var(--lamp); color: var(--night); font-weight: 600; }
+.nk-orte { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; align-items: center; }
+.nk-orte > b, .nk-orte > h3 { flex-basis: 100%; font-weight: 400; font-size: 15px; color: var(--dim); margin: 0; }
+.nk-orte button { padding: 6px 12px; border-radius: 99px; border: 1.5px solid #6f8790; font-size: 15px; background: #0b161cb0; }
+.nk-orte button:hover { border-color: #fff; color: #fff; }
+.nk-orte ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.nk-orte li { padding: 6px 12px; border-radius: 99px; border: 1.5px solid var(--line); font-size: 15px; }
+.nk-imwz .nk-leute, .nk-imwz .nk-tage, .nk-imwz .nk-orte { display: none; }
+.nk-imwz .nk-satz { margin-top: 12px; }
+
+/* questions, legend, sources */
+.nk-unten { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.nk-fragen { display: flex; flex-wrap: wrap; gap: 8px; }
+.nk-fragen button { padding: 9px 15px; border-radius: 99px; border: 1.5px solid var(--line); background: #0b161cd8; font-size: 15px; }
+.nk-fragen button:hover { border-color: var(--lamp); }
+.nk-fragen button[aria-pressed=true] { border-color: var(--lamp); color: var(--lamp); }
+.nk-lg { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14.5px; color: #c3cfd1; background: #0b161cb8; border-radius: 7px; padding: 3px 8px; }
+.nk-lg i { display: inline-block; width: 9px; height: 16px; border-radius: 2px; margin-right: 9px; vertical-align: -3px; background: #31464e; }
+.nk-lg i.l { background: var(--lamp); box-shadow: 0 0 11px #ffc66e99; }
+.nk-quelle { font-size: 13px; line-height: 1.35; color: #b4c3c7; background: #0b161cc8; border-radius: 5px; padding: 3px 8px; margin: 0; max-width: 62em; }
+.nk-quelle a { text-decoration: underline; text-underline-offset: 2px; }
+.nk-hinweis { margin: 0; color: var(--dim); font-size: 15px; }
+.nk-hinweis:empty { display: none; }
+
+/* side: map fills the view, panel on the right */
+.nk-side { height: var(--nk-h, 560px); overflow: hidden; }
+.nk-side .nk-map { position: absolute; inset: 0; }
+.nk-side .nk-oben { position: absolute; left: 18px; top: 16px; right: calc(var(--pan) + 52px); z-index: 2; }
+.nk-side .nk-ort { position: absolute; right: 24px; top: 50%; translate: 0 -50%; width: var(--pan); z-index: 2; }
+.nk-side .nk-map::after { content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: calc(var(--pan) + 110px); background: linear-gradient(270deg, #0b161cf2 66%, #0b161c00); pointer-events: none; }
+/* a municipality with its timeline is longer than the view: the panel scrolls inside, the map stays beside it */
+.nk-side.nk-gem .nk-ort { max-height: calc(var(--nk-h, 560px) - 28px); overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; scrollbar-width: thin; scrollbar-color: #2a434c transparent; }
+.nk-side .nk-unten { position: absolute; left: 18px; bottom: 12px; right: calc(var(--pan) + 52px); z-index: 2; }
+.nk-side.nk-kurz .nk-tage, .nk-side.nk-kurz .nk-tun a:nth-child(n+2), .nk-side.nk-kurz .nk-lg { display: none; }
+.nk-side.nk-kurz .nk-leute { margin: 8px 0; max-width: 260px; }
+.nk-side.nk-kurz .nk-ort h2 { font-size: 28px; }
+
+/* stack: everything in one column */
+.nk-stack { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 24px; }
+.nk-stack .nk-map { height: clamp(240px, 56vh, 560px); margin: 0 -14px; }
+.nk-stack .nk-ort h2 { font-size: 28px; }
+.nk-stack .nk-tun { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.nk-stack .nk-such { width: 100%; max-width: 420px; }
+.nk-stack .nk-oben { order: -1; }
+
+/* fallback without map */
+.nk-ersatz { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 32px; }
+.nk-ersatz .nk-ort { max-width: 640px; }
+.nk-ersatz .nk-such { max-width: 420px; }
+@media (max-width: 600px) { .nk-ersatz { padding: 14px; } }
+@media (prefers-reduced-motion: reduce) { .nk-tage i u { transition: none; } }
+
+/* lines: chips, hours, line number on the map */
+.nk-lin .nk-ln { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 46px; text-align: center; }
+.nk-lin .nk-ln.bahn { border-color: #8fd8ff; color: #d9f2ff; }
+.nk-lin .nk-ln.aus { opacity: .45; border-style: dashed; }
+.nk-lin .nk-mehr { border-style: dashed; }
+.nk-std { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; margin-top: 12px; font-size: 13px; color: var(--dim); }
+.nk-std > b { grid-column: 1 / -1; font-weight: 400; font-size: 15px; margin-bottom: 4px; }
+.nk-std-b { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 2px; height: 36px; margin-bottom: 3px; }
+.nk-std-b i { flex: 1; background: var(--lamp); border-radius: 2px 2px 0 0; min-height: 0; }
+.nk-ln-bahn .nk-std-b i { background: #8fd8ff; }
+.nk-uhr { display: block; font-size: 15px; color: var(--lamp); margin-top: 8px; font-variant-numeric: tabular-nums; }
+.nk-ln-bahn .nk-uhr { color: #8fd8ff; }
+.nk-imln .nk-orte { display: flex; }
+.nk-lnr { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 6px; background: var(--lamp); color: var(--night); font-weight: 700; font-size: 15px; white-space: nowrap; transition: opacity .2s; pointer-events: none; }
+.nk-lnr.bahn { background: #8fd8ff; }
+
+/* municipality: who runs here and when (one bar per line from the first start to the last arrival, a tick per trip),
+   places without a departure within walking distance, services outside the timetable */
+.nk-zeit, .nk-ohne, .nk-mehr { margin-top: 18px; }
+.nk-zeit > b, .nk-zeit > h3, .nk-ohne > b, .nk-ohne > h3, .nk-mehr > b, .nk-mehr > h3 { display: block; font-weight: 600; font-size: 16px; color: var(--ink); margin: 0 0 4px; }
+.nk-zhint { margin: 0 0 6px; font-size: 13.5px; color: var(--dim); }
+.nk-zachse { position: relative; height: 17px; font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.nk-zachse span { position: absolute; top: 0; translate: -50% 0; }
+.nk-zg { display: block; font-size: 13.5px; color: var(--dim); margin: 10px 0 2px; }
+/* row: number on the left over two text lines (course, trips and headway), the day bar below over the full width */
+.nk-zr { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 1px; width: 100%; padding: 6px 4px 7px; border-radius: 8px; }
+.nk-zr:hover, .nk-zr.an { background: #ffffff12; }
+.nk-zn { grid-row: 1 / span 2; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 46px; text-align: center; padding: 2px 8px; border-radius: 99px; border: 1.5px solid #6f8790; font-size: 14.5px; }
+.nk-zr.bahn .nk-zn { border-color: #8fd8ff; color: #d9f2ff; }
+.nk-zw { font-size: 14.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nk-zf { font-size: 13px; line-height: 1.3; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.nk-zb { margin-top: 5px; }
+.nk-zb { grid-column: 1 / -1; position: relative; height: 10px; border-radius: 5px; background: #142830; overflow: hidden; }
+.nk-zs { position: absolute; top: 0; bottom: 0; background: #ffc66e33; border-radius: 5px; }
+.nk-zt { position: absolute; top: 1px; bottom: 1px; width: 1.5px; margin-left: -.75px; background: var(--lamp); }
+.nk-zr.bahn .nk-zs { background: #8fd8ff33; }
+.nk-zr.bahn .nk-zt { background: #8fd8ff; }
+.nk-zr.aus { opacity: .55; }
+.nk-zr.aus .nk-zn { border-style: dashed; }
+.nk-zm { color: var(--lamp); padding: 6px 4px; font-size: 15px; }
+.nk-zm:hover { text-decoration: underline; text-underline-offset: 4px; }
+.nk-ohne { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+.nk-ohne > b, .nk-ohne > h3, .nk-ohne > p { flex-basis: 100%; margin-top: 0; }
+.nk-ohne button, .nk-ohne li { padding: 5px 11px; border-radius: 99px; border: 1.5px dashed #5d747c; font-size: 14.5px; color: #c3cfd1; background: #0b161cb0; }
+.nk-ohne button:hover { border-color: #fff; color: #fff; }
+.nk-ohne ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px; }
+.nk-ohne .nk-zm { border: 0; background: none; color: var(--lamp); }
+.nk-mw { padding: 9px 0; border-top: 1px solid var(--line); font-size: 14.5px; }
+.nk-mw b { display: block; font-weight: 600; }
+.nk-mw span { display: block; color: #c3cfd1; font-size: 14px; margin-top: 2px; }
+.nk-mw a { display: inline-block; margin-top: 3px; font-size: 13.5px; color: var(--dim); text-decoration: underline; text-underline-offset: 2px; }
+.nk-mehr > .nk-klein { margin-top: 4px; font-size: 13.5px; }
+.nk-ov .nk-ortn { font-size: 13px; line-height: 19px; font-weight: 400; color: #8ea3aa; letter-spacing: .01em; }
+.nk-ov .nk-ortn.an { color: var(--ink); font-weight: 600; }

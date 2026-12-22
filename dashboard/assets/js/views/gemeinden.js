@@ -8,7 +8,8 @@ import { card, pageHeader, dtype, chart, cellbar, badge, callout, tip } from '..
 import { DataTable } from '../core/table.js';
 import { MapPanel } from '../core/map.js';
 import { plot, ax, C, DAYC } from '../core/plot.js';
-import { scopeChip, dayChip, mini, emptyDetail, revealDetail } from './common.js';
+import { scopeChip, dayChip, mini, emptyDetail, revealDetail, answer } from './common.js';
+import { repeatNote } from './shared.js';
 
 let table = null;
 let map = null;
@@ -47,11 +48,11 @@ function profile(ags) {
     <section><div class="sec-title">${t('gm.byDay')} ${tip(t('ab.day.tip'))}</div>
       ${['werktag', 'samstag', 'sonntag'].map(d => bar(t(`day.${d}`), g[`anteil_bedient_pct_${d}`], DAYC[d])).join('')}</section>
     <section><div class="sec-title">${t('gm.supply')}</div>
-      <div class="minis">${mini(fmt(g.abfahrten_werktag), t('day.werktag'))}${mini(fmt(g.abfahrten_samstag), t('day.samstag'))}${mini(fmt(g.abfahrten_sonntag), t('day.sonntag'))}${mini(fmt(g.abfahrten_werktag_je_1000_ew, 1), t('gm.per1000'))}</div>
+      <div class="minis">${mini(fmt(g.abfahrten_werktag), t('day.werktag'))}${mini(fmt(g.abfahrten_samstag), t('day.samstag'))}${mini(fmt(g.abfahrten_sonntag), t('day.sonntag'))}${mini(fmt(g.abfahrten_werktag_je_1000_ew, 1), t('gm.per1000'))}</div>${repeatNote({ ags: g.ags })}
       <dl class="kv" style="margin-top:10px"><dt>${t('col.halts')}</dt><dd>${fmt(g.haltestellen)} · ${t('gm.served')} ${fmt(g.haltestellen_bedient)} · ${t('klasse.unter_grenzwert')} ${fmt(g.haltestellen_unter_grenzwert)}</dd>
       <dt>${t('hs.noSun')}</dt><dd>${fmt(g.haltestellen_ohne_sonntag)}</dd><dt>${t('gm.lines')}</dt><dd>${fmt(nLines)}</dd></dl></section>
     ${weak.length ? `<section><div class="sec-title">${t('gm.weak')}</div>${weak.map(h => `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:2px 0"><a href="${href('haltestellen', { sel: h.halt_id })}">${esc(h.halt_name)}</a><span class="num muted">${fmt(h.dep_werktag)}</span></div>`).join('')}</section>` : ''}
-    <section><a class="btn sm" href="${href('haltestellen', { gem: g.ags })}">${t('gm.toHalts')} ${icon('arrowRight', 'sm')}</a></section>
+    <section><a class="btn sm" href="${href('haltestellen', { gem: g.ags })}">${t('gm.toHalts')} ${icon('arrowRight', 'sm')}</a> <a class="btn sm" id="gmNight" href="${href('nachtkarte', { g: g.ags })}">${t('gm.toNight')} ${icon('arrowRight', 'sm')}</a></section>
   </div>`;
   document.getElementById('gmCmpBtn').addEventListener('click', () => {
     let l = cmpList();
@@ -90,12 +91,23 @@ export async function render(root) {
   const gs = gemeinden(S.kreis);
   const ew = gs.reduce((a, g) => a + g.einwohner_zensus, 0);
   const ohne = gs.reduce((a, g) => a + g.ohne_ausreichende_haltestelle_nvp, 0);
+  // answer sentence: weekday catchment below 80 % (the "below 80 %" tile), on Saturday and Sunday the
+  // municipalities without a planned departure on that day (the "no Sunday departure" tile, for the selected day)
+  const n80 = gs.filter(g => !g.erschliessung_80pct_nvp).length;
+  const nNone = gs.filter(g => !g[`abfahrten_${S.day}`]).length;
+  // a single municipality (Ingolstadt is its own district) gets the sentence in the singular
+  const one = gs.length === 1 ? '.single' : '';
+  const ans = !gs.length ? '' : S.day === 'werktag'
+    ? answer(t((n80 ? 'ans.gm.80' : 'ans.gm.80.none') + one, { x: fmt(n80), n: fmt(gs.length) }))
+    : answer(t((nNone === 0 ? 'ans.gm.none.all' : nNone === 1 && !one ? 'ans.gm.none.one' : 'ans.gm.none') + one, { when: t(`ans.when.${S.day}`), x: fmt(nNone), n: fmt(gs.length) }));
   root.innerHTML = `
     ${pageHeader({ title: t('nav.gemeinden'), sub: t('gm.sub'), right: `${scopeChip()}${dayChip()}${dtype('mod')}${dtype('soll')}` })}
+    ${ans}
     <div class="minis" style="margin-bottom:16px">
       ${mini(fmt(gs.length), t('gm.k.n'))}${mini(fmt(ew), t('col.ew'))}${mini(pct(ew ? 100 - (ohne * 100) / ew : null), t('col.quote'))}${mini(fmt(ohne), t('col.ohne'))}
-      ${mini(fmt(gs.filter(g => !g.erschliessung_80pct_nvp).length), t('gm.k.80'))}${mini(fmt(gs.filter(g => !g.abfahrten_sonntag).length), t('gm.k.noSun'))}
+      ${mini(fmt(n80), t('gm.k.80'))}${mini(fmt(gs.filter(g => !g.abfahrten_sonntag).length), t('gm.k.noSun'))}
     </div>
+    ${S.day !== 'werktag' && gs.length ? `<p class="answer-more"><a href="${href('angebot', { zu: 'luecken' })}">${t('gm.toNoSun')} →</a></p>` : ''}
     <div class="grid">
       <div class="c7 x-c7">${card({ title: t('gm.tbl.t'), sub: t('gm.tbl.s', { avg: pct(regionAvgQuote()) }), info: t('ex.rank.tip'), bodyCls: 'flush', body: '<div id="gmTable"></div>' })}</div>
       <div class="c5 x-c5 stack">
@@ -105,19 +117,32 @@ export async function render(root) {
       <div class="c12">${card({ title: t('gm.cmp.t'), sub: t('gm.cmp.s', { n: MAXCMP }), body: '<div id="gmCmp"></div>' })}</div>
     </div>
     <div style="margin-top:16px">${callout(t('gm.note'), 'neutral')}</div>`;
-  table = new DataTable(document.getElementById('gmTable'), [
-    { key: 'gemeinde', label: t('col.gem'), cls: 'strong' },
-    { key: 'kreis', label: t('col.kreis'), render: r => esc(kreisTiny(r.kreis)), value: r => kreisTiny(r.kreis), cls: 'muted nw' },
-    { key: 'einwohner_zensus', label: t('col.ew'), num: true, render: r => fmt(r.einwohner_zensus) },
-    { key: 'anteil_ausreichend_pct_nvp', label: t('col.quote'), num: true, render: r => cellbar(r.anteil_ausreichend_pct_nvp, 100, pct(r.anteil_ausreichend_pct_nvp), r.anteil_ausreichend_pct_nvp < 80 ? C.warn : C.blue) },
-    { key: 'delta', label: t('col.delta'), num: true, render: r => `<span class="delta ${r.delta < -0.05 ? 'neg' : r.delta > 0.05 ? 'pos' : 'zero'}">${pp(r.delta)}</span>` },
-    { key: 'ohne_ausreichende_haltestelle_nvp', label: t('col.ohne'), num: true, render: r => fmt(r.ohne_ausreichende_haltestelle_nvp) },
-    { key: 'bedient', label: t('col.bedient', { day: t(`dayShort.${S.day}`) }), num: true, value: r => r[`anteil_bedient_pct_${S.day}`], render: r => pct(r[`anteil_bedient_pct_${S.day}`]) },
-    { key: 'dep', label: t('col.dep', { day: t(`dayShort.${S.day}`) }), num: true, render: r => fmt(r.dep) },
-    { key: 'per1000', label: t('gm.per1000'), num: true, render: r => fmt(r.per1000, 1) },
-    { key: 'erschliessung_80pct_nvp', label: t('gm.80'), value: r => (r.erschliessung_80pct_nvp ? 1 : 0), render: r => (r.erschliessung_80pct_nvp ? badge('ok', t('gm.yes')) : badge('warn', t('gm.no'))) },
-  ], { rows: rows(), rowKey: 'ags', onRow: selectGem, selected: S.p.sel || null, sort: { key: 'anteil_ausreichend_pct_nvp', dir: 1 }, height: 'h640', pageSize: 100,
-    q: S.p.q || '', onSearch: q => setLocal({ q }), placeholder: t('ex.rank.search'), csv: 'ingobility_gemeinden.csv', searchKeys: ['gemeinde', r => kreisShort(r.kreis), 'ags'] });
+  // On Saturday and Sunday the ranking answers the question of that day: the columns of the day come first
+  // and the rows are sorted by the catchment of the day (ties: most residents first). A sort chosen by
+  // the user is kept in the URL and wins over this default, also after a change of the day.
+  const weekend = S.day !== 'werktag';
+  const cols = {
+    gemeinde: { key: 'gemeinde', label: t('col.gem'), cls: 'strong' },
+    kreis: { key: 'kreis', label: t('col.kreis'), render: r => esc(kreisTiny(r.kreis)), value: r => kreisTiny(r.kreis), cls: 'muted nw' },
+    einwohner_zensus: { key: 'einwohner_zensus', label: t('col.ew'), num: true, render: r => fmt(r.einwohner_zensus) },
+    anteil_ausreichend_pct_nvp: { key: 'anteil_ausreichend_pct_nvp', label: t('col.quote'), num: true, render: r => cellbar(r.anteil_ausreichend_pct_nvp, 100, pct(r.anteil_ausreichend_pct_nvp), r.anteil_ausreichend_pct_nvp < 80 ? C.warn : C.blue) },
+    delta: { key: 'delta', label: t('col.delta'), num: true, render: r => `<span class="delta ${r.delta < -0.05 ? 'neg' : r.delta > 0.05 ? 'pos' : 'zero'}">${pp(r.delta)}</span>` },
+    ohne_ausreichende_haltestelle_nvp: { key: 'ohne_ausreichende_haltestelle_nvp', label: t('col.ohne'), num: true, render: r => fmt(r.ohne_ausreichende_haltestelle_nvp) },
+    bedient: { key: 'bedient', label: t('col.bedient', { day: t(`dayShort.${S.day}`) }), num: true, value: r => r[`anteil_bedient_pct_${S.day}`], render: r => pct(r[`anteil_bedient_pct_${S.day}`]) },
+    dep: { key: 'dep', label: t('col.dep', { day: t(`dayShort.${S.day}`) }), num: true, render: r => fmt(r.dep) },
+    // follows the selected day like its value (rows()); the profile and the comparison keep the fixed Mo–Fr value
+    per1000: { key: 'per1000', label: t('gm.per1000Day', { day: t(`dayShort.${S.day}`) }), num: true, render: r => fmt(r.per1000, 1) },
+    erschliessung_80pct_nvp: { key: 'erschliessung_80pct_nvp', label: t('gm.80col'), csvLabel: t('gm.80'), value: r => (r.erschliessung_80pct_nvp ? 1 : 0), render: r => (r.erschliessung_80pct_nvp ? badge('ok', t('gm.yes')) : badge('warn', t('gm.no'))) },
+  };
+  const BASE = ['gemeinde', 'kreis', 'einwohner_zensus', 'anteil_ausreichend_pct_nvp', 'delta', 'ohne_ausreichende_haltestelle_nvp', 'bedient', 'dep', 'per1000', 'erschliessung_80pct_nvp'];
+  const order = weekend ? ['gemeinde', 'bedient', 'dep', 'per1000', ...BASE.filter(k => !['gemeinde', 'bedient', 'dep', 'per1000'].includes(k))] : BASE;
+  const [sk, sd] = (S.p.sort || '').split('.');
+  const own = BASE.includes(sk) && ['asc', 'desc'].includes(sd) ? { key: sk, dir: sd === 'asc' ? 1 : -1 } : null;
+  const sort = own || (weekend ? { key: 'bedient', dir: 1 } : { key: 'anteil_ausreichend_pct_nvp', dir: 1 });
+  const data = weekend ? [...rows()].sort((a, b) => b.einwohner_zensus - a.einwohner_zensus) : rows();
+  table = new DataTable(document.getElementById('gmTable'), order.map(k => cols[k]), { rows: data, rowKey: 'ags', onRow: selectGem, selected: S.p.sel || null, sort, height: 'h640', pageSize: 100,
+    q: S.p.q || '', onSearch: q => setLocal({ q }), placeholder: t('ex.rank.search'), csv: 'ingobility_gemeinden.csv', csvOrder: BASE, searchKeys: ['gemeinde', r => kreisShort(r.kreis), 'ags'],
+    onSort: s => setLocal({ sort: `${s.key}.${s.dir > 0 ? 'asc' : 'desc'}` }) });
   map = new MapPanel(document.getElementById('gmMap'), { height: 'h440', layersOpen: false, layers: { gem: true, cells: false, halts: true, rail: false, osm: true }, onGemeinde: selectGem, onHalt: id => { location.hash = href('haltestellen', { sel: id }); } });
   const sel = S.p.sel || '';
   map.render({ day: S.day, kreis: S.kreis, gem: sel, focus: sel ? D.haltestellen.filter(h => h.ags === sel) : null });

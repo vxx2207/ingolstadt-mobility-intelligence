@@ -1,3 +1,4 @@
+import { failedPackage, loadError } from '../core/ui.js';
 // Data Quality Center (2.4): results of the rule-based quality engine
 // (`ingomob dq`, dashboard/dq/dq.json). Tabs: overview, error explorer, map,
 // rule catalogue, development over runs, local action management, and the
@@ -55,10 +56,11 @@ export async function render(root) {
   const navAt = navId();   // outdated after a newer navigation
   const [dq, hist] = await Promise.all([loadDq(), loadDqHistory()]);
   if (!isCurrent(navAt)) return;
+  if (!dq) { root.innerHTML = failedPackage('dq/dq.json', 'dqTab', '<code>python -m ingomob.cli dq</code>'); return; }
   const tab = TABS.includes(S.p.tab) ? S.p.tab : 'overview';
   root.innerHTML = `
     ${pageHeader({ title: t('nav.datenqualitaet'), sub: t('dqx.sub'), right: dq ? `<span class="scope">${icon('clock', 'sm')}${t('dqx.lastRun')}: <b>${date(dq.meta.started)}</b></span>` : '' })}
-    <div class="card"><div class="tabs-bar" role="tablist" id="dqTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`dqx.tab.${x}`)}</button>`).join('')}</div>
+    <div class="card"><div class="tabs-bar" role="tablist" id="dqTabs" aria-label="${esc(t('dqx.tabs'))}">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`dqx.tab.${x}`)}</button>`).join('')}</div>
     <div id="dqTab" class="card-b"></div></div>`;
   Q = dq ? { dq, hist, rules: Object.fromEntries(dq.catalog.map(r => [r.id, r])), res: Object.fromEntries(dq.results.map(r => [r.id, r])),
     byId: new Map(dq.findings.map(f => [f.id, f])) } : null;
@@ -239,10 +241,10 @@ async function mapTab(el) {
     setLocal({ mk: v.join(',') || 'none' }); draw(v);
   }));
   const navAt = navId();   // outdated after a newer navigation
+  const host = document.getElementById('dqMap');
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
   if (!isCurrent(navAt)) return;
-  const host = document.getElementById('dqMap');
-  if (!host) return;
+  if (!host?.isConnected) return;
   host.querySelector('.skel')?.remove();
   let bound = false;
   draw = (kinds) => {
@@ -304,6 +306,7 @@ function ruleDetail(id) {
 
 // ------------------------------------------------------------------ development over runs
 function trend(el) {
+  if (!Q.hist) { el.innerHTML = loadError('dq/history.json'); return; }
   const runs = (Q.hist && Q.hist.runs) || [];
   const versions = [...new Set(runs.map(r => r.data_version))];
   const last = runs[runs.length - 1], prev = runs[runs.length - 2];

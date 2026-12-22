@@ -1,4 +1,5 @@
-// Guided product demo (Ingobility 3.0): six short, manually advanced steps over real results.
+// Guided product demo (Ingobility 3.0): seven short, manually advanced steps over real results;
+// the last step opens the report for Sunday, where the Sunday question of step 2 ends.
 // Never timed, skippable at any moment (Escape or "End demo"), and it never blocks the page:
 // the panel is a non-modal dialog, the user can keep using the app while it is open.
 import { $, esc } from './dom.js';
@@ -17,6 +18,7 @@ const STEPS = [
   { id: 4, view: 'erreichbarkeit' },
   { id: 5, view: 'szenario' },
   { id: 6, view: 'datenqualitaet' },
+  { id: 7, view: 'berichte', day: 'sonntag' },
 ];
 
 function feedExport() {
@@ -37,6 +39,7 @@ function text(id) {
     const c = facts && facts.cases.find(x => x.id === 'nd_sonntag');
     return c ? t('demo.5.x', { trips: fmt(c.trips), line: esc(c.line), base: pct(c.base), scen: pct(c.scen) }) : '';
   }
+  if (id === 7) return t('demo.7.x', { w: pct(e.anteil_bedient_pct_werktag), so: pct(e.anteil_bedient_pct_sonntag), q: pct(e.anteil_ausreichend_pct_nvp) });
   return t('demo.6.x');
 }
 
@@ -67,7 +70,7 @@ function draw() {
   const el = panel();
   el.setAttribute('aria-label', t('demo.aria'));
   el.innerHTML = `<div class="demo-h"><span class="demo-k">${icon('play', 'sm')}${t('demo.title')}</span>
-      <button type="button" class="btn icon sm ghost" data-demo-act="end" aria-label="${esc(t('demo.end'))}">${icon('x', 'sm')}</button></div>
+      <button type="button" class="btn icon sm ghost" data-demo-act="end" aria-label="${esc(t('ui.close'))}" title="${esc(t('ui.close'))}">${icon('x', 'sm')}</button></div>
     <div class="demo-prog" aria-hidden="true">${STEPS.map((_, i) => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>
     <p class="demo-c" aria-live="polite">${t('demo.step', { i: step + 1, n })}</p>
     <h2 id="demoT">${t(`demo.${s.id}.t`)}</h2>

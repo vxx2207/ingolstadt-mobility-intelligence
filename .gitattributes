@@ -9,3 +9,4 @@
 # checksum-bound accessibility inputs and results: keep bytes exactly as written (LF)
 data/accessibility/** -text
 dashboard/acc/** -text
+*.bin binary

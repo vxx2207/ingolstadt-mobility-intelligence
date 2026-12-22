@@ -33,4 +33,5 @@ export function whenVisible(el, fn) {
     if (entries.some(e => e.isIntersecting)) { io.disconnect(); fn(); }
   }, { rootMargin: '200px' });
   io.observe(el);
+  return () => io.disconnect();
 }

@@ -1,3 +1,4 @@
+import { failedPackage, loadError } from '../core/ui.js';
 // Timetable Change Intelligence (2.6): comparison of archived DELFI timetable editions and
 // service days (`ingomob tt-export` -> dashboard/tt/tt.json). Calculation from the Codex pilot.
 // Strict separation: a planned change within one delivery (aligned weekdays), a change of the data
@@ -49,6 +50,7 @@ export async function render(root) {
   const navAt = navId();   // outdated after a newer navigation
   const [tt, dq] = await Promise.all([loadTt(), loadDq()]);
   if (!isCurrent(navAt)) return;
+  if (!tt) { root.innerHTML = failedPackage('tt/tt.json', 'ttTab', '<code>python -m ingomob.cli tt-export</code>'); return; }
   const runs = tt?.runs || [];
   const run = runs.find(r => r.id === S.p.run) || runs[0] || null;
   const dt = S.day;
@@ -63,7 +65,7 @@ export async function render(root) {
       <span class="grp">${badge(run.kind === 'delivery_revision' ? 'neutral' : 'info', t(`tt.kind.${run.kind}`))}${dtype('soll')}</span>
     </div>
     <div class="tt-ctx">${callout(context(run), run.kind === 'delivery_revision' ? 'neutral' : 'info', 'info')}</div>` : ''}
-    <div class="card"><div class="tabs-bar" role="tablist" id="ttTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`tt.tab.${x}`)}</button>`).join('')}</div>
+    <div class="card"><div class="tabs-bar" role="tablist" id="ttTabs" aria-label="${esc(t('tt.tabs'))}">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`tt.tab.${x}`)}</button>`).join('')}</div>
     <div id="ttTab" class="card-b"></div></div>`;
   document.getElementById('ttTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
@@ -88,7 +90,7 @@ function show(tab) {
   const el = document.getElementById('ttTab');
   if (!el) return;
   if (!T.tt || !T.run) {
-    el.innerHTML = empty(t('tt.none'), `${t('tt.noneX')}<div class="rt-cmd">python -m ingomob.cli tt-export\npython -m ingomob.cli dq</div>`, 'diff');
+    el.innerHTML = empty(t('ui.noRecords'));
     return;
   }
   if (!T.rep && tab !== 'deliveries' && tab !== 'quality') { el.innerHTML = empty(t('tt.noDay'), '', 'calendar'); return; }
@@ -137,7 +139,7 @@ function overview(el) {
           ${['planned', 'delivery', 'review', 'identity'].map(c => `<div>${clsBadge(c)}<p>${t(`tt.cls.${c}.x`)}</p></div>`).join('')}
           <div>${badge('neutral', t('tt.cls.operated'))}<p>${t('tt.cls.operated.x')}</p></div></div>` })}
         ${notesCard()}
-        ${card({ title: t('tt.ag.t'), sub: t('tt.ag.s', { o: date(r.old_date), n: date(r.new_date) }), bodyCls: 'flush', body: `<div class="tbl-scroll auto h360"><table class="tbl dense"><thead><tr><th>${t('tt.col.agency')}</th><th class="n">${t('tt.col.trips')}</th><th></th></tr></thead><tbody>
+        ${card({ title: t('tt.ag.t'), sub: t('tt.ag.s', { o: date(r.old_date), n: date(r.new_date) }), bodyCls: 'flush', body: `<div class="tbl-scroll auto h360"><table class="tbl dense"><thead><tr><th>${t('tt.col.agency')}</th><th class="n">${t('tt.col.trips')}</th><th><span class="sr-only">${t('tt.ag.flag')}</span></th></tr></thead><tbody>
           ${r.agencies.slice().sort((a, b) => Math.max(b.old, b.new) - Math.max(a.old, a.new)).map(a => `<tr><td>${esc(a.agency)}</td><td class="n">${fmt(a.old)} → ${fmt(a.new)}</td><td>${a.flag ? badge('warn', t('tt.q.gap')) : ''}</td></tr>`).join('')}
           </tbody></table></div>`, foot: `<span>${t('tt.ag.f')}</span>` })}
       </div>
@@ -223,10 +225,10 @@ async function stopsTab(el) {
   const geoRows = rows.filter(r => r.lat != null);
   if (!geoRows.length) { document.getElementById('ttMap').innerHTML = empty(t('tt.map.none'), '', 'pin'); return; }
   const navAt = navId();   // outdated after a newer navigation
+  const host = document.getElementById('ttMap');
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
   if (!isCurrent(navAt)) return;
-  const host = document.getElementById('ttMap');
-  if (!host) return;
+  if (!host?.isConnected) return;
   host.querySelector('.skel')?.remove();
   const traces = Object.entries(MAPC).map(([k, c]) => {
     const xs = geoRows.filter(r => mapColor(r) === k);
@@ -336,10 +338,10 @@ function deliveries(el) {
 // ------------------------------------------------------------------ quality rules (DQ-C01..C04)
 function quality(el) {
   const dq = T.dq;
-  if (!dq) { el.innerHTML = empty(t('dqx.none'), '<code>python -m ingomob.cli dq</code>', 'shield'); return; }
+  if (!dq) { el.innerHTML = loadError('dq/dq.json'); return; }
   const rules = dq.catalog.filter(r => r.category === 'change'), res = Object.fromEntries(dq.results.map(r => [r.id, r]));
   const st = s => badge({ passed: 'ok', findings: 'warn', not_executable: 'neutral', error: 'crit' }[s] || 'neutral', t(`dqx.st.${s}`));
-  el.innerHTML = `${callout(t('rt.q.note', { run: date(dq.meta.started) }), 'neutral', 'info')}
+  el.innerHTML = `${callout(t('tt.q.note', { run: date(dq.meta.started) }), 'neutral', 'info')}
     <div class="tbl-scroll auto" style="margin-top:12px"><table class="tbl dense"><thead><tr><th>${t('dqx.col.rule')}</th><th>${t('rt.q.status')}</th><th class="n">${t('dqx.col.checked')}</th><th class="n">${t('dqx.col.findings')}</th><th>${t('rt.q.logic')}</th><th></th></tr></thead><tbody>
     ${rules.map(r => { const x = res[r.id] || {}; return `<tr><td><span class="mono muted">${r.id}</span> <b>${esc(r[L()].title)}</b><div class="note">${esc(r[L()].threshold)}</div></td><td>${st(x.status)}${x.reason ? `<div class="note">${esc(x.reason[L()])}</div>` : ''}</td>
       <td class="n">${x.checked == null ? '–' : fmt(x.checked)}</td><td class="n"><b>${fmt(x.findings || 0)}</b></td><td class="note">${esc(r[L()].logic)}</td>

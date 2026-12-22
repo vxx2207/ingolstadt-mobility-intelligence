@@ -1,0 +1,13 @@
+{
+  "commit": "cf19d5a8e8b34cee88f2acf95885271903034c52",
+  "packages": {
+    "oepnv.json": "77bb6366c7724027c7a8108408bb560f10687fa3afec05bc49f90a5e99f90782",
+    "gemeinden.geojson": "d9e66c6f5dcc30b1f239d961075f41ef99b12bf7dc0821300c1a630908f2d9e8",
+    "acc/acc.json": "9abfea1ad990337e22014820b12d69c6b634a31ca4b99fc87ab4b342d64ed749",
+    "dq/dq.json": "098090394fae611b4d16246bf3531e126baedb2e42c65613b0f6f5e261fa82a0",
+    "rt/rt.json": "8804933fd67e1ade1f1c8b789844f7b81bf13b5e4cc251c2e2550e8ca6be9405",
+    "tt/tt.json": "36dfa02cba1420df5d0fb5f4f855571ba505c279704ba001413139a26c06d879",
+    "sim/ingobility_sim.json": "b809296774f44a7966c61d6bf39612422b1d69e5eb9b3d1fe0921444b33f1b66"
+  },
+  "msv": "54a270eb509ed7ca029ca45e7b8101d3fa59f3d49691dac66ef6b71adbfb7362"
+}

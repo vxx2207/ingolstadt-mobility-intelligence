@@ -1,12 +1,14 @@
 // Verkehrsangebot: supply by day type, time of day, district, headway classes, gaps.
 import { esc } from '../core/dom.js';
 import { t, fmt, pct, date } from '../core/i18n.js';
-import { S, setLocal, href } from '../core/state.js';
-import { D, linesOn, kreisShort, kreisTiny, gemeinden, stichtag } from '../core/data.js';
+import { S, setLocal, href, navId, isCurrent } from '../core/state.js';
+import { D, linesOn, kreisShort, kreisTiny, gemeinden, stichtag, loadAcc } from '../core/data.js';
+import { walkAccess } from '../report/metrics.js';
 import { card, pageHeader, dtype, chart, seg, bindSeg } from '../core/ui.js';
 import { DataTable } from '../core/table.js';
 import { plot, ax, DAYC, C } from '../core/plot.js';
-import { scopeChip, mini, hours } from './common.js';
+import { scopeChip, mini, hours, coverageAnswer } from './common.js';
+import { repeatNote } from './shared.js';
 
 const DAYS = ['werktag', 'samstag', 'sonntag'];
 const BUCKETS = [[0, 10], [10, 15], [15, 20], [20, 30], [30, 60], [60, 120], [120, Infinity]];
@@ -17,6 +19,31 @@ function hourly(day) {
   const out = Array(30).fill(0);
   ks.forEach(k => ((st[k] || {})[day] || []).forEach((v, i) => { out[i] += v; }));
   return out;
+}
+
+// Covered residents per day type (model, at least one planned departure in the catchment radius) next to
+// the weekday value, the walking lower bound of the accessibility module explained in one sentence, and
+// the way on to the report for the selected day type. Only values that are already exported are shown.
+function coverageCard() {
+  const k = S.kreis ? D.kreise.find(x => x.kreis === S.kreis) : null;
+  const bed = d => (k ? k[`bev_anteil_bedient_pct_${d}`] : D.einwohner[`anteil_bedient_pct_${d}`]);
+  const cmp = S.day === 'werktag' ? 'sonntag' : S.day;
+  return card({ id: 'agSun', title: t('ag.sun.t'), sub: t('ag.sun.s', { scope: S.kreis ? kreisShort(S.kreis) : t('scope.regionName') }), info: t('ag.sun.tip'), badges: dtype('mod'),
+    body: `<div class="minis">${DAYS.map(d => mini(pct(bed(d), 1), t(`day.${d}`))).join('')}</div>
+      <p class="note" id="agSunWhy" data-day="${cmp}" style="margin-top:10px"></p>`,
+    foot: `<a href="${href('erreichbarkeit')}">${t('nav.erreichbarkeit')} →</a><a id="agReport" href="${href('berichte')}">${t('ag.sun.report', { day: t(`day.${S.day}`) })} →</a>` });
+}
+
+async function coverageWhy(navAt) {
+  const el = document.getElementById('agSunWhy');
+  if (!el) return;
+  const acc = await loadAcc();
+  if (!acc || !isCurrent(navAt)) return;
+  const day = el.dataset.day;
+  const w = walkAccess(acc, { level: S.kreis ? 'district' : 'vgi', key: S.kreis || null, day });
+  const k = S.kreis ? D.kreise.find(x => x.kreis === S.kreis) : null;
+  const ersch = k ? k[`bev_anteil_bedient_pct_${day}`] : D.einwohner[`anteil_bedient_pct_${day}`];
+  if (w) el.textContent = t('ersch.why', { ersch: pct(ersch, 1), lo: pct(w.lower, 1), m: w.minutes, u: pct(w.unresolvedShare, 1), day: t(`day.${day}`) });
 }
 
 function chartDays(mode) {
@@ -63,25 +90,30 @@ function chartNoSun() {
 }
 
 export async function render(root) {
+  const navAt = navId();
   const hsDep = d => D.haltestellen.filter(h => !S.kreis || h.kreis === S.kreis).reduce((a, h) => a + (h[`dep_${d}`] || 0), 0);
   const w = hsDep('werktag'), sa = hsDep('samstag'), so = hsDep('sonntag');
   const mode = S.p.svc === 'abs' ? 'abs' : 'per1000';
   root.innerHTML = `
     ${pageHeader({ title: t('nav.angebot'), sub: t('ag.sub', { w: date(stichtag('werktag')), sa: date(stichtag('samstag')), so: date(stichtag('sonntag')) }), right: `${scopeChip()}${dtype('soll')}` })}
-    <div class="minis" style="margin-bottom:16px">
+    ${coverageAnswer()}
+    <div class="minis" style="margin-bottom:8px">
       ${mini(fmt(w), t('kpi.dep', { day: t('day.werktag') }))}${mini(fmt(sa), t('kpi.dep', { day: t('day.samstag') }))}${mini(fmt(so), t('kpi.dep', { day: t('day.sonntag') }))}
       ${mini(pct((sa * 100) / w, 0), t('ag.k.sa'))}${mini(pct((so * 100) / w, 0), t('ag.k.so'))}${mini(fmt(new Set(linesOn('sonntag', S.kreis).map(l => l.route_id)).size), t('kpi.lines', { day: t('day.sonntag') }))}
     </div>
+    ${repeatNote({ kreis: S.kreis })}
+    <div style="margin-bottom:16px">${coverageCard()}</div>
     <div class="grid">
       <div class="c6 x-c6">${card({ title: t('ex.svc.t'), sub: t('ag.days.s'), info: t('ex.svc.tip'), fs: true, acts: seg('svc', [['per1000', t('ex.svc.per')], ['abs', t('ex.svc.abs')]], mode, t('ex.svc.t')), body: chart('agDays', 'h340') })}</div>
       <div class="c6 x-c6">${card({ title: t('ag.hours.t'), sub: t('ag.hours.s', { scope: S.kreis ? kreisShort(S.kreis) : t('scope.regionName') }), info: t('ag.hours.tip'), fs: true, body: chart('agHours', 'h340') })}</div>
       <div class="c6 x-c6">${card({ title: t('ag.takt.t'), sub: t('ag.takt.s', { day: t(`day.${S.day}`) }), info: t('ag.takt.tip'), fs: true, badges: dtype('abg'), body: chart('agTakt', 'h300') })}</div>
       <div class="c6 x-c6">${card({ title: t('ag.noSun.t'), sub: t('ag.noSun.s'), info: t('ag.noSun.tip'), fs: true, body: chart('agNoSun', 'h300') })}</div>
-      <div class="c12">${card({ title: t('ag.gap.t'), sub: t('ag.gap.s'), bodyCls: 'flush', body: '<div id="agGap"></div>' })}</div>
+      <div class="c12">${card({ id: 'zu-luecken', title: t('ag.gap.t'), sub: t('ag.gap.s'), bodyCls: 'flush', body: '<div id="agGap"></div>' })}</div>
     </div>`;
   chartDays(mode);
   bindSeg(root, 'svc', v => { setLocal({ svc: v === 'abs' ? 'abs' : '' }); chartDays(v); });
   chartHours(); chartTakt(); chartNoSun();
+  coverageWhy(navAt);
   const gs = gemeinden(S.kreis).filter(g => !g.abfahrten_sonntag);
   new DataTable(document.getElementById('agGap'), [
     { key: 'gemeinde', label: t('col.gem'), cls: 'strong', render: g => `<a href="${href('gemeinden', { sel: g.ags })}">${esc(g.gemeinde)}</a>` },

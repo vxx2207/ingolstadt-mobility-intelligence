@@ -1,10 +1,11 @@
-// Ingobility 3.0: static product entry page (dashboard/start/) and regional map graphics.
+// Ingobility 4.0: entry page "Ein Tag im Netz" (dashboard/start/), its data file netz.json and the
+// regional map graphic.
 //
 // Every number on the page comes from the committed exports (oepnv.json, acc/acc.json) or is
 // computed here with the browser simulation engine on the committed simulator package, so the
 // page shows real, current project figures and works without JavaScript in the browser.
 //
-//   node scripts/build_landing.mjs           write dashboard/start/{index,en}.html and the SVGs
+//   node scripts/build_landing.mjs           write dashboard/start/{index,en}.html, netz.json, facts.json and the SVG
 //   node scripts/build_landing.mjs --check   exit 1 if the committed files differ (used by tests)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,12 +15,19 @@ import * as E from '../dashboard/assets/js/sim/engine.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DASH = path.join(ROOT, 'dashboard');
 const rd = f => JSON.parse(fs.readFileSync(path.join(DASH, f), 'utf-8'));
+const MEHRFACH = rd('stadt/wiederholungen.json');   // trips the timetable lists more than once (scripts/linien/wiederholungen.py)
 const D = rd('oepnv.json');
 const ACC = rd('acc/acc.json');
 const SIM = rd('sim/ingobility_sim.json');
 const GEO = rd(D.meta.gemeindegrenzen);
 const MODS = rd('assets/modules.json');
 const REPO = 'https://github.com/vxx2207/ingolstadt-mobility-intelligence';
+const WZ = rd('stadt/wahrzeichen.json');
+// [place name on the map, municipality, landmark] as in the approved design (entwurf-startseite/wz-start.js)
+const START_WZ = [['Ingolstadt', 'Ingolstadt', 'Neues Schloss'], ['Eichstätt', 'Eichstätt', 'Willibaldsburg'],
+  ['Neuburg', 'Neuburg a.d. Donau', 'Schloss Neuburg'], ['Schrobenhausen', 'Schrobenhausen', 'St. Jakob'],
+  ['Pfaffenhofen', 'Pfaffenhofen a.d. Ilm', 'St. Johannes Baptist'], ['Beilngries', 'Beilngries', 'Schloss Hirschberg'],
+  ['Kipfenberg', 'Kipfenberg', 'Burg Kipfenberg'], ['Vohburg', 'Vohburg a.d. Donau', 'Burg Vohburg'], ['Scheyern', 'Scheyern', 'Basilika Hl. Kreuz']];
 
 // ------------------------------------------------------------------ figures
 const nf = (l, d = 0) => new Intl.NumberFormat(l === 'de' ? 'de-DE' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -55,6 +63,67 @@ const cases = SIM.cases.map(c => {
   const gi = SIM.gemeinden.indexOf(c.ags);
   return { id: c.id, line: c.line, trips: Object.values(ev.res.addTrips).reduce((a, b) => a + b, 0), base: (100 * ev.adequate.base.g[gi]) / T.g[gi], scen: (100 * ev.adequate.scen.g[gi]) / T.g[gi], newly: ev.adequate.newly.g[gi], gemeinde: c.gemeinde };
 });
+
+// ------------------------------------------------------------------ netz.json: one day in the network
+// Compact data for the animated entry page "Ein Tag im Netz" (dashboard/start/netz.js). Everything is
+// taken from the committed packages: stops, line patterns and their start times from the simulator
+// package, municipal boundaries from gemeinden.geojson, Sunday departures per municipality from
+// oepnv.json. The 14 additional Sunday trips of the case study come from the simulation engine
+// (E.evaluate on the published case measures), never from numbers written here.
+// Only trips with at least two stops in the region can be drawn as a line; that limit is stated
+// on the page. Coordinates are projected here (equirectangular, 1 unit = height of the region).
+const DAYS3 = ['werktag', 'samstag', 'sonntag'];
+const tripsByDay = Object.fromEntries(D.meta.stichtage.map(s => [s.day_type, s.n_trips]));
+const netz = (() => {
+  let la0 = 99, la1 = -99, lo0 = 99, lo1 = -99;
+  const polys = [];
+  for (const f of GEO.features) {
+    const g = f.geometry;
+    for (const p of g.type === 'Polygon' ? [g.coordinates] : g.coordinates) polys.push([f.properties.ags, p[0]]);
+  }
+  for (const [, r] of polys) for (const [x, y] of r) { la0 = Math.min(la0, y); la1 = Math.max(la1, y); lo0 = Math.min(lo0, x); lo1 = Math.max(lo1, x); }
+  const c = Math.cos(((la0 + la1) / 2) * Math.PI / 180), k = 1 / (la1 - la0), cx = ((lo0 + lo1) / 2) * c, cy = (la0 + la1) / 2;
+  const r4 = v => Math.round(v * 1e4) / 1e4;
+  const P = (lon, lat) => [r4((lon * c - cx) * k), r4((lat - cy) * k)];
+  const ringe = polys.map(([ags, ring]) => {
+    const out = []; let last = null;
+    for (const [lon, lat] of ring) { const q = P(lon, lat); if (last && q[0] === last[0] && q[1] === last[1]) continue; out.push(q[0], q[1]); last = q; }
+    return [ags, out];
+  });
+  const H = SIM.halts;
+  if (H.id.length !== D.haltestellen.length || H.id.some((id, i) => D.haltestellen[i].halt_id !== id)) throw new Error('stop order of simulator package and oepnv.json differs');
+  const halte = [];
+  H.id.forEach((_, i) => { const [x, y] = P(H.lon[i], H.lat[i]); halte.push(x, y, H.dep_werktag[i], H.dep_samstag[i], H.dep_sonntag[i]); });
+  const mn = s => Math.round(s / 6) / 10;               // seconds -> minutes, 0.1 min
+  const muster = SIM.patterns.filter(p => p.halts.length >= 2 && DAYS3.some(d => p.starts[d].length))
+    .map(p => [p.rail ? 1 : 0, p.halts, p.offs.map(mn), ...DAYS3.map(d => p.starts[d].map(mn))]);
+  // the 14 simulated Sunday trips: the same engine and package as the simulator page
+  const fall = SIM.cases.find(x => x.id === 'nd_sonntag');
+  const ev = E.evaluate(ctx, { measures: fall.measures });
+  const zusatz = [];
+  for (const pid of [...new Set(ev.res.trips.map(t => t.pattern))]) {
+    const p = ctx.patternById.get(pid), so = ev.res.trips.filter(t => t.pattern === pid).map(t => mn(t.start));
+    zusatz.push([p.rail ? 1 : 0, p.halts, p.offs.map(mn), [], [], so]);
+  }
+  // nine lit landmarks for scenes 1, 4 and 5: models from dashboard/stadt/wahrzeichen.json (LoD2 buildings,
+  // names and positions from OpenStreetMap), chosen by municipality and name; o = place name on the map
+  const gname = Object.fromEntries(D.gemeinden.map(g => [g.ags, g.gemeinde]));
+  const wahrzeichen = START_WZ.map(([o, gem, n]) => {
+    const w = WZ.wahrzeichen.find(x => x.n === n && gname[x.g] === gem);
+    if (!w) throw new Error(`landmark not found: ${gem} / ${n}`);
+    const [x, y] = P(w.p[0], w.p[1]);
+    return { o, n: w.n, p: [x, y], h: w.h, r: w.r, v: w.v, i: w.i };
+  });
+  const dunkel = D.gemeinden.filter(g => g.abfahrten_sonntag === 0).sort((a, b) => b.einwohner_zensus - a.einwohner_zensus || a.gemeinde.localeCompare(b.gemeinde, 'de'));
+  const gezeichnet = DAYS3.map((d, i) => muster.reduce((a, m) => a + m[3 + i].length, 0));
+  return {
+    data: { version: MODS.version, fahrten: DAYS3.map(d => tripsByDay[d]), gezeichnet, halte, muster, zusatz,
+      dunkel: dunkel.map(g => [g.ags, g.gemeinde]), fallkreis: D.gemeinden.filter(g => g.kreis === fall.kreis).map(g => g.ags), ringe,
+      // map units per metre (models are in decimetres around their position)
+      mu: +(k / 111194.93).toPrecision(6), wahrzeichen },
+    dunkel, gezeichnet, zusatzFahrten: ev.res.trips.length,
+  };
+})();
 
 // ------------------------------------------------------------------ map graphics (real geometry)
 const rings = [];
@@ -96,152 +165,155 @@ ${dots}
 }
 
 // ------------------------------------------------------------------ page text
+// "Ein Tag im Netz": six scenes over an animated WebGL2 map (netz.js), then a calm light section with
+// every mandatory note of the entry page. The complete text of all six scenes is in the HTML, so the
+// page reads the same without JavaScript, without WebGL2 and with reduced motion (still images).
+const caseND = cases.find(c => c.id === 'nd_sonntag');
+const kreisND = D.kreise.find(k => k.kreis === caseND.kreis);
+const dark = netz.dunkel, darkTop = dark[0];
+if (netz.zusatzFahrten !== caseND.trips) throw new Error('case study trips differ between netz.json and the case figures');
+const stDate = l => ({ w: dt(l, stich.werktag), s: dt(l, stich.samstag), so: dt(l, stich.sonntag) });
+const FONT_LIC = 'schrift/OFL.txt';
 const TX = {
   de: {
-    lang: 'de', other: 'en.html', otherLabel: 'EN', app: '../index.html',
-    title: 'Ingobility · Mobility Intelligence & Decision Support für die Region Ingolstadt',
-    desc: 'Analyseplattform für die datenbasierte Planung, Bewertung und Weiterentwicklung des öffentlichen Nahverkehrs in der Region Ingolstadt. Unabhängiges Projekt von Velat Isik.',
-    skip: 'Zum Inhalt springen', nav: ['Plattform', 'Erkenntnisse', 'Fallstudien', 'Methodik'],
-    eyebrow: 'ÖPNV-Analyse · Planung · Wirkungsanalyse',
-    h1a: 'Mobilität ', h1b: 'datenbasiert', h1c: ' gestalten.',
-    sub: 'Eine Analyseplattform für die datenbasierte Planung, Bewertung und Weiterentwicklung des öffentlichen Nahverkehrs in der Region Ingolstadt.',
-    cta1: 'Analyseplattform entdecken', cta2: 'Geführte Demo starten',
-    photo: 'Foto: Donau mit Neuem Schloss, Ingolstadt.', photoEdit: ' (Ausschnitt)',
-    photoAlt: 'Die Donau in Ingolstadt mit dem Neuen Schloss am Ufer, Blick von der Konrad-Adenauer-Brücke',
-    heroNote: `Karte: 68 Gemeinden des VGI-Gebiets und ${num('de', F.halts)} Haltestellen aus dem Sollfahrplan`,
-    kpiH: 'Die Datenbasis', kpiS: `Datenstand: Sollfahrplan DELFI-Export ${dt('de', F.feedExport)} · Zensus ${dt('de', F.census)} · OpenStreetMap ${dt('de', F.osm)}`,
+    lang: 'de', other: 'en.html', otherLabel: 'EN', otherName: 'English', self: 'index.html', q: '', qa: '',
+    title: 'Ingobility · Ein Tag im Netz: der öffentliche Nahverkehr in der Region Ingolstadt',
+    desc: 'Ein Tag im Netz: jede geplante Fahrt in der Region Ingolstadt, zur Minute genau nach Sollfahrplan. Unabhängiges Analyseprojekt von Velat Isik.',
+    skip: 'Zum Inhalt springen', navLabel: 'Bereiche', langLabel: 'English version',
+    nav: [['uebersicht', 'Übersicht'], ['nachtkarte', 'Gemeinden'], ['erreichbarkeit', 'Erreichbarkeit'], ['szenario', 'Was wäre, wenn'], ['berichte', 'Berichte'], ['methodik', 'Daten und Methode']],
+    canvas: 'Dreidimensionale Karte der Region Ingolstadt. Jede Fahrt eines Tages ist ein leuchtender Faden, die Höhe zeigt die Uhrzeit.',
+    days: ['Werktag', 'Samstag', 'Sonntag'], dayLabel: 'Verkehrstag',
+    h1: [`Ein Werktag, ${num('de', netz.data.fahrten[0])} Fahrten.`, `Ein Samstag, ${num('de', netz.data.fahrten[1])} Fahrten.`, `Ein Sonntag, ${num('de', netz.data.fahrten[2])} Fahrten.`],
+    s1: 'Jeder Lichtpunkt ist eine geplante Fahrt in der Region Ingolstadt, zur Minute genau nach Fahrplan.',
+    s2h: 'Der ganze Tag auf einen Blick.', s2: 'Jeder Faden ist eine Fahrt. Unten beginnt der Morgen, oben endet die Nacht. Zum Drehen ziehen.',
+    s3h: 'Fahrten bleiben am Sonntag übrig.', s3: `Werktags haben ${pct('de', F.bedW)} der Menschen eine Abfahrt in Gehweite, sonntags ${pct('de', F.bedSo)}. Werte aus dem Modell.`,
+    s4h: `${dark.length} Gemeinden bleiben sonntags dunkel.`, s4: `Dort steht am Sonntag keine einzige Abfahrt im Fahrplan. Die größte ist ${darkTop.gemeinde} mit ${num('de', darkTop.einwohner_zensus)} Menschen.`,
+    s4list: 'Gemeinden ohne Abfahrt am Sonntag',
+    s5h: `Was würden ${num('de', caseND.trips)} Fahrten mehr ändern?`, s5ab: [pct('de', caseND.base), pct('de', caseND.scen)], s5to: 'auf',
+    s5: `Im Modell fährt die Linie ${caseND.line} auch sonntags. ${num('de', caseND.newly)} Menschen im ${kreisND.name} hätten dann zusätzlich eine Abfahrt in Gehweite. Das ist eine Simulation, keine Fahrplanänderung.`,
+    s6h: 'Jetzt selbst nachsehen.',
+    s6: [['nachtkarte', 'Gemeinden', `alle ${num('de', F.gem)} im Vergleich`], ['erreichbarkeit', 'Erreichbarkeit', 'der echte Fußweg'], ['szenario', 'Was wäre, wenn', 'eigene Fahrten planen'], ['berichte', 'Berichte', 'fertig zum Drucken'], ['methodik', 'Daten und Methode', 'woher die Zahlen kommen']],
+    stills: [
+      'Standbild: die Region Ingolstadt von oben am Werktagmorgen. Leuchtende Punkte sind Fahrzeuge, helle Linien die Strecken, der hellste Knoten ist Ingolstadt.',
+      'Standbild: alle Fahrten eines Werktags als Fäden übereinander, unten der Morgen, oben die Nacht.',
+      'Standbild: die Fahrten eines Sonntags als Fäden, deutlich weniger als am Werktag.',
+      `Standbild: Karte der Region mit ${dark.length} rot hervorgehobenen Gemeinden ohne Abfahrt am Sonntag.`,
+      `Standbild: die ${num('de', caseND.trips)} simulierten Sonntagsfahrten der Linie ${caseND.line} als grüne Fäden im Landkreis Neuburg-Schrobenhausen.`,
+      'Standbild: das ganze Netz am Sonntag mit den simulierten Fahrten, von schräg oben.',
+    ],
+    clock: { pause: 'Anhalten', play: 'Abspielen', on: '{n} Fahrten unterwegs', one: '1 Fahrt unterwegs', w: 'werktags um diese Zeit {n}', so: 'sonntags um diese Zeit {n}', hour: '{h} Uhr', bus: 'Bus', rail: 'Bahn', slider: 'Uhrzeit', cue: 'Weiter scrollen' },
+    ersatz: 'Die Animation ist ausgeschaltet. Alle sechs Szenen stehen hier als Standbilder.',
+    // light section
+    hellH: 'Über dieses Projekt',
+    indep: 'Unabhängiges Analyseprojekt. Kein Produkt und keine Veröffentlichung des Verkehrsverbunds Großraum Ingolstadt (VGI). Es werden keine offiziellen Logos verwendet.',
+    role: 'Ingobility ist ein unabhängiges Analyse- und Portfolio-Projekt von <b>Velat Isik</b>. Bei der Entwicklung und bei Tests kamen KI-Werkzeuge zum Einsatz. Die Projektverantwortung liegt bei Velat Isik. Alle Zahlen sind aus offenen Daten nachvollziehbar abgeleitet; Methode, Quellen und Grenzen sind dokumentiert.',
+    kpiH: 'Die Datenbasis',
     kpis: [
       [num('de', F.ew), 'Einwohner', 'Zensus 2022, bewohnte 100-m-Zellen im VGI-Gebiet', 'Messwert'],
       [num('de', F.gem), 'Gemeinden', 'Stadt Ingolstadt und die Landkreise Eichstätt, Neuburg-Schrobenhausen, Pfaffenhofen a.d.Ilm', 'Gebiet'],
       [num('de', F.halts), 'Haltestellen im Sollfahrplan-Export', 'Haltestellen mit Linienverkehr im DELFI-Export für das VGI-Gebiet', 'Soll'],
       [num('de', F.lines), 'Linien am Werktag', `Linien mit mindestens einer Fahrt am Stichtag ${dt('de', F.stichW)}`, 'Soll'],
       [num('de', F.cells), 'Bewohnte Rasterzellen', 'Zensus-Gitter 100 m × 100 m, Grundlage der Erreichbarkeit', 'Messwert'],
-      [num('de', F.depW), 'Haltestellenabfahrten am Werktag', `Abfahrten über alle Haltestellen am Stichtag ${dt('de', F.stichW)}`, 'Soll'],
+      [num('de', F.depW), 'Haltestellenabfahrten am Werktag', `Geplante Abfahrten über alle Haltestellen am Stichtag ${dt('de', F.stichW)}, keine Fahrten und keine Fahrgäste`, 'Soll'],
     ],
-    mapH: 'Die Region auf einen Blick', mapS: 'Jeder Punkt ist eine Haltestelle, eingestuft nach den Grenzwerten der bayerischen Leitlinie zur Nahverkehrsplanung. Orange Flächen sind 100-m-Zellen, deren Einwohner keine ausreichend bediente Haltestelle in Gehweite haben.',
-    legend: ['Haltestelle ausreichend bedient', 'Haltestelle unter Grenzwert', 'ohne Abfahrt am Werktag', 'Einwohner ohne ausreichende Versorgung'],
-    mapCta: 'Interaktive Karte öffnen', mapFoot: 'Modellwert, Werktag · Gemeindegrenzen VG250 © BKG · Zensus 2022',
-    insH: 'Drei Erkenntnisse', insS: 'Aus den Daten abgeleitet, mit Methode und Grenzen dokumentiert.',
-    ins: [
-      ['Am Wochenende dünnt das Angebot stark aus', `Am Werktag wohnen ${pct('de', F.bedW)} der Einwohner im Einzugsbereich einer bedienten Haltestelle, am Sonntag ${pct('de', F.bedSo)}. Sonntags gibt es ${pct('de', F.sunShare)} der Werktagsabfahrten.`, 'Soll · Modell'],
-      ['Versorgungslücken sind räumlich konzentriert', `${num('de', F.ohne)} Einwohner (${pct('de', 100 - F.quote)}) haben werktags keine ausreichend bediente Haltestelle in Gehweite. ${F.g80} von ${F.gem} Gemeinden sind zu weniger als 80 % erschlossen.`, 'Modell'],
-      ['Der Fußweg ist länger als die Luftlinie', `${pct('de', F.air)} der Einwohner haben eine bediente Haltestelle in 750 m Luftlinie. Über das Fußwegenetz bestätigt in höchstens 10 Minuten erreichbar: ${pct('de', F.walk)}.`, 'Modell · OSM'],
+    sunH: 'Werktag und Sonntag',
+    sun: `Werktags haben ${pct('de', F.bedW)} der Einwohner mindestens eine geplante Abfahrt in Gehweite, sonntags ${pct('de', F.bedSo)} (Modell, Sollfahrplan). Sonntags gibt es ${num('de', F.depSo)} geplante Haltestellenabfahrten, werktags ${num('de', F.depW)}.`,
+    sunGo: 'Sonntag im Detail ansehen',
+    noteH: 'Was die Bilder zeigen und was nicht',
+    notes: [
+      'Linien sind gerade zwischen Haltestellen gezogen. Sie zeigen die Reihenfolge der Halte, nicht den Straßen- oder Gleisverlauf.',
+      `Gezeichnet werden nur Fahrten mit mindestens zwei Halten in der Region: am Werktag ${num('de', netz.gezeichnet[0])}, am Samstag ${num('de', netz.gezeichnet[1])}, am Sonntag ${num('de', netz.gezeichnet[2])} Fahrten. Die Zahlen in den Überschriften zählen alle Fahrten des Stichtags.`,
+      `Der Fahrplan listet manche Fahrten mehrfach, am Werktag ${num('de', MEHRFACH.wiederholt[0])} von ${num('de', MEHRFACH.fahrten[0])}, vor allem den Stadtbus Neuburg. Diese Seite zählt jede Auflistung. Ohne die Wiederholungen wären es werktags ${num('de', MEHRFACH.abfahrten[0][1])} statt ${num('de', MEHRFACH.abfahrten[0][0])} Haltestellenabfahrten. <a href="../index.html#/methodik?zu=mehrfach">Was dahintersteckt</a>`,
+      'Fahrten und Uhrzeiten sind Sollfahrplan, keine gemessenen Fahrten. Versorgungswerte sind Modellwerte. Die Szene mit der Linie 430 ist eine Simulation, keine Fahrplanänderung und keine Prognose. Aussagen zu Nachfrage, Pünktlichkeit oder Erlösen macht diese Seite nicht.',
     ],
-    caseH: 'Fallstudien aus dem Szenario-Simulator', caseS: 'Hypothetische Maßnahmen auf echten Linien. Ergebnisse modelliert, keine Nachfrage- oder Betriebsprognose.',
-    cases: c => c.id === 'nd_sonntag'
-      ? ['Sonntagsverkehr im Landkreis Neuburg-Schrobenhausen', `${num('de', c.trips)} zusätzliche Sonntagsfahrten auf Linie ${c.line}, beide Richtungen.`, `${pct('de', c.base)} → ${pct('de', c.scen)}`, 'Sonntagserschließung im Landkreis', `+${num('de', c.newly)} Einwohner an einer sonntags bedienten Haltestelle`]
-      : [`Taktverdichtung in ${c.gemeinde}`, `${num('de', c.trips)} zusätzliche Werktagsfahrten auf Linie ${c.line}.`, `${pct('de', c.base)} → ${pct('de', c.scen)}`, 'Versorgungsquote der Gemeinde', `+${num('de', c.newly)} Einwohner mit ausreichender Versorgung (vereinfachte Umlandregel, kein Nachweis von Fahrtenpaaren)`],
-    caseCta: 'Im Simulator nachrechnen',
-    useH: 'Was die Plattform abdeckt',
-    uses: [
-      ['abdeckung', 'Netz und Verkehrsangebot', 'Netzabdeckung, Linien, Haltestellen und Gemeinden nach Verkehrstag und Landkreis.'],
-      ['erreichbarkeit', 'Erreichbarkeit', 'Fußwege zur Haltestelle über das OpenStreetMap-Netz für alle 68 Gemeinden.'],
-      ['szenario', 'Planung und Szenarien', 'Taktverdichtung, Wochenendverkehr, neue Haltestellen und Betriebszeiten im Vorher-Nachher-Vergleich.'],
-      ['echtzeit', 'Echtzeit-Monitoring', 'GTFS-Realtime auf Anforderung: Prognosen und gemeldete Ausfälle, getrennt von Ist-Zeiten.'],
-      ['fahrplanaenderungen', 'Fahrplanänderungen', 'Vergleich von Fahrplanausgaben mit Lieferlücken als Verdachtsfall, nicht als Kürzung.'],
-      ['datenqualitaet', 'Datenqualität', 'Prüfregelkatalog mit Befunden, Karte und lokalem Maßnahmenmanagement.'],
-    ],
-    roleH: 'Über das Projekt',
-    role: `Ingobility ist ein unabhängiges Analyse- und Portfolio-Projekt von <b>Velat Isik</b>. Konzeption, Datenpipeline in Python, DuckDB und SQL, Analytik, Oberfläche und Tests stammen aus einer Hand. Alle Zahlen sind aus offenen Daten nachvollziehbar abgeleitet; Methode, Quellen und Grenzen sind dokumentiert.`,
-    archH: 'Daten und Architektur',
-    arch: [
-      ['Quellen', 'DELFI-Sollfahrplan (GTFS), GTFS-Realtime, Zensus 2022 (100-m-Gitter), VG250, OpenStreetMap'],
-      ['Verarbeitung', 'Python und DuckDB, SQL-Marts, reproduzierbare Exporte mit Prüfsummen'],
-      ['Berechnung', 'Fußwegnetz auf GitHub Actions, Szenarien im Browser (Web Worker)'],
-      ['Auslieferung', 'Statische Web-App ohne Backend auf GitHub Pages, Deutsch und Englisch'],
-      ['Qualität', 'pytest, Node- und Playwright-Browser-Tests, Prüfregelkatalog'],
-    ],
-    gh: 'Repository auf GitHub', method: 'Methodik und Quellen',
-    indep: 'Unabhängiges Analyseprojekt. Kein Produkt und keine Veröffentlichung des Verkehrsverbunds Großraum Ingolstadt (VGI). Es werden keine offiziellen Logos verwendet.',
-    attrib: 'Fahrplandaten: DELFI e.V. (CC BY) · Zensus 2022: Statistische Ämter des Bundes und der Länder (dl-de/by-2-0) · Gemeindegrenzen: © BKG (dl-de/by-2-0) · Wegenetz: © OpenStreetMap-Mitwirkende (ODbL) · Titelfoto: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, Ausschnitt angepasst',
+    allH: 'Alle Bereiche',
+    all: [['uebersicht', 'Übersicht'], ['gemeinden', 'Gemeinden'], ['erreichbarkeit', 'Erreichbarkeit'], ['szenario', 'Szenario-Simulator'], ['berichte', 'Berichte'], ['methodik', 'Methodik'], ['uebersicht?demo=1', 'Geführte Demo']],
+    gh: 'Repository auf GitHub',
+    srcH: 'Quellen und Lizenzen',
+    attrib: 'Fahrplandaten: DELFI e.V. (CC BY) · Zensus 2022: Statistische Ämter des Bundes und der Länder (dl-de/by-2-0) · Gemeindegrenzen: VG250 · 15.05.2022 · <a href="https://www.bkg.bund.de/">© GeoBasis-DE / BKG (2026) (Daten verändert)</a> · <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip">Destatis</a> · Wegenetz: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap-Mitwirkende (ODbL)</a> · Titelfoto: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, Ausschnitt angepasst',
+    stadt: 'Gebäude: Bayerische Vermessungsverwaltung – <a href="https://www.geodaten.bayern.de" rel="noopener">www.geodaten.bayern.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>, verändert · Wahrzeichen: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>-Mitwirkende (ODbL)',
+    font: `Schrift: Barlow, © The Barlow Project Authors, <a href="${FONT_LIC}">SIL Open Font License 1.1</a>`,
+    photo: 'Foto: Donau mit Neuem Schloss, Ingolstadt.', photoEdit: ' (Ausschnitt)',
+    photoAlt: 'Die Donau in Ingolstadt mit dem Neuen Schloss am Ufer, Blick von der Konrad-Adenauer-Brücke',
+    stand: s => `Datenstand: Sollfahrplan DELFI-Export ${dt('de', F.feedExport)}, Stichtage Werktag ${s.w}, Samstag ${s.s}, Sonntag ${s.so} · Zensus ${dt('de', F.census)} · OpenStreetMap ${dt('de', F.osm)}`,
     built: `Version ${F.version} · Daten erzeugt ${dt('de', F.built)}`,
-    tag: { Messwert: 'Messwert', Gebiet: 'Gebiet', Soll: 'Soll' },
   },
   en: {
-    lang: 'en', other: 'index.html', otherLabel: 'DE', app: '../index.html',
-    title: 'Ingobility · Mobility Intelligence & Decision Support for the Ingolstadt region',
-    desc: 'Analytics platform for data-driven planning, evaluation and development of public transport in the Ingolstadt region. Independent project by Velat Isik.',
-    skip: 'Skip to content', nav: ['Platform', 'Insights', 'Case studies', 'Methodology'],
-    eyebrow: 'Transit analytics · Planning · Impact analysis',
-    h1a: 'Shaping mobility ', h1b: 'with data', h1c: '.',
-    sub: 'An analytics platform for data-driven planning, evaluation and development of public transport in the Ingolstadt region.',
-    cta1: 'Explore the platform', cta2: 'Start the guided demo',
-    photo: 'Photo: the Danube with the New Castle, Ingolstadt.', photoEdit: ' (cropped)',
-    photoAlt: 'The Danube in Ingolstadt with the New Castle on the bank, seen from the Konrad-Adenauer bridge',
-    heroNote: `Map: 68 municipalities of the VGI area and ${num('en', F.halts)} stops from the planned timetable`,
-    kpiH: 'The data basis', kpiS: `Data as of: DELFI timetable export ${dt('en', F.feedExport)} · Census ${dt('en', F.census)} · OpenStreetMap ${dt('en', F.osm)}`,
+    lang: 'en', other: 'index.html', otherLabel: 'DE', otherName: 'Deutsch', self: 'en.html', q: '?lang=en', qa: '&amp;lang=en',
+    title: 'Ingobility · One day in the network: public transport in the Ingolstadt region',
+    desc: 'One day in the network: every scheduled trip in the Ingolstadt region, to the minute according to the planned timetable. Independent analytics project by Velat Isik.',
+    skip: 'Skip to content', navLabel: 'Sections', langLabel: 'Deutsche Fassung',
+    nav: [['uebersicht', 'Overview'], ['nachtkarte', 'Municipalities'], ['erreichbarkeit', 'Accessibility'], ['szenario', 'What if'], ['berichte', 'Reports'], ['methodik', 'Data and method']],
+    canvas: 'Three-dimensional map of the Ingolstadt region. Every trip of a day is a glowing thread, the height shows the time of day.',
+    days: ['Weekday', 'Saturday', 'Sunday'], dayLabel: 'Day type',
+    h1: [`A weekday, ${num('en', netz.data.fahrten[0])} trips.`, `A Saturday, ${num('en', netz.data.fahrten[1])} trips.`, `A Sunday, ${num('en', netz.data.fahrten[2])} trips.`],
+    s1: 'Every point of light is a scheduled trip in the Ingolstadt region, to the minute according to the timetable.',
+    s2h: 'The whole day at a glance.', s2: 'Every thread is a trip. The morning starts at the bottom, the night ends at the top. Drag to rotate.',
+    s3h: 'trips remain on Sunday.', s3: `On weekdays ${pct('en', F.bedW)} of people have a departure within walking distance, on Sundays ${pct('en', F.bedSo)}. Model values.`,
+    s4h: `${dark.length} municipalities stay dark on Sundays.`, s4: `Not a single departure is scheduled there on Sunday. The largest is ${darkTop.gemeinde} with ${num('en', darkTop.einwohner_zensus)} people.`,
+    s4list: 'Municipalities without a Sunday departure',
+    s5h: `What would ${num('en', caseND.trips)} more trips change?`, s5ab: [pct('en', caseND.base), pct('en', caseND.scen)], s5to: 'to',
+    s5: `In the model, line ${caseND.line} also runs on Sundays. ${num('en', caseND.newly)} more people in the Neuburg-Schrobenhausen district would then have a departure within walking distance. This is a simulation, not a timetable change.`,
+    s6h: 'See for yourself.',
+    s6: [['nachtkarte', 'Municipalities', `all ${num('en', F.gem)} compared`], ['erreichbarkeit', 'Accessibility', 'the real walk'], ['szenario', 'What if', 'plan your own trips'], ['berichte', 'Reports', 'ready to print'], ['methodik', 'Data and method', 'where the numbers come from']],
+    stills: [
+      'Still image: the Ingolstadt region from above on a weekday morning. Glowing points are vehicles, bright lines the routes, the brightest hub is Ingolstadt.',
+      'Still image: all trips of a weekday as stacked threads, the morning at the bottom, the night at the top.',
+      'Still image: the trips of a Sunday as threads, far fewer than on a weekday.',
+      `Still image: map of the region with ${dark.length} municipalities highlighted in red that have no Sunday departure.`,
+      `Still image: the ${num('en', caseND.trips)} simulated Sunday trips of line ${caseND.line} as green threads in the Neuburg-Schrobenhausen district.`,
+      'Still image: the whole network on Sunday with the simulated trips, seen at an angle from above.',
+    ],
+    clock: { pause: 'Pause', play: 'Play', on: '{n} trips on the road', one: '1 trip on the road', w: 'on weekdays at this time {n}', so: 'on Sundays at this time {n}', hour: '{h}:00', bus: 'Bus', rail: 'Rail', slider: 'Time of day', cue: 'Keep scrolling' },
+    ersatz: 'The animation is switched off. All six scenes are shown here as still images.',
+    hellH: 'About this project',
+    indep: 'Independent analytics project. Not a product or publication of the Verkehrsverbund Großraum Ingolstadt (VGI). No official logos are used.',
+    role: 'Ingobility is an independent analytics and portfolio project by <b>Velat Isik</b>. AI tools supported development and testing. Velat Isik is responsible for the project. All figures are derived traceably from open data; method, sources and limits are documented.',
+    kpiH: 'The data basis',
     kpis: [
       [num('en', F.ew), 'Residents', 'Census 2022, inhabited 100 m cells in the VGI area', 'Measured'],
       [num('en', F.gem), 'Municipalities', 'City of Ingolstadt and the districts of Eichstätt, Neuburg-Schrobenhausen, Pfaffenhofen a.d.Ilm', 'Area'],
       [num('en', F.halts), 'Stops in the timetable export', 'Stops with scheduled line service in the DELFI export for the VGI area', 'Planned'],
       [num('en', F.lines), 'Weekday lines', `Lines with at least one trip on the reference day ${dt('en', F.stichW)}`, 'Planned'],
       [num('en', F.cells), 'Inhabited grid cells', 'Census grid 100 m × 100 m, basis of the accessibility analysis', 'Measured'],
-      [num('en', F.depW), 'Weekday stop departures', `Departures across all stops on the reference day ${dt('en', F.stichW)}`, 'Planned'],
+      [num('en', F.depW), 'Weekday stop departures', `Scheduled departures across all stops on the reference day ${dt('en', F.stichW)}, not trips and not passengers`, 'Planned'],
     ],
-    mapH: 'The region at a glance', mapS: 'Each point is a stop, classified by the thresholds of the Bavarian guideline for public transport planning. Orange areas are 100 m cells whose residents have no adequately served stop within walking distance.',
-    legend: ['Stop adequately served', 'Stop below threshold', 'no weekday departure', 'Residents without adequate service'],
-    mapCta: 'Open the interactive map', mapFoot: 'Model value, weekday · Municipal boundaries VG250 © BKG · Census 2022',
-    insH: 'Three insights', insS: 'Derived from the data, with method and limits documented.',
-    ins: [
-      ['Service thins out sharply at weekends', `On weekdays ${pct('en', F.bedW)} of residents live in the catchment of a served stop, on Sundays ${pct('en', F.bedSo)}. Sunday has ${pct('en', F.sunShare)} of the weekday departures.`, 'Planned · Model'],
-      ['Service gaps are spatially concentrated', `${num('en', F.ohne)} residents (${pct('en', 100 - F.quote)}) have no adequately served stop within walking distance on weekdays. ${F.g80} of ${F.gem} municipalities are below 80% coverage.`, 'Model'],
-      ['The walk is longer than the straight line', `${pct('en', F.air)} of residents have a served stop within 750 m in a straight line. Confirmed within 10 minutes over the footpath network: ${pct('en', F.walk)}.`, 'Model · OSM'],
+    sunH: 'Weekday and Sunday',
+    sun: `On weekdays ${pct('en', F.bedW)} of residents have at least one scheduled departure within walking distance, on Sundays ${pct('en', F.bedSo)} (model, planned timetable). Sunday has ${num('en', F.depSo)} scheduled stop departures, a weekday ${num('en', F.depW)}.`,
+    sunGo: 'See Sunday in detail',
+    noteH: 'What the pictures show and what they do not',
+    notes: [
+      'Lines are drawn straight between stops. They show the order of the stops, not the course of the road or track.',
+      `Only trips with at least two stops in the region are drawn: ${num('en', netz.gezeichnet[0])} trips on a weekday, ${num('en', netz.gezeichnet[1])} on Saturday, ${num('en', netz.gezeichnet[2])} on Sunday. The figures in the headings count all trips of the reference day.`,
+      `The timetable lists some trips more than once, ${num('en', MEHRFACH.wiederholt[0])} of ${num('en', MEHRFACH.fahrten[0])} on a weekday, mainly the Neuburg city bus. This page counts every listing. Without the repeats there would be ${num('en', MEHRFACH.abfahrten[0][1])} instead of ${num('en', MEHRFACH.abfahrten[0][0])} weekday departures at stops. <a href="../index.html#/methodik?zu=mehrfach&lang=en">What is behind this</a>`,
+      'Trips and times are the planned timetable, not measured trips. Coverage values are model values. The scene with line 430 is a simulation, not a timetable change and not a forecast. This page makes no statement about demand, punctuality or revenue.',
     ],
-    caseH: 'Case studies from the scenario simulator', caseS: 'Hypothetical measures on real lines. Results are modelled, not a demand or operations forecast.',
-    cases: c => c.id === 'nd_sonntag'
-      ? ['Sunday service in the Neuburg-Schrobenhausen district', `${num('en', c.trips)} additional Sunday trips on line ${c.line}, both directions.`, `${pct('en', c.base)} → ${pct('en', c.scen)}`, 'Sunday coverage in the district', `+${num('en', c.newly)} residents at a stop served on Sundays`]
-      : [`More frequent service in ${c.gemeinde}`, `${num('en', c.trips)} additional weekday trips on line ${c.line}.`, `${pct('en', c.base)} → ${pct('en', c.scen)}`, 'Coverage rate of the municipality', `+${num('en', c.newly)} residents adequately served (simplified rural rule, no proof of trip pairs)`],
-    caseCta: 'Recompute in the simulator',
-    useH: 'What the platform covers',
-    uses: [
-      ['abdeckung', 'Network and service', 'Coverage, lines, stops and municipalities by day type and district.'],
-      ['erreichbarkeit', 'Accessibility', 'Walking routes to stops over the OpenStreetMap network for all 68 municipalities.'],
-      ['szenario', 'Planning and scenarios', 'More frequent service, weekend service, new stops and operating hours as before and after.'],
-      ['echtzeit', 'Realtime monitoring', 'GTFS Realtime on demand: predictions and reported cancellations, kept apart from actual times.'],
-      ['fahrplanaenderungen', 'Timetable changes', 'Comparison of timetable editions with delivery gaps as suspected cases, not as cuts.'],
-      ['datenqualitaet', 'Data quality', 'Rule catalogue with findings, map and local action tracking.'],
-    ],
-    roleH: 'About the project',
-    role: `Ingobility is an independent analytics and portfolio project by <b>Velat Isik</b>. Concept, data pipeline in Python, DuckDB and SQL, analytics, interface and tests come from one hand. All figures are derived traceably from open data; method, sources and limits are documented.`,
-    archH: 'Data and architecture',
-    arch: [
-      ['Sources', 'DELFI planned timetable (GTFS), GTFS Realtime, Census 2022 (100 m grid), VG250, OpenStreetMap'],
-      ['Processing', 'Python and DuckDB, SQL marts, reproducible exports with checksums'],
-      ['Computation', 'Footpath network on GitHub Actions, scenarios in the browser (web worker)'],
-      ['Delivery', 'Static web app without a backend on GitHub Pages, German and English'],
-      ['Quality', 'pytest, Node and Playwright browser tests, quality rule catalogue'],
-    ],
-    gh: 'Repository on GitHub', method: 'Methodology and sources',
-    indep: 'Independent analytics project. Not a product or publication of the Verkehrsverbund Großraum Ingolstadt (VGI). No official logos are used.',
-    attrib: 'Timetable: DELFI e.V. (CC BY) · Census 2022: Federal and State Statistical Offices (dl-de/by-2-0) · Boundaries: © BKG (dl-de/by-2-0) · Paths: © OpenStreetMap contributors (ODbL) · Title photo: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, cropped',
+    allH: 'All sections',
+    all: [['uebersicht', 'Overview'], ['gemeinden', 'Municipalities'], ['erreichbarkeit', 'Accessibility'], ['szenario', 'Scenario simulator'], ['berichte', 'Reports'], ['methodik', 'Methodology'], ['uebersicht?demo=1', 'Guided demo']],
+    gh: 'Repository on GitHub',
+    srcH: 'Sources and licences',
+    attrib: 'Timetable: DELFI e.V. (CC BY) · Census 2022: Federal and State Statistical Offices (dl-de/by-2-0) · Boundaries: VG250 · 15.05.2022 · <a href="https://www.bkg.bund.de/">© GeoBasis-DE / BKG (2026) (Daten verändert)</a> · <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a> · <a href="https://www.destatis.de/static/DE/zensus/gitterdaten/Shapefile_Zensus2022.zip">Destatis</a> · Paths: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors (ODbL)</a> · Title photo: DALIBRI, CC BY-SA 4.0, Wikimedia Commons, cropped',
+    stadt: 'Buildings: Bayerische Vermessungsverwaltung – <a href="https://www.geodaten.bayern.de" rel="noopener">www.geodaten.bayern.de</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="license noopener">CC BY 4.0</a>, modified · Landmarks: © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors (ODbL)',
+    font: `Typeface: Barlow, © The Barlow Project Authors, <a href="${FONT_LIC}">SIL Open Font License 1.1</a>`,
+    photo: 'Photo: the Danube with the New Castle, Ingolstadt.', photoEdit: ' (cropped)',
+    photoAlt: 'The Danube in Ingolstadt with the New Castle on the bank, seen from the Konrad-Adenauer bridge',
+    stand: s => `Data as of: DELFI timetable export ${dt('en', F.feedExport)}, reference days weekday ${s.w}, Saturday ${s.s}, Sunday ${s.so} · Census ${dt('en', F.census)} · OpenStreetMap ${dt('en', F.osm)}`,
     built: `Version ${F.version} · data generated ${dt('en', F.built)}`,
-    tag: { Measured: 'Measured', Area: 'Area', Planned: 'Planned' },
   },
 };
-
-const ICON = {
-  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-  building: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
-  pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
-  route: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
-  bus: '<path d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>',
-  arrow: '<path d="M5 12h14M12 5l7 7-7 7"/>', play: '<polygon points="6 3 20 12 6 21 6 3"/>',
-  github: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
-  map: '<path d="M14.1 6.1 9.9 3.9a2 2 0 0 0-1.8 0L3.6 6.2A1 1 0 0 0 3 7.1v12.5a1 1 0 0 0 1.4.9l3.7-1.9a2 2 0 0 1 1.8 0l4.2 2.1a2 2 0 0 0 1.8 0l4.5-2.3a1 1 0 0 0 .6-.9V5a1 1 0 0 0-1.4-.9l-3.7 1.9a2 2 0 0 1-1.8 0Z"/><path d="M15 5.8v15M9 3.2v15"/>',
-  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-  sliders: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
-  radio: '<path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5M19.1 4.9C23 8.8 23 15.1 19.1 19"/><circle cx="12" cy="12" r="2"/>',
-  diff: '<path d="M12 3v14M5 10h14M5 21h14"/>', shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
-};
-const ic = (n, c = '') => `<svg class="ic${c ? ' ' + c : ''}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const USEICON = { abdeckung: 'map', erreichbarkeit: 'target', szenario: 'sliders', echtzeit: 'radio', fahrplanaenderungen: 'diff', datenqualitaet: 'shield' };
-const KPIICON = ['users', 'building', 'pin', 'route', 'grid', 'bus'];
 const PHOTO = { page: 'https://commons.wikimedia.org/wiki/File:Donau_in_Ingolstadt_von_der_Konrad-Adenauer-Br%C3%BCcke_004.jpg', license: 'https://creativecommons.org/licenses/by-sa/4.0/' };
-const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = x => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const attr = o => esc(JSON.stringify(o));
+// still images for the fallback view: written by scripts/landing_stills.mjs, loaded only when needed
+const STILL = { w: [960, 1600], h: [600, 1000] };
+const still = (x, i) => {
+  const base = `bild/szene-${i + 1}`;
+  const img = `<img src="${base}-960.jpg" srcset="${base}-960.jpg 960w, ${base}-1600.jpg 1600w" sizes="(min-width: 900px) 58vw, 100vw" width="${STILL.w[1]}" height="${STILL.h[1]}" alt="${esc(x.stills[i])}" loading="lazy" decoding="async">`;
+  return `<figure class="still" data-bild="${base}" data-alt="${esc(x.stills[i])}"><noscript>${img}</noscript></figure>`;
+};
 
 function page(L) {
-  const x = TX[L];
+  const x = TX[L], app = r => `../index.html#/${r}${r.includes('?') ? x.qa : x.q}`;
   return `<!doctype html>
 <html lang="${x.lang}">
 <head>
@@ -249,89 +321,65 @@ function page(L) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(x.title)}</title>
 <meta name="description" content="${esc(x.desc)}">
-<meta name="theme-color" content="#0B192C">
+<meta name="theme-color" content="#0b161c">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Ingobility · Mobility Intelligence &amp; Decision Support">
+<meta property="og:title" content="Ingobility · ${L === 'de' ? 'Ein Tag im Netz' : 'One day in the network'}">
 <meta property="og:description" content="${esc(x.desc)}">
 <meta property="og:image" content="https://vxx2207.github.io/ingolstadt-mobility-intelligence/og.png">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="../assets/fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="../assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="preload" href="schrift/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="schrift/barlow-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="start.css">
 <link rel="alternate" hreflang="${L === 'de' ? 'en' : 'de'}" href="${x.other}">
+<script src="netz.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">${x.skip}</a>
-<header class="top">
-  <a class="brand" href="${L === 'de' ? 'index.html' : 'en.html'}" aria-label="Ingobility"><img src="../assets/img/logo.svg" alt="" width="36" height="36"><span><b>Ingobility</b><small>Mobility Intelligence &amp; Decision Support</small></span></a>
-  <nav aria-label="${L === 'de' ? 'Seitennavigation' : 'Page navigation'}"><a href="#plattform">${x.nav[0]}</a><a href="#erkenntnisse">${x.nav[1]}</a><a href="#fallstudien">${x.nav[2]}</a><a href="${x.app}#/methodik${L === 'en' ? '?lang=en' : ''}">${x.nav[3]}</a></nav>
-  <div class="top-r"><a class="gh" href="${REPO}" rel="noopener">${ic('github')}<span>GitHub</span></a><a class="lang" href="${x.other}" hreflang="${L === 'de' ? 'en' : 'de'}" lang="${L === 'de' ? 'en' : 'de'}">${x.otherLabel}</a></div>
+<header class="kopf">
+  <a class="marke" href="${x.self}">Ingobility</a>
+  <nav aria-label="${x.navLabel}">${x.nav.map(([r, l]) => `<a href="${app(r)}">${l}</a>`).join('')}</nav>
+  <div class="kopf-r"><a href="${REPO}" rel="noopener">GitHub</a><a class="lang" href="${x.other}" hreflang="${L === 'de' ? 'en' : 'de'}" lang="${L === 'de' ? 'en' : 'de'}">${x.otherLabel}<span class="sr-only"> ${x.langLabel}</span></a></div>
 </header>
 <main id="main">
-<section class="hero">
-  <picture class="hero-photo"><source type="image/webp" srcset="../assets/img/hero/donau-neues-schloss-800.webp 800w, ../assets/img/hero/donau-neues-schloss-1280.webp 1280w, ../assets/img/hero/donau-neues-schloss-1920.webp 1920w" sizes="100vw">
-    <img src="../assets/img/hero/donau-neues-schloss-1280.jpg" alt="${esc(x.photoAlt)}" width="1920" height="960" fetchpriority="high" decoding="async"></picture>
-  <div class="hero-in">
-    <div class="hero-txt">
-      <p class="eyebrow">${x.eyebrow}</p>
-      <h1>${x.h1a}<em>${x.h1b}</em>${x.h1c}</h1>
-      <p class="lead">${x.sub}</p>
-      <div class="ctas"><a class="btn primary" href="${x.app}#/uebersicht${L === 'en' ? '?lang=en' : ''}">${x.cta1}${ic('arrow')}</a><a class="btn ghost" href="${x.app}#/uebersicht?demo=1${L === 'en' ? '&amp;lang=en' : ''}">${ic('play')}${x.cta2}</a></div>
-    </div>
-  </div>
-  <p class="photo-credit">${x.photo} <a href="${PHOTO.page}" rel="noopener">DALIBRI</a>, <a href="${PHOTO.license}" rel="license noopener">CC BY-SA 4.0</a>, Wikimedia Commons${x.photoEdit}</p>
+<canvas id="gl" role="img" aria-label="${esc(x.canvas)}"></canvas><div id="ov" aria-hidden="true"></div>
+<p class="ersatz-hinweis" role="status"></p>
+<div class="ui" data-text="${attr({ ...x.clock, ersatz: x.ersatz })}">
+<div class="st">
+<section class="p" id="szene-1"><div class="days" role="group" aria-label="${x.dayLabel}" hidden>${x.days.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === 0}">${d}</button>`).join('')}</div><h1 id="h" data-t="${attr(x.h1)}">${x.h1[0]}</h1><p>${x.s1}</p>${still(x, 0)}</section>
+<section class="p" id="szene-2"><h2>${x.s2h}</h2><p>${x.s2}</p>${still(x, 1)}</section>
+<section class="p" id="szene-3"><h2><span class="num" id="z" data-n="${attr(netz.data.fahrten)}">${num(L, netz.data.fahrten[2])}</span> ${x.s3h}</h2><p>${x.s3}</p>${still(x, 2)}</section>
+<section class="p" id="szene-4"><h2>${x.s4h}</h2><p>${x.s4}</p><ul class="namen" aria-label="${x.s4list}">${dark.map(g => `<li>${esc(g.gemeinde)}</li>`).join('')}</ul>${still(x, 3)}</section>
+<section class="p" id="szene-5"><h2>${x.s5h}</h2><p class="ab"><s>${x.s5ab[0]}</s> <span aria-hidden="true">→</span><span class="sr-only">${x.s5to}</span> <b>${x.s5ab[1]}</b></p><p>${x.s5}</p>${still(x, 4)}</section>
+<section class="p" id="szene-6"><h2>${x.s6h}</h2><ul class="wege">${x.s6.map(([r, l, s]) => `<li><a href="${app(r)}">${l}<small>${s}</small></a></li>`).join('')}</ul>${still(x, 5)}</section>
+</div>
+<div class="clock z" hidden><time id="c">05:24</time><p><b id="n"></b><small id="w"></small></p><div class="key" aria-hidden="true"><span><i class="k-bus"></i>${x.clock.bus}</span><span><i class="k-rail"></i>${x.clock.rail}</span></div><button type="button" id="play">${x.clock.pause}</button></div>
+<canvas class="z" id="tl" tabindex="0" role="slider" aria-label="${x.clock.slider}" aria-valuemin="240" aria-valuemax="1500" aria-valuenow="324" aria-valuetext="05:24" hidden></canvas>
+</div>
+<button type="button" class="cue z" id="cue" hidden>${x.clock.cue}</button>
+<div id="len"></div>
+<div class="hell" id="projekt">
+<section class="h-wrap" aria-labelledby="hell-h">
+  <h2 id="hell-h">${x.hellH}</h2>
+  <p class="indep">${x.indep}</p>
+  <p>${x.role}</p>
+  <h3>${x.kpiH}</h3>
+  <ul class="kpis">${x.kpis.map(([v, l, d, tg]) => `<li><b class="kv">${v}</b> <span class="kl">${l}</span> <span class="kd">${d}</span> <span class="tag">${tg}</span></li>`).join('')}</ul>
+  <ul class="ins"><li><h3>${x.sunH}</h3><p>${x.sun}</p><a class="ins-go" href="${app('angebot?tag=sonntag')}">${x.sunGo}</a></li></ul>
+  <h3>${x.noteH}</h3>
+  <ul class="notes">${x.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+  <h3>${x.allH}</h3>
+  <ul class="alle">${x.all.map(([r, l]) => `<li><a href="${app(r)}">${l}</a></li>`).join('')}<li><a href="${REPO}" rel="noopener">${x.gh}</a></li><li><a href="${x.other}" hreflang="${L === 'de' ? 'en' : 'de'}" lang="${L === 'de' ? 'en' : 'de'}">${x.otherName}</a></li></ul>
+  <h3>${x.srcH}</h3>
+  <figure class="foto"><picture><source type="image/webp" srcset="../assets/img/hero/donau-neues-schloss-800.webp 800w, ../assets/img/hero/donau-neues-schloss-1280.webp 1280w" sizes="(min-width: 900px) 420px, 100vw"><img src="../assets/img/hero/donau-neues-schloss-1280.jpg" alt="${esc(x.photoAlt)}" width="1920" height="960" loading="lazy" decoding="async"></picture>
+  <figcaption class="photo-credit">${x.photo} <a href="${PHOTO.page}" rel="noopener">DALIBRI</a>, <a href="${PHOTO.license}" rel="license noopener">CC BY-SA 4.0</a>, Wikimedia Commons${x.photoEdit}</figcaption></figure>
+  <p>${x.attrib}</p>
+  <p class="stadt">${x.stadt}</p>
+  <p>${x.font}</p>
+  <p class="stand">${x.stand(stDate(L))}</p>
+  <p class="stand">${x.built}</p>
 </section>
-<section class="kpi-sec" id="plattform" aria-labelledby="kpi-h">
-  <div class="wrap">
-    <h2 id="kpi-h" class="sr-only">${x.kpiH}</h2>
-    <ul class="kpis">${x.kpis.map(([v, l, d, tg], i) => `<li><span class="kico">${ic(KPIICON[i])}</span><div><b class="kv">${v}</b><span class="kl">${l}</span><span class="kd">${d}</span><span class="tag t-${['Messwert', 'Measured'].includes(tg) ? 'mess' : ['Soll', 'Planned'].includes(tg) ? 'soll' : 'area'}">${tg}</span></div></li>`).join('')}</ul>
-    <p class="stand">${x.kpiS}</p>
-  </div>
-</section>
-<section class="map-sec" aria-labelledby="map-h">
-  <div class="wrap two">
-    <div class="map-txt">
-      <h2 id="map-h">${x.mapH}</h2>
-      <p>${x.mapS}</p>
-      <ul class="legend"><li><i class="lg-ok"></i>${x.legend[0]}</li><li><i class="lg-under"></i>${x.legend[1]}</li><li><i class="lg-none"></i>${x.legend[2]}</li><li><i class="lg-cell"></i>${x.legend[3]}</li></ul>
-      <a class="btn dark" href="${x.app}#/abdeckung${L === 'en' ? '?lang=en' : ''}">${x.mapCta}${ic('arrow')}</a>
-    </div>
-    <figure class="map-fig"><img src="../assets/img/region-light.svg" alt="${esc(x.mapS)}" width="1024" height="${H + 2 * PAD}" loading="lazy"><figcaption>${x.mapFoot}</figcaption></figure>
-  </div>
-</section>
-<section class="ins-sec" id="erkenntnisse" aria-labelledby="ins-h">
-  <div class="wrap">
-    <h2 id="ins-h">${x.insH}</h2><p class="sec-s">${x.insS}</p>
-    <ol class="ins">${x.ins.map(([h, p, tg], i) => `<li><span class="n">0${i + 1}</span><h3>${h}</h3><p>${p}</p><span class="tag t-mod">${tg}</span></li>`).join('')}</ol>
-  </div>
-</section>
-<section class="case-sec" id="fallstudien" aria-labelledby="case-h">
-  <div class="wrap">
-    <h2 id="case-h">${x.caseH}</h2><p class="sec-s">${x.caseS}</p>
-    <div class="cases">${cases.map(c => { const [h, m, v, vl, n] = x.cases(c); return `<article><span class="tag t-sim">${L === 'de' ? 'Simulation' : 'Simulation'}</span><h3>${h}</h3><p>${m}</p><div class="cv"><b>${v}</b><span>${vl}</span></div><p class="cn">${n}</p><a href="${x.app}#/szenario${L === 'en' ? '?lang=en' : ''}">${x.caseCta}${ic('arrow')}</a></article>`; }).join('')}</div>
-  </div>
-</section>
-<section class="use-sec" aria-labelledby="use-h">
-  <div class="wrap">
-    <h2 id="use-h">${x.useH}</h2>
-    <ul class="uses">${x.uses.map(([id, h, p]) => `<li><a href="${x.app}#/${id}${L === 'en' ? '?lang=en' : ''}"><span class="uico">${ic(USEICON[id])}</span><h3>${h}</h3><p>${p}</p></a></li>`).join('')}</ul>
-  </div>
-</section>
-<section class="about-sec" aria-labelledby="about-h">
-  <div class="wrap two">
-    <div><h2 id="about-h">${x.roleH}</h2><p>${x.role}</p><p class="links"><a class="btn dark" href="${REPO}" rel="noopener">${ic('github')}${x.gh}</a><a class="btn line" href="${x.app}#/methodik${L === 'en' ? '?lang=en' : ''}">${x.method}</a></p></div>
-    <div><h2>${x.archH}</h2><dl class="arch">${x.arch.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
-  </div>
-</section>
+</div>
 </main>
-<footer class="foot">
-  <div class="wrap">
-    <p class="indep">${x.indep}</p>
-    <p>${x.attrib}</p>
-    <p class="mono">${x.built}</p>
-  </div>
-</footer>
 </body>
 </html>
 `;
@@ -341,6 +389,8 @@ const OUT = {
   'start/index.html': page('de'),
   'start/en.html': page('en'),
   'assets/img/region-light.svg': svgLight(),
+  // data for the animated entry page (netz.js); compact, no whitespace
+  'start/netz.json': JSON.stringify(netz.data) + '\n',
   // facts for the guided demo in the app (case study results computed above with the same engine)
   'start/facts.json': JSON.stringify({ version: F.version,
     access: { day: 'werktag', minutes: 10, speed_kmh: 4.5, air_750: Math.round(F.air * 10) / 10, walk: Math.round(F.walk * 10) / 10, upper: Math.round(((100 * (accV.ok_75_10 + accV.unk_75_10)) / accV.population) * 10) / 10, cells: F.cells, osm: F.osm, scope: ACC.meta.scope },

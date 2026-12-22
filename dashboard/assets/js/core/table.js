@@ -9,7 +9,8 @@ export class DataTable {
   /**
    * columns: [{ key, label, num, render(row) -> html, value(row) -> sortable/export value, tip, sortable=true }]
    * opts: { rows, rowKey, onRow, selected, search=true, searchKeys, sort:{key,dir}, pageSize=200,
-   *         csv: filename, csvExtra: [{ label, value(row) }] (CSV-only columns), height: 'h360'|'h640'|'auto', tools: extra html, dense }
+   *         csv: filename, csvExtra: [{ label, value(row) }] (CSV-only columns), height: 'h360'|'h640'|'auto', tools: extra html, dense,
+   *         onSort({ key, dir }) after a sort by the user, csvOrder: [keys] column order of the CSV when the shown order varies }
    */
   constructor(el, columns, opts = {}) {
     this.el = el;
@@ -47,6 +48,7 @@ export class DataTable {
         const dir = this.sort && this.sort.key === c.key ? -this.sort.dir : (c.num ? -1 : 1);
         this.sort = { key: c.key, dir };
         this.renderBody();
+        if (this.o.onSort) this.o.onSort(this.sort);
       };
       th.addEventListener('click', f);
       th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } });
@@ -56,9 +58,20 @@ export class DataTable {
       const tr = e.target.closest('tr[data-k]');
       if (tr && this.o.onRow) this.o.onRow(tr.dataset.k);
     });
+    // Roving tabindex: the table body is one tab stop. Clickable rows are the stops themselves;
+    // otherwise the links and buttons in the cells are, one per table. Arrow up/down move a row.
+    this.tbody.addEventListener('focusin', e => { if (this.items().includes(e.target)) this.rove(e.target); });
     this.tbody.addEventListener('keydown', e => {
-      const tr = e.target.closest('tr[data-k]');
-      if (tr && e.key === 'Enter' && this.o.onRow) this.o.onRow(tr.dataset.k);
+      const items = this.items();
+      if (!items.includes(e.target)) return;
+      const move = { Home: 'first', End: 'last', ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (move !== undefined) {
+        e.preventDefault();
+        const target = this.step(e.target, move, items);
+        if (target) { this.rove(target); target.focus(); }
+        return;
+      }
+      if (e.key === 'Enter' && this.o.onRow && e.target.matches('tr[data-k]')) this.o.onRow(e.target.dataset.k);
     });
     const more = this.el.querySelector('[data-more]');
     more.addEventListener('click', () => { this.limit += this.o.pageSize * 2; this.renderBody(); });
@@ -95,11 +108,16 @@ export class DataTable {
     const shown = rows.slice(0, this.limit);
     const key = this.o.rowKey;
     const clickable = !!this.o.onRow;
+    const focused = clickable && this.tbody.contains(document.activeElement) ? document.activeElement.closest('tr[data-k]')?.dataset.k : undefined;
     this.tbody.innerHTML = shown.length ? shown.map(r => {
       const k = key ? r[key] : '';
-      return `<tr ${key ? `data-k="${esc(k)}"` : ''} class="${clickable ? 'clickable' : ''} ${this.selected && k === this.selected ? 'sel' : ''}" ${clickable ? 'tabindex="0"' : ''}>${this.cols.map(c =>
+      return `<tr ${key ? `data-k="${esc(k)}"` : ''} class="${clickable ? 'clickable' : ''} ${this.selected && k === this.selected ? 'sel' : ''}" ${clickable ? `tabindex="-1" aria-selected="${!!this.selected && k === this.selected}"` : ''}>${this.cols.map(c =>
         `<td class="${c.num ? 'n' : ''} ${c.cls || ''}">${c.render ? c.render(r) : esc(r[c.key] ?? '–')}</td>`).join('')}</tr>`;
     }).join('') : `<tr><td colspan="${this.cols.length}">${empty(t('ui.noResults'), t('ui.noResultsHint'))}</td></tr>`;
+    // after search, sort or "show more": keep exactly one tab stop, and keep focus on the same row if it is still shown
+    const back = focused !== undefined && this.row(focused);
+    this.rove(back || null);
+    if (back) back.focus({ preventScroll: true });
     const cnt = this.el.querySelector('.cnt');
     if (cnt) cnt.textContent = t('ui.rows', { n: fmt(rows.length), total: fmt(this.rows.length) });
     this.el.querySelectorAll('th[data-sort]').forEach(th => {
@@ -113,18 +131,61 @@ export class DataTable {
     more.querySelector('button').textContent = t('ui.showMore', { n: fmt(Math.min(this.o.pageSize * 2, rows.length - this.limit)), rest: fmt(rows.length - this.limit) });
   }
 
+  row(k) { return k === null || k === undefined ? null : [...this.tbody.querySelectorAll('tr[data-k]')].find(x => x.dataset.k === String(k)) || null; }
+  // Keyboard stops in the body: clickable rows, or else the links and buttons in the cells.
+  items() {
+    return this.o.onRow ? [...this.tbody.querySelectorAll('tr[data-k]')]
+      : [...this.tbody.querySelectorAll('a[href],button')].filter(x => !x.disabled);
+  }
+  // Same position in the previous/next row (rows without a stop are skipped), or the first/last stop.
+  step(from, move, items = this.items()) {
+    if (move === 'first') return items[0];
+    if (move === 'last') return items.at(-1);
+    if (this.o.onRow) return items[items.indexOf(from) + move] || null;
+    const rows = [...this.tbody.rows];
+    const tr = from.closest('tr');
+    const pos = [...tr.querySelectorAll('a[href],button')].indexOf(from);
+    for (let i = rows.indexOf(tr) + move; i >= 0 && i < rows.length; i += move) {
+      const own = items.filter(x => rows[i].contains(x));
+      if (own.length) return own[Math.min(pos, own.length - 1)];
+    }
+    return null;
+  }
+  // Make one stop the table body's only tab stop: the given one, else the focused, selected, last active or first.
+  rove(to) {
+    const items = this.items();
+    if (!items.length) return;
+    const cur = items.find(x => x === document.activeElement);
+    const last = this.active && items.find(x => this.keyOf(x) === this.active);
+    const pick = to || cur || (this.o.onRow && this.row(this.selected)) || last || items[0];
+    this.active = this.keyOf(pick);
+    items.forEach(x => { x.tabIndex = x === pick ? 0 : -1; });
+  }
+  keyOf(x) {
+    const tr = x.closest('tr');
+    return x === tr ? tr.dataset.k : `${tr.dataset.k ?? tr.sectionRowIndex}|${[...tr.querySelectorAll('a[href],button')].indexOf(x)}`;
+  }
+
   setRows(rows) { this.rows = rows; this.limit = this.o.pageSize; this.renderBody(); }
   setSelected(k, scroll = false) {
     this.selected = k;
     this.tbody.querySelectorAll('tr.sel').forEach(tr => tr.classList.remove('sel'));
-    if (k === null || k === undefined) return;
-    const tr = [...this.tbody.querySelectorAll('tr[data-k]')].find(x => x.dataset.k === String(k));
-    if (tr) { tr.classList.add('sel'); if (scroll) tr.scrollIntoView({ block: 'nearest' }); }
+    if (this.o.onRow) this.tbody.querySelectorAll('tr[aria-selected="true"]').forEach(tr => tr.setAttribute('aria-selected', 'false'));
+    const tr = this.row(k);
+    if (tr) {
+      tr.classList.add('sel');
+      if (this.o.onRow) tr.setAttribute('aria-selected', 'true');
+      if (scroll) tr.scrollIntoView({ block: 'nearest' });
+    }
+    this.rove();
   }
 
   exportCsv() {
     // csvExtra: columns that only appear in the exported file (e.g. comparison type, quality state)
-    const cols = this.cols.filter(c => c.csv !== false).concat(this.o.csvExtra || []);
+    // csvOrder: the file keeps one column order even when the shown order changes (e.g. with the day type)
+    const order = this.o.csvOrder;
+    const shown = order ? [...this.cols].sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key)) : this.cols;
+    const cols = shown.filter(c => c.csv !== false).concat(this.o.csvExtra || []);
     downloadCsv(this.o.csv, cols.map(c => c.csvLabel || c.label.replace(/<[^>]+>/g, '')), this.view.map(r => cols.map(c => {
       const v = c.csvValue ? c.csvValue(r) : this.val(c, r);
       return typeof v === 'number' ? String(v).replace('.', locale() === 'de-DE' ? ',' : '.') : v;

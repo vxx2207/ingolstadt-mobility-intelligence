@@ -1,0 +1,18 @@
+Lizenzen der Dateien in diesem Ordner
+
+*.bin (Gebäudekacheln) und die Gebäudemodelle in wahrzeichen.json
+  Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de, 3D-Gebäudemodelle (LoD2),
+  Lizenz CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), verändert: in Kacheln von 2 x 2 km
+  umgerechnet, Koordinaten in Dezimetern, Dreiecke, Lichtwert je Gebäude ergänzt.
+
+wahrzeichen.json (Namen und Lage), linien.json (Linienverläufe) und orte.json (Ortsnamen und Lage)
+  Enthält Daten von OpenStreetMap, © OpenStreetMap-Mitwirkende (https://www.openstreetmap.org/copyright).
+  Diese Dateien stehen unter der Open Database License (ODbL) 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+  In linien.json folgen Abschnitte mit Kennung 1 einer Linienroute aus OpenStreetMap, Abschnitte mit Kennung 2
+  dem kürzesten Weg über das Straßennetz aus OpenStreetMap (berechnet), Abschnitte mit Kennung 0 sind gerade
+  zwischen Haltestellen verbunden. Einwohner und Licht in orte.json stammen aus haeuser.json (siehe unten);
+  die weiteren Angebote in orte.json ("weitere") nennen je Eintrag ihre Quelle.
+
+haeuser.json und wiederholungen.json
+  Modellergebnis aus dem Simulatorpaket (Zensus 2022, Statistische Ämter des Bundes und der Länder,
+  dl-de/by-2-0; Sollfahrplan DELFI e.V., CC BY), siehe DATA_SOURCES.md.

@@ -57,8 +57,9 @@ def build_report(settings: Settings | None = None) -> str:
         "Ingolstadt. The public-transport analysis on real VGI timetable data is in "
         "[`oepnv_bericht.md`](oepnv_bericht.md)."
         if fc.get("source", s.source) == "demo" else
-        "> **Source mode: `live`.** Built from official open-data downloads (DWD, VGI GTFS, "
-        "OpenStreetMap/Overpass)."
+        "> **Source mode: `live`.** Optional mode for a local pipeline run, built from official "
+        "open-data downloads (DWD, GTFS, OpenStreetMap/Overpass). The published version does not use "
+        "the live mode, and the VGI direct feed is not used in this publication."
     )
 
     md = f"""# Traffic & Charging Simulation — Method Report

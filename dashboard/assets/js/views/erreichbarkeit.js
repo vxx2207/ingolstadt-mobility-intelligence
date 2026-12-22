@@ -1,3 +1,4 @@
+import { failedPackage, loadError } from '../core/ui.js';
 // Accessibility Intelligence I (2.7): walking access to stops over the modelled OSM foot network
 // (GitHub-Actions batch -> dashboard/acc/acc.json). Four strictly separated states per cell:
 // routed, unreachable, not computable, edge critical. Unresolved residents stay in the base:
@@ -8,6 +9,7 @@ import { t, fmt, pct, date, lang } from '../core/i18n.js';
 import { S, href, setLocal, navId, isCurrent } from '../core/state.js';
 import { loadAcc, loadDq, loadGeo, kreisShort, D } from '../core/data.js';
 import { card, pageHeader, badge, callout, kpi, dtype, empty, chart, seg, bindSeg } from '../core/ui.js';
+import { answer } from './common.js';
 import { icon } from '../core/icons.js';
 import { DataTable } from '../core/table.js';
 import { loadPlotly, baseLayout, CONFIG, plot, ax } from '../core/plot.js';
@@ -36,6 +38,7 @@ export async function render(root) {
   const navAt = navId();   // outdated after a newer navigation
   const [acc, dq] = await Promise.all([loadAcc(), loadDq()]);
   if (!isCurrent(navAt)) return;
+  if (!acc) { root.innerHTML = failedPackage('acc/acc.json', 'accTab', t('ui.accBuild')); return; }
   A = { acc, dq, day: S.day, sp: ['75', '60', '50'].includes(S.p.sp) ? S.p.sp : '75', m: ['5', '10', '15'].includes(S.p.m) ? +S.p.m : 10 };
   const tab = TABS.includes(S.p.tab) ? S.p.tab : 'overview';
   const full = acc?.meta?.scope === 'vgi';
@@ -52,7 +55,7 @@ export async function render(root) {
       <span class="grp" id="accFiltHint" hidden>${badge('neutral', '')}</span>
     </div>
     <div class="tt-ctx">${callout(t('acc.ctx', { d: date(acc.meta.stichtage?.[A.day] || ''), day: t(`day.${A.day}`) }), 'neutral', 'info')}</div>` : ''}
-    <div class="card"><div class="tabs-bar" role="tablist" id="accTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`acc.tab.${x}`)}</button>`).join('')}</div>
+    <div class="card"><div class="tabs-bar" role="tablist" id="accTabs" aria-label="${esc(t('acc.tabs'))}">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`acc.tab.${x}`)}</button>`).join('')}</div>
     <div id="accTab" class="card-b"></div></div>`;
   document.getElementById('accTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
@@ -61,8 +64,9 @@ export async function render(root) {
     setLocal({ tab: b.dataset.tab === 'overview' ? '' : b.dataset.tab });
     show(b.dataset.tab);
   });
-  bindSeg(root, 'accSp', v => { setLocal({ sp: v }); render(root); });
-  bindSeg(root, 'accM', v => { setLocal({ m: v }); render(root); });
+  // Both controls affect only the selected panel. Preserve focus and the tab list.
+  bindSeg(root, 'accSp', v => { setLocal({ sp: v }); A.sp = v; show(TABS.includes(S.p.tab) ? S.p.tab : 'overview'); });
+  bindSeg(root, 'accM', v => { setLocal({ m: v }); A.m = +v; show(TABS.includes(S.p.tab) ? S.p.tab : 'overview'); });
   show(tab);
 }
 
@@ -80,8 +84,8 @@ function show(tab) {
   const el = document.getElementById('accTab');
   if (!el) return;
   filterState(tab);
-  if (!A.acc) {
-    el.innerHTML = empty(t('acc.none'), t('acc.noneX'), 'target');
+  if (!A.acc.areas.length) {
+    el.innerHTML = empty(t('ui.noRecords'));
     return;
   }
   ({ overview, map: mapTab, areas, speeds, problems, status, method, quality })[tab](el);
@@ -101,6 +105,7 @@ function overview(el) {
   const full = A.acc.meta.scope === 'vgi';
   el.innerHTML = `
     ${full ? '' : callout(t('acc.sampleNote'), 'warn', 'alert')}
+    ${b.lo == null ? '' : answer(t('ans.acc', { when: t(`ans.when.${A.day}`), lo: pct(b.lo, 1), m: A.m }), { scoped: false })}
     <div class="kpis">
       ${kpi({ ico: 'target', label: t('acc.k.lower', { m: A.m }), value: pct(b.lo, 1), ctx: t('acc.k.lowerX', { n: fmt(v[okKey()]), p: fmt(v.population), s: speedLabel(A.sp) }), info: t('acc.k.lower.tip'), dt: dtype('mod') })}
       ${kpi({ ico: 'target', label: t('acc.k.upper', { m: A.m }), value: pct(b.hi, 1), ctx: t('acc.k.upperX', { u: pct(b.unk, 1) }), info: t('acc.k.upper.tip'), dt: dtype('mod') })}
@@ -110,6 +115,7 @@ function overview(el) {
       ${kpi({ ico: 'minusCircle', label: t('acc.k.unknown'), value: fmt(v.pop_not_computable + v.pop_edge_critical), ctx: t('acc.k.unknownX', { nc: fmt(v.pop_not_computable), ec: fmt(v.pop_edge_critical) }), info: t('acc.k.unknown.tip'), dt: dtype('mod') })}
       ${kpi({ ico: 'activity', label: t('acc.k.detour'), value: v.detour_median == null ? '–' : `${fmt(v.detour_median, 2)}×`, ctx: t('acc.k.detourX'), info: t('acc.k.detour.tip'), dt: dtype('abg') })}
     </div>
+    <div id="accWhy">${callout(t('ersch.why', { ersch: pct(D.einwohner[`anteil_bedient_pct_${A.day}`], 1), lo: pct(b.lo, 1), m: A.m, u: pct(b.unk, 1), day: t(`day.${A.day}`) }), 'neutral', 'info')}</div>
     ${callout(t('acc.disclaimer'), 'neutral', 'info')}
     <div class="grid" style="margin-top:12px">
       <div class="c7 x-c7">${card({ title: t('acc.status.t'), sub: t('acc.status.s'), info: t('acc.status.tip'), badges: dtype('mod'), body: chart('accStatus', 'h300') })}</div>
@@ -138,10 +144,10 @@ async function mapTab(el) {
   bindSeg(el, 'accLayer', v => { setLocal({ layer: v === 'access' ? '' : v }); mapTab(el); });
   if (!sq.length) { document.getElementById('accMap').innerHTML = empty(t('acc.noDay'), '', 'pin'); return; }
   const navAt = navId();   // outdated after a newer navigation
+  const host = document.getElementById('accMap');
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
   if (!isCurrent(navAt)) return;
-  const host = document.getElementById('accMap');
-  if (!host) return;
+  if (!host?.isConnected) return;
   host.querySelector('.skel')?.remove();
   let traces;
   if (layer === 'access') {
@@ -288,10 +294,10 @@ function method(el) {
 // ------------------------------------------------------------------ quality rules (DQ-A01..A04)
 function quality(el) {
   const dq = A.dq;
-  if (!dq) { el.innerHTML = empty(t('dqx.none'), '<code>python -m ingomob.cli dq</code>', 'shield'); return; }
+  if (!dq) { el.innerHTML = loadError('dq/dq.json'); return; }
   const rules = dq.catalog.filter(r => r.category === 'access'), res = Object.fromEntries(dq.results.map(r => [r.id, r]));
   const st = s => badge({ passed: 'ok', findings: 'warn', not_executable: 'neutral', error: 'crit' }[s] || 'neutral', t(`dqx.st.${s}`));
-  el.innerHTML = `${callout(t('rt.q.note', { run: date(dq.meta.started) }), 'neutral', 'info')}
+  el.innerHTML = `${callout(t('acc.q.note', { run: date(dq.meta.started) }), 'neutral', 'info')}
     <div class="tbl-scroll auto" style="margin-top:12px"><table class="tbl dense"><thead><tr><th>${t('dqx.col.rule')}</th><th>${t('rt.q.status')}</th><th class="n">${t('dqx.col.checked')}</th><th class="n">${t('dqx.col.findings')}</th><th>${t('rt.q.logic')}</th><th></th></tr></thead><tbody>
     ${rules.map(r => { const x = res[r.id] || {}; return `<tr><td><span class="mono muted">${r.id}</span> <b>${esc(r[L()].title)}</b><div class="note">${esc(r[L()].threshold)}</div></td><td>${st(x.status)}${x.reason ? `<div class="note">${esc(x.reason[L()])}</div>` : ''}</td>
       <td class="n">${x.checked == null ? '–' : fmt(x.checked)}</td><td class="n"><b>${fmt(x.findings || 0)}</b></td><td class="note">${esc(r[L()].logic)}</td>

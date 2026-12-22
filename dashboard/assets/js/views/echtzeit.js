@@ -1,3 +1,4 @@
+import { failedPackage, loadError } from '../core/ui.js';
 // Realtime monitoring (2.3): aggregates of the on-demand GTFS-Realtime collection
 // (`ingomob rt-collect`, `ingomob rt-export` -> dashboard/rt/rt.json).
 // Every time value is a prediction, never a confirmed actual time. A trip without a
@@ -45,6 +46,7 @@ export async function render(root) {
   const navAt = navId();   // outdated after a newer navigation
   const [rt, dq] = await Promise.all([loadRt(), loadDq()]);
   if (!isCurrent(navAt)) return;
+  if (!rt) { root.innerHTML = failedPackage('rt/rt.json', 'rtTab', ' <code>python -m ingomob.cli rt-collect</code> · <code>python -m ingomob.cli rt-export</code>'); return; }
   const withData = (rt?.sources || []).filter(s => (s.polls || {}).total);
   const srcId = withData.find(s => s.id === S.p.src)?.id || withData[0]?.id || '';
   const src = withData.find(s => s.id === srcId) || null;
@@ -63,7 +65,7 @@ export async function render(root) {
       <span class="grp">${badge('neutral', `${icon('clock', 'sm')}${t('rt.recorded')}`)}${progBadge()}${dtype('stat')}${dtype('soll')}</span>
     </div>` : ''}
     ${src && src.last_ok && ageHours(src.last_ok.feed_at) > STALE_H ? `<div class="rt-stale" role="status">${callout(t('rt.stale', { time: time(src.last_ok.feed_at), ago: ago(src.last_ok.feed_at) }), 'warn', 'clock')}</div>` : ''}
-    <div class="card"><div class="tabs-bar" role="tablist" id="rtTabs">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`rt.tab.${x}`)}</button>`).join('')}</div>
+    <div class="card"><div class="tabs-bar" role="tablist" id="rtTabs" aria-label="${esc(t('rt.tabs'))}">${TABS.map(x => `<button type="button" role="tab" data-tab="${x}" aria-selected="${x === tab}">${t(`rt.tab.${x}`)}</button>`).join('')}</div>
     <div id="rtTab" class="card-b"></div></div>`;
   document.getElementById('rtTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-tab]');
@@ -80,10 +82,6 @@ export async function render(root) {
 function show(tab) {
   const el = document.getElementById('rtTab');
   if (!el) return;
-  if (!R.rt) {
-    el.innerHTML = empty(t('rt.none'), `${t('rt.noneX')}<div class="rt-cmd">python -m ingomob.cli rt-collect --source gtfsde\npython -m ingomob.cli rt-export</div>`, 'radio');
-    return;
-  }
   if (!R.src && tab !== 'sources' && tab !== 'quality') {
     el.innerHTML = empty(t('rt.noPolls'), t('rt.noPollsX'), 'radio');
     return;
@@ -281,10 +279,10 @@ async function mapTab(el) {
       <p class="note" style="margin:10px 0 0">${t('rt.map.legendX', { n: fmt(st.length), min: MAP_MIN, m: fmt(all.length - st.length) })}</p>` })}</div></div>`;
   if (!st.length) { document.getElementById('rtMap').innerHTML = empty(t('rt.emptyDay'), '', 'pin'); return; }
   const navAt = navId();   // outdated after a newer navigation
+  const host = document.getElementById('rtMap');
   const [Plotly, geo] = await Promise.all([loadPlotly(), loadGeo()]);
   if (!isCurrent(navAt)) return;
-  const host = document.getElementById('rtMap');
-  if (!host) return;
+  if (!host?.isConnected) return;
   host.querySelector('.skel')?.remove();
   const cls = v => DCLS.find(([a, b]) => v / 60 >= a && v / 60 < b) || DCLS[1];
   const traces = DCLS.map(([a, b, c]) => {
@@ -303,7 +301,7 @@ async function mapTab(el) {
 // ------------------------------------------------------------------ quality rules (DQ-R01..R07)
 function quality(el) {
   const dq = R.dq;
-  if (!dq) { el.innerHTML = empty(t('dqx.none'), '<code>python -m ingomob.cli dq</code>', 'shield'); return; }
+  if (!dq) { el.innerHTML = loadError('dq/dq.json'); return; }
   const rules = dq.catalog.filter(r => r.category === 'realtime'), res = Object.fromEntries(dq.results.map(r => [r.id, r]));
   const st = s => badge({ passed: 'ok', findings: 'warn', not_executable: 'neutral', error: 'crit' }[s] || 'neutral', t(`dqx.st.${s}`));
   el.innerHTML = `${callout(t('rt.q.note', { run: date(dq.meta.started) }), 'neutral', 'info')}

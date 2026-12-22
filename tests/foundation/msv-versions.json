@@ -1,0 +1,24 @@
+{
+  "4.0.0-rc.2": {
+    "msv": "54a270eb509ed7ca029ca45e7b8101d3fa59f3d49691dac66ef6b71adbfb7362",
+    "count": 104,
+    "duplicate": 3,
+    "calendar": 13,
+    "comparisons": 48,
+    "findings": 1140,
+    "unresolved": 1076,
+    "sources": 6,
+    "license": "CC BY-SA 3.0 DE"
+  },
+  "4.0.0": {
+    "msv": "6aaf371ac22ac7c5e876b1ec27b4b219580207bb403a923ad92bbee59e1eaf2f",
+    "count": 94,
+    "duplicate": 2,
+    "calendar": 10,
+    "comparisons": 39,
+    "findings": 818,
+    "unresolved": 758,
+    "sources": 5,
+    "license": "CC BY 4.0"
+  }
+}

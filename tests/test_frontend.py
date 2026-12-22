@@ -62,14 +62,52 @@ def test_i18n_parity_and_no_empty_texts():
     assert not diff, diff
 
 
+def _translation_keys(source, suffixes):
+    """Expand only known concatenations. A new expression needs its own domain."""
+    for match in re.finditer(r"""\bt\(\s*(['"])([\w.]+)\1""", source):
+        prefix = match[2]
+        rest = source[match.end():].lstrip()
+        if not rest.startswith("+"):
+            yield prefix
+            continue
+        expr = re.match(r"\+\s*([\w.]+)\s*(?=[,)])", rest)
+        assert expr and (prefix, expr[1]) in suffixes, (prefix, rest[:60])
+        choices = suffixes[prefix, expr[1]]
+        assert choices, prefix
+        for suffix in choices:
+            yield prefix + suffix
+
+
 def test_every_static_text_key_exists():
-    de = json.loads((I18N / "de.json").read_text(encoding="utf-8"))
-    missing = {}
-    for f in _js_files():
-        for k in re.findall(r"\bt\('([\w.]+)'", _src(f)):
-            if k not in de:
-                missing.setdefault(f.name, set()).add(k)
-    assert not missing, missing
+    state = _src(JS / "core/state.js")
+
+    def options(name):
+        declaration = re.search(rf"export const {name} = \[([^\]]+)\]", state)
+        assert declaration, name
+        return [s.strip().strip("'\"") for s in declaration[1].split(",") if s.strip()]
+
+    suffixes = {
+        ("day.", "state.day"): options("DAYS"),
+        ("kreis.", "state.kreis"): options("KREISE"),
+        # Both outcomes of scripts/msv_m1.py, including the absent first-observation case.
+        ("msv.nb.", "r.prior_listing"): ("parallel", "first_observed"),
+    }
+    for lang in ("de", "en"):
+        texts = json.loads(_src(I18N / f"{lang}.json"))
+        missing = {}
+        for f in _js_files():
+            for key in _translation_keys(_src(f), suffixes):
+                if key not in texts:
+                    missing.setdefault(f.name, set()).add(key)
+        assert not missing, (lang, missing)
+
+
+def test_literal_keys_and_unregistered_expressions_are_not_ignored():
+    source = """t('day.'); t('day.' + state.day); t("other")"""
+    domain = {("day.", "state.day"): ("a", "b")}
+    assert list(_translation_keys(source, domain)) == ["day.", "day.a", "day.b", "other"]
+    with pytest.raises(AssertionError):
+        list(_translation_keys("t('day.' + unknown)", domain))
 
 
 def test_every_module_has_navigation_texts():
@@ -83,23 +121,54 @@ def test_every_module_has_navigation_texts():
         assert f"nav.g.{g['id']}" in de, g["id"]
 
 
+def _named_sources(source):
+    """Imports and named re-exports both require an existing source binding."""
+    pattern = r"""\b(import|export)\s*\{([^}]+)\}\s*from\s*['"]([^'"]+)['"]"""
+    for kind, names, target in re.findall(pattern, source):
+        for spec in names.split(","):
+            if spec.strip():
+                parts = re.split(r"\s+as\s+", spec.strip())
+                yield kind, target, parts[0], parts[-1]
+
+
 def _exports(path):
     s = _src(path)
     names = set(re.findall(r"export\s+(?:async\s+)?(?:function|const|let|class)\s+([\w$]+)", s))
     return names
 
 
+def _resolved_exports(path, ancestors=()):
+    path = path.resolve()
+    assert path not in ancestors, f"circular re-export: {path}"
+    names = _exports(path)
+    for kind, target, src, public in _named_sources(_src(path)):
+        if kind == "export":
+            origin = (path.parent / target).resolve()
+            assert origin.is_file(), (path, target)
+            assert src in _resolved_exports(origin, (*ancestors, path)), (path, src, target)
+            names.add(public)
+    return names
+
+
 def test_named_imports_resolve_to_exports():
     problems = []
     for f in _js_files():
-        for names, target in re.findall(r"import\s*\{([^}]+)\}\s*from\s*'([^']+)'", _src(f)):
+        for kind, target, name, _ in _named_sources(_src(f)):
             tgt = (f.parent / target).resolve()
-            assert tgt.exists(), (f.name, target)
-            exp = _exports(tgt)
-            for n in [x.strip().split(" as ")[0] for x in names.split(",") if x.strip()]:
-                if n not in exp:
-                    problems.append(f"{f.relative_to(JS)} imports {n} from {target}")
+            assert tgt.is_file(), (f.name, target)
+            if name not in _resolved_exports(tgt):
+                problems.append(f"{f.relative_to(JS)} {kind}s {name} from {target}")
     assert not problems, problems
+
+
+def test_reexport_requires_real_source_binding(tmp_path):
+    origin, facade = tmp_path / "source.js", tmp_path / "facade.js"
+    origin.write_text("export function helper() {}", encoding="utf-8")
+    facade.write_text("export { helper as publicName } from './source.js';", encoding="utf-8")
+    assert _resolved_exports(facade) == {"publicName"}
+    origin.write_text("export function different() {}", encoding="utf-8")
+    with pytest.raises(AssertionError):
+        _resolved_exports(facade)
 
 
 def test_used_helpers_are_imported():
@@ -161,7 +230,22 @@ def test_legacy_link_redirect_and_module_entry():
 
 
 def test_every_test_file_has_a_quality_center_label():
-    de = json.loads((I18N / "de.json").read_text(encoding="utf-8"))
     files = sorted(p.stem for p in (DASH.parent / "tests").glob("test_*.py"))
-    missing = [f for f in files if f"dq.area.{f}" not in de]
-    assert not missing, missing
+    for lang in ("de", "en"):
+        texts = json.loads(_src(I18N / f"{lang}.json"))
+        missing = [f for f in files if not texts.get(f"dq.area.{f}", "").strip()]
+        assert not missing, (lang, missing)
+
+
+def test_global_selections_used_without_own_filter_are_declared():
+    """A module may use a global selection in its own configuration ("uses"); the context bar then must
+    not call it "not applied". Entries are "tag", "kreis" or "<key>:<param>=<value>"."""
+    used = {}
+    for i in [i for g in _mods()["groups"] for i in g["items"]]:
+        for u in i.get("uses", []):
+            key, _, cond = u.partition(":")
+            assert key in {"tag", "kreis"} and key not in i.get("filters", []), (i["id"], u)
+            assert not cond or re.fullmatch(r"[a-z]+=[a-z]+", cond), (i["id"], u)
+        used[i["id"]] = i.get("uses", [])
+    assert used["berichte"] == ["tag", "kreis:typ=kreis"], "reports use the day always, the district only in the district report"
+

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ingobility · ÖPNV-Analyse VGI-Gebiet</title>
 <meta name="description" content="Ingobility: Analyse- und Entscheidungsunterstützung für den ÖPNV im Gebiet des Verkehrsverbunds Großraum Ingolstadt. Soll-Fahrplandaten (DELFI-GTFS), Zensus 2022 und Grenzwerte der bayerischen Leitlinie zur Nahverkehrsplanung. Unabhängiges Analyseprojekt von Velat Isik.">
-<meta name="theme-color" content="#0A3E4A">
+<meta name="theme-color" content="#0A3440">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ingobility · Mobility Intelligence & Decision Support">
 <meta property="og:description" content="Verkehrsangebot, Netzabdeckung und Qualitätskennzahlen im VGI-Gebiet. Unabhängiges Analyseprojekt auf Basis offener Daten.">
@@ -20,10 +20,19 @@
     if (!l) l = (navigator.language || 'de').slice(0, 2);
     location.replace(l === 'en' ? 'start/en.html' : 'start/');
   }
+  // theme before the first paint (4.0): a stored choice, otherwise the system setting
+  try {
+    var th = localStorage.getItem('ingobility-theme');
+    if (th !== 'light' && th !== 'dark') th = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', th);
+  } catch (e) { /* storage blocked: light */ }
 </script>
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/app.css">
 <link rel="stylesheet" href="assets/css/ds.css">
+<link rel="stylesheet" href="assets/css/report.css">
+<link rel="stylesheet" href="assets/css/msv.css">
+<link rel="stylesheet" href="assets/css/nachtkarte.css">
 <noscript><style>.app { display: none; } .skip { display: none; }</style></noscript>
 </head>
 <body>
@@ -43,6 +52,7 @@
   <aside class="sidebar" id="sidebar" aria-label="Hauptnavigation"></aside>
   <div class="main">
     <header class="topbar" id="topbar"></header>
+    <div class="ctxbar" id="ctxbar" role="region" aria-label="Filter dieser Ansicht" hidden></div>
     <div id="simbanner" class="sim-banner" hidden></div>
     <main class="content" id="content" tabindex="-1">
       <div class="boot" id="boot" role="status" aria-live="polite"><span class="sr-only" id="bootMsg">Ingobility wird geladen …</span>
