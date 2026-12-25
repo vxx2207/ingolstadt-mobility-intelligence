@@ -20,5 +20,16 @@
     "unresolved": 758,
     "sources": 5,
     "license": "CC BY 4.0"
+  },
+  "4.0.1": {
+    "msv": "6aaf371ac22ac7c5e876b1ec27b4b219580207bb403a923ad92bbee59e1eaf2f",
+    "count": 94,
+    "duplicate": 2,
+    "calendar": 10,
+    "comparisons": 39,
+    "findings": 818,
+    "unresolved": 758,
+    "sources": 5,
+    "license": "CC BY 4.0"
   }
 }

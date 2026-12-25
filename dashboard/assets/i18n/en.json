@@ -2773,7 +2773,7 @@
  "nk.zeit.aria": "Line {n}, {r}: {when}, {f} trips from {a} to {b}",
  "nk.zeit.ariaNone": "Line {n}, {r}: no trip on this day",
  "nk.zeit.more": "Show all {n} lines",
- "nk.zeit.hint": "Point at a line and its course lights up on the map.",
+ "nk.zeit.hint": "Choose a line and its course lights up on the map.",
  "nk.ohne.t": "Places without a departure within walking distance",
  "nk.ohne.none": "{when}, every place here has a departure within walking distance.",
  "nk.ohne.ew": "{n} inh.",

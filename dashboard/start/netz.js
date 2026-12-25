@@ -38,25 +38,35 @@ ruhig.addEventListener('change', e => { if (e.matches && doc.classList.contains(
 document.addEventListener('DOMContentLoaded', () => {
   if (!an) { ersatz('start'); return; }
   fetch('netz.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); })
-    .then(D => { try { start(D); } catch (e) { console.error(e); ersatz('fehler'); } })
+    .then(D => start(D).catch(e => { if (e !== AUS) { console.error(e); ersatz('fehler'); } }))
     .catch(() => ersatz('daten'));
 });
 
-function start(D) {
+// Der Aufbau läuft in kleinen Schritten: dazwischen kann der Browser zeichnen und auf Eingaben antworten.
+// (MessageChannel statt setTimeout: Zeitgeber werden in verdeckten Tabs stark gebremst.)
+const AUS = Symbol('Ersatzansicht');
+async function luft() {
+  await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+  if (!doc.classList.contains('an')) throw AUS;         // inzwischen hat die Ersatzansicht übernommen
+}
+
+async function start(D) {
 const $ = i => document.getElementById(i), ov = $('ov'), cv = $('gl'), L = doc.lang === 'en' ? 'en-GB' : 'de-DE';
 const TXT = JSON.parse(document.querySelector('.ui').dataset.text), fill = (s, o) => s.replace(/\{(\w)\}/g, (_, k) => o[k]);
 const fest = q.has('p'); if (fest) doc.classList.add('fest'); const schwelle = q.has('fps') ? +q.get('fps') : 20;
-const T0 = 240, T1 = 1500, HZ = .74, N = 6, f = n => Math.round(n).toLocaleString(L), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
+const T0 = 240, T1 = 1500, HZ = .74, N = 6, NF = new Intl.NumberFormat(L), f = n => NF.format(Math.round(n)), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;
 // ---------- Geometrie ----------
 const halts = []; for (let i = 0; i < D.halte.length; i += 5) halts.push({ p: [D.halte[i], D.halte[i + 1]], d: [D.halte[i + 2], D.halte[i + 3], D.halte[i + 4]] });
 const rings = D.ringe.map(([a, c]) => { const r = []; for (let i = 0; i < c.length; i += 2) r.push([c[i], c[i + 1]]); return [a, r]; });
 let bx = [1e9, -1e9, 1e9, -1e9]; for (const [, r] of rings) for (const [x, y] of r) bx = [Math.min(bx[0], x), Math.max(bx[1], x), Math.min(bx[2], y), Math.max(bx[3], y)];
 const tn = m => (m - T0) / (T1 - T0); let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const mk = (list, k) => { const o = []; for (const p of list) for (const s of p[k]) o.push({ r: p[0], h: p[1], o: p[2], s, a: s + p[2][0], b: s + p[2][p[2].length - 1], z: rnd() }); return o; };
-const trips = [3, 4, 5].map(k => mk(D.muster, k)), neu = mk(D.zusatz, 5);
+const trips = []; for (const k of [3, 4, 5]) { trips.push(mk(D.muster, k)); await luft(); }
+const neu = mk(D.zusatz, 5);
 const segs = Lx => { const v = []; for (const x of Lx) for (let i = 1; i < x.h.length; i++) { const A = halts[x.h[i - 1]].p, B = halts[x.h[i]].p; v.push([A[0], A[1], tn(x.s + x.o[i - 1]), B[0], B[1], tn(x.s + x.o[i]), x.r, x.z, 1]); } return v.sort((a, b) => a[2] - b[2]); };
 const netz = Lx => { const m = new Map(); for (const x of Lx) for (let i = 1; i < x.h.length; i++) { const a = x.h[i - 1], b = x.h[i], k = (a < b ? a + '_' + b : b + '_' + a) + '_' + x.r; m.set(k, (m.get(k) || 0) + 1); } return [...m].map(([k, n]) => { const [a, b, r] = k.split('_').map(Number), A = halts[a].p, B = halts[b].p; return [A[0], A[1], 0, B[0], B[1], 0, r, 0, n]; }); };
 const NS = 180, st = (T1 - T0) / NS, curve = trips.map(a => Array.from({ length: NS + 1 }, (_, i) => { const m = T0 + i * st; let n = 0; for (const x of a) if (m >= x.a && m <= x.b) n++; return n; })), MX = Math.max(...curve[0]);
+await luft();
 const at = (x, m) => { const r = m - x.s, o = x.o; let i = 1; while (i < o.length - 1 && o[i] < r) i++; const A = halts[x.h[i - 1]].p, B = halts[x.h[i]].p, u = o[i] > o[i - 1] ? cl((r - o[i - 1]) / (o[i] - o[i - 1])) : 1; return [mix(A[0], B[0], u), mix(A[1], B[1], u)]; };
 const cen = {}; for (const [ags, r] of rings) { let a = 0, x = 0, y = 0; for (let i = 0; i < r.length - 1; i++) { const p = r[i], s = r[i + 1], w = p[0] * s[1] - s[0] * p[1]; a += w; x += (p[0] + s[0]) * w; y += (p[1] + s[1]) * w; } a = a || 1e-9; if (!cen[ags] || Math.abs(a) > cen[ags][2]) cen[ags] = [x / 3 / a, y / 3 / a, Math.abs(a)]; }
 const dA = new Set(D.dunkel.map(g => g[0])), nd = new Set(D.fallkreis); let nc = [0, 0, 0]; for (const a of nd) { const c = cen[a]; if (c) { nc[0] += c[0] * c[2]; nc[1] += c[1] * c[2]; nc[2] += c[2]; } } nc = [nc[0] / nc[2], nc[1] / nc[2]];
@@ -70,16 +80,20 @@ const LINE = prog(`layout(location=0) in vec2 c;layout(location=1) in vec3 A;lay
 uniform mat4 M;uniform vec2 V,S;uniform float R,W,px;out float t,s,r,v;flat out float w;
 void main(){w=m.z;vec4 a=M*vec4(A.xy,A.z*R,1.),b=M*vec4(B.xy,B.z*R,1.);vec2 d=(b.xy/b.w-a.xy/a.w)*V;d=length(d)<1e-4?vec2(1,0):normalize(d);vec4 p=mix(a,b,c.x);p.xy+=(vec2(-d.y,d.x)*c.y*px*2./V+S)*p.w;t=mix(A.z,B.z,c.x);s=c.y;r=m.x;v=clamp((W*1.12-m.y)/.12,0.,1.);gl_Position=p;}`,
 `in float t,s,r,v;flat in float w;uniform float T,tau,base,hot;uniform vec3 c0,c1;out vec4 o;void main(){if(v<=0.||t<0.)discard;float g=T-t,k=g<0.?0.:exp(-g/tau);float e=1.-abs(s);e*=e*(3.-2.*e);o=vec4(mix(c0,c1,r)*(base*w*mix(1.,2.2,r)+k*hot)*e*v,1.);}`);
+await luft();
 const PT = prog(`layout(location=0) in vec3 a;layout(location=1) in vec4 d;uniform mat4 M;uniform vec2 S;uniform vec3 W;uniform float R,px,mode;out vec4 c;
 void main(){vec4 p=M*vec4(a.xy,a.z*R,1.);p.xy+=S*p.w;gl_Position=p;if(mode>.5){c=vec4(mix(vec3(1.,.86,.6),vec3(.75,.93,1.),d.x)*2.6,1.);if(d.y>.5)c.rgb=vec3(.55,1.,.77)*3.;gl_PointSize=px*(d.x>.5?1.25:1.);}
 else{float on=dot(vec3(greaterThan(d.xyz,vec3(0.))),W);on=smoothstep(d.w-.08,d.w+.08,on*1.16-.08);float n=dot(d.xyz,W);c=vec4(mix(vec3(.10,.17,.19),vec3(1.,.8,.5)*(.28+min(.6,sqrt(n)*.022)),on),1.);gl_PointSize=px*mix(1.15,1.2+min(1.4,sqrt(n)*.05),on);}}`,
 `in vec4 c;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;o=vec4(c.rgb*smoothstep(1.,.35,d),1.);}`);
+await luft();
 const TEX = prog(`layout(location=0) in vec2 c;uniform mat4 M;uniform vec2 S,E;out vec2 u;void main(){vec2 q=vec2(c.x*2.-1.,c.y);u=vec2(c.x,.5-c.y*.5);vec4 p=M*vec4(q*E,0.,1.);p.xy+=S*p.w;gl_Position=p;}`,
 `in vec2 u;uniform sampler2D A,B;uniform float d,n,l;out vec4 o;void main(){vec4 b=texture(B,u);o=vec4(texture(A,u).rgb*l+vec3(1.,.30,.16)*b.r*d*.2+vec3(.4,1.,.75)*b.g*n*.05,1.);}`);
+await luft();
 const FX = prog(`layout(location=0) in vec2 c;out vec2 u;void main(){vec2 q=vec2(c.x*2.-1.,c.y);u=q*.5+.5;gl_Position=vec4(q,0.,1.);}`,
 `in vec2 u;uniform sampler2D A,B;uniform vec2 d;uniform float mode;uniform vec3 bg;out vec4 o;void main(){if(mode<.5){vec3 s=texture(A,u).rgb*.2042;for(int i=1;i<5;i++){float w=i==1?.1802:i==2?.1238:i==3?.0663:.0276;vec2 k=d*(float(i)*1.5);s+=(texture(A,u+k).rgb+texture(A,u-k).rgb)*w;}o=vec4(s,1.);}
 else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.75;c=1.-exp(-c*1.25);o=vec4(bg+(1.-bg)*c,1.);}}`);
 // angestrahlte Wahrzeichen (Szenen 1, 4 und 5): LoD2-Modelle in Dezimetern um ihren Ort, indizierte Dreiecke
+await luft();
 const BAU = prog(`layout(location=0) in vec3 p;uniform mat4 M;uniform vec2 S;uniform vec3 O;uniform float sk;out vec3 m;void main(){m=p*.1;vec4 o=M*vec4(O.xy+p.xy*sk,p.z*sk+O.z,1.);o.xy+=S*o.w;gl_Position=o;}`,
 `in vec3 m;uniform float a,hm;out vec4 o;void main(){vec3 n=cross(dFdx(m),dFdy(m));float l=length(n);n=l>1e-9?n/l:vec3(0.,0.,1.);float top=smoothstep(.35,.6,abs(n.z)),side=.6+.4*abs(n.x*.8+n.y*.6);o=vec4(vec3(.93,.95,1.)*mix(side,1.05,top)*mix(1.,.5,clamp(m.z/hm,0.,1.))*a,1.);}`);
 const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]), gl.STATIC_DRAW);
@@ -89,15 +103,22 @@ const lines = d => { const n = d.length, fl = new Float32Array(n * 44), x = new 
   const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, fl, gl.STATIC_DRAW); [[0, 2, 0], [1, 3, 8], [2, 3, 20], [3, 3, 32]].forEach(([l, c, q2]) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, c, gl.FLOAT, false, 44, q2); }); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, x, gl.STATIC_DRAW); let lang = 0; for (const z of d) lang = Math.max(lang, z[5] - z[2]); return { v, n, a: Float32Array.from(d, z => z[2]), lang }; };
 const von = (Lx, t) => { let a = 0, b = Lx.n; while (a < b) { const m = a + b >> 1; Lx.a[m] < t ? a = m + 1 : b = m; } return a; }, zeig = (Lx, a = 0, b = Lx.n) => { if (b <= a) return; gl.bindVertexArray(Lx.v); gl.drawElements(gl.TRIANGLES, (b - a) * 6, gl.UNSIGNED_INT, a * 24); };
 const pts = (d, u) => { const v = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, u); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 28, 12); return { v, b, n: d.length / 7 }; };
-const LB = trips.map(l => lines(segs(l))), LF = trips.map(l => lines(netz(l))), LN = lines(segs(neu)), HP = pts(new Float32Array(halts.flatMap(h => [h.p[0], h.p[1], 0, h.d[0], h.d[1], h.d[2], rnd()])), gl.STATIC_DRAW), hd = new Float32Array(7 * 400), HD = pts(hd, gl.DYNAMIC_DRAW);
+const LB = [], LF = [];
+for (const l of trips) { await luft(); const s = segs(l); await luft(); LB.push(lines(s)); await luft(); LF.push(lines(netz(l))); }
+await luft();
+const LN = lines(segs(neu)), HP = pts(new Float32Array(halts.flatMap(h => [h.p[0], h.p[1], 0, h.d[0], h.d[1], h.d[2], rnd()])), gl.STATIC_DRAW), hd = new Float32Array(7 * 400), HD = pts(hd, gl.DYNAMIC_DRAW);
 const MU = D.mu || 0, WB = (D.wahrzeichen || []).map(w => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Int16Array(w.v), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.SHORT, false, 6, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(w.i), gl.STATIC_DRAW); const e = document.createElement('span'); e.className = 'wz'; e.textContent = w.o; ov.append(e); return { o: w.o, h: w.h, r: w.r, p: w.p, v, c: w.i.length, e, b: 0 }; });
 const EX = (bx[1] - bx[0]) / 2 * 1.02, EY = .51, tex = dr => { const c = document.createElement('canvas'); c.height = 1500; c.width = Math.round(1500 * EX / EY); const g = c.getContext('2d'), X = p => [(p[0] / EX * .5 + .5) * c.width, (.5 - p[1] / EY * .5) * c.height]; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); dr(g, r => { g.beginPath(); r.forEach((p, i) => i ? g.lineTo(...X(p)) : g.moveTo(...X(p))); g.closePath(); }); const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); const an2 = gl.getExtension('EXT_texture_filter_anisotropic'); if (an2) gl.texParameterf(gl.TEXTURE_2D, an2.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
-const TA = tex((g, path) => { for (const [, r] of rings) { path(r); g.fillStyle = '#09151a'; g.fill(); } for (const [, r] of rings) { path(r); g.strokeStyle = '#1c343d'; g.lineWidth = 2; g.stroke(); } }), TB = tex((g, path) => { g.globalCompositeOperation = 'lighter'; for (const [a, r] of rings) { if (dA.has(a)) { path(r); g.fillStyle = '#660000'; g.fill(); g.strokeStyle = '#cc0000'; g.lineWidth = 3; g.stroke(); } if (nd.has(a)) { path(r); g.fillStyle = '#00aa00'; g.fill(); } } });
+await luft();
+const TA = tex((g, path) => { for (const [, r] of rings) { path(r); g.fillStyle = '#09151a'; g.fill(); } for (const [, r] of rings) { path(r); g.strokeStyle = '#1c343d'; g.lineWidth = 2; g.stroke(); } });
+await luft();
+const TB = tex((g, path) => { g.globalCompositeOperation = 'lighter'; for (const [a, r] of rings) { if (dA.has(a)) { path(r); g.fillStyle = '#660000'; g.fill(); g.strokeStyle = '#cc0000'; g.lineWidth = 3; g.stroke(); } if (nd.has(a)) { path(r); g.fillStyle = '#00aa00'; g.fill(); } } });
+await luft();                                           // letzte Pause: ab hier greifen Ereignisse auf alles Folgende zu
 let W, H, DPR, cap = Math.min(1.6, devicePixelRatio || 1), F = [];
 const fbo = (w, h, tief) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); half ? gl.texImage2D(gl.TEXTURE_2D, 0, gl.R11F_G11F_B10F, w, h, 0, gl.RGB, gl.HALF_FLOAT, null) : gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); const b = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, b); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); let z = null; if (tief) { z = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, z); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, z); } return { t, b, w, h, z }; };
-let frei = [], kopfH = 64;
+let frei = [], kopfH = 64, tlW = 0, tlH = 0, tlO = 0, tlBild = null;
 // freie Höhe über jedem Szenentext (Anteil der Fensterhöhe), für die Kamera auf kleinen Hochformaten
-const messen = () => { const ui = document.querySelector('.ui'), pt = parseFloat(getComputedStyle(ui).paddingTop) || 0; kopfH = pt; frei = [...document.querySelectorAll('.p')].map(e => (e.offsetTop - pt) / innerHeight); };
+const messen = () => { const ui = document.querySelector('.ui'), pt = parseFloat(getComputedStyle(ui).paddingTop) || 0; kopfH = pt; frei = [...document.querySelectorAll('.p')].map(e => (e.offsetTop - pt) / innerHeight); tlW = $('tl').clientWidth; tlH = $('tl').clientHeight; tlO = $('tl').offsetHeight; tlBild = null; };
 function size() { messen(); W = innerWidth; H = innerHeight; DPR = cap; cv.width = W * DPR; cv.height = H * DPR; F.forEach(x => { if (x.z) gl.deleteRenderbuffer(x.z); gl.deleteTexture(x.t); gl.deleteFramebuffer(x.b); }); const w = cv.width, h = cv.height, s = 4; F = [fbo(w, h, true), fbo(w / s | 0, h / s | 0), fbo(w / s | 0, h / s | 0)]; $('len').style.height = (1.2 * (N - 1) + 1) * 100 + 'vh'; dirty = true; }
 // ---------- Kamera ----------
 const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[c * 4 + r] += a[k * 4 + r] * b[c * 4 + k]; return o; }, nrm = a => { const l = Math.hypot(...a); return a.map(x => x / l); }, crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -126,8 +147,22 @@ const scrub = e => { const r = tl.getBoundingClientRect(); setT(T0 + cl((e.clien
 tl.addEventListener('pointerdown', e => { tl.setPointerCapture(e.pointerId); scrub(e); tl.onpointermove = scrub; });
 tl.addEventListener('pointerup', () => { tl.onpointermove = null; }); tl.addEventListener('pointercancel', () => { tl.onpointermove = null; });
 tl.addEventListener('keydown', e => { const k = { ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -60, PageUp: 60 }[e.key]; if (k) setT(t + k); else if (e.key === 'Home') setT(T0); else if (e.key === 'End') setT(T1); else return; e.preventDefault(); });
-function time(d) { const w = tl.clientWidth, h = tl.clientHeight, r = devicePixelRatio || 1; if (!w || !h) return; if (tl.width !== Math.round(w * r) || tl.height !== Math.round(h * r)) { tl.width = Math.round(w * r); tl.height = Math.round(h * r); } tx.setTransform(r, 0, 0, r, 0, 0); tx.clearRect(0, 0, w, h); const X = m => tn(m) * w, b = h - 26, Y = n => b - n / MX * (b - 6), path = c => { tx.beginPath(); tx.moveTo(0, b); for (let i = 0; i <= NS; i++) tx.lineTo(X(T0 + i * st), Y(c[i])); tx.lineTo(w, b); tx.closePath(); };
-  path(curve[0]); tx.fillStyle = 'rgba(60,90,100,.28)'; tx.fill(); if (d) { tx.strokeStyle = '#4a6a75'; tx.lineWidth = 1.1; tx.stroke(); } path(curve[d]); tx.fillStyle = 'rgba(255,198,110,.3)'; tx.fill(); tx.save(); tx.beginPath(); tx.rect(0, 0, X(t), h); tx.clip(); path(curve[d]); tx.fillStyle = '#ffc66e'; tx.fill(); tx.restore(); tx.fillStyle = '#97aab0'; tx.font = `14px ${getComputedStyle(document.body).fontFamily}`; tx.textAlign = 'center'; for (let k = 6; k <= 24; k += w < 600 ? 6 : 3) tx.fillText(fill(TXT.hour, { h: k }), Math.min(w - 24, X(k * 60)), h - 6); tx.fillStyle = '#f5f0e4'; tx.fillRect(X(t) - 1, 0, 2, b); }
+// Kurven und Beschriftung liegen fertig in zwei Bildern (gedämpft und hell); je Bild bewegen sich nur die helle Füllung und der Zeiger
+function time(d) {
+  const w = tlW, h = tlH, r = devicePixelRatio || 1, pw = Math.round(w * r), ph = Math.round(h * r); if (!w || !h) return;
+  if (tl.width !== pw || tl.height !== ph) { tl.width = pw; tl.height = ph; }
+  const X = m => tn(m) * w, b = h - 26, x = X(t);
+  if (!tlBild || tlBild.d !== d || tlBild.r !== r) {
+    const Y = n => b - n / MX * (b - 6), schrift = getComputedStyle(document.body).fontFamily;
+    const bild = zeichne => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; const g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); zeichne(g, k => { g.beginPath(); g.moveTo(0, b); for (let i = 0; i <= NS; i++) g.lineTo(X(T0 + i * st), Y(k[i])); g.lineTo(w, b); g.closePath(); }); return c; };
+    tlBild = { d, r,
+      matt: bild((g, kurve) => { kurve(curve[0]); g.fillStyle = 'rgba(60,90,100,.28)'; g.fill(); if (d) { g.strokeStyle = '#4a6a75'; g.lineWidth = 1.1; g.stroke(); } kurve(curve[d]); g.fillStyle = 'rgba(255,198,110,.3)'; g.fill(); g.fillStyle = '#97aab0'; g.font = `14px ${schrift}`; g.textAlign = 'center'; for (let k = 6; k <= 24; k += w < 600 ? 6 : 3) g.fillText(fill(TXT.hour, { h: k }), Math.min(w - 24, X(k * 60)), h - 6); }),
+      hell: bild((g, kurve) => { kurve(curve[d]); g.fillStyle = '#ffc66e'; g.fill(); }) };
+  }
+  tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(0, 0, pw, ph); tx.drawImage(tlBild.matt, 0, 0);
+  tx.save(); tx.beginPath(); tx.rect(0, 0, x * r, ph); tx.clip(); tx.drawImage(tlBild.hell, 0, 0); tx.restore();
+  tx.setTransform(r, 0, 0, r, 0, 0); tx.fillStyle = '#f5f0e4'; tx.fillRect(x - 1, 0, 2, b);
+}
 // ---------- Bild ----------
 function draw(dt, roh = dt) {
   const g0 = goal(); p = fest ? g0 : p + (g0 - p) * Math.min(1, roh * .006); if (Math.abs(g0 - p) < .0005) p = g0; p = cl(p, 0, N - 1); const sc = Math.round(p);
@@ -166,9 +201,10 @@ function draw(dt, roh = dt) {
   for (const [a, b, x, y] of [[0, 1, 1, 0], [1, 2, 0, 1], [2, 1, 2.2, 0], [1, 2, 0, 2.2]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, F[b].b); gl.viewport(0, 0, F[b].w, F[b].h); gl.bindTexture(gl.TEXTURE_2D, F[a].t); gl.uniform2f(FX.u.d, x / F[b].w, y / F[b].h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(FX.u.mode, 1); gl.uniform3f(FX.u.bg, .043, .086, .11); gl.bindTexture(gl.TEXTURE_2D, F[0].t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, F[2].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   // Texte
-  const dn = ss(2.2, 2.7, p) * (tl.offsetHeight + 60) * (port ? .82 : .42); pan.forEach((e, i) => { const o = 1 - ss(.22, .46, Math.abs(p - i)); e.style.opacity = o; e.style.visibility = o > .02 ? 'visible' : 'hidden'; e.style.transform = `translateY(${(i - p) * 46 + dn}px)`; });
-  numEl.textContent = f(mix(nN[0], nN[2], auto)); const lo = p > 2.45; clock.classList.toggle('aus', lo); tl.classList.toggle('aus', lo); cue.classList.toggle('aus', p > .3);
-  const hh = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0'); $('c').textContent = hh; $('n').textContent = all === 1 ? TXT.one : fill(TXT.on, { n: f(all) }); const ci = cl(Math.round((t - T0) / st), 0, NS); $('w').textContent = d ? fill(TXT.w, { n: f(curve[0][ci]) }) : fill(TXT.so, { n: f(curve[2][ci]) }); if (tl.getAttribute('aria-valuetext') !== hh) { tl.setAttribute('aria-valuenow', Math.round(t)); tl.setAttribute('aria-valuetext', hh); } if (!lo) time(d);
+  const dn = ss(2.2, 2.7, p) * (tlO + 60) * (port ? .82 : .42); pan.forEach((e, i) => { const o = 1 - ss(.22, .46, Math.abs(p - i)); e.style.opacity = o; e.style.visibility = o > .02 ? 'visible' : 'hidden'; e.style.transform = `translateY(${(i - p) * 46 + dn}px)`; });
+  const text = (e, x) => { if (e.textContent !== x) e.textContent = x; };   // gleicher Text: nichts neu berechnen
+  text(numEl, f(mix(nN[0], nN[2], auto))); const lo = p > 2.45; clock.classList.toggle('aus', lo); tl.classList.toggle('aus', lo); cue.classList.toggle('aus', p > .3);
+  const hh = String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(t % 60)).padStart(2, '0'); text($('c'), hh); text($('n'), all === 1 ? TXT.one : fill(TXT.on, { n: f(all) })); const ci = cl(Math.round((t - T0) / st), 0, NS); text($('w'), d ? fill(TXT.w, { n: f(curve[0][ci]) }) : fill(TXT.so, { n: f(curve[2][ci]) })); if (tl.getAttribute('aria-valuetext') !== hh) { tl.setAttribute('aria-valuenow', Math.round(t)); tl.setAttribute('aria-valuetext', hh); } if (!lo) time(d);
   const ho = ss(.6, .95, k.r); for (const [h, s] of hrs) { if (ho < .02) { s.style.opacity = 0; continue; } const a = prj(0, 0, tn(h * 60) * R), hx = Math.min(W - (port ? 74 : 86), a[0] + (port ? W * .36 : H * .46)); s.style.opacity = ho; s.style.transform = `translate(${hx}px,${a[1] - 10}px)`; }
   // Gemeindenamen: nie auf einem anderen Text (Szenentext, Kopf, andere Namen)
   for (const [a, s, w] of gs) { const c = cen[a]; if (s3 < .03 || !c) { s.style.opacity = 0; continue; } const pa = prj(c[0], c[1], 0), b = [pa[0] - w / 2, pa[1] - 9, pa[0] + w / 2, pa[1] + 9], hit = !frei2(b) || b[2] > W - 6 || b[0] < (port || q.has('bild') ? 4 : W * .46) || b[1] < 0 || b[3] > H; s.style.opacity = hit ? 0 : s3; if (!hit) { used.push(b); s.style.transform = `translate(${b[0]}px,${b[1]}px)`; } }

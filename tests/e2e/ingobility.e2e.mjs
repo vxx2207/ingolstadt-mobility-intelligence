@@ -38,6 +38,9 @@ async function check(name, fn) {
   catch (e) { failures++; results.push(['FAIL', `${name}: ${e.message.split('\n')[0]}`, Date.now() - t0]); if (process.env.E2E_SHOTS && globalThis.__page) await globalThis.__page.screenshot({ path: path.join(process.env.E2E_SHOTS, `${results.length}.png`) }).catch(() => {}); }
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
+// Playwright loads its own file (chrome://juggler/…) into every worker of a page in Firefox. When the page is left
+// while the map library starts its workers, Firefox reports that file as aborted. Only this message is not an app error.
+const driver = m => /NS_BINDING_ABORTED/.test(m.text()) && /file: "chrome:\/\/juggler\//.test(m.text());
 
 // A goto that only changes the part after # returns before the app has handled it (seen in WebKit), and elements of the
 // previous view still match. So wait until the router has replaced that view and the page has the language of the
@@ -79,7 +82,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   // Firefox reports the same tile as a blocked request plus a bare "Error", WebKit as "Error: Load failed" (both from the map library)
   const tileText = m => (FF && (/^\[JavaScript Error: "Cross-Origin Request Blocked: .* at https:\/\/tile\.openstreetmap\.org\//.test(m.text()) || (m.text() === 'Error' && /\/plotly-[\d.]+\.min\.js/.test(m.location().url))))
     || (WK && m.text() === 'Error: Load failed' && /\/plotly-[\d.]+\.min\.js/.test(m.location().url));
-  page.on('console', m => { if (m.type() === 'error' && !/WebGL|GL Driver|Failed to load resource|Failed to fetch|Mapbox error/i.test(m.text()) && !tileText(m)) errors.push(m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !/WebGL|GL Driver|Failed to load resource|Failed to fetch|Mapbox error/i.test(m.text()) && !tileText(m) && !driver(m)) errors.push(m.text()); });
   const B = label;
   const open = async (hash, wait = '.ph h1, .exh h1') => { await page.goto(`${base}/index.html${hash}`); await page.waitForSelector(wait, { timeout: 20000 }); };
 
@@ -406,6 +409,69 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
   await ctx.close();
 
   // failure scenarios in fresh contexts
+  // 4.0.1: the legend shows the colours the areas really have, in both modes
+  for (const scheme of ['light', 'dark']) await check(`${B}: coverage classes have the same colours in legend, list and map (${scheme})`, async () => {
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: scheme });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    const p = await c.newPage();
+    try {
+      await p.goto(`${base}/index.html#/abdeckung`);
+      await p.waitForSelector('#abMap .map-legend .cls', { state: 'attached', timeout: 40000 });
+      const r = await p.evaluate(() => {
+        const rgb = v => { const e = document.createElement('i'); e.style.color = v; document.body.append(e); const x = getComputedStyle(e).color; e.remove(); return x; };
+        const gem = document.querySelector('#abMap .js-plotly-plot').data.find(x => x.name === 'gem');
+        const map = [...new Set(gem.colorscale.map(x => rgb(x[1])))].reverse();
+        const legend = [...document.querySelectorAll('#abMap .map-legend .cls i')].map(e => getComputedStyle(e).backgroundColor);
+        const list = [...new Set([...document.querySelectorAll('#abList .ab4-q i')].map(e => getComputedStyle(e).backgroundColor))];
+        return { theme: document.documentElement.dataset.theme, map, legend, list };
+      });
+      assert(r.theme === scheme, `theme ${r.theme}`);
+      assert(r.legend.length === 5 && JSON.stringify(r.legend) === JSON.stringify(r.map), `legend ${r.legend} / map ${r.map}`);
+      assert(r.list.length > 1 && r.list.every(x => r.map.includes(x)), `list ${r.list} / map ${r.map}`);
+    } finally { await c.close(); }
+  });
+
+  // 4.0.1: zoom buttons and the source link of every map are free, whether the layer list is open or closed
+  for (const [w, h] of [[390, 844], [1440, 900]]) await check(`${B}: zoom buttons and source link are not covered on any map (${w} px)`, async () => {
+    const c = await browser.newContext({ viewport: { width: w, height: h } });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    const p = await c.newPage(), bad = [];
+    try {
+      for (const [view, host] of [['uebersicht', '#exMap'], ['abdeckung', '#abMap'], ['luecken', '#luMap'], ['gemeinden', '#gmMap'], ['haltestellen', '#hsMap']]) {
+        await p.goto(`${base}/index.html#/${view}`);
+        await p.waitForSelector(`${host} .map-layers`, { state: 'attached', timeout: 20000 });
+        await p.evaluate(s => { const e = document.querySelector(s); if (e.hidden) document.querySelector('[data-seg="abView"] button, #abView button')?.click(); e.scrollIntoView({ block: 'center' }); }, host);
+        await p.waitForFunction(s => document.querySelectorAll(`${s} .modebar-btn`).length > 0, host, { timeout: 40000 });
+        for (const open of [false, true]) {
+          const now = await p.evaluate(s => !document.querySelector(`${s} .map-layers`).classList.contains('closed'), host);
+          if (now !== open) await p.locator(`${host} .map-layers .h`).click();
+          const r = await p.evaluate(s => {
+            const free = e => { e.scrollIntoView({ block: 'center' }); const b = e.getClientRects()[0], x = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!x && (e === x || e.contains(x)); };
+            const bar = [...document.querySelectorAll(`${s} .modebar-btn`)], link = document.querySelector(`${s} .map-attr a`);
+            return { n: bar.length, covered: bar.filter(e => !free(e)).map(e => e.dataset.title), link: free(link) };
+          }, host);
+          if (!r.n || r.covered.length || !r.link) bad.push(`${view} ${open ? 'open' : 'closed'}: ${JSON.stringify(r)}`);
+        }
+      }
+      assert(!bad.length, bad.join(' | '));
+    } finally { await c.close(); }
+  });
+
+  // 4.0.1: on a phone the overview answers first; the map library loads only when the map comes near
+  await check(`${B}: overview on a phone shows answer and key figures before the map library loads`, async () => {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await c.route('**/tile.openstreetmap.org/**', r => r.abort());
+    const p = await c.newPage(); let lib = 0; p.on('request', r => { if (/plotly/.test(r.url())) lib++; });
+    try {
+      await p.goto(`${base}/index.html#/uebersicht`);
+      await p.waitForSelector('.kpis.hero4 .kpi', { timeout: 20000 }); await p.waitForTimeout(1500);
+      assert(lib === 0, 'map library loaded although the map is far below the visible area');
+      await p.locator('#exMap').scrollIntoViewIfNeeded();
+      await p.waitForSelector('#exMap .map-legend .lg-t', { timeout: 40000 });
+      assert(lib === 1, `map library requested ${lib} times`);
+    } finally { await c.close(); }
+  });
+
   await check(`${B}: missing municipal boundaries are reported in the legend`, async () => {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     await c.route('**/gemeinden.geojson', r => r.fulfill({ status: 404, body: '' }));
@@ -1889,7 +1955,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const rp = await rc.newPage();
     const rerr = [];
     rp.on('pageerror', e => rerr.push(e.message));
-    rp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) rerr.push(m.text()); });
+    rp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text()) && !driver(m)) rerr.push(m.text()); });
     const ropen = async hash => { await rp.goto('about:blank'); await rp.goto(`${base}/index.html${hash}`); await rp.waitForSelector('#rpCfg .rp-type', { timeout: 20000 }); };
     const kpiText = async id => rp.evaluate(i => { const c = [...document.querySelectorAll('.rp-kpi')].find(k => k.querySelector('.rp-kpi-l span').textContent === i); return c ? c.querySelector('.rp-kpi-v').textContent : null; }, id);
 
@@ -2035,7 +2101,7 @@ async function suite(browserType, base, label = browserType.name(), opts = {}) {
     const mp = await mc.newPage();
     const merr = [];
     mp.on('pageerror', e => merr.push(e.message));
-    mp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text())) merr.push(m.text()); });
+    mp.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/i.test(m.text()) && !driver(m)) merr.push(m.text()); });
     const mopen = async hash => { await mp.goto('about:blank'); await mp.goto(`${base}/index.html${hash}`); await mp.waitForSelector('#msvTab', { timeout: 20000 }); await mp.waitForFunction(() => !document.querySelector('#content').getAttribute('aria-busy')); };
     const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/modules.json'))).version;
     const target = JSON.parse(fs.readFileSync(path.join(ROOT, '../tests/foundation/msv-versions.json')))[version];

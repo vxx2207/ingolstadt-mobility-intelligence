@@ -6,7 +6,7 @@ Ingobility verbindet Fahrpläne, Zensusdaten und modellierte Fußwege. Die Anwen
 
 [Öffentliche Anwendung](https://vxx2207.github.io/ingolstadt-mobility-intelligence/) · [Release Notes](RELEASE-NOTES-4.0.0.md) · [Daten und Lizenzen](LICENSE-REVIEW.md) · [Changelog](CHANGELOG.md)
 
-**Status: 4.0.0, veröffentlicht am 22.12.2026.** Der Link öffnet diese Version. Die folgenden Screenshots stammen aus der lokalen Prüfung von **4.0.0** mit der öffentlichen Datenvariante.
+**Status: 4.0.1, veröffentlicht am 25.12.2026.** Eine Korrekturversion zu 4.0.0 vom 22.12.2026. Der Link öffnet diese Version. Die folgenden Screenshots stammen aus der lokalen Prüfung von **4.0.0** mit der öffentlichen Datenvariante.
 
 ![Startseite „Ein Tag im Netz“: jede geplante Fahrt eines Werktags als Lichtpunkt auf der Karte der Region, darunter der Tagesverlauf](docs/img/4.0.0/startseite.jpg)
 

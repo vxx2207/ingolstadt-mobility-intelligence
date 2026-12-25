@@ -567,7 +567,7 @@ dialog.modal::backdrop { background: rgba(11, 25, 44, .45); }
 
 /* map legend classes */
 .map-legend .cls { display: grid; grid-template-columns: 14px 1fr; gap: 6px; align-items: center; line-height: 1.6; color: var(--text-2); }
-.map-legend .cls i { width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(15,23,42,.15); }
+.map-legend .cls i { background: var(--k); width: 14px; height: 10px; border-radius: 2px; border: 1px solid rgba(15,23,42,.15); }
 .map-legend .src { font-size: 10.5px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
 .map-legend .sq { width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .map-legend { max-height: calc(100% - 20px); overflow: auto; }

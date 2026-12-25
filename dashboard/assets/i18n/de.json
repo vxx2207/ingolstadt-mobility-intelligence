@@ -2773,7 +2773,7 @@
  "nk.zeit.aria": "Linie {n}, {r}: {when} {f} Fahrten von {a} bis {b}",
  "nk.zeit.ariaNone": "Linie {n}, {r}: an diesem Tag keine Fahrt",
  "nk.zeit.more": "Alle {n} Linien zeigen",
- "nk.zeit.hint": "Zeig auf eine Linie, dann leuchtet ihr Weg auf der Karte.",
+ "nk.zeit.hint": "Wähle eine Linie, dann leuchtet ihr Weg auf der Karte.",
  "nk.ohne.t": "Ortschaften ohne Abfahrt in Gehweite",
  "nk.ohne.none": "{when} hat jede Ortschaft hier eine Abfahrt in Gehweite.",
  "nk.ohne.ew": "{n} Einw.",

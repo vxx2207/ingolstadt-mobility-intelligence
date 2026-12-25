@@ -246,7 +246,13 @@ function draw(root, grund) {
     byId('nkHeim').onclick = () => { st.ln = -1; if (SC) SC.target(true); show(); url(); };
     pressed(); relayout();
   }
-  function pickLine(i) { if (!MD.lin || !MD.lin.L[i]) return; st.ln = i; st.wz = -1; st.hl = -1; st.pt = null; st.frage = ''; tour(false); if (SC) SC.target(true); showLine(); url(); }
+  // one column (phone): the lists lie below the map, so after a choice there the map comes back into view
+  const zurKarte = () => {
+    const m = byId('nkMap'); if (!m || !nk.classList.contains('nk-stack')) return;
+    const r = m.getBoundingClientRect(); if (Math.min(r.bottom, innerHeight) - Math.max(r.top, 0) >= r.height * .6) return;
+    m.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  function pickLine(i) { if (!MD.lin || !MD.lin.L[i]) return; st.ln = i; st.wz = -1; st.hl = -1; st.pt = null; st.frage = ''; tour(false); if (SC) SC.target(true); showLine(); url(); zurKarte(); }
   function showWz() {
     const w = WZ[st.wz], l = near(w.p), da = l.some(x => x.m <= x.r), x = l[0], list = mine();
     root.querySelector('.nk').classList.add('nk-imwz'); root.querySelector('.nk').classList.remove('nk-gem');
@@ -306,7 +312,7 @@ function draw(root, grund) {
     const host = V.ersatz ? document.createElement('ul') : o, max = dark.length > 10 ? 8 : dark.length;
     const item = r => {
       const k = document.createElement(V.ersatz ? 'li' : 'button'); k.textContent = `${r[0]} · ${t('nk.ohne.ew', { n: fmt(r[4]) })}${day && r[5] ? ` · ${t('nk.ohne.wt')}` : ''}`;
-      if (!V.ersatz) { k.type = 'button'; k.onclick = () => { st.pt = MD.P(r[2] / 1e5, r[3] / 1e5); st.ptn = r[0]; if (SC) SC.target(true); }; }
+      if (!V.ersatz) { k.type = 'button'; k.onclick = () => { st.pt = MD.P(r[2] / 1e5, r[3] / 1e5); st.ptn = r[0]; if (SC) SC.target(true); zurKarte(); }; }
       return k;
     };
     dark.slice(0, max).forEach(r => host.append(item(r)));
@@ -565,11 +571,14 @@ else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.8;c=1.-exp(-c*1.2);o=vec4(bg+(1.-
   const VQ = va(new Float32Array([0, -1, 1, -1, 0, 1, 1, 1]), 2, [[0, 2, 0]]);
   // buffers of the selected line, rebuilt when the selection changes
   let LB = null, LBi = -2; const VB = gl.createVertexArray(), VBb = gl.createBuffer(); gl.bindVertexArray(VB); gl.bindBuffer(gl.ARRAY_BUFFER, VBb); gl.bufferData(gl.ARRAY_BUFFER, 4096 * 8, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
-  const lnr = document.createElement('span'); lnr.className = 'nk-lnr'; ov.append(lnr);
+  const lnr = document.createElement('span'); lnr.className = 'nk-lnr'; ov.append(lnr); let lnrT = '', lnrB = 40;
   // outside the line view the number goes at once (no fade): names of places may take its place in the same frame
   const hideLnr = () => { if (lnr.style.opacity !== '0') { lnr.style.transition = 'none'; lnr.style.opacity = 0; } };
   // names of places without a departure within walking distance (municipality view), one pool of labels
-  const ON = Array.from({ length: 14 }, () => { const e = document.createElement('span'); e.className = 'nk-ortn'; ov.append(e); return { e, t: '', b: 0, o: -1 }; });
+  const ON = Array.from({ length: 14 }, () => { const e = document.createElement('span'); e.className = 'nk-ortn'; ov.append(e); return { e, t: '', o: -1 }; });
+  // widths of these names, measured once per municipality in one go: measuring while drawing makes the browser lay out the page for every name
+  const breiten = names => { const es = names.map(n => { const e = document.createElement('span'); e.className = 'nk-ortn'; e.textContent = n; ov.append(e); return e; }), w = es.map(e => e.offsetWidth); es.forEach(e => e.remove()); return w; };
+  if (document.fonts) document.fonts.ready.then(() => ortP.clear());
   const ortP = new Map();
   // all lines of the selected municipality, thin and dim: one ribbon buffer for buses, one for rail
   let GB = null, GBi = -2;
@@ -713,14 +722,13 @@ else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.8;c=1.-exp(-c*1.2);o=vec4(bg+(1.-
     // places without a departure within walking distance: dim names in the municipality view, never on other text
     const og = !lm && s.sel >= 0 && s.wz < 0 && MD.orte ? MD.orte.gemeinden[G[s.sel].a] : null; let on2 = 0;
     if (og) {
-      if (!ortP.has(s.sel)) ortP.set(s.sel, og.orte.map(r => MD.P(r[2] / 1e5, r[3] / 1e5)));
-      const pp = ortP.get(s.sel);
+      if (!ortP.has(s.sel)) ortP.set(s.sel, { p: og.orte.map(r => MD.P(r[2] / 1e5, r[3] / 1e5)), b: breiten(og.orte.map(r => r[0])) });
+      const { p: pp, b: pb } = ortP.get(s.sel);
       for (let j = 0; j < og.orte.length && on2 < ON.length; j++) {
         const r = og.orte[j]; if (r[4] <= 0 || r[5 + s.day]) continue;
-        const q = prj(pp[j][0], pp[j][1], 0), l = ON[on2];
-        if (l.t !== r[0]) { l.e.textContent = l.t = r[0]; l.b = l.e.offsetWidth; }
-        const b = [q[0] - l.b / 2, q[1] - 10, q[0] + l.b / 2, q[1] + 9];
+        const q = prj(pp[j][0], pp[j][1], 0), b = [q[0] - pb[j] / 2, q[1] - 10, q[0] + pb[j] / 2, q[1] + 9];
         if (!free(b)) continue;
+        const l = ON[on2]; if (l.t !== r[0]) l.e.textContent = l.t = r[0];
         taken.push(b); on2++; l.e.classList.toggle('an', s.ptn === r[0]); l.e.style.transform = `translate(${Math.round(b[0])}px,${Math.round(b[1])}px)`;
         if (l.o !== 1) { l.e.style.opacity = 1; l.o = 1; }
       }
@@ -755,8 +763,9 @@ else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.8;c=1.-exp(-c*1.2);o=vec4(bg+(1.-
       const u = root && root.querySelector('#nkUhr'); if (u) { const tx = t('nk.line.now', { t: hhmm(s.uhr), n: fmt(fz) }); if (u.textContent !== tx) u.textContent = tx; }
       // line number at the middle of the busiest path, never on other text
       const pth = B.g.paths[l.mu.reduce((bi, m, j) => (m.z[s.day].length + m.z[0].length > l.mu[bi].z[s.day].length + l.mu[bi].z[0].length ? j : bi), 0)], mid = pth.pts[Math.floor(pth.pts.length / 2)], a = prj(...mid);
-      lnr.textContent = l.n; const bw = lnr.offsetWidth || 40, bb = [a[0] - bw / 2, a[1] - 34, a[0] + bw / 2, a[1] - 8], ok = !blocks.some(u2 => bb[0] < u2[2] + 4 && bb[2] > u2[0] - 4 && bb[1] < u2[3] + 2 && bb[3] > u2[1] - 2) && bb[0] > 2 && bb[2] < W - 2 && bb[1] > 2 && bb[3] < Hh - 2;
-      lnr.className = `nk-lnr ${l.art}`; lnr.style.transition = ''; lnr.style.opacity = ok ? 1 : 0; lnr.style.transform = `translate(${Math.round(bb[0])}px,${Math.round(bb[1])}px)`;
+      if (lnrT !== l.id) { lnrT = l.id; lnr.className = `nk-lnr ${l.art}`; lnr.textContent = l.n; lnrB = lnr.offsetWidth || 40; }
+      const bw = lnrB, bb = [a[0] - bw / 2, a[1] - 34, a[0] + bw / 2, a[1] - 8], ok = !blocks.some(u2 => bb[0] < u2[2] + 4 && bb[2] > u2[0] - 4 && bb[1] < u2[3] + 2 && bb[3] > u2[1] - 2) && bb[0] > 2 && bb[2] < W - 2 && bb[1] > 2 && bb[3] < Hh - 2;
+      lnr.style.transition = ''; lnr.style.opacity = ok ? 1 : 0; lnr.style.transform = `translate(${Math.round(bb[0])}px,${Math.round(bb[1])}px)`;
     } else if (hl >= 0) {
       const B = lineBuf(hl), col = MD.lin.L[hl].art === 'bahn' ? [.5, .85, 1.25] : [1.25, .92, .55];
       gl.disable(gl.DEPTH_TEST);
@@ -773,9 +782,10 @@ else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.8;c=1.-exp(-c*1.2);o=vec4(bg+(1.-
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.uniform1f(FX.u.mode, 1); gl.uniform3f(FX.u.bg, .043, .086, .11); gl.bindTexture(gl.TEXTURE_2D, F[0].t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, F[2].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0);
     return Math.abs(go.d - cam.d) + Math.abs(go.x - cam.x) + Math.abs(go.y - cam.y) + Math.abs(go.e - cam.e) + Math.abs(go.w - cam.w) > 1e-4 || Wd.some((w, i) => Math.abs(w - +(i === s.day)) > 0) || KA.some(x => x.st === 2 && x.a < 1) || loading > 0 || (!!lm && !still);
   }
-  // ---------- loop: stops when nothing moves (still image) or the view is left ----------
+  // ---------- loop: stops when nothing moves (still image), the map is scrolled out of view (phone) or the view is left ----------
+  let io = null, seen = true;
   function loop(z) {
-    raf = 0; if (!root || !root.isConnected || document.visibilityState !== 'visible') return;
+    raf = 0; if (!root || !root.isConnected || document.visibilityState !== 'visible' || (!seen && !first)) return;
     const raw = Math.min(400, z - last || 16); last = z;
     const busy = frame(Math.min(60, raw));
     document.documentElement.dataset.nachtkarte = 'bereit';
@@ -794,11 +804,13 @@ else{vec3 c=texture(A,u).rgb+texture(B,u).rgb*.8;c=1.-exp(-c*1.2);o=vec4(bg+(1.-
       cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', t('nk.canvas')); map.append(cv, ov); still = S.p.still !== undefined; V.st.uhr = S.p.uhr !== undefined ? cl(+S.p.uhr || 480, 240, 1500) : (() => { const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return m < 300 ? 480 : m; })(); fpsLimit = S.p.fps !== undefined ? +S.p.fps || 0 : 30; cnt = 0; slow = 0; ms = 16;
       hov = -1;
       document.addEventListener('visibilitychange', onVis);
+      seen = true;
+      if ('IntersectionObserver' in window) { io = new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) wake(); }); io.observe(map); }
     },
     layout() { if (!map) return; measure(); resize(); target(false); },
     target(soft) { measure(); target(soft); },
     start() { measure(); resize(); target(false); if (first) Object.assign(cam, go); wake(); },
-    pause() { if (raf) cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', onVis); root = null; map = null; },
+    pause() { if (raf) cancelAnimationFrame(raf); raf = 0; document.removeEventListener('visibilitychange', onVis); if (io) io.disconnect(); io = null; root = null; map = null; },
     wake: () => wake(),
     info: () => ({ cam: { ...cam }, go: { ...go }, zo, linie: V && V.st.ln >= 0 && MD.lin ? MD.lin.L[V.st.ln].id : '', linien: MD.lin ? MD.lin.L.length : 0, orte: !!MD.orte, hl: V && V.st.hl >= 0 && MD.lin ? MD.lin.L[V.st.hl].id : '', ortnamen: ON.filter(x => x.o === 1).map(x => x.t), ms, cap, slow, cnt, fpsLimit, loading, kacheln: KA.filter(x => x.st === 2).length, fehler: KA.filter(x => x.st === 3).length, n: WL.length, laeuft: !!raf, still }),
   };

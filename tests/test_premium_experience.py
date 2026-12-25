@@ -95,7 +95,7 @@ def test_branding_assets_and_version():
         assert svg.startswith("<svg") and "#B44B07" in svg
     versions = json.loads((ROOT / "tests/foundation/msv-versions.json").read_text(encoding="utf-8"))
     version = json.loads(_read("assets/modules.json"))["version"]
-    assert version == "4.0.0"
+    assert version == "4.0.1"
     assert versions[version]["sources"] == 5
     assert versions["4.0.0-rc.2"]["sources"] == 6
     index = _read("index.html")

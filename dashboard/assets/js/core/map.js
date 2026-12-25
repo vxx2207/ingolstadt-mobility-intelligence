@@ -19,6 +19,8 @@ function baseMap(osm) {
 const DAYBINS = [['none', '#94A3B8', h => !h], ['lo', '#9CCFDB', h => h > 0 && h <= 10], ['mid', '#0F6275', h => h > 10 && h <= 50], ['hi', '#0B4F5E', h => h > 50]];
 // Coverage classes for the choropleth: a self-defined classification (not an
 // official standard). Orange below 80 %, blue from 80 % (orientation value).
+// Areas keep these colours in dark mode too: with the lighter chart pairs (plot.js) the classes below 50 %
+// and 50 to 70 % would look the same. Swatches therefore set --k, which the dark pairs in ds.css do not touch.
 export const QCLASSES = [[0, 50, '#9A3412'], [50, 70, '#E8913A'], [70, 80, '#F8D7A6'], [80, 90, '#9CCFDB'], [90, 100.01, '#0F6275']];
 const CHORO = QCLASSES.flatMap(([a, b, c]) => [[a / 100, c], [Math.min(b, 100) / 100, c]]);
 const GAPC = () => MAPC.gap;   // gap cells: dark in light mode, light in dark mode
@@ -52,9 +54,12 @@ export class MapPanel {
     this.el = host.querySelector('.map');
     this.wrap = host.querySelector('.map-wrap');
     const lc = host.querySelector('.map-layers');
+    // the zoom buttons of the map sit below this control, whether its list is open or closed
+    const bar = () => { if (lc.offsetHeight) this.wrap.style.setProperty('--map-bar', `${lc.offsetTop + lc.offsetHeight + 6}px`); };
     lc.querySelector('.h').addEventListener('click', () => {
       lc.classList.toggle('closed');
       lc.querySelector('.h').setAttribute('aria-expanded', String(!lc.classList.contains('closed')));
+      bar();
     });
     lc.querySelectorAll('input[data-layer]').forEach(i => i.addEventListener('change', () => {
       this.layers[i.dataset.layer] = i.checked;
@@ -62,10 +67,12 @@ export class MapPanel {
       this.render(this.state, { keepView: true });
     }));
     if (this.o.layersOpen !== true) { lc.classList.add('closed'); lc.querySelector('.h').setAttribute('aria-expanded', 'false'); }
+    bar();
     // keep the map canvas in sync with its container (flex layouts, fullscreen)
     if ('ResizeObserver' in window) {
       let tm = null;
       this.ro = new ResizeObserver(() => {
+        bar();
         clearTimeout(tm);
         tm = setTimeout(() => {
           if (!this.el.isConnected) { this.ro.disconnect(); return; }
@@ -238,7 +245,7 @@ export class MapPanel {
     if (this.layers.gem && this.geoMissing) {
       h += `<div class="h">${t('map.lg.quote')}</div><div class="src">${t('map.geoMissing')}</div>`;
     } else if (this.layers.gem) {
-      h += `<div class="h">${t('map.lg.quote')}</div>${[...QCLASSES].reverse().map(([a, b, c]) => `<div class="cls"><i style="background:${c}"></i><span>${b > 100 ? `≥ ${a} %` : a === 0 ? `< ${b} %` : `${a} – < ${b} %`}</span></div>`).join('')}<div class="src">${t('map.lg.quoteSrc')}</div>`;
+      h += `<div class="h">${t('map.lg.quote')}</div>${[...QCLASSES].reverse().map(([a, b, c]) => `<div class="cls"><i style="--k:${c}"></i><span>${b > 100 ? `≥ ${a} %` : a === 0 ? `< ${b} %` : `${a} – < ${b} %`}</span></div>`).join('')}<div class="src">${t('map.lg.quoteSrc')}</div>`;
     }
     if (this.layers.halts) {
       h += `<div class="h" style="margin-top:${this.layers.gem ? 8 : 0}px">${day === 'werktag' ? t('map.lg.klasse') : t('map.lg.dep', { day: t(`day.${day}`) })}</div>`;

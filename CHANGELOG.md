@@ -1,5 +1,17 @@
 # Änderungen
 
+## 4.0.1 · veröffentlicht am 25.12.2026
+
+Korrekturen und schnellerer Aufbau. Keine Kennzahl und kein Datensatz geändert.
+
+* Dunkler Modus: Die Legende der Gemeindekarten und die Gemeindeliste der Netzabdeckung zeigen jetzt dieselben Klassenfarben wie die Karte. Vorher wichen zwei der fünf Klassen ab.
+* Karten: Die Zoom-Knöpfe liegen unter dem Knopf „Ebenen“ statt dahinter. Am Handy verdeckt der Hinweis zu den Haltestellen den Quellennachweis nicht mehr.
+* Nachtkarte am Handy: Wer unter der Karte eine Linie oder eine Ortschaft wählt, sieht danach die Karte mit dem Ergebnis.
+* Startseite: Die Animation wird in kleinen Schritten aufgebaut, die Zeitleiste nicht mehr in jedem Bild neu gezeichnet. Auf einem simulierten langsamen Handy sinkt die längste Blockade beim Laden von 1,0 auf 0,2 Sekunden.
+* Nachtkarte: Ortsnamen und Liniennummern werden nicht mehr in jedem Bild neu vermessen. In der Ansicht einer Gemeinde sinkt die Rechenzeit je Bild dort von 16 auf 6 Millisekunden. Ist die Karte aus dem Bild gescrollt, ruht sie.
+* Übersicht: Antwort und Kennzahlen erscheinen zuerst. Die Kartenbibliothek lädt erst, wenn die Karte in die Nähe des sichtbaren Bereichs kommt.
+* Aktionen der GitHub-Prüfungen sowie pyarrow und ruff aktualisiert.
+
 ## 4.0.0 · veröffentlicht am 22.12.2026
 
 * Startseite „Ein Tag im Netz“: jede geplante Fahrt eines Tages als Lichtpunkt auf der Karte der Region, zur Minute genau nach Sollfahrplan (4.522 Fahrten am Werktag, 1.942 am Samstag, 984 am Sonntag). Sechs Szenen führen vom Tagesverlauf über die 24 Gemeinden ohne Sonntagsabfahrt bis zur Simulation der Linie 430. Ohne WebGL2 oder bei reduzierter Bewegung erscheinen Standbilder.

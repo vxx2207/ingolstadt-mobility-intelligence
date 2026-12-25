@@ -262,8 +262,11 @@ h1.exh-eyebrow { margin: 0; font-weight: 500; text-transform: none; letter-spaci
   .map-wrap .map-legend, .map-wrap .map-hint { position: static; max-width: none; margin: 0; border-radius: 0; border-width: 1px 0 0; box-shadow: none; }
   .map-wrap .map-legend { order: 3; }
   .map-wrap .map-hint { order: 4; }
-  .map-wrap .map-attr { order: 2; }
+  .map-wrap .map-attr { order: 2; position: static; border-radius: 0; padding: 4px 10px; text-align: right; }
 }
+
+/* zoom buttons of the map: below the layer control instead of under it (map.js sets the height) */
+.map-wrap .js-plotly-plot .plotly .modebar { top: var(--map-bar, 8px); right: 10px; }
 
 .kpis.hero4 .mrow { grid-template-columns: 56px 1fr auto; }
 .kpis.hero4 .mrow span:first-child { white-space: nowrap; }
@@ -888,7 +891,7 @@ dialog.modal { background: var(--bg-surface); color: var(--fg-default); border-c
 @media print { .ctxbar, .ex4-more > summary svg { display: none; } }
 .ab4-cap { padding: 10px 16px 0; }
 .ab4-q { display: inline-flex; align-items: center; gap: 6px; }
-.ab4-q i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.ab4-q i { background: var(--k); width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 /* help hints on touch: a tap shows the text (focus), the hit area grows to 44 px without moving the layout */
 .tip:focus .tip-pop { display: block; }
 @media (pointer: coarse) { .tip::after { content: ""; position: absolute; inset: -10px; } }

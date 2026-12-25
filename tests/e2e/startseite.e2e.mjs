@@ -60,6 +60,8 @@ async function toScene(p, i) {
   await p.evaluate(i => scrollTo(0, Math.round(i * 1.2 * innerHeight)), i);
   await p.waitForFunction(i => { const s = window.__netz && window.__netz(); return s && Math.abs(s.p - i) < 0.002 && document.documentElement.dataset.szene === String(i); }, i, { timeout: 60000 });
   await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // clock, timeline and scroll hint fade for 0.4 s; on a busy computer the scene is reached before they are gone
+  await p.evaluate(() => Promise.allSettled([...document.querySelectorAll('.z')].flatMap(e => e.getAnimations()).map(a => a.finished)));
 }
 // visible text boxes (glyph band of each line), and pairs of different text nodes that overlap
 const overlaps = p => p.evaluate(() => {
@@ -264,6 +266,19 @@ async function main() {
     await p.goto(`${base}/start/en.html`); await ready(p);
     await fallbackFacts(p, 'en');
     await c.close();
+  });
+  // 4.0.1: the animation is built in small steps, so the page stays usable; the fallback may take over in between
+  await check('building the animation leaves pauses, and a loss of the graphics context in between leads to the fallback for good', async () => {
+    const steps = () => { const M = window.MessageChannel; window.__schritte = 0; window.MessageChannel = function () { window.__schritte++; if (window.__abbruch === window.__schritte) document.getElementById('gl').dispatchEvent(new Event('webglcontextlost', { cancelable: true })); return new M(); }; };
+    const c = await ctxOf(); const p = await c.newPage(); await p.addInitScript(steps);
+    await p.goto(`${base}/start/?fps=0`); await ready(p);
+    const n = await p.evaluate(() => window.__schritte); assert(n >= 12, `only ${n} steps`); await c.close();
+    const c2 = await ctxOf(); const q = await c2.newPage(); const errs = []; q.on('pageerror', e => errs.push(e.message)); q.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    await q.addInitScript(steps); await q.addInitScript(() => { window.__abbruch = 10; });
+    await q.goto(`${base}/start/`); await ready(q); await q.waitForTimeout(1500);
+    const s = await state(q); assert(s.netz === 'ersatz' || (await q.evaluate(() => document.documentElement.dataset.netz)) === 'ersatz', 'animation started after the fallback');
+    assert(s.grund === 'webgl', `reason ${s.grund}`); await fallbackFacts(q, 'de'); assert(!errs.length, errs.join(' | '));
+    await c2.close();
   });
   await check('fallback when the frame rate stays below the limit, at the current scene', async () => {
     const c = await ctxOf({ viewport: { width: 1000, height: 560 } }); const p = await c.newPage();

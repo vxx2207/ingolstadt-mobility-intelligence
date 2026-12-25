@@ -268,6 +268,37 @@ async function noOverlapWhileScrolling(p, label, bad) {
     await c.close();
   });
 
+  // 4.0.1: the lists lie below the map there, so a choice brings the map back into view
+  await check('phone: choosing a line or a place below the map shows it on the map; the drawing rests while the map is out of view', async () => {
+    const c = await ctxOf({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); const p = await c.newPage(); const errs = errorsOf(p);
+    await p.goto(`${base}/index.html#/nachtkarte?fps=0&g=${NEUBURG}`); await ready(p); await lines(p);
+    await p.waitForFunction(() => window.__nachtkarte().orte && !document.getElementById('nkOhne').hidden, null, { timeout: 60000 });
+    const share = () => p.evaluate(() => { const r = document.getElementById('nkMap').getBoundingClientRect(); return Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0)) / r.height; });
+    const inView = () => p.waitForFunction(() => { const r = document.getElementById('nkMap').getBoundingClientRect(), top = document.querySelector('.topbar, header')?.getBoundingClientRect().bottom || 0; return r.top >= top - 1 && r.bottom <= innerHeight; }, null, { timeout: 30000 });
+    const down = async s => { await p.locator(s).first().evaluate(e => scrollTo(0, scrollY + e.getBoundingClientRect().top - 200)); await p.waitForFunction(() => !window.__nachtkarte().laeuft, null, { timeout: 30000 }); };
+    const one = LIN.find(l => l.n === '1' && l.gem.includes(NEUBURG));
+    await down('#nkOhne button'); assert(await share() < .3, `map still visible: ${await share()}`);
+    await p.locator('#nkOhne button').first().tap(); await inView();
+    await p.waitForFunction(() => window.__nachtkarte().laeuft, null, { timeout: 30000 });
+    await down('#nkOhne button');
+    await p.locator(`#nkZeit .nk-zr[data-l="${one.id}"]`).tap(); await lines(p, one.id); await inView();
+    await p.waitForFunction(() => window.__nachtkarte().laeuft, null, { timeout: 30000 });
+    assert(!errs.length, errs.join(' | ')); await c.close();
+  });
+
+  // 4.0.1: measuring a name while drawing makes the browser lay out the whole page again
+  await check('municipality and line: drawing measures no text', async () => {
+    const c = await ctxOf({ viewport: { width: 390, height: 844 } }); const p = await c.newPage();
+    await c.addInitScript(() => { const d = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth'); window.__mess = 0; Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { ...d, get() { if (this.closest('.nk-ov')) window.__mess++; return d.get.call(this); } }); });
+    await p.goto(`${base}/index.html#/nachtkarte?fps=0&g=${NEUBURG}`); await ready(p); await lines(p);
+    await p.waitForFunction(() => window.__nachtkarte().ortnamen.length > 0, null, { timeout: 60000 }); await p.waitForTimeout(2500);
+    const count = () => p.evaluate(() => new Promise(r => { const a = window.__mess; let n = 0; const f = () => (++n < 12 ? requestAnimationFrame(f) : r(window.__mess - a)); requestAnimationFrame(f); }));
+    const a = await count(); assert(a <= 2, `municipality: ${a} measurements in 12 frames`);
+    const one = LIN.find(l => l.n === '1' && l.gem.includes(NEUBURG));
+    await go(p, `#/nachtkarte?fps=0&l=${encodeURIComponent(one.id)}`); await lines(p, one.id); await p.waitForTimeout(1500);
+    const b = await count(); assert(b <= 2, `line: ${b} measurements in 12 frames`); await c.close();
+  });
+
   await check('day type of the app: lights, sentence and bars follow the day, the address keeps it', async () => {
     const c = await ctxOf({ viewport: { width: 1366, height: 768 } }); const p = await c.newPage();
     await p.goto(`${base}/index.html#/nachtkarte?fps=0&still&g=${NEUBURG}`); await ready(p);

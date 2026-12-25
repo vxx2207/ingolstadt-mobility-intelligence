@@ -45,7 +45,7 @@ export async function render(root) {
     { key: 'gemeinde', label: t('col.gem'), cls: 'strong', render: g => `<a href="${href('gemeinden', { sel: g.ags })}" tabindex="-1">${esc(g.gemeinde)}</a>`, value: g => g.gemeinde },
     { key: 'kreis', label: t('col.kreis'), render: g => esc(kreisTiny(g.kreis)), value: g => kreisTiny(g.kreis), cls: 'muted nw' },
     { key: 'einwohner_zensus', label: t('col.ew'), num: true, render: g => fmt(g.einwohner_zensus) },
-    { key: 'anteil_ausreichend_pct_nvp', label: t('col.quote'), num: true, render: g => `<span class="ab4-q"><i style="background:${qcolor(g.anteil_ausreichend_pct_nvp)}"></i>${pct(g.anteil_ausreichend_pct_nvp)}</span>` },
+    { key: 'anteil_ausreichend_pct_nvp', label: t('col.quote'), num: true, render: g => `<span class="ab4-q"><i style="--k:${qcolor(g.anteil_ausreichend_pct_nvp)}"></i>${pct(g.anteil_ausreichend_pct_nvp)}</span>` },
     { key: 'haltestellen', label: t('col.halts'), num: true, render: g => fmt(g.haltestellen) },
   ], { rows: gemeinden(S.kreis), rowKey: 'ags', onRow: ags => go('gemeinden', { sel: ags }), sort: { key: 'anteil_ausreichend_pct_nvp', dir: 1 }, height: 'h640', pageSize: 100,
     placeholder: t('ex.rank.search'), searchKeys: ['gemeinde', g => kreisTiny(g.kreis)] });

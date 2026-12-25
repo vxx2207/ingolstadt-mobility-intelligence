@@ -4,7 +4,7 @@
 // supply per day type, data basis, population ring, walking access, modules and recommendations. The ranking and
 // the chart in it are built when the section opens first (?mehr=1 opens it).
 // All values come from the loaded packages and the shared helpers; nothing is computed anew here.
-import { esc } from '../core/dom.js';
+import { esc, whenVisible } from '../core/dom.js';
 import { icon } from '../core/icons.js';
 import { t, fmt, pct, pp, date } from '../core/i18n.js';
 import { S, href, go, setLocal, navId, isCurrent } from '../core/state.js';
@@ -17,7 +17,7 @@ import { insights, recommendations, abgleichSummary, feedGap } from './shared.js
 import { coverageAnswer, twoRatesNote } from './common.js';
 import { allModules } from '../main.js';
 
-let map = null;
+let map = null, stopMap = null;
 let table = null;
 const DAYS = ['werktag', 'samstag', 'sonntag'];
 
@@ -242,10 +242,12 @@ export async function render(root) {
   // map
   map = new MapPanel(document.getElementById('exMap'), { height: '', layersOpen: false, layers: { gem: true, cells: false, halts: true, rail: true, osm: true },
     onGemeinde: ags => selectGem(ags), onHalt: id => go('haltestellen', { sel: id }) });
-  map.render({ day: S.day, kreis: S.kreis, gem: sel });
+  // text and key figures first: the map library (4 MB) loads once the map is near the visible area, on phones only while scrolling there
+  const own = map;
+  stopMap = whenVisible(document.getElementById('exMap'), () => { if (map === own && !own.state) own.render({ day: S.day, kreis: S.kreis, gem: S.p.sel || '' }); });
   if (sel) gemDetail(sel);
   qualityCard();
   accessPanel();
 }
 
-export function destroy() { map = null; table = null; }
+export function destroy() { if (stopMap) stopMap(); stopMap = null; map = null; table = null; }
