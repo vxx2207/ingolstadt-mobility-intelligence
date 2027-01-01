@@ -70,7 +70,7 @@ jobs:
       - name: OSM cache key (one extract per UTC day)
         id: osmkey
         run: echo "key=osm-bayern-$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         id: osmcache
         with:
           path: ${{ runner.temp }}/osm
