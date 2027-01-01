@@ -12,5 +12,5 @@ matplotlib==3.10.9
 shapely==2.2.0
 pyproj==3.8.0
 pyshp==3.1.14
-pytest==9.1.1
+pytest==9.2.0
 ruff==0.16.9
