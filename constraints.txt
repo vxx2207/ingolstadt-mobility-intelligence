@@ -11,6 +11,6 @@ matplotlib==3.10.9
 # geo stack added Dec 2026, verified on Windows / Python 3.12
 shapely==2.2.0
 pyproj==3.8.0
-pyshp==3.1.14
+pyshp==3.2.0
 pytest==9.1.1
 ruff==0.16.9
